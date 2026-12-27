@@ -25,7 +25,8 @@
     "npm:typescript-eslint@8.77.0": "8.77.0_eslint@10.17.0_typescript@5.9.3",
     "npm:typescript@5.9.3": "5.9.3",
     "npm:vite@8.4.6": "8.4.6_@types+node@26.6.12",
-    "npm:vitest@5.1.2": "5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_jsdom@31.3.0_vite@8.4.6"
+    "npm:vitest@5.1.2": "5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_jsdom@31.3.0_vite@8.4.6",
+    "npm:zod@4.6.7": "4.6.7"
   },
   "jsr": {
     "@std/assert@1.0.19": {
@@ -1767,7 +1768,8 @@
         "npm:typescript-eslint@8.77.0",
         "npm:typescript@5.9.3",
         "npm:vite@8.4.6",
-        "npm:vitest@5.1.2"
+        "npm:vitest@5.1.2",
+        "npm:zod@4.6.7"
       ]
     }
   }

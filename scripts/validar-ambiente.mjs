@@ -54,26 +54,31 @@ export function valoresDoExemplo(texto) {
   return valores;
 }
 
-export function conferir({ contrato, exemplo, arquivo = null }) {
+export function conferir({ contrato, exemplo, arquivo = null, nomeArquivo = "arquivo" }) {
   const esperados = nomesDoContrato(contrato);
   const declarados = nomesDoExemplo(exemplo);
   const problemas = [];
 
   for (const nome of NO_COFRE) {
-    if (declarados.includes(nome)) problemas.push(`${nome} é segredo do cofre do banco e não pode estar no arquivo`);
+    if (declarados.includes(nome))
+      problemas.push(`${nome} é segredo do cofre do banco e não pode estar no arquivo`);
   }
 
   const esperadosSemCofre = esperados.filter((n) => !ehDoCofre(n));
   for (const nome of esperadosSemCofre) {
     if (ehPadraoEventos(nome)) {
-      if (!declarados.some((d) => ehPadraoEventos(d))) problemas.push(`${nome} não aparece (nem comentado)`);
+      if (!declarados.some((d) => ehPadraoEventos(d)))
+        problemas.push(`${nome} não aparece (nem comentado)`);
       continue;
     }
     if (!declarados.includes(nome)) problemas.push(`falta ${nome}`);
   }
 
-  const eventosConcretos = declarados.filter((n) => n.startsWith("PROMO_EVENTOS_") && !ehPadraoEventos(n) && !esperados.includes(n));
-  for (const nome of eventosConcretos) problemas.push(`sobra ${nome} (nome de destino nasce na E301)`);
+  const eventosConcretos = declarados.filter(
+    (n) => n.startsWith("PROMO_EVENTOS_") && !ehPadraoEventos(n) && !esperados.includes(n),
+  );
+  for (const nome of eventosConcretos)
+    problemas.push(`sobra ${nome} (nome de destino nasce na E301)`);
   for (const nome of declarados) {
     if (esperados.includes(nome) || ehDoCofre(nome)) continue;
     if (!problemas.some((p) => p.includes(nome))) problemas.push(`sobra ${nome}`);
@@ -91,12 +96,18 @@ export function conferir({ contrato, exemplo, arquivo = null }) {
 
   if (arquivo) {
     const reais = valoresDoExemplo(arquivo);
-    const obrigatoriasServidor = ["SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_DB_URL", "ALLOWED_ORIGINS", "CRON_SECRET", "APP_URL"];
+    const obrigatoriasServidor = [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_DB_URL",
+      "ALLOWED_ORIGINS",
+      "CRON_SECRET",
+      "APP_URL",
+    ];
     for (const nome of obrigatoriasServidor) {
-      if (!reais.get(nome)) problemas.push(`${nome} sem valor em ${arquivo}`);
+      if (!reais.get(nome)) problemas.push(`${nome} sem valor em ${nomeArquivo}`);
     }
     for (const nome of NO_COFRE) {
-      if (reais.has(nome)) problemas.push(`${nome} não pode estar em ${arquivo}`);
+      if (reais.has(nome)) problemas.push(`${nome} não pode estar em ${nomeArquivo}`);
     }
   }
 
@@ -112,6 +123,7 @@ function principal(argv) {
     contrato: readFileSync(CONTRATO, "utf8"),
     exemplo: readFileSync(EXEMPLO, "utf8"),
     arquivo: arquivo ? readFileSync(arquivo, "utf8") : null,
+    nomeArquivo: arquivo ?? "arquivo",
   });
 
   if (resultado.problemas.length > 0) {

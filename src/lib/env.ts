@@ -16,9 +16,7 @@ const esquema = z.object({
 
 export type Ambiente = z.infer<typeof esquema>;
 
-export type ResultadoAmbiente =
-  | { ok: true; valores: Ambiente }
-  | { ok: false; faltando: string[] };
+export type ResultadoAmbiente = { ok: true; valores: Ambiente } | { ok: false; faltando: string[] };
 
 const OBRIGATORIAS = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"] as const;
 

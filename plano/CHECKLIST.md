@@ -5,20 +5,20 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F00
 
-- [ ] **E001** Ler o plano, os contratos e as regras do executor; conferir os pré-requisitos da máquina
-- [ ] **E002** Criar a estrutura de pastas do repositório, .gitignore, .editorconfig e .gitattributes
-- [ ] **E003** Gravar as regras de trabalho do executor: branch, commit, PR e modelo de PR
-- [ ] **E004** Fixar versões de Node e do gerenciador de pacotes; criar package.json com os scripts padrão
-- [ ] **E005** Instalar e configurar o Supabase CLI local (supabase/config.toml)
-- [ ] **E006** Criar o esqueleto Vite + React + TypeScript que compila e mostra uma página de estado
-- [ ] **E007** Configurar TypeScript estrito, ESLint e Prettier com as regras do ecossistema
-- [ ] **E008** Configurar Vitest e Testing Library com um teste de exemplo
-- [ ] **E009** Configurar Deno para as funções de borda: deno.json, lint, fmt e teste de exemplo
-- [ ] **E010** Configurar testes de banco com pgTAP e o script npm run teste:banco
-- [ ] **E011** Criar a integração contínua inicial: lint, tipos, testes, build e banco limpo
-- [ ] **E012** Criar .env.example com todas as variáveis do contrato e o validador de ambiente
-- [ ] **E013** Criar o script verificar-contrato, que lista o que o contrato pede e o código ainda não tem
-- [ ] **E014** Criar PROGRESSO.md e a rotina de marcar etapas concluídas com evidência
+- [x] **E001** Ler o plano, os contratos e as regras do executor; conferir os pré-requisitos da máquina
+- [x] **E002** Criar a estrutura de pastas do repositório, .gitignore, .editorconfig e .gitattributes
+- [x] **E003** Gravar as regras de trabalho do executor: branch, commit, PR e modelo de PR
+- [x] **E004** Fixar versões de Node e do gerenciador de pacotes; criar package.json com os scripts padrão
+- [x] **E005** Instalar e configurar o Supabase CLI local (supabase/config.toml)
+- [x] **E006** Criar o esqueleto Vite + React + TypeScript que compila e mostra uma página de estado
+- [x] **E007** Configurar TypeScript estrito, ESLint e Prettier com as regras do ecossistema
+- [x] **E008** Configurar Vitest e Testing Library com um teste de exemplo
+- [x] **E009** Configurar Deno para as funções de borda: deno.json, lint, fmt e teste de exemplo
+- [x] **E010** Configurar testes de banco com pgTAP e o script npm run teste:banco
+- [x] **E011** Criar a integração contínua inicial: lint, tipos, testes, build e banco limpo
+- [x] **E012** Criar .env.example com todas as variáveis do contrato e o validador de ambiente
+- [x] **E013** Criar o script verificar-contrato, que lista o que o contrato pede e o código ainda não tem
+- [x] **E014** Criar PROGRESSO.md e a rotina de marcar etapas concluídas com evidência
 
 ## F01
 
