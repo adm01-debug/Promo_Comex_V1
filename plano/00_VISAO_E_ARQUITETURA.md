@@ -133,24 +133,24 @@ scripts/                  gerar-tipos, gerar-dominios, verificar-contrato, rls-a
 
 ## 8. Decisões do dono
 
-**Fechadas pelo dono em 27/12/2026.** D-14 foi definida como segunda aprovação em todo pagamento ao exterior; as demais ficaram no padrão da tabela. D-12 é decidida depois de simular as três modalidades (E497). A coluna do meio é o que vale. Decisão fechada não dispensa a aprovação de PR com custo, produção ou segredo.
+**Fechadas pelo dono em 27/12/2026.** D-14 foi definida como segunda aprovação em todo pagamento ao exterior; as demais ficaram no padrão da tabela. D-12 é decidida depois de simular as três modalidades (E504). A coluna do meio é o que vale. Decisão fechada não dispensa a aprovação de PR com custo, produção ou segredo.
 
 | Nº | Decisão | Padrão adotado no plano | Etapas afetadas |
 | --- | --- | --- | --- |
 | D-01 | Criar o projeto Supabase do Comex (tem custo mensal) | Criar projeto dedicado | E015 |
-| D-02 | Hospedagem e molde: Vercel com o molde do Supply, ou Cloudflare com o molde do Promo 360 | Vercel e Supply | E483 |
-| D-03 | Como pagar: (a) fornecedor estrangeiro direto, com evento novo e mudança no Finance; (b) favorecido nacional pela cadeia que já existe, com pedido no Supply; (c) registro no Comex e lançamento manual no Finance | Começar por (c); preparar (a) | E285, E290 |
-| D-04 | Onde mora o cadastro do fornecedor estrangeiro: no Comex ou no Singu | No Comex, com proposta de cadastro ao Singu | E291 |
-| D-05 | O pedido de importação é do Comex ou vira pedido do Supply | Do Comex, com chave para espelhar no Supply | E293 |
-| D-06 | Quem decide o NCM de produto de catálogo quando o parecer de importação diverge | O Gifts decide; o Comex propõe | E289 |
-| D-07 | Recebimento: lançado no Comex ou só no Estoki | No Comex até a integração; depois espelho do Estoki | E292, E374 |
-| D-08 | Links públicos para despachante e agente de carga | Desligados até o dono ligar | E281, E456 |
-| D-09 | Exceções de exportação | Nenhuma | E282 |
-| D-10 | Provedor de IA: DeepSeek direto, como o Supply, ou pelo Fator X | DeepSeek direto | E271 |
-| D-11 | Quais fontes pagas contratar: Logcomex (rastreio, embarques, NCM), 52wmb, Won.dev, agregador de rastreio | Nenhuma contratada pelo plano; conectores prontos e desligados | E251–E265, E496 |
-| D-12 | Modalidade da primeira importação e trading, se houver | Sem padrão: o sistema simula as três | E497 |
+| D-02 | Hospedagem e molde: Vercel com o molde do Supply, ou Cloudflare com o molde do Promo 360 | Vercel e Supply | E490 |
+| D-03 | Como pagar: (a) fornecedor estrangeiro direto, com evento novo e mudança no Finance; (b) favorecido nacional pela cadeia que já existe, com pedido no Supply; (c) registro no Comex e lançamento manual no Finance | Começar por (c); preparar (a) | E292, E297 |
+| D-04 | Onde mora o cadastro do fornecedor estrangeiro: no Comex ou no Singu | No Comex, com proposta de cadastro ao Singu | E298 |
+| D-05 | O pedido de importação é do Comex ou vira pedido do Supply | Do Comex, com chave para espelhar no Supply | E300 |
+| D-06 | Quem decide o NCM de produto de catálogo quando o parecer de importação diverge | O Gifts decide; o Comex propõe | E296 |
+| D-07 | Recebimento: lançado no Comex ou só no Estoki | No Comex até a integração; depois espelho do Estoki | E299, E381 |
+| D-08 | Links públicos para despachante e agente de carga | Desligados até o dono ligar | E288, E463 |
+| D-09 | Exceções de exportação | Nenhuma | E289 |
+| D-10 | Provedor de IA: DeepSeek direto, como o Supply, ou pelo Fator X | DeepSeek direto | E278 |
+| D-11 | Quais fontes pagas contratar: Logcomex (rastreio, embarques, NCM), 52wmb, Won.dev, agregador de rastreio | Nenhuma contratada pelo plano; conectores prontos e desligados | E251–E265, E503 |
+| D-12 | Modalidade da primeira importação e trading, se houver | Sem padrão: o sistema simula as três | E504 |
 | D-13 | Quem pode ver preço de compra: o banco não esconde coluna, então (a) todo papel com acesso ao processo lê os valores do processo e do pedido, e quem não pode ver preço não recebe acesso; ou (b) separar os valores em tabelas próprias, com mais quatro tabelas e ajuste em cerca de doze etapas | (a) | E025, E112, E119, E198 |
-| D-14 | Pagar ao exterior exige duas pessoas (uma inclui a conta, outra verifica). Quando pedir segunda aprovação de diretor | **Todo pagamento**, de qualquer valor (`alcada_pagamento_usd = 0`), por pessoa diferente de quem liberou | E182, E416, E453 |
+| D-14 | Pagar ao exterior exige duas pessoas (uma inclui a conta, outra verifica). Quando pedir segunda aprovação de diretor | **Todo pagamento**, de qualquer valor (`alcada_pagamento_usd = 0`), por pessoa diferente de quem liberou | E182, E423, E460 |
 
 ## 9. Fatos de 27/12/2026 que o plano assume
 

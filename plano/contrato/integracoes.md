@@ -121,6 +121,15 @@ Rotina que consulta os embarques com rastreio ativo que não receberam aviso nas
 ### borda: fonte-marketplace
 Lista de fábricas em marketplaces por serviço de terceiro pago por resultado. Desligada por padrão; a entrada padrão é arquivo. Aut.: usuário. Grava: `lista_sourcing`, `lista_sourcing_item`. Segredos: `APIFY_TOKEN`.
 
+### borda: marketplace-buscar
+Busca de fornecedor em uma plataforma de venda, por leitura de página pública ou por API de parceiro quando liberada. Escolhe a plataforma, aplica o ritmo e o limite de páginas do `marketplace_catalogo`, grava os achados em `lista_sourcing` e `lista_sourcing_item` e cada passo em `busca_plataforma_passo`. Aut.: usuário (comprador, coordenador, administrador) ou rotina. Grava: `busca_plataforma`, `busca_plataforma_passo`, `lista_sourcing`, `lista_sourcing_item`. Plataforma sem `modo` diferente de `manual` responde 403 `PLATAFORMA_NAO_LIBERADA`.
+
+### borda: marketplace-perfil-ler
+Abre o endereço de um perfil escolhido pela pessoa e preenche o que estiver na página: nome, país, província, cidade, funcionários, área, anos na plataforma, auditora, selos e exemplos. Grava o rascunho em `fornecedor_exterior` e `fornecedor_perfil_plataforma` com `origem = 'marketplace'`, sem publicar. Aut.: usuário. Grava: `fornecedor_exterior`, `fornecedor_perfil_plataforma`.
+
+### borda: marketplace-conferir
+Rotina que confere o catálogo de leitura: abre a página de busca padrão de cada plataforma e prova se os seletores ainda funcionam. Grava `conferido_em` e `conferido_estado` e abre alerta quando o seletor quebra. Aut.: rotina e administrador. Agenda: semanal.
+
 ### borda: processar-itens-brutos
 Chama `processar_itens_brutos` em lotes, por fonte, até esvaziar a fila. Aut.: rotina. Agenda: a cada 10 minutos.
 
@@ -233,7 +242,7 @@ Mantém o espelho local dos produtos de catálogo lidos do Gifts por credencial 
 
 ## 5. Eventos do ecossistema
 
-Nome curto do sistema: `comex`. Convenção do kit: tipo em minúsculas, português, `<entidade>.<fato no particípio>`; chave de negócio obrigatória; `ids` com chaves universais; `dados` só com identificadores, datas, números e códigos. Tipo novo só passa a existir depois de PR no kit com registro, esquema e exemplos (etapa E285). Antes de criar um tipo, conferir se já existe um equivalente registrado e reutilizar.
+Nome curto do sistema: `comex`. Convenção do kit: tipo em minúsculas, português, `<entidade>.<fato no particípio>`; chave de negócio obrigatória; `ids` com chaves universais; `dados` só com identificadores, datas, números e códigos. Tipo novo só passa a existir depois de PR no kit com registro, esquema e exemplos (etapa E292). Antes de criar um tipo, conferir se já existe um equivalente registrado e reutilizar.
 
 ### 5.1 Três níveis de integração
 
@@ -258,7 +267,7 @@ A cadeia de compra do ecossistema é toda amarrada ao pedido de compra do Supply
 
 ### 5.3 Tipos novos propostos pelo Comex
 
-Não existe no kit tipo para câmbio, NCM, custo de compra, nota de importação, frete internacional nem cadastro de fornecedor novo. Os tipos abaixo são proposta deste plano; o nome final é o aprovado na PR do kit (etapa E285), com entrada em `contratos/registro.json`, esquema em `contratos/eventos/<tipo>/v1.json` e exemplo.
+Não existe no kit tipo para câmbio, NCM, custo de compra, nota de importação, frete internacional nem cadastro de fornecedor novo. Os tipos abaixo são proposta deste plano; o nome final é o aprovado na PR do kit (etapa E292), com entrada em `contratos/registro.json`, esquema em `contratos/eventos/<tipo>/v1.json` e exemplo.
 
 | Tipo proposto | Quando | Chave de negócio | Destino | Para quê |
 | --- | --- | --- | --- | --- |

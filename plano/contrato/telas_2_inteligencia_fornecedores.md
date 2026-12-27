@@ -125,6 +125,13 @@ Objetivo: coletas de candidatos feitas em marketplaces.
 Dados: `lista_sourcing`.
 Ações: nova lista por arquivo (CSV da coleta) ou pela fonte automática quando ativa.
 
+### tela: /fornecedores/busca
+Nome: Buscar fornecedor nas plataformas · Módulo: fornecedores · Papéis: todos (buscar: comprador, coordenador, administrador)
+Objetivo: buscar em tempo real nas plataformas de venda da China, escolher plataformas e ver o que voltou de cada uma, com o endereço pronto quando a leitura não é permitida.
+Dados: `marketplace_catalogo`, `busca_plataforma`, `busca_plataforma_passo`, `lista_sourcing_item`.
+Componentes: `CartaoPlataforma` (nome, disponibilidade, termos de uso resumidos, endereço), `ResultadoPorPlataforma`, `HistoricoDeBuscas`.
+Ações: buscar agora; abrir o endereço no site; ver perfil e criar rascunho de fornecedor; abrir a lista gerada.
+
 ### tela: /fornecedores/listas/:id
 Nome: Itens da lista · Módulo: fornecedores
 Dados: `lista_sourcing_item`, `promover_item_lista`.

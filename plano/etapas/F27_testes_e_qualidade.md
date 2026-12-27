@@ -4,16 +4,16 @@ Objetivo: provar por teste automático que o sistema faz o que o contrato manda 
 
 Contrato desta fase: `plano/README.md` (seção 5, critérios do tipo teste), `plano/contrato/motor_de_custo.md`, `plano/contrato/integracoes.md`, `plano/contrato/permissoes.md`, `plano/contrato/dados_00_convencoes.md`, `plano/contrato/dados_11_visoes_e_funcoes.md`, os três arquivos `plano/contrato/telas_*.md`, `plano/05_MANUAL_DA_IMPORTACAO.md` (seção 2) e `pesquisa/08_padroes_do_ecossistema.md` (seções 1.7 e 7).
 
-Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e/`, rodam com Playwright contra o Supabase local e nunca contra homologação ou produção. O preparo comum (`e2e/apoio/preparar.ts`) é criado na E462 e reutilizado nas demais. Todo dado de partida é fictício e fica em `supabase/seeds/e2e/`.
+Convenção das jornadas de ponta a ponta (E469 a E473): os testes ficam em `e2e/`, rodam com Playwright contra o Supabase local e nunca contra homologação ou produção. O preparo comum (`e2e/apoio/preparar.ts`) é criado na E469 e reutilizado nas demais. Todo dado de partida é fictício e fica em `supabase/seeds/e2e/`.
 
-### E457 — Testar os utilitários e as validações: CNPJ, contêiner, NCM, moeda e datas
+### E464 — Testar os utilitários e as validações: CNPJ, contêiner, NCM, moeda e datas
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E008, E061, E128, E305, E313
+- **Depende de:** E008, E061, E128, E312, E320
 - **Contrato:** `plano/contrato/dados_00_convencoes.md` (seção 2: datas e dinheiro); coluna `empresa.cnpj` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); função `validar_numero_conteiner` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `ncm` e tabela `moeda` (`plano/contrato/dados_02_referencia.md`)
 - **Arquivos:** `src/lib/__tests__/vetores.json`, `src/lib/__tests__/cnpj.test.ts`, `src/lib/__tests__/conteiner.test.ts`, `src/lib/__tests__/ncm.test.ts`, `src/lib/__tests__/moeda.test.ts`, `src/lib/__tests__/datas.test.ts`, `src/lib/__tests__/paridade.test.ts`, `supabase/tests/paridade_validacoes.test.sql`
 
 **O que fazer**
-1. Liste em `src/lib/` os utilitários de validação e de formatação criados nas E305 e E313 para CNPJ, número de contêiner, NCM, moeda, percentual e datas. Não crie utilitário novo: se faltar um dos assuntos, anote em `PROGRESSO.md`, seção "Achados".
+1. Liste em `src/lib/` os utilitários de validação e de formatação criados nas E312 e E320 para CNPJ, número de contêiner, NCM, moeda, percentual e datas. Não crie utilitário novo: se faltar um dos assuntos, anote em `PROGRESSO.md`, seção "Achados".
 2. Crie `src/lib/__tests__/vetores.json`, fonte única dos casos. Todos os testes desta etapa leem esse arquivo.
 3. CNPJ (`cnpj.test.ts`). Válidos, tirados de `HISTORICO.md`, seção "Mapa": `01863445000168`, `01048463000196`, `15376517000157`, `31962409000112`, `36853125000101`, `07842318000169`. Com máscara, `01.863.445/0001-68` é aceito e normalizado para 14 caracteres sem pontuação. Inválidos: `12345678000199` e `98765432000188` (dígito errado), valor com 13 e com 15 caracteres, vazio.
 4. Contêiner (`conteiner.test.ts`), regra ISO 6346. Válidos: `CSQU3054383`, `MSKU1234565`, `TCLU7654320`, `HLXU2000001`, `MSCU0000060` (resto 10 vira dígito 0). Inválidos: `CSQU3054384`, `TCLU1234560`, `MSKU123456` (10 caracteres), `1234MSKU565`. A entrada `msku 123456-5` é normalizada e aceita.
@@ -26,7 +26,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - CNPJ é texto de 14 caracteres e pode ser alfanumérico (`pesquisa/07_fontes_gratuitas_e_apis.md`, seção 1). A regra do dígito do CNPJ alfanumérico não está na pesquisa: confira na página da Receita Federal e use os mesmos casos do teste da E061. Sem conferência, deixe o caso como `it.todo` com o motivo; não invente valor.
 - Dinheiro nunca passa por `number` em soma ou rateio: se algum utilitário usar ponto flutuante, o teste de 0,10 mais 0,20 tem de falhar e o achado vai para `PROGRESSO.md`.
 - Mensagens de erro em português, vindas de `src/locales/pt/`; o teste confere a chave, não o texto solto.
-- Front e banco têm de dar a mesma resposta para o mesmo vetor. Divergência é defeito de um dos dois: relate na PR e corrija na etapa dona (E061, E128 ou E305).
+- Front e banco têm de dar a mesma resposta para o mesmo vetor. Divergência é defeito de um dos dois: relate na PR e corrija na etapa dona (E061, E128 ou E312).
 
 **Pronto quando**
 - [ ] `vetores.json` tem todos os casos listados e é o único lugar em que eles estão escritos no front
@@ -40,10 +40,10 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 **Não fazer**
 - Não reescrever os utilitários nem as funções do banco: só testar e relatar.
-- Não testar o motor de custo aqui (E458).
+- Não testar o motor de custo aqui (E465).
 - Não usar CNPJ de pessoa ou empresa que não esteja no repositório.
 
-### E458 — Ligar os casos de referência do motor de custo na integração contínua
+### E465 — Ligar os casos de referência do motor de custo na integração contínua
 - **Fase:** F27 · **Tipo:** teste
 - **Depende de:** E011, E229, E230, E231, E232, E233
 - **Contrato:** `plano/contrato/motor_de_custo.md` (seção 5, casos A a H; seção 1, princípio 3)
@@ -78,12 +78,12 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 **Não fazer**
 - Não ajustar valor esperado para o teste passar: valor divergente é defeito do motor (E230 a E232) ou do caso, e é relatado.
-- Não criar caso com NCM real aqui; a simulação real é a E497.
+- Não criar caso com NCM real aqui; a simulação real é a E504.
 - Não mesclar a PR.
 
-### E459 — Testar as funções de borda com fontes simuladas
+### E466 — Testar as funções de borda com fontes simuladas
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E009, E221, E222, E223, E224, E225, E227, E234, E260, E261, E263, E264, E266, E267, E268, E269, E270, E271, E272, E273, E274, E275, E276, E277, E278, E279, E280, E281, E282, E283, E284, E289
+- **Depende de:** E009, E221, E222, E223, E224, E225, E227, E234, E260, E261, E263, E264, E266, E274, E275, E276, E277, E278, E279, E280, E281, E282, E283, E284, E285, E286, E287, E288, E289, E290, E291, E296
 - **Contrato:** `plano/contrato/integracoes.md` (seção 1, regras de toda função de borda; seção 2, funções)
 - **Arquivos:** `supabase/functions/tests/_simulados.ts`, `supabase/functions/tests/matriz_transversal.test.ts`, e o `index.test.ts` de cada função listada abaixo
 
@@ -112,11 +112,11 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 `deno test supabase/functions` termina sem falha. `deno test supabase/functions/tests/matriz_transversal.test.ts` imprime 57 funções. Rodar de novo sem rede dá o mesmo resultado.
 
 **Não fazer**
-- Não testar aqui o formato das fontes externas (E460).
+- Não testar aqui o formato das fontes externas (E467).
 - Não editar `supabase/functions/_shared/promo-tarefas/` nem as funções do kit.
 - Não corrigir função fora do escopo do teste: defeito encontrado vai para "Achados".
 
-### E460 — Testar os conectores contra respostas gravadas (teste de contrato)
+### E467 — Testar os conectores contra respostas gravadas (teste de contrato)
 - **Fase:** F27 · **Tipo:** teste
 - **Depende de:** E226, E235, E236, E237, E238, E239, E240, E241, E242, E243, E244, E245, E246, E247, E248, E249, E250, E251, E252, E253, E254, E255, E256, E257, E258, E259, E262, E264, E265
 - **Contrato:** `plano/contrato/integracoes.md` (seções 2.2, 2.3 e 4); fichas das fontes em `pesquisa/07_fontes_gratuitas_e_apis.md` (seções 3 a 9), `pesquisa/01b_logcomex_api_referencia.md` (seções 2 a 4) e `pesquisa/09_tributos_reforma_e_apis_oficiais.md` (seções 4.10, 7 e 8)
@@ -125,7 +125,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 **O que fazer**
 1. Para cada um dos 23 conectores `fonte-*` e dos 3 receptores (`webhook-logcomex`, `webhook-rastreio`, `webhook-portal-unico`), crie a pasta `gravacoes/` com a resposta da fonte como ela chega: JSON, CSV, XLSX, XML ou HTML.
 2. Fontes abertas (E235 a E248): grave a resposta real com `supabase/functions/tests/regravar.ts`, script que chama o endereço da ficha da pesquisa, corta para o mínimo que cobre os casos (até 50 linhas) e salva. Exemplos de conferência que a gravação precisa conter: arquivo de fechamento do Banco Central com as linhas de CNY, INR e USD; planilha da tarifa com a NCM 4202.92.00; base da Anatel com ao menos uma linha de fabricante estrangeiro.
-3. Fontes pagas e autenticadas (Logcomex, Won.dev, Trademo, agregador de rastreio, Portal Único, marketplace): monte a gravação a partir dos esquemas e exemplos da pesquisa e escreva no topo de `gravacoes.md` "montada da documentação, a conferir na contratação". Quando houver contrato e chave, a E496 regrava com resposta real.
+3. Fontes pagas e autenticadas (Logcomex, Won.dev, Trademo, agregador de rastreio, Portal Único, marketplace): monte a gravação a partir dos esquemas e exemplos da pesquisa e escreva no topo de `gravacoes.md` "montada da documentação, a conferir na contratação". Quando houver contrato e chave, a E503 regrava com resposta real.
 4. Em cada `contrato.test.ts`: leia a gravação, rode o conector com o `fetch` simulado e confira (a) a saída contra o zod de `schema.ts`; (b) as linhas gravadas em `fonte_item_bruto` e na tabela de destino do contrato; (c) `fonte_execucao` com `itens_lidos`, `itens_novos` e `itens_duplicados` certos; (d) rodar duas vezes não duplica.
 5. Casos de quebra, um por conector: campo obrigatório ausente; página vazia; 429 e 5xx com nova tentativa; coluna renomeada. Em mudança de formato o conector termina com `fonte_execucao.situacao = 'falhou'` e `erro_resumo` dizendo que o formato da fonte mudou, sem gravar linha pela metade.
 6. Layouts de arquivo (E262): grave um arquivo de exemplo, com dados fictícios, para cada layout carregado (genérico, os da Logcomex e os da Volza) e teste `importar-arquivo-embarques` com cada um. O layout do 52wmb nasce como rascunho, sem mapeamento: o teste dele confere que a importação exige mapear as colunas antes de validar.
@@ -135,7 +135,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - Gravação sem segredo e sem dado pessoal: tire cabeçalhos de autenticação, chaves em endereço, e-mail e telefone de pessoa.
 - `fonte-logcomex-embarques`: a documentação lista 35 campos na importação marítima do Brasil e nenhum de exportador (`pesquisa/01b_logcomex_api_referencia.md`, seção 3.5). O teste cobre os dois formatos: com e sem campo de exportador. Sem o campo, `exportador_nome_bruto` fica nulo e `campos_ausentes` registra a falta.
 - `fonte-bcb-ptax`: a API da PTAX não devolve CNY nem INR; o teste prova que essas moedas saem do arquivo de fechamento e que a reserva entra com `fonte` própria quando o oficial falha.
-- Webhooks: a mesma entrega repetida devolve 200 e não grava de novo em `rastreio_evento`; assinatura errada devolve 401. A forma de assinatura da Logcomex é NÃO VERIFICADA: o teste usa o segredo combinado e a E496 revisa.
+- Webhooks: a mesma entrega repetida devolve 200 e não grava de novo em `rastreio_evento`; assinatura errada devolve 401. A forma de assinatura da Logcomex é NÃO VERIFICADA: o teste usa o segredo combinado e a E503 revisa.
 - `regravar.ts` só roda à mão, nunca na integração contínua.
 - Divergência entre a resposta real e a pesquisa: vale a resposta real, e a divergência entra na PR.
 
@@ -150,33 +150,33 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 `deno test supabase/functions --filter contrato` termina verde, sem rede. `grep -ril "authorization\|x-api-key" supabase/functions/*/gravacoes` não devolve nada.
 
 **Não fazer**
-- Não chamar fonte paga para gravar resposta: custo é decisão do dono (E496).
+- Não chamar fonte paga para gravar resposta: custo é decisão do dono (E503).
 - Não contornar captcha nem proteção contra robô para obter gravação.
 - Não corrigir o conector aqui além do que o teste exige; mudança maior volta para a etapa do conector.
 
-### E461 — Testar os componentes principais: Kanban, tabela e formulários
+### E468 — Testar os componentes principais: Kanban, tabela e formulários
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E008, E298, E303, E304, E305, E317, E330, E331, E332, E333, E338, E339
+- **Depende de:** E008, E305, E310, E311, E312, E324, E337, E338, E339, E340, E345, E346
 - **Contrato:** tela `/processos` e regras válidas para todas as telas (`plano/contrato/telas_1_acesso_inicio_processos.md`); funções `validar_saida_etapa` e `mover_processo_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função `comex_pode_forcar_etapa` (`plano/contrato/permissoes.md`)
-- **Arquivos:** `src/test/supabaseSimulado.ts`, `src/features/processos/components/__tests__/kanban.integracao.test.tsx`, `src/components/__tests__/TabelaDados.integracao.test.tsx`, `src/components/__tests__/formularios.integracao.test.tsx`, e os arquivos de teste que as etapas E304, E305, E330 a E333, E338 e E339 já criaram, quando faltar caso
+- **Arquivos:** `src/test/supabaseSimulado.ts`, `src/features/processos/components/__tests__/kanban.integracao.test.tsx`, `src/components/__tests__/TabelaDados.integracao.test.tsx`, `src/components/__tests__/formularios.integracao.test.tsx`, e os arquivos de teste que as etapas E311, E312, E337 a E340, E345 e E346 já criaram, quando faltar caso
 
 **O que fazer**
 1. Cada componente já tem o teste da etapa que o criou (por exemplo `QuadroKanban.test.tsx`, `CartaoProcesso.test.tsx`, `DialogoMoverEtapa.test.tsx`, `arrastarKanban.test.tsx` e `loteETeclado.test.tsx`, em `src/features/processos/components/__tests__/`). Leia esses arquivos e marque, para cada caso da lista abaixo, se já está coberto. Caso que faltar entra no arquivo existente do componente; não crie arquivo duplicado.
-2. Complete `src/test/supabaseSimulado.ts`, criado na E298 (já responde a `from`, `rpc`, `functions.invoke`, `storage`, `auth` e canal Realtime e registra as chamadas): acrescente só o que os testes desta etapa precisarem. Não crie outro cliente de teste.
+2. Complete `src/test/supabaseSimulado.ts`, criado na E305 (já responde a `from`, `rpc`, `functions.invoke`, `storage`, `auth` e canal Realtime e registra as chamadas): acrescente só o que os testes desta etapa precisarem. Não crie outro cliente de teste.
 3. Crie `kanban.integracao.test.tsx`, que monta quadro, colunas, cartões e diálogo juntos, sobre o cliente simulado, e percorre o fluxo inteiro dos passos 4 a 7.
 4. Quadro: renderiza as 14 colunas na ordem de `kanban_etapa.ordem`, com nome, contagem e soma em dólar; mostra os três estados (carregando, vazio com "Criar o primeiro processo", erro com "Tentar de novo"); ao soltar um cartão em outra coluna chama `validar_saida_etapa` e, sem pendência, `mover_processo_etapa`, com `de_etapa_id` igual à coluna de onde o cartão saiu; em erro do servidor o cartão volta para a coluna de origem; com a recusa `CX021` (outra pessoa moveu antes) o quadro recarrega e mostra a mensagem; uma mensagem do canal Realtime move o cartão sem recarregar.
 5. Cartão: mostra todos os campos que o contrato lista (código, título, fornecedor, ícone do modal, semáforo com motivo, ETA com desvio, dias na etapa contra o SLA, BL, declaração e canal, fim do free time, pendências, alertas, responsável, etiquetas); o semáforo tem texto além da cor.
 6. Diálogo de mudança de etapa: lista as pendências devolvidas por `validar_saida_etapa`; o botão de forçar só aparece para coordenador, diretor e administrador e exige justificativa; retrocesso exige justificativa; comprador vê a lista e não vê o botão.
-7. Teclado (E338): com foco no cartão, espaço pega, as setas levam a outra coluna, espaço solta, e a mudança chama as mesmas funções; `Esc` cancela.
+7. Teclado (E345): com foco no cartão, espaço pega, as setas levam a outra coluna, espaço solta, e a mudança chama as mesmas funções; `Esc` cancela.
 8. `TabelaDados.integracao.test.tsx`: a paginação pede a página ao servidor (confira o intervalo pedido); ordenação e filtros vão para a URL e voltam dela; o seletor de colunas esconde e mostra; estados carregando, vazio e erro; o botão de exportar não aparece quando `usuario_pode_exportar` devolve falso.
-9. `formularios.integracao.test.tsx`, com `FormularioEntrar`, `FormularioOcorrencia` e o bloco de itens de `FormularioSimulacao`: campo obrigatório vazio mostra mensagem em português por campo; os campos padrão de moeda, data, NCM, CNPJ e contêiner recusam valor inválido (use os vetores da E457); o envio desabilita o botão; erro do servidor aparece com o `code`.
+9. `formularios.integracao.test.tsx`, com `FormularioEntrar`, `FormularioOcorrencia` e o bloco de itens de `FormularioSimulacao`: campo obrigatório vazio mostra mensagem em português por campo; os campos padrão de moeda, data, NCM, CNPJ e contêiner recusam valor inválido (use os vetores da E464); o envio desabilita o botão; erro do servidor aparece com o `code`.
 10. Nos três arquivos de integração, rode a conferência de acessibilidade do `vitest-axe` e exija zero violação.
 
 **Detalhes que não podem faltar**
 - A tela não decide regra: o teste prova que a decisão vem do retorno das funções simuladas, não de condição escrita no componente.
 - Valores de domínio vêm de `src/dominio/valores.ts`; o teste falha se houver lista redigitada em componente (busca por valor de `status_processo` fora do arquivo gerado).
 - Estado sem permissão: leitor abre o quadro, vê os cartões e não consegue arrastar.
-- Largura de 360 px: o quadro vira lista por etapa (E339); confira que não há rolagem horizontal da página.
+- Largura de 360 px: o quadro vira lista por etapa (E346); confira que não há rolagem horizontal da página.
 - `FormularioEntrar` não revela se o e-mail existe: a mensagem de erro é a mesma para senha errada e e-mail inexistente.
 - Os testes da cópia do kit ficam fora: `src/vendor/**` está excluído na configuração do Vitest (E008).
 
@@ -192,13 +192,13 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 `npm run test -- src/features/processos src/components` termina verde. `npm run typecheck` e `npm run lint` sem erro.
 
 **Não fazer**
-- Não testar aqui a jornada inteira com banco real (E462 e E463).
+- Não testar aqui a jornada inteira com banco real (E469 e E470).
 - Não editar a cópia do kit em `src/vendor/promo-tarefas/` nem testar o `TasksModule`.
 - Não trocar componente para facilitar o teste; se o componente não deixa testar, registre em "Achados".
 
-### E462 — Teste de ponta a ponta: entrar e mover cartão no Kanban
+### E469 — Teste de ponta a ponta: entrar e mover cartão no Kanban
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E031, E126, E172, E216, E220, E300, E317, E319, E330, E332, E333, E339
+- **Depende de:** E031, E126, E172, E216, E220, E307, E324, E326, E337, E339, E340, E346
 - **Contrato:** telas `/entrar`, `/sem-acesso` e `/processos` (`plano/contrato/telas_1_acesso_inicio_processos.md`); funções `validar_saida_etapa` e `mover_processo_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G14 e função `comex_pode_forcar_etapa` (`plano/contrato/permissoes.md`)
 - **Arquivos:** `playwright.config.ts`, `e2e/apoio/preparar.ts`, `e2e/apoio/usuarios.ts`, `e2e/apoio/banco.ts`, `supabase/seeds/e2e/base.sql`, `supabase/seeds/e2e/mover_cartao.sql`, `e2e/01-entrar-e-mover.spec.ts`, `package.json`, `.gitignore`
 
@@ -216,7 +216,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - Depois do item (12): uma única linha de mudança para `MOVER-D` em `processo_etapa_historico`, feita pelo coordenador.
 - Tentativa do comprador de forçar chamando `mover_processo_etapa` direto pelo cliente, com `forcar = true`, é recusada pelo banco: a trava não é só da tela.
 - O teste nunca usa senha escrita no repositório nem roda fora do Supabase local. As pastas `supabase/seeds/e2e/` não entram em `sql_paths` de `supabase/config.toml`: só o preparo as aplica.
-- No projeto de 360 px, o item (5) usa o menu de mover da versão estreita (E339).
+- No projeto de 360 px, o item (5) usa o menu de mover da versão estreita (E346).
 
 **Pronto quando**
 - [ ] `npm run e2e` roda o arquivo `01-entrar-e-mover.spec.ts` nos dois tamanhos de tela, sem falha
@@ -230,13 +230,13 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 `supabase start && npm run e2e -- e2e/01-entrar-e-mover.spec.ts` termina com todos os passos verdes. Conferência: `select forcado, retrocesso, justificativa, origem from processo_etapa_historico h join processo_importacao p on p.id = h.processo_id where p.referencia_interna like 'MOVER-%' order by movido_em;` devolve quatro linhas: a normal, a forçada, o retrocesso e a do cartão disputado.
 
 **Não fazer**
-- Não percorrer as 14 etapas aqui (E463).
+- Não percorrer as 14 etapas aqui (E470).
 - Não apontar o teste para homologação ou produção, nem com variável trocada.
 - Não gravar senha dos usuários de desenvolvimento em arquivo, nem do teste nem da semente.
 
-### E463 — Teste de ponta a ponta: um processo do planejamento ao encerramento
+### E470 — Teste de ponta a ponta: um processo do planejamento ao encerramento
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E170, E172, E175, E176, E178, E182, E183, E184, E207, E208, E216, E344, E351, E352, E355, E356, E357, E358, E361, E363, E364, E365, E366, E367, E368, E369, E370, E371, E373, E374, E402, E408, E409, E411, E415, E416, E462
+- **Depende de:** E170, E172, E175, E176, E178, E182, E183, E184, E207, E208, E216, E351, E358, E359, E362, E363, E364, E365, E368, E370, E371, E372, E373, E374, E375, E376, E377, E378, E380, E381, E409, E415, E416, E418, E422, E423, E469
 - **Contrato:** `plano/05_MANUAL_DA_IMPORTACAO.md` (seção 2, as 14 etapas, e seção 4, marcos); funções `criar_processo`, `validar_saida_etapa`, `mover_processo_etapa`, `avancar_processo_por_evento`, `duplicar_processo`, `liberar_pagamento`, `cumprir_condicao_pagamento`, `registrar_envio_pagamento`, `confirmar_pagamento_fornecedor`, `executar_conferencia_cruzada`, `calcular_free_time`, `ratear_custos_processo` e `fechar_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); telas `/processos/novo` e `/processos/:id` com as abas (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `supabase/seeds/e2e/processo_completo.sql`, `e2e/arquivos/` (PDFs fictícios de proforma, invoice, packing list, BL, relatório de inspeção, comprovante e nota), `e2e/apoio/etapa.ts`, `e2e/02-processo-completo.spec.ts`, `supabase/seeds/e2e/casos_do_processo.sql`, `e2e/02b-casos-do-processo.spec.ts`
 
@@ -256,7 +256,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
    - `chegada`: lançar os eventos manuais `atracado`, `descarregado` e `presenca_de_carga`; conferir `conteiner.free_time_fim` igual à descarga mais `free_time_dias`; marcar o AFRMM pago; marco `presenca_de_carga`.
    - `despacho`: bloqueia sem número de declaração; registrar a DUIMP fictícia, os tributos, o canal `verde` e o desembaraço; o `ComparativoTributos` mostra simulado contra recolhido; marco `desembaracado`.
    - `liberacao`: bloqueia sem nota de entrada conferida; lançar a nota e as despesas do terminal; marco `retirada`.
-   - `transporte`: bloqueia sem devolução do vazio; cadastrar o transporte interno na aba Embarque (`BlocoTransporteInterno`, E357) e registrar a entrega ali; registrar a devolução do vazio dentro do free time (nenhuma linha em `sobreestadia` com valor cobrado); marcos `entregue` e `vazio_devolvido`.
+   - `transporte`: bloqueia sem devolução do vazio; cadastrar o transporte interno na aba Embarque (`BlocoTransporteInterno`, E364) e registrar a entrega ali; registrar a devolução do vazio dentro do free time (nenhuma linha em `sobreestadia` com valor cobrado); marcos `entregue` e `vazio_devolvido`.
    - `recebimento`: em `/recebimentos/:id`, conferir lacre e contar 998 recebidas e 2 avariadas de 1.000; status `conferido_com_divergencia`; abrir a reclamação; marco `conferido`.
    - `encerramento`: o cartão entra aqui pelo avanço normal, por `mover_processo_etapa`, com a lista da etapa criada e status ainda `ativo`; `fechar_processo` recusa com custo previsto sem realizado; lançar os realizados, ratear, conferir a prestação de contas, avaliar fornecedor e parceiros; `fechar_processo` conclui; marco `encerrado`.
 5. No fim, confira o processo inteiro (lista em "Detalhes") e gere o dossiê em PDF pelo cabeçalho.
@@ -287,11 +287,11 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 **Não fazer**
 - Não forçar etapa para o teste andar: toda saída é por pendência cumprida.
 - Não usar nome de fornecedor, CNPJ ou documento real.
-- Não cobrir aqui cotação por link (E464), importação de arquivo (E465) nem troca de conta (E466).
+- Não cobrir aqui cotação por link (E471), importação de arquivo (E472) nem troca de conta (E473).
 
-### E464 — Teste de ponta a ponta: cotação por link público e comparador
+### E471 — Teste de ponta a ponta: cotação por link público e comparador
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E190, E192, E279, E313, E405, E406, E407, E408, E455, E462
+- **Depende de:** E190, E192, E286, E320, E412, E413, E414, E415, E462, E469
 - **Contrato:** telas `/cotacoes/nova`, `/cotacoes/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`) e `/publico/cotacao/:token` (`plano/contrato/telas_1_acesso_inicio_processos.md`); função de borda `cotacao-publica` (`plano/contrato/integracoes.md`); funções `criar_link_publico`, `validar_link_publico` e `pontuar_cotacoes`; visão `vw_cotacao_comparativo`
 - **Arquivos:** `supabase/seeds/e2e/cotacao_publica.sql`, `e2e/arquivos/proforma_ficticia.pdf`, `e2e/03-cotacao-publica.spec.ts`
 
@@ -326,12 +326,12 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 **Não fazer**
 - Não enviar e-mail nem mensagem real a fornecedor: o convite é capturado da tela.
-- Não abrir processo a partir da cotação aqui (coberto na E463 pelos dados de partida).
-- Não testar os links de pedido, processo e despesa (revisão na E470).
+- Não abrir processo a partir da cotação aqui (coberto na E470 pelos dados de partida).
+- Não testar os links de pedido, processo e despesa (revisão na E477).
 
-### E465 — Teste de ponta a ponta: importar arquivo de embarques e resolver nomes
+### E472 — Teste de ponta a ponta: importar arquivo de embarques e resolver nomes
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E186, E187, E188, E260, E261, E262, E266, E375, E378, E379, E390, E391, E392, E462
+- **Depende de:** E186, E187, E188, E260, E261, E262, E266, E382, E385, E386, E397, E398, E399, E469
 - **Contrato:** telas `/inteligencia/importar`, `/inteligencia/deduplicacao` e `/inteligencia/importadores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); função de borda `importar-arquivo-embarques` (`plano/contrato/integracoes.md`); funções `processar_itens_brutos`, `resolver_entidade`, `desfazer_resolucao` e `consolidar_relacoes_comerciais`; tabelas de `plano/contrato/dados_04_inteligencia.md`
 - **Arquivos:** `supabase/seeds/e2e/inteligencia.sql`, `e2e/arquivos/embarques_ficticios.csv`, `e2e/04-importar-e-resolver.spec.ts`
 
@@ -367,18 +367,18 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 `npm run e2e -- e2e/04-importar-e-resolver.spec.ts` termina verde. Conferência antes de desfazer: `select f.nome_en, r.qtd_embarques from relacao_comercial r join fornecedor_exterior f on f.id = r.fornecedor_id order by 2 desc;` devolve 8 e 2.
 
 **Não fazer**
-- Não usar nome de importador ou exportador real: os dados reais entram na E492 e na E496.
+- Não usar nome de importador ou exportador real: os dados reais entram na E499 e na E503.
 - Não chamar fonte paga nem site externo.
 - Não testar aqui monitoramentos nem a rede de fornecimento.
 
-### E466 — Teste de ponta a ponta: pagamento travado por troca de conta bancária
+### E473 — Teste de ponta a ponta: pagamento travado por troca de conta bancária
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E075, E164, E182, E195, E199, E205, E324, E367, E402, E415, E416, E462
+- **Depende de:** E075, E164, E182, E195, E199, E205, E331, E374, E409, E422, E423, E469
 - **Contrato:** tabela `fornecedor_dado_bancario` (`plano/contrato/dados_05_sourcing.md`); funções `registrar_alteracao_dado_bancario`, `propor_dado_bancario`, `verificar_dado_bancario`, `fornecedor_dado_bancario_ler`, `registrar_excecao_titular`, `desativar_dado_bancario`, `liberar_pagamento` e `registrar_envio_pagamento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G08 e G19 (`plano/contrato/permissoes.md`); regra `DADO_BANCARIO_ALTERADO` (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5); telas `/financeiro/pagamentos` e `/fornecedores/:id`
 - **Arquivos:** `supabase/seeds/e2e/pagamento_travado.sql`, `e2e/05-pagamento-travado.spec.ts`
 
 **O que fazer**
-1. Dados de partida (`pagamento_travado.sql`), fictícios: fornecedor "E2E Bags Manufacturing Co., Ltd." com uma conta ativa, proposta por `financeiro` e verificada por `financeiro2`; pedido confirmado, com proforma anexada; processo na etapa `sinal`; dois pagamentos com status `a_liberar` e `condicao_cumprida = true`: o sinal, de valor baixo (US$ 300,00), e outro de US$ 20.000,00. `alcada_pagamento_usd` fica em 0, como nasce. A semente usa mais um diretor, `diretor2@comex.test`, criado em `base.sql` do mesmo jeito que `financeiro2` (E462).
+1. Dados de partida (`pagamento_travado.sql`), fictícios: fornecedor "E2E Bags Manufacturing Co., Ltd." com uma conta ativa, proposta por `financeiro` e verificada por `financeiro2`; pedido confirmado, com proforma anexada; processo na etapa `sinal`; dois pagamentos com status `a_liberar` e `condicao_cumprida = true`: o sinal, de valor baixo (US$ 300,00), e outro de US$ 20.000,00. `alcada_pagamento_usd` fica em 0, como nasce. A semente usa mais um diretor, `diretor2@comex.test`, criado em `base.sql` do mesmo jeito que `financeiro2` (E469).
 2. Como `financeiro`, abrir `/financeiro/pagamentos`: o sinal aparece com o selo "falta a aprovação de um diretor", que não bloqueia, e com o botão de liberar ativo. Não liberar ainda.
 3. Como `comprador`, abrir `/fornecedores/:id`: a aba Banco mostra só o selo de conta verificada. Uma leitura direta de `fornecedor_dado_bancario` pelo cliente devolve zero linhas, e a chamada a `fornecedor_dado_bancario_ler` é recusada com `CX082`.
 4. Como `financeiro`, na aba Banco, propor conta nova (novo banco, SWIFT e número).
@@ -421,9 +421,9 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - Não desligar o gatilho para preparar os dados: a conta inicial verificada entra pelas mesmas funções.
 - Não testar aqui o câmbio nem o numerário.
 
-### E467 — Medir acessibilidade e desempenho e corrigir o que passar do limite
+### E474 — Medir acessibilidade e desempenho e corrigir o que passar do limite
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E295, E302, E316, E339, E461, E462, E463, E464
+- **Depende de:** E302, E309, E323, E346, E468, E469, E470, E471
 - **Contrato:** `plano/README.md` (seção 5, critérios de front e tela: teclado, contraste, rótulos e largura de 360 px); regras válidas para todas as telas (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `e2e/limites.ts`, `e2e/apoio/acessibilidade.ts`, `e2e/apoio/desempenho.ts`, `e2e/06-acessibilidade.spec.ts`, `e2e/07-desempenho.spec.ts`, `supabase/seeds/e2e/volume.sql`, `scripts/conferir-tamanho-pacote.mjs`, `docs/operacao/limites_de_qualidade.md`
 
@@ -460,20 +460,20 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 **Não fazer**
 - Não subir limite para o teste passar sem registrar a decisão do dono.
-- Não fazer teste de carga de banco aqui (E489).
+- Não fazer teste de carga de banco aqui (E496).
 - Não refazer componente inteiro: correção grande é achado, não parte desta etapa.
 
-### E468 — Completar a integração contínua: lint, tipos, testes, build, banco limpo, auditoria de RLS e kit
+### E475 — Completar a integração contínua: lint, tipos, testes, build, banco limpo, auditoria de RLS e kit
 - **Fase:** F27 · **Tipo:** infra
-- **Depende de:** E011, E013, E020, E025, E038, E040, E197, E458, E459, E460, E461, E462, E467
+- **Depende de:** E011, E013, E020, E025, E038, E040, E197, E465, E466, E467, E468, E469, E474
 - **Contrato:** `pesquisa/08_padroes_do_ecossistema.md` (seções 1.7 e 7); `plano/README.md` (seção 3, regras 4 e 5; seção 5, critério do tipo teste)
 - **Arquivos:** `.github/workflows/main.yml`, `.github/workflows/guards.yml`, `scripts/conferir-mensagem-commit.mjs`, `scripts/conferir-chave-no-pacote.mjs`, `package.json`, `docs/agentes/github-ci.md`
 
 **O que fazer**
 1. Leia no molde `Promo_Supply_V2:.github/workflows/main.yml`, `Promo_Supply_V2:.github/workflows/guards.yml` e `Promo_Supply_V2:docs/agentes/github-ci.md`. Copie a estrutura; o Comex instala com `npm ci`, porque usa só npm.
-2. Reorganize o `main.yml` da E011, que tem as tarefas `plano`, `front`, `borda` e `banco`, em nove: `plano` (o que a E011 já roda, `python3 plano/ferramentas/validar_plano.py` e a conferência de `fks_tardias.md`, mais `python3 plano/ferramentas/simulador/rodar.py --rodada 99`, que sai com código 1 quando sobra achado de gravidade `bloqueio` ou `alta` fora de `plano/simulacoes/aceitos.json`); `lint` (`npm run lint`); `tipos` (`npm run typecheck`); `unidade` (`npm run test`); `motor-custo` (da E458); `borda` (`deno task verificar`); `banco` (sobe o Supabase local, aplica as migrações do zero, roda `npm run teste:banco`, `npm run auditoria:rls` em modo estrito e `npm run gerar:tipos -- --conferir`); `build` (`npm run build`); `e2e` (`npm run e2e`, guardando rastro e capturas quando falha).
+2. Reorganize o `main.yml` da E011, que tem as tarefas `plano`, `front`, `borda` e `banco`, em nove: `plano` (o que a E011 já roda, `python3 plano/ferramentas/validar_plano.py` e a conferência de `fks_tardias.md`, mais `python3 plano/ferramentas/simulador/rodar.py --rodada 99`, que sai com código 1 quando sobra achado de gravidade `bloqueio` ou `alta` fora de `plano/simulacoes/aceitos.json`); `lint` (`npm run lint`); `tipos` (`npm run typecheck`); `unidade` (`npm run test`); `motor-custo` (da E465); `borda` (`deno task verificar`); `banco` (sobe o Supabase local, aplica as migrações do zero, roda `npm run teste:banco`, `npm run auditoria:rls` em modo estrito e `npm run gerar:tipos -- --conferir`); `build` (`npm run build`); `e2e` (`npm run e2e`, guardando rastro e capturas quando falha).
 3. Os passos que a E011 deixou condicionais passam a ser obrigatórios.
-4. Crie `guards.yml`, em toda PR, com seis tarefas: `kit` (`node scripts/check-promo-tarefas.mjs`); `contrato` (`npm run verificar:contrato`, em modo relatório; o modo estrito entra na E469); `gerados` (`npm run gerar:dominios -- --conferir`, `node scripts/gerar-matriz-permissoes.mjs --conferir` e `node scripts/gerar-dicionario.mjs --conferir`); `commits` (`scripts/conferir-mensagem-commit.mjs`); `dependencias` (`npm audit --audit-level=high`); `chave-no-pacote` (`npm run build` e `scripts/conferir-chave-no-pacote.mjs` sobre `dist/`).
+4. Crie `guards.yml`, em toda PR, com seis tarefas: `kit` (`node scripts/check-promo-tarefas.mjs`); `contrato` (`npm run verificar:contrato`, em modo relatório; o modo estrito entra na E476); `gerados` (`npm run gerar:dominios -- --conferir`, `node scripts/gerar-matriz-permissoes.mjs --conferir` e `node scripts/gerar-dicionario.mjs --conferir`); `commits` (`scripts/conferir-mensagem-commit.mjs`); `dependencias` (`npm audit --audit-level=high`); `chave-no-pacote` (`npm run build` e `scripts/conferir-chave-no-pacote.mjs` sobre `dist/`).
 5. `scripts/conferir-mensagem-commit.mjs`: cada commit da PR segue `<tipo>(<escopo>): <assunto>`, em português, com assunto de 10 caracteres ou mais e sem ponto final.
 6. `scripts/conferir-chave-no-pacote.mjs`: procura em `dist/` o texto `service_role` e o nome de cada variável de servidor da seção 6 de `integracoes.md`; qualquer achado reprova.
 7. Atualize `npm run verificar` para rodar, na ordem, o que os dois fluxos rodam e pode ser feito na máquina: lint, tipos, unidade, motor, borda, banco, auditoria de RLS, kit, contrato, gerados e plano. O `e2e` continua fora de `verificar`.
@@ -487,7 +487,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - A auditoria de RLS roda contra o banco local recém-criado (no molde ela fala com produção; aqui não).
 - Ações de terceiros com versão fixada; permissões do fluxo no mínimo (`contents: read`); cancelamento de execução antiga da mesma PR.
 - A tarefa `e2e` depende de `banco` e de `build` e instala o navegador do Playwright; tempo limite de 30 minutos.
-- Os fluxos não publicam nada: publicação é a E484.
+- Os fluxos não publicam nada: publicação é a E491.
 
 **Pronto quando**
 - [ ] `main.yml` tem as nove tarefas e `guards.yml` tem as seis
@@ -503,13 +503,13 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificações mostra os quinze nomes. As quatro provas de reprovação estão descritas na PR, cada uma com o endereço da execução que falhou, e foram desfeitas.
 
 **Não fazer**
-- Não criar fluxo de publicação nem de migração (E484).
+- Não criar fluxo de publicação nem de migração (E491).
 - Não gravar segredo no repositório nem pedir segredo em tarefa de PR.
 - Não mesclar a PR nem alterar a proteção de `main`.
 
-### E469 — Ligar o verificar-contrato na integração contínua: toda tabela, tela e função do contrato existe no código
+### E476 — Ligar o verificar-contrato na integração contínua: toda tabela, tela e função do contrato existe no código
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E013, E038, E040, E196, E284, E294, E301, E456, E468
+- **Depende de:** E013, E038, E040, E196, E291, E301, E308, E463, E475
 - **Contrato:** todos os arquivos de `plano/contrato/`; números do contrato em `plano/00_VISAO_E_ARQUITETURA.md` (seção 3): tabelas, domínios, visões, funções de banco, funções de borda e telas
 - **Arquivos:** `scripts/verificar-contrato.mjs`, `scripts/verificar-contrato.test.mjs`, `.github/workflows/guards.yml`, `.github/workflows/main.yml`, `package.json`
 
@@ -527,7 +527,7 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 
 **Detalhes que não podem faltar**
 - Os totais lidos têm de ser iguais aos que `python3 plano/ferramentas/validar_plano.py` imprime na linha `contrato:` e aos de `plano/00_VISAO_E_ARQUITETURA.md`, seção 3. Não escreva os números no código: o teste compara com a saída do validador. Diferença é erro de leitura do script ou contrato alterado sem atualizar a seção 3: pare e relate.
-- `python3 plano/ferramentas/validar_plano.py` e `python3 plano/ferramentas/simulador/rodar.py --rodada 99` já rodam na tarefa `plano` (E468): esta etapa não os repete em outra tarefa, só confere que os dois terminam sem achado de `bloqueio` ou `alta`.
+- `python3 plano/ferramentas/validar_plano.py` e `python3 plano/ferramentas/simulador/rodar.py --rodada 99` já rodam na tarefa `plano` (E475): esta etapa não os repete em outra tarefa, só confere que os dois terminam sem achado de `bloqueio` ou `alta`.
 - O script só lê; não cria nem altera nada.
 - O modo `--banco` roda contra o banco local depois de `supabase db reset` e aborta se o endereço do banco não for local.
 - Pendência real encontrada aqui é falta de uma etapa anterior: liste em `PROGRESSO.md`, seção "Achados", com o código da etapa dona. Não implemente a peça nesta etapa.
@@ -549,20 +549,20 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 - Não criar tabela, tela ou função que falte: isso volta para a etapa dona.
 - Não mesclar a PR.
 
-### E470 — Revisar a segurança: políticas, funções, links públicos, webhooks e segredos no pacote do front
+### E477 — Revisar a segurança: políticas, funções, links públicos, webhooks e segredos no pacote do front
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E197, E204, E205, E206, E221, E222, E253, E264, E279, E280, E281, E282, E459, E468
+- **Depende de:** E197, E204, E205, E206, E221, E222, E253, E264, E286, E287, E288, E289, E466, E475
 - **Contrato:** `plano/contrato/permissoes.md` (regras gerais e grupos G01 a G26); `plano/contrato/dados_00_convencoes.md` (seções 5, 6 e 10); `plano/contrato/integracoes.md` (seções 1, 4 e 6); visão `vw_processo_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `supabase/tests/seguranca_politicas.test.sql`, `supabase/tests/seguranca_funcoes.test.sql`, `supabase/functions/tests/seguranca_publico.test.ts`, `supabase/functions/tests/seguranca_webhooks.test.ts`, `supabase/functions/tests/seguranca_cors.test.ts`, `scripts/conferir-csp.mjs`, `docs/operacao/revisao_de_seguranca.md`
 
 **O que fazer**
 1. Políticas (`seguranca_politicas.test.sql`): toda tabela de `public` tem RLS ligada; nenhuma política e nenhum `GRANT` para `anon`; toda tabela com `tenant_id` tem a política restritiva `tenant_isolation_<tabela>`; as tabelas do grupo G13 têm zero política; só `visao_salva`, `preferencia_usuario` e `etiqueta_vinculo` têm política de `DELETE`; `fornecedor_dado_bancario` não devolve linha a comprador, assistente e leitor.
 2. Funções `SECURITY DEFINER` (`seguranca_funcoes.test.sql`): todas têm `search_path` fixo; nenhuma tem `EXECUTE` para `anon` ou `public`; as que gravam recusam chamada sem sessão e chamada de papel errado; as visões têm `security_invoker = true`, menos `vw_fonte_saude` e `vw_ncm_atributos`, que têm dono e só mostram o que o contrato lista; `vw_processo_publico` não tem coluna de preço, custo, margem nem dado bancário.
-3. Links públicos (`seguranca_publico.test.ts`), para `cotacao-publica`, `pedido-publico`, `processo-publico` e `despesa-publica`: token inventado, vencido, revogado e de outro tipo recebem a mesma resposta; o banco guarda só o hash; o token de um link não lê o recurso de outro; `processo-publico` só devolve anexo com `compartilhavel = true`; os links de processo e de despesa respondem como token inválido enquanto as chaves `link_publico_processo_ativo` e `link_publico_despesa_ativo` de `configuracao_sistema` (E281) estiverem em `false` (decisão D-08); erro nunca traz pilha de execução nem nome de tabela.
+3. Links públicos (`seguranca_publico.test.ts`), para `cotacao-publica`, `pedido-publico`, `processo-publico` e `despesa-publica`: token inventado, vencido, revogado e de outro tipo recebem a mesma resposta; o banco guarda só o hash; o token de um link não lê o recurso de outro; `processo-publico` só devolve anexo com `compartilhavel = true`; os links de processo e de despesa respondem como token inválido enquanto as chaves `link_publico_processo_ativo` e `link_publico_despesa_ativo` de `configuracao_sistema` (E288) estiverem em `false` (decisão D-08); erro nunca traz pilha de execução nem nome de tabela.
 4. Webhooks (`seguranca_webhooks.test.ts`), para `webhook-logcomex`, `webhook-rastreio`, `webhook-portal-unico` e `eventos-inbox`: sem assinatura devolve 401; assinatura errada devolve 401; em `eventos-inbox`, `x-timestamp` fora da janela de 5 minutos é recusado; entrega repetida devolve 200 sem gravar de novo; sem o segredo configurado a função recusa tudo.
 5. CORS (`seguranca_cors.test.ts`): origem fora de `ALLOWED_ORIGINS` não recebe cabeçalho de permissão; nunca `*`; `OPTIONS` responde certo; sem a variável, só `localhost` é aceito.
-6. CSP (`scripts/conferir-csp.mjs`): lê `vercel.json` e confere que existe `Content-Security-Policy` sem `unsafe-eval`, com `frame-ancestors 'none'`, e que `connect-src` lista só o Supabase do projeto e os serviços do contrato. Enquanto o arquivo não existir, o script avisa e sai com código 0; a E483 precisa fazê-lo passar.
-7. Pacote do front e histórico: rode a tarefa `chave-no-pacote` da E468 e confira à mão que `dist/` só traz variáveis `VITE_`; depois procure em todos os commits por padrão de chave e de token (texto `service_role`, chaves com prefixo de provedor, três blocos em base64 separados por ponto, `DADOS_BANCARIOS_CHAVE` ou `LINK_PUBLICO_PEPPER` seguidos de valor). Achado é incidente: avise o dono e não reescreva histórico.
+6. CSP (`scripts/conferir-csp.mjs`): lê `vercel.json` e confere que existe `Content-Security-Policy` sem `unsafe-eval`, com `frame-ancestors 'none'`, e que `connect-src` lista só o Supabase do projeto e os serviços do contrato. Enquanto o arquivo não existir, o script avisa e sai com código 0; a E490 precisa fazê-lo passar.
+7. Pacote do front e histórico: rode a tarefa `chave-no-pacote` da E475 e confira à mão que `dist/` só traz variáveis `VITE_`; depois procure em todos os commits por padrão de chave e de token (texto `service_role`, chaves com prefixo de provedor, três blocos em base64 separados por ponto, `DADOS_BANCARIOS_CHAVE` ou `LINK_PUBLICO_PEPPER` seguidos de valor). Achado é incidente: avise o dono e não reescreva histórico.
 8. Dado sensível: `conta` cifrada no banco (o `CHECK` da E075 recusa texto em claro) e a chave só no cofre, fora de `supabase secrets`, de `.env` e das funções de borda; `cifrar_conta` e `decifrar_conta` sem `EXECUTE` para `authenticated` e `service_role`; `audit_logs` sem a coluna; `integracao_chamada_log.url_sem_segredo` sem chave em endereço; nenhum log com corpo de dado bancário.
 9. Rode de novo os assessores do Supabase (E206) e a auditoria de RLS (`npm run auditoria:rls`, E197).
 10. Escreva `docs/operacao/revisao_de_seguranca.md`: uma linha por item revisado, com resultado, evidência (arquivo de teste ou consulta), data e o que ficou pendente.
@@ -589,11 +589,11 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 **Não fazer**
 - Não testar contra produção nem com dado real.
 - Não afrouxar política ou tirar trava para um teste passar.
-- Não criar proteção nova de limite de taxa e de tamanho de corpo aqui: isso é a E487; aqui só se revisa o que existe.
+- Não criar proteção nova de limite de taxa e de tamanho de corpo aqui: isso é a E494; aqui só se revisa o que existe.
 
 ## Anotações de quem escreveu a fase
 
 Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- E462 a E466: a estrutura de pastas de `plano/00_VISAO_E_ARQUITETURA.md` (seção 6) não prevê `e2e/` nem `supabase/seeds/e2e/`.
-- E467: o contrato não fixa limites numéricos de acessibilidade e de desempenho; os desta fase ficam em `e2e/limites.ts` e o dono pode mudá-los.
+- E469 a E473: a estrutura de pastas de `plano/00_VISAO_E_ARQUITETURA.md` (seção 6) não prevê `e2e/` nem `supabase/seeds/e2e/`.
+- E474: o contrato não fixa limites numéricos de acessibilidade e de desempenho; os desta fase ficam em `e2e/limites.ts` e o dono pode mudá-los.

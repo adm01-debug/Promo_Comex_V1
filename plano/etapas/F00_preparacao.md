@@ -70,7 +70,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 `git ls-files | grep -c '\.gitkeep$'` → `16`. `git diff --stat HEAD -- README.md HISTORICO.md dados plano pesquisa` → vazio.
 
 **Não fazer**
-- Não criar `src/features/<domínio>/` (E297), `src/vendor/promo-tarefas/` nem `supabase/promo-tarefas/` (vêm do kit, E020).
+- Não criar `src/features/<domínio>/` (E304), `src/vendor/promo-tarefas/` nem `supabase/promo-tarefas/` (vêm do kit, E020).
 - Não criar nada em `.github/` (E003 e E011) nem `supabase/config.toml` (E005).
 - Não mover nem reformatar `README.md`, `HISTORICO.md`, `dados/`, `plano/` e `pesquisa/`.
 
@@ -107,7 +107,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 
 **Não fazer**
 - Não criar fluxo em `.github/workflows/` (E011).
-- Não escrever `AGENTS.md` nem `CLAUDE.md` (E015 cria o mínimo; E472 completa).
+- Não escrever `AGENTS.md` nem `CLAUDE.md` (E015 cria o mínimo; E479 completa).
 - Não mesclar a PR que toca `.github/`.
 
 ### E004 — Fixar versões de Node e do gerenciador de pacotes; criar package.json com os scripts padrão
@@ -138,7 +138,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 **Detalhes que não podem faltar**
 - Só npm. Não pode existir `bun.lock`, `yarn.lock` nem `pnpm-lock.yaml`. O molde mantém dois arquivos de trava (bun e npm); o Comex não copia isso.
 - Cada script passa a funcionar na etapa que instala a ferramenta: `dev` e `build` na E006; `lint` e `typecheck` na E007; `test` na E008; `deno task verificar` na E009; `teste:banco` na E010. `npm run verificar` só precisa passar no fim da fase.
-- `e2e` fica declarado e fora de `verificar`. A instalação do Playwright é das etapas de ponta a ponta (E462 a E466).
+- `e2e` fica declarado e fora de `verificar`. A instalação do Playwright é das etapas de ponta a ponta (E469 a E473).
 - Não acrescente script fora da lista. Etapa que precisar de outro comando chama `node scripts/<arquivo>.mjs` direto.
 - Os scripts de `scripts/` são `.mjs`, rodam no Node sem compilação e não importam nada de `src/`.
 
@@ -208,12 +208,12 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 8. Rode `npm run build` e `npm run dev`.
 
 **Detalhes que não podem faltar**
-- A página de estado é provisória e fica dentro de `App`. Não é tela do contrato e não ganha rota: o roteador nasce na E301 e o painel na E320.
+- A página de estado é provisória e fica dentro de `App`. Não é tela do contrato e não ganha rota: o roteador nasce na E308 e o painel na E327.
 - A página nunca mostra o valor de uma variável, só se está configurada.
 - Sem variável nenhuma definida, a página abre e mostra "não configurado". Não pode quebrar.
 - Texto em português. HTML semântico: um `<main>` com um `<h1>`.
-- Não instale `lovable-tagger`, `vite-plugin-pwa`, Tailwind, shadcn, roteador nem cliente Supabase: a E295 alinha as dependências com o molde e a E296 cuida do visual.
-- O alias `@/` é da E297. Aqui use caminho relativo.
+- Não instale `lovable-tagger`, `vite-plugin-pwa`, Tailwind, shadcn, roteador nem cliente Supabase: a E302 alinha as dependências com o molde e a E303 cuida do visual.
+- O alias `@/` é da E304. Aqui use caminho relativo.
 
 **Pronto quando**
 - [ ] `npm run build` termina sem erro e cria `dist/index.html`.
@@ -265,7 +265,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 **Não fazer**
 - Não ligar `lint` em `supabase/functions` (E009).
 - Não instalar gancho de commit.
-- Não alinhar o restante das dependências do front (E295).
+- Não alinhar o restante das dependências do front (E302).
 
 ### E008 — Configurar Vitest e Testing Library com um teste de exemplo
 - **Fase:** F00 · **Tipo:** teste
@@ -298,7 +298,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 `npm run test` → `2 passed`. `npm run test -- src/App.test.tsx` → roda só esse arquivo. `npx vitest run --coverage` → gera `coverage/` (ignorada pelo Git).
 
 **Não fazer**
-- Não instalar Playwright (E462 a E466).
+- Não instalar Playwright (E469 a E473).
 - Não criar teste de componente que ainda não existe.
 
 ### E009 — Configurar Deno para as funções de borda: deno.json, lint, fmt e teste de exemplo
@@ -392,9 +392,9 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 - Os passos condicionais existem para que as etapas seguintes não precisem mexer em `.github/` de novo.
 - Use as mesmas ações e versões do `main.yml` do molde para baixar o código, instalar Node e instalar Deno. Não acrescente ação de terceiro que o molde não usa.
 - O fluxo não usa segredo nenhum e não fala com a nuvem: nada de `--remote`, `supabase link` ou chave de projeto.
-- `verificar:contrato` não reprova a integração contínua até a E469; `gerar:tipos` e `gerar:dominios` são provisórios até a E031 e a E038 e saem com 0.
+- `verificar:contrato` não reprova a integração contínua até a E476; `gerar:tipos` e `gerar:dominios` são provisórios até a E031 e a E038 e saem com 0.
 - Ponha `timeout-minutes` em cada tarefa (10 para `plano`, `front` e `borda`; 20 para `banco`).
-- A proteção da branch `main` e os demais fluxos do molde (publicação, paridade, auditoria de RLS) não são desta etapa: E468 e E484.
+- A proteção da branch `main` e os demais fluxos do molde (publicação, paridade, auditoria de RLS) não são desta etapa: E475 e E491.
 
 **Pronto quando**
 - [ ] A PR mostra as tarefas `plano`, `front`, `borda` e `banco`, todas verdes.
@@ -407,8 +407,8 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c 'hashFiles' .github/workflows/main.yml` → `4`. `grep -n 'remote\|secrets\.' .github/workflows/main.yml` → nenhuma linha.
 
 **Não fazer**
-- Não criar fluxo de publicação, de migração em produção nem de gravação de segredo (E484).
-- Não ligar teste de ponta a ponta (E462 em diante) nem auditoria de RLS (E197, E468).
+- Não criar fluxo de publicação, de migração em produção nem de gravação de segredo (E491).
+- Não ligar teste de ponta a ponta (E469 em diante) nem auditoria de RLS (E197, E475).
 - Não mesclar a PR.
 
 ### E012 — Criar .env.example com todas as variáveis do contrato e o validador de ambiente
@@ -420,7 +420,7 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 **O que fazer**
 1. Crie `.env.example` com os nomes da seção 6 de `plano/contrato/integracoes.md`, na ordem do contrato, em blocos com um comentário por bloco dizendo para que serve e se é obrigatória: os 7 públicos (prefixo `VITE_`) e 41 dos 43 de servidor. Ficam de fora `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER`: são segredos só do cofre do banco (Vault), criados na E029, e não aparecem neste arquivo nem comentados.
 2. Deixe todo valor vazio, com estas exceções que não são segredo: `VITE_APP_NAME=Promo Comex`, `VITE_APP_ENV=development`, `VITE_ENABLE_DEBUG=false`, `IA_MODELO_TEXTO=deepseek-flash`.
-3. O padrão `PROMO_EVENTOS_<DESTINO>` entra como linha comentada, explicando que há uma variável por destino e que os nomes nascem na E287.
+3. O padrão `PROMO_EVENTOS_<DESTINO>` entra como linha comentada, explicando que há uma variável por destino e que os nomes nascem na E294.
 4. Instale `zod` na versão do molde (pesquisa 08, seção 1.1: `^4.6.7`).
 5. Crie `src/lib/env.ts` com um esquema zod das sete variáveis públicas e a função `lerAmbiente()`, que devolve `{ ok: true, valores }` ou `{ ok: false, faltando: string[] }`. Obrigatórias: `VITE_SUPABASE_URL` (URL) e `VITE_SUPABASE_PUBLISHABLE_KEY`. As demais são opcionais, com os padrões do passo 2.
 6. Troque a leitura direta de variáveis em `src/App.tsx` por `lerAmbiente()`: a página de estado lista os nomes que faltam.
@@ -447,8 +447,8 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 `node scripts/validar-ambiente.mjs` → código 0. `npm run test -- src/lib/env.test.ts scripts/validar-ambiente.test.mjs` → todos passam. `git grep -n 'supabase.co' .env.example` → nenhuma linha.
 
 **Não fazer**
-- Não criar `.env.local` versionado nem gravar segredo em lugar nenhum (os segredos de cada ambiente são da E481).
-- Não criar o cliente Supabase do front (E298).
+- Não criar `.env.local` versionado nem gravar segredo em lugar nenhum (os segredos de cada ambiente são da E488).
+- Não criar o cliente Supabase do front (E305).
 - Não inventar variável fora da seção 6 do contrato.
 
 ### E013 — Criar o script verificar-contrato, que lista o que o contrato pede e o código ainda não tem
@@ -471,12 +471,12 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 6. Escreva `scripts/verificar-contrato.test.mjs` com um contrato e um código de mentira em pasta temporária.
 
 **Detalhes que não podem faltar**
-- Sem `--estrito` o script sempre sai com 0: ele nasce listando tudo como pendente e não quebra a integração contínua. Quem liga o modo estrito é a E469.
+- Sem `--estrito` o script sempre sai com 0: ele nasce listando tudo como pendente e não quebra a integração contínua. Quem liga o modo estrito é a E476.
 - A comparação de nomes ignora maiúsculas e minúsculas e aceita aspas duplas em volta do nome.
 - O script é só leitura: não cria, não altera e não apaga arquivo.
 - Nomes parecidos não podem se confundir: `anexo` não casa com `anexo_versao`; `/processos` não casa com `/processos/lista`.
 - Tabela do molde ou do kit conta como pronta quando o texto do modelo embutido na migração a cria (E018 a E028).
-- Se o roteador da E301 declarar rota filha com caminho relativo, o ajuste da leitura de rotas é feito lá ou na E469, nunca afrouxando a regra dos outros tipos.
+- Se o roteador da E308 declarar rota filha com caminho relativo, o ajuste da leitura de rotas é feito lá ou na E476, nunca afrouxando a regra dos outros tipos.
 
 **Pronto quando**
 - [ ] `npm run verificar:contrato` imprime os cinco resumos com os mesmos totais que `validar_plano.py` imprime (na revisão do plano: 187 tabelas, 28 visões, 100 funções, 57 funções de borda e 115 telas) e sai com 0.
@@ -488,7 +488,7 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 `npm run verificar:contrato | grep -c '^PENDENTE'` → `484`, ou a soma dos cinco totais se o contrato tiver mudado. `node scripts/verificar-contrato.mjs --tipo=borda | grep -c '^PENDENTE'` → `57`. `npm run test -- scripts/verificar-contrato.test.mjs` → todos passam.
 
 **Não fazer**
-- Não conferir colunas, políticas nem tipos: só a existência do item (colunas e políticas são da E197 e da E469).
+- Não conferir colunas, políticas nem tipos: só a existência do item (colunas e políticas são da E197 e da E476).
 - Não mexer em `.github/`: o passo já está no fluxo da E011.
 - Não alterar `plano/ferramentas/validar_plano.py`.
 
@@ -536,4 +536,4 @@ Só ficaram os pontos ainda sem resposta em `plano/contrato/`. O executor relata
 
 - E004 e E006: nem o plano nem `pesquisa/08_padroes_do_ecossistema.md` registram a versão do Node do molde; a etapa manda ler no molde e, na falta, usar a LTS ativa.
 - E012: `plano/contrato/integracoes.md` não lista os nomes concretos de `PROMO_EVENTOS_<DESTINO>` nem os valores aceitos de `VITE_APP_ENV` e de `PORTAL_UNICO_AMBIENTE`.
-- E013: o contrato não diz em que arquivo de `src/routes/` fica a lista de rotas completas; a comparação de telas usa texto literal e pode precisar de ajuste na E301 ou na E469.
+- E013: o contrato não diz em que arquivo de `src/routes/` fica a lista de rotas completas; a comparação de telas usa texto literal e pode precisar de ajuste na E308 ou na E476.
