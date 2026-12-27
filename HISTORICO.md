@@ -2,7 +2,7 @@
 
 27 de dez. de 2026 · @Juca05
 
-Cópia exportada em 27/12/2026 do documento vivo no Claude: https://claude.ai/artifact/XQDXSc7SLnWZW96BoEn8By. Em caso de divergência, vale o documento vivo.
+Nasceu em 27/12/2026 como cópia do documento no Claude (https://claude.ai/artifact/XQDXSc7SLnWZW96BoEn8By) e recebeu correções depois disso. **Vale este arquivo**: o documento parou em versão anterior.
 
 ## Como usar este documento
 
