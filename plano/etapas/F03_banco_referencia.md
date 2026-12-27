@@ -2,7 +2,7 @@
 
 Esta fase cria as 23 tabelas de `plano/contrato/dados_02_referencia.md` e a função `parametro_fiscal_vigente`. Elas guardam o conhecimento fixo do setor: países, estados, moedas e cotações, incoterms, unidades de medida, portos e terminais, tipos de contêiner, rotas, tarifas de terminal, feriados, NCM, tributos, alíquotas, ICMS por estado, parâmetros fiscais, regimes tributários, órgãos anuentes, exigências por NCM, medidas de defesa comercial, benefícios fiscais estaduais, tipos de documento e categorias de custo. Antes de começar precisam estar concluídas: E010 (testes de banco), E016 (extensões), E017 (modelo de migração e gatilho padrão de `updated_at` e autoria), E019 (papéis e `app_role`) e E025 (funções de autorização `comex_papel_em`, `comex_edita_financeiro` e `comex_pode_configurar`). No fim da fase, as 23 tabelas existem sem `tenant_id`, com RLS ligada, leitura para todo usuário autenticado e escrita conforme o grupo de `plano/contrato/permissoes.md`, e oito cargas pequenas estão feitas: 249 países, 27 unidades da federação, 5 moedas, 11 incoterms, 15 unidades de medida, 5 tipos de contêiner, 12 tributos e 6 órgãos anuentes. As cargas grandes ficam fora: são das etapas E210 a E220 e dos conectores E235 a E245.
 
-Como conferir a fase inteira: `supabase db reset` termina sem erro; `npm run teste:banco` passa em todos os arquivos de teste desta fase; e a consulta abaixo, rodada no banco local (endereço em `supabase status`), devolve 23 linhas, todas com `rls = true` e `politicas = 3`.
+Como conferir a fase inteira: `npx supabase db reset` termina sem erro; `npm run teste:banco` passa em todos os arquivos de teste desta fase; e a consulta abaixo, rodada no banco local (endereço em `npx supabase status`), devolve 23 linhas, todas com `rls = true` e `politicas = 3`.
 
 ```sql
 select c.relname as tabela, c.relrowsecurity as rls,
@@ -17,7 +17,7 @@ where n.nspname = 'public' and c.relkind = 'r' and c.relname in (
 order by 1;
 ```
 
-Contrato desta fase: `plano/contrato/dados_02_referencia.md` (tabelas e domínios), `plano/contrato/dados_00_convencoes.md` (colunas padrão, nomes, ordem dos blocos da migração), `plano/contrato/permissoes.md` (grupos G01, G02 e G10), `plano/contrato/fks_tardias.md` (colunas que nascem sem chave estrangeira) e `plano/contrato/motor_de_custo.md` (seções 3.7 e 6, para entender como o cálculo lê estas tabelas).
+Contrato desta fase: `plano/contrato/dados_02_referencia.md` (tabelas e domínios), `plano/contrato/dados_00_convencoes.md` (colunas padrão, nomes, ordem dos blocos da migração), `plano/contrato/permissoes.md` (grupos G01, G02 e G10), `plano/contrato/regras_complementares.md` (quem grava `custo_categoria`), `plano/contrato/fks_tardias.md` (colunas que nascem sem chave estrangeira) e `plano/contrato/motor_de_custo.md` (seções 3.7 e 6, para entender como o cálculo lê estas tabelas).
 
 Regras comuns da fase. Valem para todas as etapas abaixo; cada etapa cita só o que é próprio dela.
 
@@ -31,24 +31,24 @@ Regras comuns da fase. Valem para todas as etapas abaixo; cada etapa cita só o 
 
 ```sql
 -- leitura: todo usuário autenticado (G01, G02 e G10)
-create policy <tabela>_leitura_autenticados on public.<tabela>
+create policy <tabela>_leitura on public.<tabela>
   for select to authenticated using (true);
 
 -- G01: só administrador cria, altera e cancela
-create policy <tabela>_insere_administrador on public.<tabela>
+create policy <tabela>_insercao on public.<tabela>
   for insert to authenticated
   with check ((select public.comex_papel_em(array['admin']::public.app_role[])));
-create policy <tabela>_altera_administrador on public.<tabela>
+create policy <tabela>_alteracao on public.<tabela>
   for update to authenticated
   using ((select public.comex_papel_em(array['admin']::public.app_role[])))
   with check ((select public.comex_papel_em(array['admin']::public.app_role[])));
 
 -- G02: administrador e financeiro criam e alteram; só administrador cancela
-create policy <tabela>_insere_fiscal on public.<tabela>
+create policy <tabela>_insercao on public.<tabela>
   for insert to authenticated
   with check ((select public.comex_edita_financeiro())
     and (cancelado_em is null or (select public.comex_papel_em(array['admin']::public.app_role[]))));
-create policy <tabela>_altera_fiscal on public.<tabela>
+create policy <tabela>_alteracao on public.<tabela>
   for update to authenticated
   using ((select public.comex_edita_financeiro())
     and (cancelado_em is null or (select public.comex_papel_em(array['admin']::public.app_role[]))))
@@ -56,7 +56,7 @@ create policy <tabela>_altera_fiscal on public.<tabela>
     and (cancelado_em is null or (select public.comex_papel_em(array['admin']::public.app_role[]))));
 
 -- G10: igual ao G02, trocando comex_edita_financeiro() por comex_pode_configurar()
--- e os nomes para <tabela>_insere_configurador e <tabela>_altera_configurador
+-- Os nomes das três políticas são os mesmos em todos os grupos.
 ```
 
 8. **Cargas.** A carga pequena pedida no título da etapa vai dentro da própria migração, depois das políticas e antes da prova, com `INSERT ... ON CONFLICT (<coluna única>) DO NOTHING`, para repetir sem duplicar e sem desfazer ajuste feito depois pelo administrador. O molde faz o mesmo com a semente do quadro de tarefas (`pesquisa/08_padroes_do_ecossistema.md`, seção 9.2).
@@ -127,7 +127,7 @@ TO;Tocantins;Norte;17
 - [ ] O teste prova que usuário autenticado sem papel lê as duas tabelas e não insere (`42501`).
 
 **Como verificar**
-Rode `supabase db reset` (termina sem erro) e `npm run teste:banco` (o arquivo `pais_uf.test.sql` passa). No banco local:
+Rode `npx supabase db reset` (termina sem erro) e `npm run teste:banco` (o arquivo `pais_uf.test.sql` passa). No banco local:
 
 ```sql
 select (select count(*) from public.pais) as paises,
@@ -183,7 +183,7 @@ BRL;Real brasileiro;R$;;2
 - [ ] RLS ligada e 3 políticas em cada tabela; `anon` recebe `42501`.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `moeda_cotacao_moeda.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `moeda_cotacao_moeda.test.sql` verde). No banco local:
 
 ```sql
 select string_agg(codigo || '=' || coalesce(codigo_bcb, '-'), ', ' order by codigo)
@@ -262,7 +262,7 @@ select count(*) from public.cotacao_moeda;
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `incoterm.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `incoterm.test.sql` verde). No banco local:
 
 ```sql
 select count(*) as total,
@@ -330,7 +330,7 @@ CM;Centímetro;comprimento;0.01
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `unidade_medida.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `unidade_medida.test.sql` verde). No banco local:
 
 ```sql
 select tipo, count(*) from public.unidade_medida group by tipo order by tipo;
@@ -365,7 +365,7 @@ select fator_para_base from public.unidade_medida where codigo = 'DZ';
 - `nome_alternativos` guarda como o local aparece em BL e em bases de embarque. O índice GIN atende a busca por contenção: `nome_alternativos @> ARRAY['SANTOS']`. O conector e a carga gravam os nomes em maiúsculas, sem acento.
 - `uf_id` só se preenche para local no Brasil; o banco não confere isso (um `CHECK` não lê outra tabela). A tela `/cadastros/locais` (E444) valida.
 - A tabela nasce vazia. A carga de portos, aeroportos e terminais é da E210 e do conector E244, que grava com `service_role`.
-- Escrita por usuário só de administrador (G01). A tela `/cadastros/locais` do contrato cita edição por coordenador: a divergência está nas lacunas deste arquivo; vale `permissoes.md`.
+- Escrita por usuário só de administrador (G01). Onde a tela `/cadastros/locais` citar outro papel, vale `permissoes.md` (`plano/contrato/regras_complementares.md`).
 
 **Pronto quando**
 - [ ] A tabela tem as colunas do contrato na ordem, com `nome_alternativos text[]` de padrão `'{}'` e `ativo` de padrão `true`.
@@ -375,7 +375,7 @@ select fator_para_base from public.unidade_medida where codigo = 'DZ';
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `local_logistico.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `local_logistico.test.sql` verde). No banco local:
 
 ```sql
 select indexname from pg_indexes
@@ -431,7 +431,7 @@ LCL;Carga fracionada, sem contêiner próprio;;;
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `tipo_conteiner.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `tipo_conteiner.test.sql` verde). No banco local:
 
 ```sql
 select codigo, volume_util_m3, carga_max_kg, teu from public.tipo_conteiner order by codigo;
@@ -473,7 +473,7 @@ select codigo, volume_util_m3, carga_max_kg, teu from public.tipo_conteiner orde
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `rota_logistica.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `rota_logistica.test.sql` verde). No banco local:
 
 ```sql
 select pg_get_constraintdef(oid) from pg_constraint where conname = 'uq_rota_logistica_rota';
@@ -518,7 +518,7 @@ where conrelid = 'public.rota_logistica'::regclass and contype = 'f';
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `tarifa_local.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `tarifa_local.test.sql` verde). No banco local:
 
 ```sql
 select indexdef from pg_indexes
@@ -561,7 +561,7 @@ where schemaname = 'public' and indexname = 'idx_tarifa_local_local_id_servico_v
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `feriado.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `feriado.test.sql` verde). No banco local:
 
 ```sql
 select conname from pg_constraint
@@ -582,7 +582,7 @@ where conrelid = 'public.feriado'::regclass and contype in ('u', 'c') order by 1
 **O que fazer**
 1. Crie a migração pelo modelo da E017 com a tabela `ncm`, colunas do contrato e das regras comuns 2 e 3.
 2. Crie `uq_ncm_codigo`, `ck_ncm_codigo` (`codigo ~ '^[0-9]{8}$'`) e `ck_ncm_vigencia` (`vigencia_fim IS NULL OR vigencia_inicio IS NULL OR vigencia_fim >= vigencia_inicio`).
-3. Crie a função de gatilho `public.ncm_preparar()` (`LANGUAGE plpgsql`, `SET search_path = public, pg_temp`), que em cada linha grava `capitulo := left(codigo, 2)`, `posicao := left(codigo, 4)`, `subposicao := left(codigo, 6)` e `busca := to_tsvector('portuguese', unaccent(concat_ws(' ', codigo, descricao, descricao_completa)))`.
+3. Crie a função de gatilho `public.ncm_preparar()` (`LANGUAGE plpgsql`, `SET search_path = public, pg_temp`), que em cada linha grava `capitulo := left(codigo, 2)`, `posicao := left(codigo, 4)`, `subposicao := left(codigo, 6)` e `busca := to_tsvector('portuguese', extensions.unaccent(concat_ws(' ', codigo, descricao, descricao_completa)))`.
 4. Ligue a função no gatilho `trg_ncm_preparar`, `BEFORE INSERT OR UPDATE` em `ncm`, por linha.
 5. Crie os índices do contrato: `idx_ncm_capitulo` em `(capitulo)` e `idx_ncm_busca`, GIN, em `(busca)`.
 6. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do G01.
@@ -592,8 +592,8 @@ where conrelid = 'public.feriado'::regclass and contype in ('u', 'c') order by 1
 **Detalhes que não podem faltar**
 - O código tem 8 dígitos, sem pontos. O arquivo público do Portal Único traz o código com pontos (`4202.92.00`) e também capítulos, posições e subposições; o conector da E236 tira os pontos e grava só os de 8 dígitos (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 4.8).
 - `capitulo`, `posicao` e `subposicao` são sempre calculadas pelo gatilho a partir de `codigo`; o que vier no `INSERT` é sobrescrito. Assim a hierarquia nunca diverge do código.
-- `unaccent` não é função imutável, por isso a busca fica em coluna mantida por gatilho e não em coluna gerada. Chame `unaccent` com o esquema em que a E016 instalou a extensão; confira com `select extnamespace::regnamespace from pg_extension where extname = 'unaccent'`.
-- Consulta padrão de busca, que a tela e `busca_global` (E193) devem repetir: `busca @@ plainto_tsquery('portuguese', unaccent(<termo>))`. Busca por código usa `codigo LIKE '4202%'` ou a coluna `capitulo`.
+- `unaccent` não é função imutável, por isso a busca fica em coluna mantida por gatilho e não em coluna gerada. A E016 instalou a extensão no esquema `extensions`; confira com `select extnamespace::regnamespace from pg_extension where extname = 'unaccent'`.
+- Consulta padrão de busca, que a tela e `busca_global` (E193) devem repetir: `busca @@ plainto_tsquery('portuguese', extensions.unaccent(<termo>))`. Busca por código usa `codigo LIKE '4202%'` ou a coluna `capitulo`.
 - `gifts_ncm_id` guarda o `id` de `ncm_codes` do Gifts, dono do NCM de produto de catálogo. Não tem chave estrangeira: é chave de outro sistema, preenchida na E289.
 - NCM que sai da tabela oficial não é apagado: o conector fecha `vigencia_fim` e põe `ativo = false`.
 - A tabela nasce vazia. A carga é a primeira execução do conector da E236 (E250).
@@ -606,7 +606,7 @@ where conrelid = 'public.feriado'::regclass and contype in ('u', 'c') order by 1
 - [ ] `idx_ncm_busca` é GIN; RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `ncm.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `ncm.test.sql` verde). No banco local:
 
 ```sql
 select tgname from pg_trigger
@@ -669,7 +669,7 @@ select indexdef from pg_indexes where schemaname = 'public' and indexname = 'idx
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `tributo.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `tributo.test.sql` verde). No banco local:
 
 ```sql
 select count(*) as total,
@@ -692,17 +692,15 @@ from public.tributo;
 - **Contrato:** tabela `ncm_aliquota` e domínio `tipo_aliquota` (`plano/contrato/dados_02_referencia.md`); grupo G01 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_ncm_aliquota.sql`, `supabase/rollbacks/<carimbo>_revert_ncm_aliquota.sql`, `supabase/tests/ncm_aliquota.test.sql`, `src/integrations/supabase/types.ts` (gerado)
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Crie a chave única nova do contrato (`NULLS NOT DISTINCT`), usada pelos conectores para repetir a carga.
-
 **O que fazer**
 1. Crie a migração pelo modelo da E017 com a tabela `ncm_aliquota`, colunas do contrato e das regras comuns 2 e 3.
 2. Crie `fk_ncm_aliquota_ncm_id` e `fk_ncm_aliquota_tributo_id`.
 3. Crie `ck_ncm_aliquota_tipo` (domínio `tipo_aliquota`, padrão `'ad_valorem'`), `ck_ncm_aliquota_vigencia` (`vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio`) e `ck_ncm_aliquota_faixa` (`aliquota_pct >= 0` e `valor_especifico >= 0`, quando preenchidos).
 4. Crie `ck_ncm_aliquota_valor`, que exige o valor certo para cada tipo: `ad_valorem` com `aliquota_pct` preenchida; `especifica` com `valor_especifico` e `unidade_especifica`; `mista` com as três.
-5. Crie o índice do contrato `idx_ncm_aliquota_ncm_id_tributo_id_vigencia_inicio` em `(ncm_id, tributo_id, vigencia_inicio DESC)` e o de apoio `idx_ncm_aliquota_tributo_id`.
-6. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do G01.
-7. Bloco de prova (tabela, RLS, 3 políticas, índice do contrato), reversão e teste pgTAP. Sem carga.
+5. Crie a chave única do contrato, `uq_ncm_aliquota_chave UNIQUE NULLS NOT DISTINCT (ncm_id, tributo_id, ex_codigo, vigencia_inicio)`. É nela que os conectores se apoiam (`ON CONFLICT`) para repetir a carga sem duplicar.
+6. Crie o índice do contrato `idx_ncm_aliquota_ncm_id_tributo_id_vigencia_inicio` em `(ncm_id, tributo_id, vigencia_inicio DESC)` e o de apoio `idx_ncm_aliquota_tributo_id`.
+7. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do G01.
+8. Bloco de prova (tabela, RLS, 3 políticas, chave única, índice do contrato), reversão e teste pgTAP. Sem carga.
 
 **Detalhes que não podem faltar**
 - `aliquota_pct` guarda o percentual, não a fração: 35% é `35.0000`. É o mesmo padrão dos parâmetros do motor de custo (`plano/contrato/motor_de_custo.md`, seção 6).
@@ -710,23 +708,25 @@ from public.tributo;
 - Alíquota vigente em uma data: a linha do `ncm_id` e do `tributo_id` com `vigencia_inicio <= data`, `vigencia_fim` nula ou `>= data`, `cancelado_em IS NULL` e, entre as que sobram, a de maior `vigencia_inicio`. Linha com `ex_codigo` preenchido é destaque ou ex-tarifário: só vale quando o item informa o mesmo código; sem código, vale a linha de `ex_codigo` nulo.
 - `fonte` é texto obrigatório. Valores do contrato: `tec` (imposto de importação), `tipi` (IPI), `lc214` (CBS, IBS e Imposto Seletivo) e `manual`.
 - Toda linha digitada à mão leva `fonte_url` e `conferido_em`. Linha sem conferência aparece em amarelo na tela (regra de `/cadastros/fiscal`).
-- O contrato não define chave única nesta tabela. Não crie uma: a idempotência da carga é do conector da E238 (ver lacunas no fim deste arquivo).
+- `NULLS NOT DISTINCT` é necessário porque `ex_codigo` quase sempre é nulo: sem isso, a mesma alíquota entraria de novo a cada carga. A linha cancelada continua ocupando a chave: para corrigir um valor digitado errado no mesmo dia de início, altere a linha em vez de cancelar e inserir outra.
 - Valores de teste, lidos em `pesquisa/07_fontes_gratuitas_e_apis.md` (itens A6 e A7): NCM 4202.92.00 com imposto de importação de 35% e IPI de 6,5%. No teste, use o NCM de teste da regra comum 10, não o código real.
 
 **Pronto quando**
-- [ ] A tabela tem as colunas do contrato, duas chaves estrangeiras e o índice de três colunas com `vigencia_inicio` decrescente.
+- [ ] A tabela tem as colunas do contrato, duas chaves estrangeiras, a chave única com `NULLS NOT DISTINCT` e o índice de três colunas com `vigencia_inicio` decrescente.
 - [ ] O teste insere duas vigências seguidas do mesmo NCM e tributo (35% até uma data, 20% a partir do dia seguinte) e a consulta de vigência devolve 35 na primeira data e 20 na segunda.
-- [ ] O teste recusa `ad_valorem` sem `aliquota_pct` (`23514`), `especifica` sem `unidade_especifica` (`23514`), `vigencia_fim` anterior ao início (`23514`), `tipo = 'fixa'` (`23514`) e `tributo_id` inexistente (`23503`).
+- [ ] O teste recusa `ad_valorem` sem `aliquota_pct` (`23514`), `especifica` sem `unidade_especifica` (`23514`), `vigencia_fim` anterior ao início (`23514`), `tipo = 'fixa'` (`23514`), a mesma `(ncm_id, tributo_id, vigencia_inicio)` duas vezes com `ex_codigo` nulo (`23505`) e `tributo_id` inexistente (`23503`).
 - [ ] Não existe política nem `GRANT` de `DELETE`.
 - [ ] RLS ligada, 3 políticas, `anon` recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `ncm_aliquota.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `ncm_aliquota.test.sql` verde). No banco local:
 
 ```sql
 select has_table_privilege('authenticated', 'public.ncm_aliquota', 'DELETE') as pode_apagar,
        (select count(*) from pg_policies where tablename = 'ncm_aliquota' and cmd = 'DELETE') as politicas_delete;
 -- esperado: false | 0
+select pg_get_constraintdef(oid) from pg_constraint where conname = 'uq_ncm_aliquota_chave';
+-- esperado: UNIQUE NULLS NOT DISTINCT (ncm_id, tributo_id, ex_codigo, vigencia_inicio)
 ```
 
 **Não fazer**
@@ -740,16 +740,13 @@ select has_table_privilege('authenticated', 'public.ncm_aliquota', 'DELETE') as 
 - **Contrato:** tabela `icms_uf` (`plano/contrato/dados_02_referencia.md`); grupo G02 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_icms_uf.sql`, `supabase/rollbacks/<carimbo>_revert_icms_uf.sql`, `supabase/tests/icms_uf.test.sql`, `src/integrations/supabase/types.ts` (gerado)
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Coluna nova `conferido_em`; vazia quer dizer "a conferir".
-
 **O que fazer**
 1. Crie a migração pelo modelo da E017 com a tabela `icms_uf`, colunas do contrato e das regras comuns 2 e 3.
 2. Crie `fk_icms_uf_uf_id` e a restrição única do contrato `uq_icms_uf_uf_vigencia_inicio` em `(uf_id, vigencia_inicio)`.
 3. Crie `ck_icms_uf_percentuais` (as três colunas de percentual entre 0 e 100) e `ck_icms_uf_vigencia` (`vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio`).
 4. Confira os padrões do contrato: `fcp_pct` com padrão `0` e `aliquota_interestadual_importado_pct` com padrão `4`.
-5. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE` e `GRANT`.
-6. Crie as três políticas do **G02**: `icms_uf_leitura_autenticados`, `icms_uf_insere_fiscal` e `icms_uf_altera_fiscal` (regra comum 7).
+5. Comente tabela e colunas. No comentário de `conferido_em`, escreva que vazio quer dizer "a conferir" e que o simulador avisa; ligue gatilho padrão, RLS, `REVOKE` e `GRANT`.
+6. Crie as três políticas do **G02**: `icms_uf_leitura`, `icms_uf_insercao` e `icms_uf_alteracao` (regra comum 7).
 7. Bloco de prova (tabela, RLS, 3 políticas, a restrição única), reversão e teste pgTAP. Sem carga.
 
 **Detalhes que não podem faltar**
@@ -757,22 +754,22 @@ select has_table_privilege('authenticated', 'public.ncm_aliquota', 'DELETE') as 
 - O padrão `4` da alíquota interestadual de importado vem da Resolução do Senado 13/2012 (`plano/contrato/motor_de_custo.md`, seção 6).
 - O ICMS da importação é do estado do importador de registro, não do porto (`motor_de_custo.md`, seção 3.4). Por isso o motor busca a linha pela UF do importador: da empresa na importação direta, do adquirente na conta e ordem, da trading na encomenda.
 - `fcp_pct` entra no divisor da base do ICMS: base ÷ (1 − alíquota − FCP). Um percentual errado aqui muda o custo de toda simulação daquele estado.
-- A pesquisa marca a alíquota de cada estado como NÃO VERIFICADO (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 1.2). Por isso esta etapa não carrega nada; a carga da E212 entra com a marca "a conferir".
+- A pesquisa marca a alíquota de cada estado como NÃO VERIFICADO (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 1.2). Por isso esta etapa não carrega nada; a carga da E212 entra com `conferido_em` nulo, que é a marca de "a conferir".
 - Linha vigente em uma data: `uf_id`, `vigencia_inicio <= data`, `vigencia_fim` nula ou `>= data`, `cancelado_em IS NULL`, maior `vigencia_inicio`.
 
 **Pronto quando**
 - [ ] A tabela tem as colunas do contrato e os padrões `0` e `4`.
-- [ ] O teste insere para uma UF a alíquota interna de teste `18.00` informando só `uf_id`, `aliquota_interna_pct`, `vigencia_inicio` e `base_legal`, e lê `fcp_pct = 0.00` e `aliquota_interestadual_importado_pct = 4.00`.
+- [ ] O teste insere para uma UF a alíquota interna de teste `18.00` informando só `uf_id`, `aliquota_interna_pct`, `vigencia_inicio` e `base_legal`, e lê `fcp_pct = 0.00`, `aliquota_interestadual_importado_pct = 4.00` e `conferido_em` nulo.
 - [ ] O teste recusa a mesma `(uf_id, vigencia_inicio)` duas vezes (`23505`), alíquota de `120` (`23514`) e `vigencia_fim` anterior ao início (`23514`).
 - [ ] As políticas são as do G02 (escrita por `comex_edita_financeiro()`), e `anon` é recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `icms_uf.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `icms_uf.test.sql` verde). No banco local:
 
 ```sql
 select policyname, cmd from pg_policies
 where schemaname = 'public' and tablename = 'icms_uf' order by 1;
--- esperado: icms_uf_altera_fiscal UPDATE | icms_uf_insere_fiscal INSERT | icms_uf_leitura_autenticados SELECT
+-- esperado: icms_uf_alteracao UPDATE | icms_uf_insercao INSERT | icms_uf_leitura SELECT
 ```
 
 **Não fazer**
@@ -782,14 +779,14 @@ where schemaname = 'public' and tablename = 'icms_uf' order by 1;
 ### E054 — Criar parametro_fiscal e a função parametro_fiscal_vigente
 - **Fase:** F03 · **Tipo:** banco
 - **Depende de:** E017, E025
-- **Contrato:** tabela `parametro_fiscal` (`plano/contrato/dados_02_referencia.md`); padrões de função (`plano/contrato/dados_11_visoes_e_funcoes.md`, início); uso pelo cálculo (`plano/contrato/motor_de_custo.md`, seções 1 e 6); grupo G02 (`plano/contrato/permissoes.md`)
+- **Contrato:** tabela `parametro_fiscal` (`plano/contrato/dados_02_referencia.md`); função `parametro_fiscal_vigente` (`plano/contrato/dados_11_visoes_e_funcoes.md`, "Funções de apoio às telas"); uso pelo cálculo (`plano/contrato/motor_de_custo.md`, seções 1 e 6); grupo G02 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_parametro_fiscal.sql`, `supabase/rollbacks/<carimbo>_revert_parametro_fiscal.sql`, `supabase/tests/parametro_fiscal.test.sql`, `src/integrations/supabase/types.ts` (gerado)
 
 **O que fazer**
 1. Crie a migração pelo modelo da E017 com a tabela `parametro_fiscal`, colunas do contrato e das regras comuns 2 e 3.
 2. Crie a restrição única do contrato `uq_parametro_fiscal_chave_vigencia_inicio` em `(chave, vigencia_inicio)`.
 3. Crie `ck_parametro_fiscal_chave` (`chave ~ '^[A-Z][A-Z0-9_]*$'`), `ck_parametro_fiscal_valor` (`valor_numero IS NOT NULL OR valor_json IS NOT NULL`), `ck_parametro_fiscal_base_legal` (`btrim(base_legal) <> ''`) e `ck_parametro_fiscal_vigencia` (`vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio`).
-4. Comente, ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`parametro_fiscal_leitura_autenticados`, `parametro_fiscal_insere_fiscal`, `parametro_fiscal_altera_fiscal`).
+4. Comente, ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`parametro_fiscal_leitura`, `parametro_fiscal_insercao`, `parametro_fiscal_alteracao`).
 5. Crie a função `public.parametro_fiscal_vigente(chave text, na_data date) RETURNS public.parametro_fiscal`, `LANGUAGE plpgsql`, `STABLE`, `SECURITY INVOKER`, `SET search_path = public, pg_temp`.
 6. No corpo: se `chave` ou `na_data` for nulo, levante erro `22023` com a mensagem "Informe a chave e a data do parâmetro fiscal". Senão, selecione a linha com a mesma `chave`, `vigencia_inicio <= na_data`, `vigencia_fim` nula ou `>= na_data` e `cancelado_em IS NULL`, ordenada por `vigencia_inicio DESC`, limite 1.
 7. Se não achar, levante erro `P0002` com a mensagem "Parâmetro fiscal <chave> sem valor vigente em <data no formato DD/MM/AAAA>". Se achar, devolva a linha inteira.
@@ -797,7 +794,7 @@ where schemaname = 'public' and tablename = 'icms_uf' order by 1;
 
 **Detalhes que não podem faltar**
 - Os nomes dos parâmetros da função são `chave` e `na_data`, iguais aos de colunas e usados na chamada por nome. Dentro do corpo, qualifique o parâmetro com o nome da função (`parametro_fiscal_vigente.chave`) e a coluna com o apelido da tabela, para o Postgres não acusar referência ambígua.
-- Códigos de erro. `dados_11_visoes_e_funcoes.md` pede código próprio no padrão `CX###`, mas o contrato não traz a tabela de códigos. Até ela existir, use códigos padrão do Postgres: `P0002` (nenhum dado encontrado) para "sem valor vigente" e `22023` (parâmetro inválido, o mesmo que o molde usa em validação: `pesquisa/08_padroes_do_ecossistema.md`, seção 9.8) para chave ou data nula. Quem chama trata `P0002` como "parâmetro não cadastrado para a data" e não segue o cálculo.
+- Códigos de erro. O contrato manda levantar erro quando não há linha vigente e `plano/contrato/codigos_de_erro.md` não tem código `CX` para esta função: use os códigos padrão do Postgres, `P0002` (nenhum dado encontrado) para "sem valor vigente" e `22023` (parâmetro inválido) para chave ou data nula. Quem chama trata `P0002` como "parâmetro não cadastrado para a data" e não segue o cálculo.
 - `SECURITY INVOKER` basta: a tabela é legível por todo usuário autenticado. A função não grava nada.
 - Quem chama: a função de borda `calcular-custo` (E234), que lê os parâmetros pela `data_referencia` da simulação, e a tela `/cadastros/fiscal` (E446). O motor nunca tem número fixo no código (`motor_de_custo.md`, seção 1).
 - `valor_numero` guarda percentual ou valor único (percentual como número cheio: 2,1% é `2.1`); `valor_json` guarda faixas e tabelas, como as faixas da Taxa Siscomex. Pelo menos um dos dois é obrigatório.
@@ -813,7 +810,7 @@ where schemaname = 'public' and tablename = 'icms_uf' order by 1;
 - [ ] As políticas são as do G02.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `parametro_fiscal.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `parametro_fiscal.test.sql` verde). No banco local:
 
 ```sql
 select pg_get_function_identity_arguments(p.oid) as argumentos,
@@ -840,7 +837,7 @@ select has_function_privilege('anon', 'public.parametro_fiscal_vigente(text, dat
 2. Crie `uq_regime_tributario_codigo`, `ck_regime_tributario_codigo` (`codigo ~ '^[A-Z][A-Z0-9_]*$'`), `ck_regime_tributario_vigencia` (`vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio`) e `ck_regime_tributario_tributos` (`cardinality(tributos_aplicaveis) > 0`).
 3. Crie a restrição de exclusão `ex_regime_tributario_vigencia`: `EXCLUDE USING gist (daterange(vigencia_inicio, vigencia_fim, '[]') WITH &&) WHERE (cancelado_em IS NULL)`. Ela impede dois regimes ativos na mesma data.
 4. Comente tabela e colunas. No comentário de `tributos_aplicaveis`, escreva que os valores são códigos de `tributo.codigo`.
-5. Ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`regime_tributario_leitura_autenticados`, `regime_tributario_insere_fiscal`, `regime_tributario_altera_fiscal`).
+5. Ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`regime_tributario_leitura`, `regime_tributario_insercao`, `regime_tributario_alteracao`).
 6. Bloco de prova: tabela, RLS, 3 políticas, restrição de exclusão. Sem carga.
 7. Reversão e teste pgTAP.
 
@@ -862,7 +859,7 @@ select has_function_privilege('anon', 'public.parametro_fiscal_vigente(text, dat
 - [ ] As políticas são as do G02 e `anon` é recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `regime_tributario.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `regime_tributario.test.sql` verde). No banco local:
 
 ```sql
 select conname, contype from pg_constraint
@@ -882,16 +879,13 @@ select count(*) from public.regime_tributario;
 - **Contrato:** tabelas `orgao_anuente` e `ncm_exigencia`, domínios `tipo_exigencia` e `momento_exigencia` (`plano/contrato/dados_02_referencia.md`); grupos G01 e G02 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_orgao_anuente_ncm_exigencia.sql`, `supabase/rollbacks/<carimbo>_revert_orgao_anuente_ncm_exigencia.sql`, `supabase/tests/orgao_anuente_ncm_exigencia.test.sql`, `src/integrations/supabase/types.ts` (gerado)
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Crie a chave única nova do contrato (`NULLS NOT DISTINCT`), usada pelos conectores para repetir a carga.
-
 **O que fazer**
 1. Crie a migração pelo modelo da E017 com as tabelas `orgao_anuente` e `ncm_exigencia`, nesta ordem, com as colunas do contrato e das regras comuns 2 e 3.
 2. Em `orgao_anuente`, crie `uq_orgao_anuente_sigla` e `ck_orgao_anuente_sigla` (`sigla = upper(sigla) AND btrim(sigla) <> ''`).
 3. Em `ncm_exigencia`, crie `fk_ncm_exigencia_orgao_id`, `ck_ncm_exigencia_ncm_prefixo` (`ncm_prefixo ~ '^[0-9]{2,8}$'`), `ck_ncm_exigencia_tipo` (domínio `tipo_exigencia`), `ck_ncm_exigencia_momento` (domínio `momento_exigencia`), `ck_ncm_exigencia_valores` (`prazo_tipico_dias >= 0` e `custo_tipico_brl >= 0`, quando preenchidos) e `ck_ncm_exigencia_vigencia` (`vigencia_inicio IS NULL OR vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio`).
-4. Crie o índice do contrato `idx_ncm_exigencia_ncm_prefixo` em `(ncm_prefixo text_pattern_ops)` e o de apoio `idx_ncm_exigencia_orgao_id`.
+4. Crie a chave única do contrato, `uq_ncm_exigencia_chave UNIQUE NULLS NOT DISTINCT (ncm_prefixo, orgao_id, tipo, fonte_url)`, usada pelos conectores para repetir a carga sem duplicar; o índice do contrato `idx_ncm_exigencia_ncm_prefixo` em `(ncm_prefixo text_pattern_ops)` e o de apoio `idx_ncm_exigencia_orgao_id`.
 5. Comente, ligue gatilho padrão, RLS, `REVOKE` e `GRANT` nas duas tabelas.
-6. Em `orgao_anuente`, crie as três políticas do **G01**. Em `ncm_exigencia`, as três do **G02** (`ncm_exigencia_leitura_autenticados`, `ncm_exigencia_insere_fiscal`, `ncm_exigencia_altera_fiscal`).
+6. Em `orgao_anuente`, crie as três políticas do **G01**. Em `ncm_exigencia`, as três do **G02** (`ncm_exigencia_leitura`, `ncm_exigencia_insercao`, `ncm_exigencia_alteracao`).
 7. Carregue em `orgao_anuente` os 6 órgãos da tabela abaixo, com todas as colunas preenchidas como está nela, com `ON CONFLICT (sigla) DO NOTHING`.
 8. Bloco de prova (duas tabelas, RLS, 3 políticas em cada, os 6 órgãos presentes), reversão e teste pgTAP.
 
@@ -908,22 +902,22 @@ select count(*) from public.regime_tributario;
 | DECEX | Departamento de Operações de Comércio Exterior | | | |
 
 - Os textos de `orientacao_md` resumem `pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 10.3, e `pesquisa/06_riscos_conformidade_glossario.md`, seção 5. O que a pesquisa marca NÃO VERIFICADO está escrito como "A CONFERIR". Os endereços de `site` são a raiz dos endereços oficiais citados nessas seções; a pesquisa não cita endereço do MAPA nem do DECEX.
-- Os órgãos entram agora, completos, porque `empresa_habilitacao` (E062) e `produto_conformidade` (E069) apontam para esta tabela. A E213 repete a carga com `ON CONFLICT (sigla) DO NOTHING` e acrescenta `DFPC` e `MIN_DEFESA`; o conector da E237 cria os órgãos que o arquivo de atributos trouxer e que ainda não existirem. Nenhum dos dois altera as 6 linhas daqui.
-- `sigla` aceita ponto, hífen e sublinhado (o arquivo de atributos traz `MIN.DEFESA` e `SPC-MA`): a restrição só exige maiúsculas.
+- Os órgãos entram agora, completos, porque `empresa_habilitacao` (E062) e `produto_conformidade` (E069) apontam para esta tabela. Esta etapa é a dona da carga; a E213, com `ON CONFLICT (sigla) DO NOTHING`, só acrescenta `DFPC` e `MIN_DEFESA`; o conector da E237 cria os órgãos que o arquivo de atributos trouxer e que ainda não existirem. Nenhum dos dois altera as 6 linhas daqui.
+- A sigla é a desta tabela. O arquivo de atributos escreve algumas de outro jeito: o conector da E237 converte antes de gravar (`MIN.DEFESA` vira `MIN_DEFESA`). A restrição só exige maiúsculas, porque há sigla com hífen (`SPC-MA`).
 - `ncm_prefixo` aceita de 2 a 8 dígitos: capítulo, posição, subposição ou código inteiro. Exemplos do contrato: `8504` e `950300`.
 - Para achar as exigências de um NCM, quem consulta gera os prefixos do código (para `85044010`: `85`, `850`, `8504`, `85044`, `850440`, `8504401`, `85044010`) e busca `ncm_prefixo = ANY(prefixos)`, com `cancelado_em IS NULL` e vigência na data. Essa forma usa o índice; `'85044010' LIKE ncm_prefixo || '%'` não usa. O verificador de conformidade (E180) segue a primeira.
 - `bloqueia_embarque = true` marca a exigência que precisa estar deferida antes do embarque: importar sem licença custa multa de 30% do valor aduaneiro (`pesquisa/06_riscos_conformidade_glossario.md`, seção 7). A exigência de um órgão para um NCM não quer dizer, sozinha, que há licença, porque vários atributos têm opção de dispensa (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 10.1); a coluna `condicao` guarda quando ela se aplica.
-- `ncm_exigencia` nasce vazia. Recebe linhas do conector de atributos (E237), do conector do Portal Único (E249), com `service_role`, e da carga da E213. O contrato não define chave única nesta tabela.
+- `ncm_exigencia` nasce vazia. Recebe linhas do conector de atributos (E237), do conector do Portal Único (E249), com `service_role`, e da carga da E213.
 
 **Pronto quando**
 - [ ] `orgao_anuente` tem os 6 órgãos da tabela, com `orientacao_md` preenchida em 5 (todos menos `DECEX`). `ncm_exigencia` não recebe linha nesta etapa.
 - [ ] O teste insere uma exigência de teste (`ncm_prefixo = '0000'`, órgão de teste, `tipo = 'homologacao'`, `momento = 'antes_do_embarque'`, `bloqueia_embarque = true`) e a acha pela consulta de prefixos do código `00001234`.
-- [ ] O teste recusa `ncm_prefixo = '85.04'` (`23514`), `tipo = 'alvara'` (`23514`), `momento = 'depois'` (`23514`), `orgao_id` inexistente (`23503`) e sigla repetida (`23505`).
+- [ ] O teste recusa `ncm_prefixo = '85.04'` (`23514`), `tipo = 'alvara'` (`23514`), `momento = 'depois'` (`23514`), `orgao_id` inexistente (`23503`), a mesma exigência duas vezes com `fonte_url` nula (`23505`) e sigla repetida (`23505`).
 - [ ] `orgao_anuente` tem as políticas do G01 e `ncm_exigencia` as do G02.
 - [ ] `anon` é recusado nas duas.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `orgao_anuente_ncm_exigencia.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `orgao_anuente_ncm_exigencia.test.sql` verde). No banco local:
 
 ```sql
 select string_agg(sigla, ', ' order by sigla) as siglas, count(orientacao_md) as com_orientacao
@@ -950,7 +944,7 @@ select indexdef from pg_indexes where schemaname = 'public' and indexname = 'idx
 2. Crie `fk_medida_defesa_comercial_pais_origem_id`.
 3. Crie `ck_medida_defesa_comercial_tipo` (domínio `tipo_medida_defesa`), `ck_medida_defesa_comercial_tipo_direito` (domínio `tipo_aliquota`), `ck_medida_defesa_comercial_ncm_prefixo` (`ncm_prefixo ~ '^[0-9]{2,8}$'`), `ck_medida_defesa_comercial_valor` (`valor >= 0`), `ck_medida_defesa_comercial_excecoes` (`jsonb_typeof(excecoes) = 'array'`) e `ck_medida_defesa_comercial_vigencia` (`vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio`).
 4. Crie o índice do contrato `idx_medida_defesa_comercial_ncm_prefixo_pais_origem_id` em `(ncm_prefixo text_pattern_ops, pais_origem_id)` e o de apoio `idx_medida_defesa_comercial_pais_origem_id`.
-5. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`medida_defesa_comercial_leitura_autenticados`, `medida_defesa_comercial_insere_fiscal`, `medida_defesa_comercial_altera_fiscal`).
+5. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`medida_defesa_comercial_leitura`, `medida_defesa_comercial_insercao`, `medida_defesa_comercial_alteracao`).
 6. Bloco de prova: tabela, RLS, 3 políticas, índice do contrato. Sem carga.
 7. Reversão e teste pgTAP.
 
@@ -970,7 +964,7 @@ select indexdef from pg_indexes where schemaname = 'public' and indexname = 'idx
 - [ ] As políticas são as do G02 e `anon` é recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `medida_defesa_comercial.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `medida_defesa_comercial.test.sql` verde). No banco local:
 
 ```sql
 select indexdef from pg_indexes
@@ -995,7 +989,7 @@ select count(*) from public.medida_defesa_comercial;
 2. Crie `fk_beneficio_fiscal_uf_uf_id` e o índice `idx_beneficio_fiscal_uf_uf_id`.
 3. Crie `ck_beneficio_fiscal_uf_tipo` (domínio `tipo_beneficio_fiscal`), `ck_beneficio_fiscal_uf_publico` (domínio `publico_beneficio`), `ck_beneficio_fiscal_uf_percentuais` (as quatro colunas `_pct` entre 0 e 100, quando preenchidas), `ck_beneficio_fiscal_uf_codigo` (`codigo ~ '^[A-Z][A-Z0-9_]*$'`) e `ck_beneficio_fiscal_uf_vigencia` (`vigencia_inicio IS NULL OR vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio`).
 4. Crie a restrição única do contrato como `uq_beneficio_fiscal_uf_codigo_vigencia_inicio UNIQUE NULLS NOT DISTINCT (codigo, vigencia_inicio)`.
-5. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`beneficio_fiscal_uf_leitura_autenticados`, `beneficio_fiscal_uf_insere_fiscal`, `beneficio_fiscal_uf_altera_fiscal`).
+5. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE`, `GRANT` e as três políticas do **G02** (`beneficio_fiscal_uf_leitura`, `beneficio_fiscal_uf_insercao`, `beneficio_fiscal_uf_alteracao`).
 6. Bloco de prova: tabela, RLS, 3 políticas, a restrição única. Sem carga.
 7. Reversão e teste pgTAP.
 
@@ -1015,7 +1009,7 @@ select count(*) from public.medida_defesa_comercial;
 - [ ] As políticas são as do G02 e `anon` é recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `beneficio_fiscal_uf.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `beneficio_fiscal_uf.test.sql` verde). No banco local:
 
 ```sql
 select pg_get_constraintdef(oid) from pg_constraint
@@ -1039,11 +1033,11 @@ where conname = 'uq_beneficio_fiscal_uf_codigo_vigencia_inicio';
 3. Crie `ck_documento_tipo_aplica_modais` (`aplica_modais <@ ARRAY[...]` com os valores do domínio `modal`) e `ck_documento_tipo_aplica_modalidades` (`aplica_modalidades <@ ARRAY['direta','conta_e_ordem','encomenda']`, valores do domínio `modalidade_importacao`).
 4. Crie `ck_documento_tipo_campos_conferencia` (`jsonb_typeof(campos_conferencia) = 'array'`).
 5. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE` e `GRANT`.
-6. Crie as três políticas do **G10**: `documento_tipo_leitura_autenticados`, `documento_tipo_insere_configurador` e `documento_tipo_altera_configurador`, com `comex_pode_configurar()` na escrita e cancelamento só de administrador (regra comum 7).
+6. Crie as três políticas do **G10**: `documento_tipo_leitura`, `documento_tipo_insercao` e `documento_tipo_alteracao`, com `comex_pode_configurar()` na escrita e cancelamento só de administrador (regra comum 7).
 7. Bloco de prova (tabela, RLS, 3 políticas), reversão e teste pgTAP. Sem carga.
 
 **Detalhes que não podem faltar**
-- Grupo: `permissoes.md` cita `documento_tipo` duas vezes, em G01 ("todas de `dados_02`") e em G10, pelo nome. Vale o G10, que é o mais específico: coordenador e administrador criam e alteram; só administrador cancela; todo autenticado lê. Relate a duplicidade na PR.
+- Grupo: `permissoes.md` cita `documento_tipo` duas vezes, em G01 ("todas de `dados_02`") e em G10, pelo nome. Vale o G10, que é o mais específico: coordenador e administrador criam e alteram; só administrador cancela; todo autenticado lê.
 - Vetor vazio em `aplica_modais` ou `aplica_modalidades` quer dizer "todos". Exemplos de uso na carga: o conhecimento aéreo só no modal `aereo`; a nota da trading só em `conta_e_ordem` e `encomenda`.
 - `etapa_exigida_codigo` guarda o código de uma etapa do Kanban (`kanban_etapa.codigo`, criada na E109). É texto, sem chave estrangeira: a ligação é por código e a carga da E214 preenche.
 - `campos_conferencia` é a lista do que conferir no documento, com dica. O contrato não define o formato de cada item: a carga da E214 usa objetos com `chave`, `rotulo` e `dica`, e a conferência cruzada (E179) compara pelas mesmas chaves. Aqui só se garante que é uma lista.
@@ -1058,13 +1052,13 @@ where conname = 'uq_beneficio_fiscal_uf_codigo_vigencia_inicio';
 - [ ] As políticas são as do G10 e `anon` é recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `documento_tipo.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `documento_tipo.test.sql` verde). No banco local:
 
 ```sql
 select policyname, cmd from pg_policies
 where schemaname = 'public' and tablename = 'documento_tipo' order by 1;
--- esperado: documento_tipo_altera_configurador UPDATE | documento_tipo_insere_configurador INSERT
---           | documento_tipo_leitura_autenticados SELECT
+-- esperado: documento_tipo_alteracao UPDATE | documento_tipo_insercao INSERT
+--           | documento_tipo_leitura SELECT
 ```
 
 **Não fazer**
@@ -1074,46 +1068,45 @@ where schemaname = 'public' and tablename = 'documento_tipo' order by 1;
 ### E060 — Criar custo_categoria
 - **Fase:** F03 · **Tipo:** banco
 - **Depende de:** E017, E025, E051
-- **Contrato:** tabela `custo_categoria`, domínios `grupo_custo` e `base_rateio` (`plano/contrato/dados_02_referencia.md`); grupo G10 (`plano/contrato/permissoes.md`)
+- **Contrato:** tabela `custo_categoria`, domínios `grupo_custo` e `base_rateio` (`plano/contrato/dados_02_referencia.md`); quem grava, em `plano/contrato/regras_complementares.md` ("Exceções e listas")
 - **Arquivos:** `supabase/migrations/<carimbo>_custo_categoria.sql`, `supabase/rollbacks/<carimbo>_revert_custo_categoria.sql`, `supabase/tests/custo_categoria.test.sql`, `src/integrations/supabase/types.ts` (gerado)
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Coluna nova `entra_na_base_icms`.
 
 **O que fazer**
 1. Crie a migração pelo modelo da E017 com a tabela `custo_categoria`, colunas do contrato e das regras comuns 2 e 3.
 2. Crie `fk_custo_categoria_tributo_id` e o índice `idx_custo_categoria_tributo_id`.
 3. Crie `uq_custo_categoria_codigo`, `ck_custo_categoria_codigo` (`codigo ~ '^[A-Z][A-Z0-9_]*$'`), `ck_custo_categoria_grupo` (domínio `grupo_custo`) e `ck_custo_categoria_base_rateio_padrao` (domínio `base_rateio`, padrão `'valor'`).
 4. Comente tabela e colunas; ligue gatilho padrão, RLS, `REVOKE` e `GRANT`.
-5. Crie as três políticas do **G10**: `custo_categoria_leitura_autenticados`, `custo_categoria_insere_configurador` e `custo_categoria_altera_configurador`.
+5. Crie as três políticas com o modelo do **G02** (regra comum 7: `comex_edita_financeiro()` na escrita, cancelamento só de administrador): `custo_categoria_leitura`, `custo_categoria_insercao` e `custo_categoria_alteracao`.
 6. Bloco de prova: tabela, RLS, 3 políticas. Sem carga.
 7. Reversão e teste pgTAP.
 
 **Detalhes que não podem faltar**
-- Grupo: como na E059, vale o G10 (coordenador e administrador criam e alteram; só administrador cancela). A tela `/config/custos` do contrato lista administrador e financeiro: a divergência está nas lacunas deste arquivo; as políticas seguem `permissoes.md`.
+- Quem grava: administrador e financeiro, como a tela `/config/custos` (`plano/contrato/regras_complementares.md`, "Exceções e listas"); só administrador cancela; todo autenticado lê.
 - `tributo_id` liga a categoria ao tributo quando o custo é um tributo (categoria `II` aponta para o tributo `II`). Nas demais fica nulo.
 - `compoe_valor_aduaneiro = true` marca o que entra no valor aduaneiro: mercadoria, frete internacional, seguro e despesas no exterior até o porto de descarga. Capatazia e despesas em território nacional ficam com `false` (`plano/contrato/motor_de_custo.md`, seção 3.1, passo 3).
 - `base_rateio_padrao` é como o custo se distribui pelos itens quando o lançamento não diz outra base: `valor`, `peso`, `volume`, `quantidade` ou `manual` (`motor_de_custo.md`, seção 3.8).
+- `entra_na_base_icms` diz se a despesa entra, por padrão, na base do ICMS da importação. Nasce `false`; o valor de cada categoria vem na E215 e é conferido com o contador. Escreva isso no comentário da coluna.
 - `recuperavel` é o padrão da categoria para o custo líquido. A regra por regime de tributação fica em `tributo` (E051).
 - `ordem` define a posição na cascata de custo e nas tabelas de previsto contra realizado.
 - `custo_lancamento`, `custo_rateio`, `despesa_parceiro` e `parceiro_tabela_preco` (E065) apontam para esta tabela.
 - A tabela nasce vazia. Os códigos do contrato (`MERCADORIA`, `FRETE_INT`, `SEGURO`, `THC_DESTINO`, `ARMAZENAGEM`, `DESPACHANTE` e os demais) entram na E215.
 
 **Pronto quando**
-- [ ] A tabela tem as colunas do contrato, com `compoe_valor_aduaneiro` e `recuperavel` de padrão `false`, `base_rateio_padrao` de padrão `'valor'` e `ativo` de padrão `true`.
+- [ ] A tabela tem as colunas do contrato, com `compoe_valor_aduaneiro`, `recuperavel` e `entra_na_base_icms` de padrão `false`, `base_rateio_padrao` de padrão `'valor'` e `ativo` de padrão `true`.
 - [ ] O teste insere `TESTE_CUSTO` (`grupo = 'porto_destino'`, `ordem = 1`) e lê `base_rateio_padrao = 'valor'`.
 - [ ] O teste insere uma categoria ligada a um tributo de teste e recusa `tributo_id` inexistente (`23503`).
 - [ ] O teste recusa `grupo = 'impostos'` (`23514`), `base_rateio_padrao = 'igual'` (`23514`), código repetido (`23505`) e `ordem` nula (`23502`).
-- [ ] As políticas são as do G10 e `anon` é recusado.
+- [ ] Financeiro e administrador gravam, coordenador recebe `42501`, e `anon` é recusado.
 
 **Como verificar**
-`supabase db reset` e `npm run teste:banco` (arquivo `custo_categoria.test.sql` verde). No banco local:
+`npx supabase db reset` e `npm run teste:banco` (arquivo `custo_categoria.test.sql` verde). No banco local:
 
 ```sql
 select column_name, column_default from information_schema.columns
 where table_schema = 'public' and table_name = 'custo_categoria'
-  and column_name in ('base_rateio_padrao', 'compoe_valor_aduaneiro', 'recuperavel', 'ativo') order by 1;
--- esperado: ativo true | base_rateio_padrao 'valor'::text | compoe_valor_aduaneiro false | recuperavel false
+  and column_name in ('base_rateio_padrao', 'compoe_valor_aduaneiro', 'entra_na_base_icms', 'recuperavel', 'ativo') order by 1;
+-- esperado: ativo true | base_rateio_padrao 'valor'::text | compoe_valor_aduaneiro false
+--           | entra_na_base_icms false | recuperavel false
 ```
 
 **Não fazer**
@@ -1378,22 +1371,15 @@ ZW;ZWE;Zimbábue;Zimbabwe
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Só ficaram os pontos ainda sem resposta em `plano/contrato/`. O executor relata na PR o que encontrar.
 
-- E041 a E060 (todas as tabelas): `dados_00_convencoes.md` (seção 3) e `permissoes.md` (regra geral 2) dizem que cancelar é preencher `cancelado_em` com motivo, mas as tabelas de `dados_02_referencia.md` não listam `cancelado_em`, `cancelado_por` e `motivo_cancelamento`. Como G01, G02 e G10 têm papel na coluna "Cancela", as etapas criam as três colunas em todas as tabelas. Falta o contrato dizer, tabela a tabela, se elas entram e como convivem com `ativo` e com a vigência.
-- E054: a função `parametro_fiscal_vigente` está no título do roteiro e não tem bloco `### funcao:` em `dados_11_visoes_e_funcoes.md`. A etapa usa a assinatura `parametro_fiscal_vigente(chave text, na_data date) → parametro_fiscal`.
-- E054: `dados_11_visoes_e_funcoes.md` pede erro com código próprio (`CX001`...), mas não existe tabela de códigos no contrato. A etapa usa os códigos padrão `P0002` e `22023`.
-- E054 e E211: os exemplos de chave no comentário de `parametro_fiscal` em `dados_02_referencia.md` (`TUS_DI_BASE`, `TUS_DUIMP_BASE`, `PIS_IMP_GERAL_PCT`) diferem dos nomes da seção 6 de `motor_de_custo.md` (`TUS_BASE`, `PIS_IMP_PCT`). Falta fixar a lista de chaves.
-- E059 e E060: `documento_tipo` e `custo_categoria` aparecem em dois grupos de `permissoes.md`: G01 ("todas de `dados_02_referencia.md`") e G10 (pelo nome). As etapas seguem o G10. A tela `/config/custos` lista administrador e financeiro, e o G10 dá a escrita a coordenador e administrador.
-- E045, E047 e E048: a tela `/cadastros/locais` dá edição a coordenador e administrador, mas `local_logistico`, `rota_logistica` e `tarifa_local` estão em G01 (só administrador). As etapas seguem `permissoes.md`.
+- E054: `plano/contrato/codigos_de_erro.md` não tem código para `parametro_fiscal_vigente`; a etapa usa `P0002` e `22023`.
+- E059: `documento_tipo` cabe em dois grupos de `permissoes.md`: G01 ("todas de `dados_02_referencia.md`") e G10 (pelo nome). A etapa segue o G10.
 - E041: o contrato pede `codigo_bacen` e `acordo_preferencial` em `pais`, e nenhum arquivo de `pesquisa/` traz a tabela de códigos de país do Banco Central nem a lista de acordos com preferência tarifária. As colunas ficam sem carga. A lista ISO de países também não está na pesquisa: foi posta no Anexo A.
 - E043: o comentário da coluna `codigo` lista 10 termos (sem FAS) e o título da etapa pede 11. O contrato não define as chaves de `responsabilidades`: a etapa fixou 11 trechos. A pesquisa 06 só traz a divisão de cinco termos.
 - E044: a tabela de códigos de unidade do Siscomex (`codigo_siscomex`) não está na pesquisa.
 - E046: tara e medidas internas dos contêineres e todos os dados do contêiner refrigerado não estão na pesquisa.
-- E050: o contrato pede `busca` mantida por gatilho e não nomeia a função de gatilho. A etapa usa `ncm_preparar()` e `trg_ncm_preparar`, e a mesma função calcula `capitulo`, `posicao` e `subposicao`.
 - E051: o contrato não diz a `esfera` nem a `ordem_calculo` de cada tributo, e a tabela 3.7 de `motor_de_custo.md` não cita FCP nem Imposto Seletivo. A etapa pôs AFRMM como `setorial`, ordenou pelos passos do motor e deixou a recuperabilidade de FCP e IS nula.
-- E052 e E056: `ncm_aliquota` e `ncm_exigencia` não têm chave única no contrato. Os conectores E238 e E237 ficam sem apoio do banco para repetir a carga sem duplicar.
 - E055: o contrato não pede restrição de sobreposição entre regimes. A etapa cria uma restrição de exclusão por período, porque o motor escolhe o regime pela data.
-- E056: o título do roteiro não pede carga e a E213 também carrega os órgãos anuentes. A etapa carrega, já completos, os 6 órgãos cujas siglas estão no contrato; a E213 usa `ON CONFLICT DO NOTHING` e só acrescenta os outros dois. Falta o roteiro dizer qual das duas etapas é dona dessa carga.
 - E059: o contrato não define o formato dos itens de `campos_conferencia` (a E214 adotou `chave`, `rotulo` e `dica`).
 - E047 e E058: as chaves únicas do contrato incluem colunas que aceitam nulo (`armador_parceiro_id`, `servico`, `vigencia_inicio`). As etapas usam `UNIQUE NULLS NOT DISTINCT`.

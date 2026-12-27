@@ -13,7 +13,7 @@ Padrões:
 ## Visões
 
 ### visao: vw_kanban_processo
-Uma linha por processo ativo, com tudo o que o cartão mostra: código, título, etapa, ordem, saúde e motivos, prioridade, fornecedor, modal, modalidade, ETA, primeira ETA, desvio, dias na etapa, SLA da etapa, BL, declaração, canal, fim do free time, valor, pendências obrigatórias da etapa, alertas abertos, responsável, etiquetas.
+Uma linha por processo, de qualquer situação (a tela filtra por `status`; o quadro mostra rascunhos com selo, ativos e pausados), com tudo o que o cartão mostra, inclusive `pendencias_herdadas jsonb` (`etapa_codigo`, `etapa_nome`, `quantidade`): código, título, etapa, ordem, saúde e motivos, prioridade, fornecedor, modal, modalidade, ETA, primeira ETA, desvio, dias na etapa, SLA da etapa, BL, declaração, canal, fim do free time, valor, pendências obrigatórias da etapa, alertas abertos, responsável, etiquetas.
 
 ### visao: vw_processo_resumo
 Cabeçalho do detalhe do processo: dados do processo com nomes das partes, rota por extenso, totais de itens (quantidade, peso, volume, caixas), custo previsto e realizado, custo médio por unidade, próximo marco.
@@ -31,7 +31,7 @@ Contadores do painel: processos ativos, por macrofase, embarques em trânsito, c
 União de alertas abertos e ocorrências abertas, com severidade, idade, processo, responsável e orientação.
 
 ### visao: vw_minhas_pendencias
-Para o usuário atual: itens de checklist atribuídos a ele ou ao papel dele, documentos a conferir, pagamentos a liberar, despesas a aprovar, numerários a aprovar, nomes a resolver, alertas atribuídos.
+Para o usuário atual: itens de checklist atribuídos a ele ou ao papel dele, documentos a conferir, pagamentos a liberar, despesas a aprovar, numerários a aprovar, nomes a resolver, alertas atribuídos. Inclui pagamento em `aguardando_segunda_aprovacao` para todo diretor diferente de `liberado_por`.
 
 ### visao: vw_pedido_saldo
 Por pedido e por item: quantidade pedida, alocada em processos, embarcada, recebida e saldo; situação da produção; próxima data.
@@ -55,7 +55,7 @@ Desembolsos previstos por semana nos próximos 120 dias: pagamentos ao exterior,
 Por processo e categoria: previsto, realizado, variação em reais e em percentual; totais por grupo de custo.
 
 ### visao: vw_radar_uso
-Por empresa: modalidade, limite, usado na janela de seis meses (declarações registradas), comprometido (processos em andamento), saldo, data em que o próximo valor sai da janela.
+Por empresa: modalidade, limite, usado na janela de seis meses (declarações registradas), comprometido (todos os processos em andamento; em `radar_saldo`, só os que caem na janela até a data), saldo, data em que o próximo valor sai da janela.
 
 ### visao: vw_exposicao_cambial_atual
 Por moeda: valor em aberto, valor com câmbio fechado, taxa média orçada, taxa do dia, variação em reais.
@@ -102,25 +102,25 @@ Gera o próximo código do tipo `PREFIXO-AAAA-NNNN`, sem lacuna por concorrênci
 Devolve o perfil, os papéis e as empresas do usuário autenticado.
 
 ### funcao: criar_processo(dados jsonb) → uuid
-Cria o processo com itens, grava a etapa inicial, instancia o checklist, cria os marcos previstos pelas durações da rota, roda `verificar_conformidade_processo` e `sugerir_riscos_processo`, registra o movimento previsto do Radar. Define `tipo_compra` (recompra quando o fornecedor está homologado e já houve processo encerrado dele com o mesmo produto) e `consome_radar` (falso só sem cobertura cambial). Aceita em `dados` a chave `etapa_inicial_codigo`, para o processo que nasce adiantado: segundo embarque de um pedido já em produção, ou carga já embarcada que entra no sistema. Nesse caso exige justificativa, grava `processo_origem_id`, instancia só a lista da etapa inicial e copia do pedido os marcos já realizados (pedido confirmado, sinal pago, produção).
+Cria o processo com itens, grava a etapa inicial, instancia o checklist, cria os marcos previstos pelas durações da rota, roda `verificar_conformidade_processo` e `sugerir_riscos_processo`, registra o movimento previsto do Radar. Define `tipo_compra` (recompra quando o fornecedor está homologado e já houve processo encerrado dele com o mesmo produto) e `consome_radar` (falso só sem cobertura cambial). Aceita em `dados` a chave `etapa_inicial_codigo`, para o processo que nasce adiantado: segundo embarque de um pedido já em produção, ou carga já embarcada que entra no sistema. Nesse caso exige justificativa, grava `processo_origem_id`, instancia só a lista da etapa inicial e copia do pedido os marcos já realizados (pedido confirmado, sinal pago, produção). Item com `pedido_item_id` é criado por `alocar_item_pedido`, com a mesma trava e a mesma recusa `CX050`. Processo que nasce `ativo` publica `importacao.aberta`.
 
 ### funcao: criar_processo_de_cotacao(cotacao_id uuid, dados jsonb) → uuid
-Abre pedido e processo a partir da cotação vencedora, copiando itens, preços, embalagem e condições.
+Abre pedido e processo a partir da cotação vencedora, copiando itens, preços, embalagem e condições. `dados.itens` traz o `cotacao_fornecedor_item_id` escolhido de cada item, porque a proposta tem várias faixas de quantidade.
 
-### funcao: criar_processo_de_simulacao(simulacao_id uuid) → uuid
-Abre o processo a partir de uma simulação aprovada e grava os custos previstos.
+### funcao: criar_processo_de_simulacao(simulacao_id uuid, dados jsonb DEFAULT '{}') → uuid
+Abre o processo a partir de uma simulação aprovada e grava os custos previstos. `dados` aceita cobertura cambial, data de necessidade e título.
 
 ### funcao: validar_saida_etapa(processo_id uuid) → jsonb
 Lista o que impede o processo de sair da etapa atual: itens obrigatórios pendentes da etapa atual e das etapas anteriores (pendência que seguiu com o cartão), documentos obrigatórios não aprovados, pagamento condicionado, inspeção reprovada sem decisão, licença que bloqueia embarque. Devolve cada impedimento com etapa de origem, item, responsável e o que fazer.
 
-### funcao: mover_processo_etapa(processo_id uuid, de_etapa_id uuid, para_etapa_id uuid, forcar boolean, justificativa text) → jsonb
-Valida, grava o histórico com a permanência, atualiza a etapa, grava os marcos de saída e de entrada, instancia o checklist da nova etapa, recalcula a saúde e publica o evento de domínio. Com pendência obrigatória, só passa com `forcar` e papel autorizado. Regras: recusa com erro próprio quando o cartão já não está em `de_etapa_id` (outra pessoa moveu antes; a tela recarrega o quadro); o avanço normal vai só para a próxima etapa que se aplica ao modal do processo; pular etapa exige `forcar`, e os itens obrigatórios das etapas puladas são instanciados e ficam como pendência; retrocesso exige justificativa, não apaga marco nem item já feito; processo pausado ou cancelado não se move; etapa terminal só é alcançada por `fechar_processo`.
+### funcao: mover_processo_etapa(processo_id uuid, de_etapa_id uuid, para_etapa_id uuid, forcar boolean, justificativa text, origem text DEFAULT 'arrastar') → jsonb
+Valida, grava o histórico com a permanência, atualiza a etapa, grava os marcos de saída e de entrada, instancia o checklist da nova etapa, recalcula a saúde e publica o evento de domínio. Com pendência obrigatória, só passa com `forcar` e papel autorizado. Regras: recusa com erro próprio quando o cartão já não está em `de_etapa_id` (outra pessoa moveu antes; a tela recarrega o quadro); o avanço normal vai só para a próxima etapa que se aplica ao modal do processo; pular etapa exige `forcar`, e os itens obrigatórios das etapas puladas são instanciados e ficam como pendência; retrocesso exige justificativa, não apaga marco nem item já feito; processo pausado, concluído ou cancelado não se move. Entrar em `encerramento` é movimento normal; dali em diante só `fechar_processo` conclui.
 
 ### funcao: avancar_processo_por_evento(processo_id uuid, marco_codigo text) → jsonb
 Chamada por `registrar_marco` quando um fato físico acontece (embarcado, chegada, descarregado, presença de carga, entregue, vazio devolvido) e o marco é o de saída da etapa atual ou de etapa adiante. O navio chega com ou sem documento: a função move o cartão até a etapa do marco mesmo com item obrigatório pendente, grava o histórico com origem `rastreio` e `forcado`, mantém cada pendência na etapa em que nasceu e abre o alerta `EMBARCOU_COM_PENDENCIA` quando a pendência é seguro, inspeção, licença ou saldo. Nunca move para trás e nunca passa de `despacho` em diante sem pessoa: desembaraço, retirada e fechamento são sempre confirmados por alguém.
 
 ### funcao: instanciar_checklist_etapa(processo_id uuid, etapa_id uuid) → integer
-Copia para o processo os itens do modelo que se aplicam ao modal, à modalidade e à condição do item (`condicao`). Nunca duplica: item que já existe para o processo e a etapa fica como está. Pode ser chamada de novo quando o processo muda (modal, condição de pagamento, exigência de licença, resultado de inspeção): item cuja condição passou a valer entra; item pendente cuja condição deixou de valer vira `nao_se_aplica`.
+Copia para o processo os itens do modelo que se aplicam ao modal, à modalidade e à condição do item (`condicao`). Nunca duplica: item que já existe para o processo e a etapa fica como está. Pode ser chamada de novo quando o processo muda (modal, condição de pagamento, exigência de licença, resultado de inspeção): item cuja condição passou a valer entra; item pendente cuja condição deixou de valer vira `nao_se_aplica`. Um gatilho em `processo_importacao` a chama quando muda o modal, a modalidade ou o tipo de compra.
 
 ### funcao: marcar_checklist_item(item_id uuid, status text, observacao text, anexo_id uuid) → void
 Conclui, dispensa ou reabre um item; dispensar item obrigatório exige motivo.
@@ -129,7 +129,7 @@ Conclui, dispensa ou reabre um item; dispensar item obrigatório exige motivo.
 Grava o realizado de um marco sem sobrescrever dado digitado quando a origem é rastreio; atualiza as datas-resumo do processo. Quando há mais de um evento para o mesmo marco, vale o evento real recebido por último da fonte de menor prioridade numérica (`fonte_dados.prioridade`); previsão nunca vira realizado. Marco físico chama `avancar_processo_por_evento`.
 
 ### funcao: recalcular_previsoes_processo(processo_id uuid) → void
-Recalcula em cascata as datas previstas dos marcos seguintes quando uma data muda. Junto: move a data do movimento previsto do Radar (`radar_movimento`), recalcula vencimentos de pagamento ligados a marco, confere de novo a validade das licenças e a parada de fábrica contra as datas novas, e reavalia os alertas de prazo do processo.
+Recalcula em cascata as datas previstas dos marcos seguintes quando uma data muda. Junto: move a data do movimento previsto do Radar (`radar_movimento`), recalcula vencimentos de pagamento ligados a marco, confere de novo a validade das licenças e a parada de fábrica contra as datas novas, e reavalia os alertas de prazo do processo. Previsão replanejada por pessoa (`origem = 'manual'`) é respeitada e vira base dos marcos seguintes.
 
 ### funcao: calcular_saude_processo(processo_id uuid) → text
 Regra do semáforo: vermelho com alerta crítico aberto, free time vencido, etapa acima do SLA crítico ou pagamento vencido; amarelo com alerta alto, etapa acima do SLA, ETA atrasada além da tolerância ou pendência obrigatória vencida; cinza quando pausado; verde no resto. Grava os motivos. Alerta aberto é o que está em `aberto`, `reconhecido` ou `em_tratamento`. Na etapa com `sla_origem = marco_saida`, o prazo é a data prevista atual do marco de saída e o crítico é sete dias depois dela. Os dias de pausa são descontados da permanência.
@@ -141,10 +141,10 @@ Cria ou ajusta o item do processo e atualiza o saldo do pedido; recusa quantidad
 Cancela o pedido com motivo: recusa se houver pagamento já enviado sem tratamento registrado; devolve as quantidades alocadas em processos ainda não embarcados; cancela as parcelas não pagas; grava atividade.
 
 ### funcao: gerar_parcelas_pedido(pedido_id uuid) → integer
-Cria em `pagamento_exterior` o sinal e o saldo do pedido, a partir de `pct_sinal`, `gatilho_sinal`, `gatilho_saldo` e `dias_apos_bl`. Sem sinal, cria só o saldo; com sinal de 100%, só o sinal. Não duplica: chamada de novo, ajusta as parcelas ainda previstas.
+Cria em `pagamento_exterior` o sinal e o saldo do pedido, a partir de `pct_sinal`, `gatilho_sinal`, `gatilho_saldo` e `dias_apos_bl`. Sem sinal, cria só o saldo; com sinal de 100%, só o sinal. Não duplica: chamada de novo, ajusta as parcelas ainda previstas. Quem pode: comprador, coordenador, financeiro e administrador; quem confirma o pedido e aprova a invoice é o comprador, e a parcela nasce só como `previsto`.
 
 ### funcao: recalcular_saldo_pedido(pedido_id uuid, embarque_id uuid) → jsonb
-Chamada ao aprovar a invoice de um embarque. Saldo do embarque = valor da invoice menos a parte do sinal proporcional ao valor embarcado; no último embarque, o saldo fecha o total das invoices menos todo o sinal pago. Grava `valor_base_invoice`. Diferença entre a invoice e o pedido acima de `tolerancia_quantidade_pct` abre divergência e não altera a parcela.
+Chamada ao aprovar a invoice de um embarque. Saldo do embarque = valor da invoice menos a parte do sinal proporcional ao valor embarcado; no último embarque, o saldo fecha o total das invoices menos todo o sinal pago. Grava `valor_base_invoice`. Diferença entre a invoice e o pedido acima de `tolerancia_quantidade_pct` abre divergência e não altera a parcela. Quem pode: comprador, coordenador, financeiro e administrador; quem confirma o pedido e aprova a invoice é o comprador, e a parcela nasce só como `previsto`.
 
 ### funcao: registrar_evento_rastreio(evento jsonb) → uuid
 Grava o evento de forma idempotente pelo hash, que inclui a fonte; atualiza embarque e contêiner; chama `registrar_marco` quando o evento corresponde a marco; e dispara as regras de alerta por evento. Evento `eta_alterada` atualiza `embarque.eta`; o alerta `ETA_MUDOU` compara a nova previsão com `embarque.eta_avisada` e, ao avisar, grava ali a nova. Troca de navio ou de viagem, vinda da fonte ou digitada, dispara `CARGA_ROLADA`.
@@ -168,7 +168,7 @@ Roda a verificação em todos os itens; cria as linhas de `licenca`; marca `exig
 Insere em `processo_risco` os riscos da biblioteca cujas condições batem com o processo (modal, modalidade, primeira compra do fornecedor, fornecedor sem auditoria, produto com bateria, valor, rota com transbordo).
 
 ### funcao: liberar_pagamento(pagamento_id uuid) → jsonb
-Só libera se: a conta do favorecido está verificada e ativa; o titular da conta é a empresa do contrato (`beneficiario_confere_razao_social`) ou há exceção escrita de diretor; a condição do pagamento está cumprida; não há inspeção reprovada sem decisão; quem chama tem papel financeiro, diretor ou administrador. Acima da alçada (`alcada_pagamento_usd`, com o valor convertido pela cotação do dia), a primeira chamada deixa o pagamento em `aguardando_segunda_aprovacao` e a liberação só acontece com a chamada de uma segunda pessoa, diferente da primeira, com papel diretor; os dois ficam gravados. A alçada só pode ser ligada na configuração com pelo menos duas pessoas habilitadas a aprovar. Devolve a lista de travas quando recusa.
+Só libera se: a conta do favorecido está verificada e ativa; o titular da conta é a empresa do contrato (`beneficiario_confere_razao_social`) ou há exceção escrita de diretor; a condição do pagamento está cumprida; não há inspeção reprovada sem decisão; quem chama tem papel financeiro, diretor ou administrador. Acima da alçada (`alcada_pagamento_usd`, com o valor convertido pela cotação do dia), a primeira chamada deixa o pagamento em `aguardando_segunda_aprovacao` e a liberação só acontece com a chamada de uma segunda pessoa, diferente da primeira, com papel diretor; os dois ficam gravados. `alcada_pagamento_usd` igual a 0, o padrão, pede a segunda aprovação em todo pagamento; vazio desliga. Sem duas pessoas habilitadas, uma delas diretor, nenhum pagamento é liberado, e a trava `FALTA_SEGUNDA_APROVACAO` explica quem falta. Devolve a lista de travas quando recusa. Ao entrar em `aguardando_segunda_aprovacao`, cria notificação para todo diretor diferente de quem liberou.
 
 ### funcao: propor_dado_bancario(dados jsonb) → uuid
 Inclui conta de fornecedor ou de parceiro. Quem pode: comprador, coordenador, financeiro e administrador. Grava não verificada, com `alterado_por`; o comprador não lê a conta de volta. Dispara a triagem de sanções do banco.
@@ -176,8 +176,23 @@ Inclui conta de fornecedor ou de parceiro. Quem pode: comprador, coordenador, fi
 ### funcao: verificar_dado_bancario(dado_bancario_id uuid, metodo text, anexo_id uuid) → void
 Marca a conta como verificada. Quem pode: financeiro ou administrador que não seja quem incluiu nem quem alterou a linha (`created_by`, `alterado_por`). Exige o método de conferência por outro canal e a evidência anexada. Atualiza `fornecedor_exterior.tem_conta_verificada`, resolve o alerta e destrava os pagamentos. O sistema exige, portanto, duas pessoas para pagar ao exterior.
 
+### funcao: registrar_excecao_titular(dado_bancario_id uuid, motivo text) → void
+O diretor aceita, por escrito, conta cujo titular não é a empresa do contrato (`beneficiario_confere_razao_social` falso). Só papel diretor, diferente de quem incluiu ou alterou a conta; motivo obrigatório. Grava `excecao_titular_por` e `excecao_titular_motivo`, registra atividade e tira a trava `TITULAR_DIVERGENTE`. Não substitui a verificação da conta.
+
+### funcao: desativar_dado_bancario(dado_bancario_id uuid, motivo text) → void
+Tira a conta de uso na hora, sem precisar de outra no lugar: é a resposta à suspeita de fraude. Quem pode: financeiro, diretor e administrador, com motivo. Põe `ativo` falso, atualiza `tem_conta_verificada`, devolve para `a_liberar` os pagamentos ainda não enviados, abre alerta crítico e registra atividade.
+
 ### funcao: registrar_envio_pagamento(pagamento_id uuid, pago_em date, swift_anexo_id uuid) → void
-Único caminho para a situação `enviado`. Confere de novo, na hora, que a conta do pagamento está ativa e verificada; se não estiver, recusa e devolve o pagamento para `a_liberar`. Grava `conta_conferida_no_envio_em` e o comprovante.
+Único caminho para a situação `enviado`. Confere de novo, na hora, que a conta do pagamento está ativa e verificada; se não estiver, recusa com `CX084` e não grava nada. Quem devolve o pagamento para `a_liberar` é o gatilho `registrar_alteracao_dado_bancario`, na hora em que a conta muda. Grava `conta_conferida_no_envio_em` e o comprovante.
+
+### funcao: cumprir_condicao_pagamento(pagamento_id uuid, documento_id uuid) → void
+Marca a condição como cumprida, com a evidência (cópia do BL, inspeção aprovada, pedido confirmado), e passa o pagamento de `previsto` para `a_liberar`. Quem pode: comprador, coordenador, financeiro e administrador. O sistema a chama sozinho quando o documento ou o marco do gatilho acontece.
+
+### funcao: confirmar_pagamento_fornecedor(pagamento_id uuid, confirmado_em date) → void
+De `enviado` para `confirmado_pelo_fornecedor`. Quem pode: comprador, coordenador, financeiro e administrador.
+
+### funcao: cancelar_pagamento(pagamento_id uuid, motivo text) → void
+Só antes do envio. Quem pode: financeiro e administrador. Se estava liberado, publica `pagamento_exterior.suspenso`.
 
 ### funcao: vincular_cambio_pagamento(contrato_id uuid, pagamento_id uuid, valor numeric) → void
 Vincula parte do contrato de câmbio ao pagamento, confere saldo e moeda, grava o custo de câmbio no processo.
@@ -186,7 +201,7 @@ Vincula parte do contrato de câmbio ao pagamento, confere saldo e moeda, grava 
 Ao inserir conta em `fornecedor_dado_bancario`, ou ao tentar alterar uma existente: a alteração vira linha nova, com a anterior inativa; a conta nasce não verificada; abre alerta crítico; e todo pagamento do favorecido ainda não enviado (`previsto`, `a_liberar`, `aguardando_segunda_aprovacao`, `liberado`, `cambio_fechado`) volta para `a_liberar`, com as aprovações apagadas; o que já estava liberado publica `pagamento_exterior.suspenso`. Atualiza `fornecedor_exterior.tem_conta_verificada`.
 
 ### funcao: aprovar_numerario(numerario_id uuid, decisao text, observacao text) → void
-Aprova ou recusa o numerário. Quem pode: financeiro e administrador; acima da alçada, mais diretor. Grava quem aprovou, compara com o estimado e publica o evento para o Finance quando a integração está ligada.
+Aprova ou recusa o numerário. Quem pode: financeiro e administrador, uma pessoa só: a alçada vale para pagamento ao exterior, não para numerário. Grava quem aprovou, compara com o estimado e publica o evento para o Finance quando a integração está ligada.
 
 ### funcao: aprovar_despesa_parceiro(despesa_id uuid, decisao text, motivo text) → uuid
 Aprova ou glosa a despesa; a glosa exige motivo. Aprovada, cria o `custo_lancamento` realizado e devolve o id dele. Não aprova duas vezes.
@@ -195,13 +210,13 @@ Aprova ou glosa a despesa; a glosa exige motivo. Aprovada, cria o `custo_lancame
 Distribui cada lançamento pelos itens conforme a base de rateio (valor, peso, volume, quantidade) e grava `custo_rateio` e o custo por unidade. Ordem de reserva quando falta a medida da base em algum item: a base indicada, depois valor, depois quantidade. Base `manual` é o lançamento ligado a um item só (`processo_item_id`). Resíduo: cada parte é arredondada a centavos e o centavo que sobra ou falta vai para o item de maior valor; a soma das partes é sempre igual ao lançamento. É a mesma regra do motor de custo.
 
 ### funcao: fechar_processo(processo_id uuid) → uuid
-Confere se não há custo previsto sem realizado nem pendência; rateia o realizado; grava `fechamento_processo` com a memória; grava o preço em `produto_preco_historico`; publica o evento de fechamento.
+Confere se não há custo previsto sem realizado nem pendência; rateia o realizado; grava `fechamento_processo` com a memória; grava o preço em `produto_preco_historico`; publica o evento de fechamento. Exige o processo em `encerramento` com a lista da etapa completa; é a única função que muda o status para `concluido`.
 
 ### funcao: gravar_resultado_simulacao(simulacao_id uuid, resultado jsonb) → void
 Grava totais, itens e memória devolvidos pelo motor de cálculo.
 
 ### funcao: registrar_declaracao(processo_id uuid, dados jsonb) → uuid
-Grava número, data de registro, canal e totais da declaração. Troca o movimento previsto do Radar pelo realizado, com o valor aduaneiro em dólar e a data do registro. Grava os marcos `declaracao_registrada` e `canal_definido` e as datas-resumo do processo.
+Grava número, data de registro, canal e totais da declaração. Troca o movimento previsto do Radar pelo realizado, com o valor aduaneiro em dólar e a data do registro. Grava os marcos `declaracao_registrada` e `canal_definido` e as datas-resumo do processo. Chamada de novo com o mesmo número no mesmo processo, atualiza (o canal costuma sair depois do registro); `CX095` só para número de outro processo.
 
 ### funcao: confirmar_recebimento(recebimento_id uuid) → jsonb
 Fecha a conferência: soma o recebido em `processo_item.quantidade_recebida` e em `pedido_item.quantidade_recebida`, grava o marco `conferido` e, havendo falta, avaria ou item fora da especificação, abre a ocorrência e a reclamação ao fornecedor com o prazo de `pedido_exterior.prazo_reclamacao_dias`. Com a integração do Estoki ligada, é chamada pelo tratador do evento `recebimento.conferido`.
@@ -279,13 +294,13 @@ Recompra: cria processo novo com as partes, a rota, a modalidade e os itens do o
 Recalcula a saúde de todos os processos ativos, o free time e as pendências; grava o batimento da rotina.
 
 ### funcao: rotina_limpar_infra() → jsonb
-Apaga, em lotes, o dado de infraestrutura vencido: `fonte_item_bruto` processado, `integracao_chamada_log`, `edge_function_calls` e `webhook_events` com mais de 180 dias. Nunca toca em tabela de negócio. Devolve quantas linhas saíram de cada tabela e grava o batimento.
+Apaga, em lotes, o dado de infraestrutura vencido: `fonte_item_bruto` processado, `integracao_chamada_log`, `edge_function_calls` e `webhook_events` com mais de 180 dias. Nunca apaga o item mais novo de cada `(fonte_id, tipo_item, id_externo)` de `fonte_item_bruto`: ele é a cópia vigente de sanções, atributos de NCM e medidas de defesa. Nunca toca em tabela de negócio. Devolve quantas linhas saíram de cada tabela e grava o batimento.
 
 ### funcao: registrar_atividade(entidade_tipo text, entidade_id uuid, tipo text, titulo text, detalhe jsonb) → void
 Ponto único para gravar a linha do tempo.
 
 ### funcao: criar_link_publico(tipo text, entidade_id uuid, validade_dias integer) → text
-Gera token aleatório, guarda só o hash, devolve o token uma vez.
+Gera token aleatório, guarda só o hash, devolve o token uma vez. Em `tipo = 'cotacao'`, revoga o link anterior do convite e grava o novo em `rfq_convite.link_publico_id`.
 
 ### funcao: validar_link_publico(tipo text, token text) → uuid
 Confere hash, validade e revogação; registra o acesso.

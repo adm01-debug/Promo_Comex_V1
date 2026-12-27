@@ -245,15 +245,15 @@ Esperado: testes verdes e `0` chaves escritas à mão.
 ### E300 — Criar a autenticação: sessão, empresa atual, papéis e guarda de rota
 - **Fase:** F19 · **Tipo:** front
 - **Depende de:** E018, E019, E025, E030, E031, E298, E299
-- **Contrato:** função `perfil_atual` (`plano/contrato/dados_11_visoes_e_funcoes.md`); papéis e tabela "Funções de autorização" (`plano/contrato/permissoes.md`); nomes dos papéis e funções do molde (`plano/contrato/dados_00_convencoes.md`, seção 5); `pesquisa/08_padroes_do_ecossistema.md`, seções 2.1, 2.4 e 9.9
+- **Contrato:** função `perfil_atual` (`plano/contrato/dados_11_visoes_e_funcoes.md`) e o formato do retorno dela (`plano/contrato/regras_complementares.md`, "Formatos trocados entre funções"); papéis e tabela "Funções de autorização" (`plano/contrato/permissoes.md`); nomes dos papéis e funções do molde (`plano/contrato/dados_00_convencoes.md`, seção 5); `pesquisa/08_padroes_do_ecossistema.md`, seções 2.1, 2.4 e 9.9
 - **Arquivos:** `src/features/acesso/types/authRoles.ts`, `src/features/acesso/schemas/perfilAtual.ts`, `src/features/acesso/hooks/useAuth.tsx`, `src/features/acesso/hooks/usePermissoes.ts`, `src/features/acesso/components/ProtectedRoute.tsx`, `src/stores/empresaAtual.ts`, `src/test/renderComProvedores.tsx`, `src/features/acesso/__tests__/ProtectedRoute.test.tsx`, `src/features/acesso/__tests__/useAuth.test.tsx`
 
 **O que fazer**
 1. Adapte `SUP:src/features/auth/types/authRoles.ts` para `authRoles.ts`: `AppRole` é o enum `app_role` dos tipos gerados (`admin`, `coordinator`, `buyer`, `finance`, `viewer`, `diretor`, `assistente`) e `ROTULO_DO_PAPEL` traduz para administrador, coordenador, comprador, financeiro, leitor, diretor e assistente. Não copie o papel `supplier` do molde: ele não existe no enum.
-2. Em `perfilAtual.ts`, escreva o esquema zod do JSON que `perfil_atual()` devolve (perfil, papéis e empresas). O formato é o da função criada na E025: leia a migração e o teste pgTAP dela antes de escrever.
-3. Adapte o `useAuth` do molde (em `SUP:src/features/auth/`) para `useAuth.tsx`, com `AuthProvider` e `useAuth()`: `supabase.auth.getSession()` na partida e `onAuthStateChange` depois. Com sessão, uma consulta `chaves.acesso.perfil(userId)` chama `perfil_atual()` e `current_tenant_id()`. No lugar das quatro leituras do molde (`profiles`, `user_roles`, `current_tenant_id`, `user_tenants`), o Comex usa essas duas funções.
+2. Em `perfilAtual.ts`, escreva o esquema zod do JSON que `perfil_atual()` devolve: `{ usuario_id, nome, email, papeis[], tenant_id, empresas: [{ tenant_id, nome }] }`. `tenant_id` é a empresa atual segundo o banco. Usuário sem papel recebe `papeis: []`.
+3. Adapte o `useAuth` do molde (em `SUP:src/features/auth/`) para `useAuth.tsx`, com `AuthProvider` e `useAuth()`: `supabase.auth.getSession()` na partida e `onAuthStateChange` depois. Com sessão, uma consulta `chaves.acesso.perfil(userId)` chama só `perfil_atual()`, que substitui as quatro leituras do molde (`profiles`, `user_roles`, `current_tenant_id` e `user_tenants`).
 4. `useAuth()` expõe: `loading`, `session`, `user`, `perfil`, `papeis`, `empresas`, `empresaAtual`, `hasRole(papeis)`, `trocarEmpresa(id)`, `entrar(email, senha)` (chama `supabase.auth.signInWithPassword`) e `sair()`.
-5. Em `src/stores/empresaAtual.ts` (`zustand` `^5.1.0`, com `persist`), guarde o `tenant_id` escolhido. Valor inicial: o de `current_tenant_id()`. Se o valor salvo não estiver em `empresas`, volte ao inicial.
+5. Em `src/stores/empresaAtual.ts` (`zustand` `^5.1.0`, com `persist`), guarde o `tenant_id` escolhido. Valor inicial: o `tenant_id` de `perfil_atual()`. Se o valor salvo não estiver em `empresas`, volte ao inicial.
 6. Em `usePermissoes.ts`, chame uma vez por sessão, com `staleTime` infinito, as cinco funções do banco `comex_ve_financeiro`, `comex_edita_financeiro`, `comex_ve_dado_bancario`, `comex_pode_forcar_etapa` e `comex_pode_configurar`, e devolva `{ veFinanceiro, editaFinanceiro, veDadoBancario, podeForcarEtapa, podeConfigurar }`. Enquanto carrega, todas valem falso.
 7. Adapte `SUP:src/features/auth/components/ProtectedRoute.tsx`, com a prop `requiredRole?: AppRole[]`. Ordem: carregando sessão ou perfil, mostra esqueleto; sem sessão, `<Navigate to="/entrar?redirect=<rota atual codificada>" replace />`; sessão sem nenhum papel, vai para `/sem-acesso` (salvo se já está nela); com `requiredRole` e sem `hasRole`, mostra "Seu papel não alcança esta tela." no lugar da página (a E303 troca pelo componente de estado); nos demais casos, mostra os filhos.
 8. `sair()`: `supabase.auth.signOut()`, `limparCacheDeConsultas()`, limpeza do `empresaAtual` e recarga em `/entrar` com `window.location.assign`, para não sobrar dado em memória.
@@ -290,11 +290,8 @@ Esperado: testes verdes e `0` chaves escritas à mão.
 - **Contrato:** os 115 blocos `### tela:` de `plano/contrato/telas_1_acesso_inicio_processos.md` (42), `plano/contrato/telas_2_inteligencia_fornecedores.md` (28) e `plano/contrato/telas_3_financeiro_simuladores_cadastros.md` (45), campos rota, "Nome" e "Papéis"; `pesquisa/08_padroes_do_ecossistema.md`, seção 9.9
 - **Arquivos:** `src/routes/AppRoutes.tsx`, `src/routes/papeisPorRota.ts`, `src/routes/tituloDaRota.ts`, `src/locales/pt/rotas.json`, `src/components/RouteSkeleton.tsx`, `src/pages/_provisoria/PaginaProvisoria.tsx`, as 115 páginas da tabela abaixo, `src/features/layout/components/LayoutAutenticado.tsx`, `src/features/layout/components/LayoutPublico.tsx`, `src/App.tsx`, `src/App.test.tsx`, `src/routes/__tests__/rotasDoContrato.test.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Papéis novos: simulador (três rotas) só para comprador, coordenador, financeiro, diretor e administrador; câmbio, numerários, despesas, custos, tradings e as abas Financeiro e Custos incluem o comprador, em leitura. Vale a linha "Papéis" do contrato atual.
-
 **O que fazer**
-1. Adapte `SUP:src/routes/papeisPorRota.ts`. Declare as listas nomeadas, com valores do enum `app_role`: `ROLES_TODOS` (`admin`, `diretor`, `coordinator`, `buyer`, `finance`, `assistente`, `viewer`); `ROLES_COMPRA` (`admin`, `coordinator`, `buyer`); `ROLES_FINANCEIRO` (`admin`, `diretor`, `coordinator`, `finance`); `ROLES_CAMBIO` (`admin`, `diretor`, `finance`); `ROLES_TESOURARIA` (`admin`, `coordinator`, `finance`); `ROLES_PLANEJAMENTO` (`admin`, `diretor`, `coordinator`, `buyer`, `finance`); `ROLES_CONTRATOS` (`admin`, `diretor`, `coordinator`, `buyer`); `ROLES_CONFIG` (`admin`, `coordinator`); `ROLES_FISCAL` (`admin`, `finance`); `ROLES_DIRECAO` (`admin`, `diretor`); `ROLES_ADMIN` (`admin`). Declare `PAPEIS_POR_HREF: Readonly<Record<string, AppRole[]>>` com uma entrada para cada rota da tabela que tem lista, `ROTAS_PUBLICAS` com as sete marcadas "pública" e `ROTAS_SO_SESSAO` com `/sem-acesso`.
+1. Adapte `SUP:src/routes/papeisPorRota.ts`. Declare as listas nomeadas, com valores do enum `app_role`: `ROLES_TODOS` (`admin`, `diretor`, `coordinator`, `buyer`, `finance`, `assistente`, `viewer`); `ROLES_COMPRA` (`admin`, `coordinator`, `buyer`); `ROLES_VALORES` (`admin`, `diretor`, `coordinator`, `buyer`, `finance`: os cinco papéis de `comex_ve_financeiro()`); `ROLES_FINANCEIRO` (`admin`, `diretor`, `coordinator`, `finance`); `ROLES_CAIXA` (`admin`, `diretor`, `finance`); `ROLES_CONTRATOS` (`admin`, `diretor`, `coordinator`, `buyer`); `ROLES_CONFIG` (`admin`, `coordinator`); `ROLES_FISCAL` (`admin`, `finance`); `ROLES_DIRECAO` (`admin`, `diretor`); `ROLES_ADMIN` (`admin`). Declare `PAPEIS_POR_HREF: Readonly<Record<string, AppRole[]>>` com uma entrada para cada rota da tabela que tem lista, `ROTAS_PUBLICAS` com as sete marcadas "pública" e `ROTAS_SO_SESSAO` com `/sem-acesso`.
 2. Crie `src/locales/pt/rotas.json`: a chave é a rota e o valor é o texto do campo "Nome" do bloco `### tela:`. Crie `tituloDaRota(rota)`, que lê esse JSON direto (a chave tem `/` e `:`, que o `t()` do i18next não aceita).
 3. Copie do molde o `RouteSkeleton` (procure `RouteSkeleton` em `SUP:src/`): um `Suspense` com esqueleto nas variantes `table`, `kanban`, `form` e `dashboard`.
 4. Crie `PaginaProvisoria`, com a prop `rota`. Ela mostra o título da rota e os três estados: com `?estado=carregando`, um esqueleto; com `?estado=erro`, a mensagem "Não foi possível carregar <título>." e o botão "Tentar de novo", que tira o parâmetro; sem parâmetro, o estado vazio com a frase "A tela <título> ainda não foi construída." e o botão "Voltar ao painel".
@@ -337,8 +334,8 @@ Tabela das 115 rotas: rota do contrato, arquivo da página dentro de `src/pages/
 | `/processos/:id/embarque` | `processos/abas/AbaEmbarque.tsx` | `ROLES_TODOS` | `dashboard` |
 | `/processos/:id/documentos` | `processos/abas/AbaDocumentos.tsx` | `ROLES_TODOS` | `table` |
 | `/processos/:id/aduana` | `processos/abas/AbaAduana.tsx` | `ROLES_TODOS` | `table` |
-| `/processos/:id/financeiro` | `processos/abas/AbaFinanceiro.tsx` | `ROLES_FINANCEIRO` | `table` |
-| `/processos/:id/custos` | `processos/abas/AbaCustos.tsx` | `ROLES_FINANCEIRO` | `table` |
+| `/processos/:id/financeiro` | `processos/abas/AbaFinanceiro.tsx` | `ROLES_VALORES` | `table` |
+| `/processos/:id/custos` | `processos/abas/AbaCustos.tsx` | `ROLES_VALORES` | `table` |
 | `/processos/:id/qualidade` | `processos/abas/AbaQualidade.tsx` | `ROLES_TODOS` | `table` |
 | `/processos/:id/riscos` | `processos/abas/AbaRiscos.tsx` | `ROLES_TODOS` | `table` |
 | `/processos/:id/checklist` | `processos/abas/AbaChecklist.tsx` | `ROLES_TODOS` | `table` |
@@ -379,23 +376,23 @@ Tabela das 115 rotas: rota do contrato, arquivo da página dentro de `src/pages/
 | `/inspecoes/:id` | `inspecoes/InspecaoDetalhe.tsx` | `ROLES_TODOS` | `form` |
 | `/mensagens` | `mensagens/Mensagens.tsx` | `ROLES_COMPRA` | `form` |
 | `/contratos` | `contratos/Contratos.tsx` | `ROLES_CONTRATOS` | `table` |
-| `/financeiro/pagamentos` | `financeiro/pagamentos/Pagamentos.tsx` | `ROLES_FINANCEIRO` | `table` |
-| `/financeiro/cambio` | `financeiro/cambio/Cambio.tsx` | `ROLES_CAMBIO` | `dashboard` |
-| `/financeiro/numerarios` | `financeiro/numerarios/Numerarios.tsx` | `ROLES_TESOURARIA` | `table` |
-| `/financeiro/despesas` | `financeiro/despesas/Despesas.tsx` | `ROLES_TESOURARIA` | `table` |
-| `/financeiro/custos` | `financeiro/custos/Custos.tsx` | `ROLES_FINANCEIRO` | `table` |
-| `/financeiro/fluxo-de-caixa` | `financeiro/fluxo-de-caixa/FluxoDeCaixa.tsx` | `ROLES_CAMBIO` | `dashboard` |
+| `/financeiro/pagamentos` | `financeiro/pagamentos/Pagamentos.tsx` | `ROLES_VALORES` | `table` |
+| `/financeiro/cambio` | `financeiro/cambio/Cambio.tsx` | `ROLES_VALORES` | `dashboard` |
+| `/financeiro/numerarios` | `financeiro/numerarios/Numerarios.tsx` | `ROLES_VALORES` | `table` |
+| `/financeiro/despesas` | `financeiro/despesas/Despesas.tsx` | `ROLES_VALORES` | `table` |
+| `/financeiro/custos` | `financeiro/custos/Custos.tsx` | `ROLES_VALORES` | `table` |
+| `/financeiro/fluxo-de-caixa` | `financeiro/fluxo-de-caixa/FluxoDeCaixa.tsx` | `ROLES_CAIXA` | `dashboard` |
 | `/financeiro/radar` | `financeiro/radar/Radar.tsx` | `ROLES_FINANCEIRO` | `dashboard` |
-| `/simulador` | `simulador/Simulacoes.tsx` | `ROLES_TODOS` | `table` |
-| `/simulador/nova` | `simulador/SimulacaoNova.tsx` | `ROLES_TODOS` | `form` |
-| `/simulador/:id` | `simulador/SimulacaoDetalhe.tsx` | `ROLES_TODOS` | `dashboard` |
-| `/simulador/comparar/:id` | `simulador/SimulacaoComparar.tsx` | `ROLES_TODOS` | `table` |
+| `/simulador` | `simulador/Simulacoes.tsx` | `ROLES_VALORES` | `table` |
+| `/simulador/nova` | `simulador/SimulacaoNova.tsx` | `ROLES_VALORES` | `form` |
+| `/simulador/:id` | `simulador/SimulacaoDetalhe.tsx` | `ROLES_VALORES` | `dashboard` |
+| `/simulador/comparar/:id` | `simulador/SimulacaoComparar.tsx` | `ROLES_VALORES` | `table` |
 | `/ferramentas/cubagem` | `ferramentas/cubagem/Cubagem.tsx` | `ROLES_TODOS` | `form` |
 | `/ferramentas/prazos` | `ferramentas/prazos/Prazos.tsx` | `ROLES_TODOS` | `form` |
 | `/ferramentas/ncm` | `ferramentas/ncm/VerificadorNcm.tsx` | `ROLES_TODOS` | `form` |
 | `/ferramentas/aql` | `ferramentas/aql/Aql.tsx` | `ROLES_TODOS` | `form` |
 | `/ferramentas/incoterms` | `ferramentas/incoterms/Incoterms.tsx` | `ROLES_TODOS` | `table` |
-| `/planejamento` | `planejamento/Planejamento.tsx` | `ROLES_PLANEJAMENTO` | `dashboard` |
+| `/planejamento` | `planejamento/Planejamento.tsx` | `ROLES_VALORES` | `dashboard` |
 | `/conhecimento` | `conhecimento/Conhecimento.tsx` | `ROLES_TODOS` | `dashboard` |
 | `/conhecimento/:slug` | `conhecimento/Artigo.tsx` | `ROLES_TODOS` | `form` |
 | `/conhecimento/glossario` | `conhecimento/glossario/Glossario.tsx` | `ROLES_TODOS` | `table` |
@@ -408,7 +405,7 @@ Tabela das 115 rotas: rota do contrato, arquivo da página dentro de `src/pages/
 | `/cadastros/ncm` | `cadastros/ncm/Ncm.tsx` | `ROLES_TODOS` | `table` |
 | `/cadastros/parceiros` | `cadastros/parceiros/Parceiros.tsx` | `ROLES_TODOS` | `table` |
 | `/cadastros/empresas` | `cadastros/empresas/Empresas.tsx` | `ROLES_DIRECAO` | `table` |
-| `/cadastros/tradings` | `cadastros/tradings/Tradings.tsx` | `ROLES_FINANCEIRO` | `table` |
+| `/cadastros/tradings` | `cadastros/tradings/Tradings.tsx` | `ROLES_VALORES` | `table` |
 | `/cadastros/locais` | `cadastros/locais/Locais.tsx` | `ROLES_TODOS` | `dashboard` |
 | `/cadastros/tabelas` | `cadastros/tabelas/Tabelas.tsx` | `ROLES_ADMIN` | `table` |
 | `/cadastros/fiscal` | `cadastros/fiscal/Fiscal.tsx` | `ROLES_FISCAL` | `table` |
@@ -426,7 +423,7 @@ Tabela das 115 rotas: rota do contrato, arquivo da página dentro de `src/pages/
 | `/perfil` | `perfil/Perfil.tsx` | `ROLES_TODOS` | `form` |
 
 **Detalhes que não podem faltar**
-- A lista de cada rota vem da linha "Papéis" da tela. Onde a linha tem parênteses ("todos (edição: comprador, coordenador, administrador)"), a rota usa o que vem antes do parêntese; a restrição de edição é da tela. Tela sem linha "Papéis" (abas e detalhes) herda a da tela-mãe. `/cotacoes/nova` usa a lista de edição de `/cotacoes`. `/relatorios/:codigo` fica com `ROLES_TODOS`; o controle por relatório é da E447.
+- A lista de cada rota vem da linha "Papéis" da tela. Onde a linha tem parênteses ("todos (edição: comprador, coordenador, administrador)"), a rota usa o que vem antes do parêntese; a restrição de edição é da tela. Papel citado com "só lê" entra na lista: o comprador abre pagamentos, câmbio, numerários, despesas, custos, tradings e as abas Financeiro e Custos do processo, e a tela esconde dele os botões de gravar. Tela sem linha "Papéis" (abas e detalhes) herda a da tela-mãe (`/simulador/:id` herda a de `/simulador`). `/cotacoes/nova` usa a lista de edição de `/cotacoes`. `/relatorios/:codigo` fica com `ROLES_TODOS`; o controle por relatório é da E447.
 - Segmento fixo tem prioridade sobre parâmetro. O teste confere que `/processos/novo`, `/fornecedores/comparar`, `/fornecedores/listas`, `/cotacoes/nova`, `/simulador/nova`, `/simulador/comparar/<id>`, `/conhecimento/glossario`, `/conhecimento/riscos`, `/conhecimento/assistente`, `/conhecimento/decisoes` e `/conhecimento/licoes` não caem na rota com parâmetro.
 - As rotas `/publico/...` ficam fora do `LayoutAutenticado` e do `ProtectedRoute`: sem menu e sem chamada a `perfil_atual()`.
 - O título da aba do navegador é `<Nome da tela> · <VITE_APP_NAME>`.
@@ -442,6 +439,7 @@ Tabela das 115 rotas: rota do contrato, arquivo da página dentro de `src/pages/
 - [ ] `/processos/<uuid>` redireciona para `/processos/<uuid>/resumo`
 - [ ] `?estado=carregando` e `?estado=erro` mostram os dois estados em qualquer página provisória
 - [ ] `/publico/cotacao/abc` abre sem sessão e sem menu; `/processos` sem sessão vai para `/entrar?redirect=%2Fprocessos`; sessão simulada de `viewer` em `/config/usuarios` vê a mensagem de papel insuficiente (teste)
+- [ ] Sessão simulada de `buyer` abre `/processos/<uuid>/financeiro`, `/financeiro/pagamentos` e `/financeiro/cambio` e não abre `/financeiro/fluxo-de-caixa` nem `/financeiro/radar`; `assistente` e `viewer` não abrem nenhuma rota de `/simulador` (teste)
 
 **Como verificar**
 ```
@@ -489,7 +487,7 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 
 **Detalhes que não podem faltar**
 - O menu nunca repete lista de papéis: se a rota mudar de lista em `papeisPorRota.ts`, o menu muda junto.
-- Para `viewer` somem os módulos Financeiro, Planejamento e Configurações inteiros e, nos demais, os itens fora de `ROLES_TODOS`.
+- Para `viewer` e para `assistente` somem os módulos Financeiro, Simulador, Planejamento e Configurações inteiros e, nos demais, os itens fora de `ROLES_TODOS`.
 - Nomes dos módulos em `src/locales/pt/layout.json`: Início, Processos, Inteligência, Fornecedores, Compra, Financeiro, Simulador, Ferramentas, Planejamento, Conhecimento, Cadastros, Relatórios e Configurações.
 - Quando a gaveta fecha, o foco volta para o botão que abriu.
 - O menu não mostra contadores e o layout não cria atalho de teclado (o Ctrl+K é da E311).
@@ -498,7 +496,7 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 
 **Pronto quando**
 - [ ] `menuPapeisCasamComRotas.test.ts` passa e conta 69 itens e 12 rotas em `FORA_DO_MENU`
-- [ ] Sessão simulada de `admin` vê treze módulos; de `viewer` não vê Financeiro, Planejamento nem Configurações
+- [ ] Sessão simulada de `admin` vê treze módulos; de `viewer` não vê Financeiro, Simulador, Planejamento nem Configurações
 - [ ] Em `/processos/lista`, o item `/processos` está marcado com `aria-current="page"`
 - [ ] A trilha de `/processos/<id>/resumo` mostra "Processos › … › Aba Resumo" e troca "…" quando a página chama `useTituloDaPagina`
 - [ ] Abaixo de 768 px o menu abre em gaveta, fecha com Esc e devolve o foco ao botão
@@ -557,12 +555,9 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 - **Contrato:** regras válidas para todas as telas, segundo e terceiro itens (lista com busca, filtros na URL, ordenação e paginação no servidor; exportação desligada por padrão), em `plano/contrato/telas_1_acesso_inicio_processos.md`; componente `SeletorDeColunas` (telas `/processos/lista` e `/inteligencia/embarques`); função `usuario_pode_exportar` (`plano/contrato/dados_11_visoes_e_funcoes.md`); borda `exportar-relatorio` (`plano/contrato/integracoes.md`); tabela `excecao_exportacao` (`plano/contrato/dados_01_base_e_transversais.md`)
 - **Arquivos:** `src/components/tabela/TabelaDados.tsx`, `src/components/tabela/tipos.ts`, `src/components/tabela/useEstadoDaTabelaNaUrl.ts`, `src/components/tabela/useConsultaPaginada.ts`, `src/components/tabela/BarraDeFiltros.tsx`, `src/components/tabela/SeletorDeColunas.tsx`, `src/components/tabela/Paginacao.tsx`, `src/components/tabela/BotaoExportar.tsx`, `src/components/tabela/usePodeExportar.ts`, `src/components/tabela/__tests__/TabelaDados.test.tsx`, `src/locales/pt/tabela.json`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Um componente só de exportar, `BotaoExportar`. A lista aceita na URL `macrofase`, `etapa` e situação.
-
 **O que fazer**
 1. Sem arquivo de origem no molde. Use o `table` do shadcn copiado na E296; não instale biblioteca de tabela.
-2. Em `tipos.ts`: `ColunaDaTabela<T>` (`id`, `cabecalho`, `celula(linha)`, `ordenavel`, `colunaNoBanco`, `visivelPorPadrao`, `fixa`, `alinhamento`, `somenteParaQuemVeFinanceiro`); `FiltroDaTabela` (`id`, `rotulo`, `tipo` entre `texto`, `selecao`, `multipla`, `data`, `periodo`, `numero` e `booleano`, `opcoes`, `obrigatorio`); `EstadoDaTabela` (`filtros`, `colunas`, `ordenacao`, `agrupamento`), com os mesmos quatro campos de `visao_salva`.
+2. Em `tipos.ts`: `ColunaDaTabela<T>` (`id`, `cabecalho`, `celula(linha)`, `ordenavel`, `colunaNoBanco`, `visivelPorPadrao`, `fixa`, `alinhamento`, `somenteParaQuemVeFinanceiro`); `FiltroDaTabela` (`id`, `rotulo`, `tipo` entre `texto`, `selecao`, `multipla`, `data`, `periodo`, `numero` e `booleano`, `opcoes`, `obrigatorio`), em que o `id` é livre e vira o nome do parâmetro na URL (a lista de processos, por exemplo, usa `macrofase`, `etapa` e `situacao`); `EstadoDaTabela` (`filtros`, `colunas`, `ordenacao`, `agrupamento`), com os mesmos quatro campos de `visao_salva`.
 3. `useEstadoDaTabelaNaUrl(padrao)`: lê e grava em `useSearchParams` os parâmetros `q` (busca), `pagina` (começa em 1), `tamanho` (25, 50 ou 100; padrão 25), `ordem` (`coluna.asc` ou `coluna.desc`; mais de uma separada por vírgula), `colunas` (ids separados por vírgula, só quando difere do padrão), `agrupar`, e um parâmetro por filtro, com o `id` do filtro (valores múltiplos separados por vírgula; período em dois parâmetros, `<id>_de` e `<id>_ate`). Mudar `q`, filtro ou `ordem` volta `pagina` para 1. Devolve também `estadoAtual` e `aplicarEstado(estado)`, que as visões salvas da E309 usam.
 4. `useConsultaPaginada({ chave, origem, selecionar, aplicarFiltros, contagem, estado })`: monta `supabase.from(origem).select(selecionar, { count })`, aplica os filtros, `.order()` e `.range((pagina - 1) * tamanho, pagina * tamanho - 1)`. `contagem` é `'exact'` por padrão e `'estimated'` para origem grande. Usa `placeholderData: keepPreviousData` e devolve a consulta com `{ linhas, total }`.
 5. `TabelaDados`: props `tela` (a rota, sem parâmetros), `colunas`, `filtros`, `estado` (de `useEstadoDaTabelaNaUrl`), `consulta` (de `useConsultaPaginada` ou de um hook próprio da tela que devolva `{ linhas, total }`), `vazio`, `oQueFalhou`, `aoClicarLinha`, `acoesDeLinha`, `acoesEmLote`, `barraExtra` e `exportavel` (padrão falso; a tela liga onde o contrato dela diz "exportar"). Desenha: campo de busca, `BarraDeFiltros`, `barraExtra`, `SeletorDeColunas`, `BotaoExportar`, a tabela com cabeçalho que ordena (`aria-sort`), caixas de seleção quando há `acoesEmLote`, e `Paginacao` ("1–25 de 312"), tudo dentro de `ConteudoComEstados` com `formato="tabela"`.
@@ -578,7 +573,7 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 - O endereço copiado reproduz a mesma lista: filtros, busca, ordem, página, colunas e agrupamento.
 - `pagina` maior que o total volta para a última página. Filtro `obrigatorio` sem valor não consulta: mostra o pedido de preenchimento (caso do período em `/inteligencia/embarques`).
 - O termo de `q` é texto do usuário: escape `%`, `_`, vírgula e parênteses antes de `ilike` e de `or`. A digitação espera 300 ms e troca a URL com `replace`.
-- Os componentes de tela `ExportarTabela`, `ExportarVisiveis` e `ExportarRelatorio`, que o contrato cita, são montados nas fases deles sobre `BotaoExportar` e `usePodeExportar`.
+- `BotaoExportar` é o único componente de exportar do sistema. `ExportarTabela`, `ExportarVisiveis` e `ExportarRelatorio`, que o contrato cita, são configurações dele, montadas nas fases das telas.
 - Com 360 px a tabela rola dentro da própria moldura, com a primeira coluna fixa; a página não rola na horizontal.
 
 **Pronto quando**
@@ -666,7 +661,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - O seletor não cria cadastro. Com `rotaDeCadastro`, mostra no rodapé "Não achou? Cadastre em <tela>".
 - A leitura respeita o RLS de quem consulta. Se a consulta devolver erro de permissão, o seletor mostra "Sem permissão para listar" e fica desabilitado.
 - Fornecedor bloqueado só aparece se a prop `status` pedir, e aparece com o selo "bloqueado".
-- `SeletorUsuario` lista os perfis que a política de `profiles` copiada do molde deixa ver. Filtrar usuário por papel não entra: o contrato não define leitura dos papéis de terceiros (ver Lacunas).
+- `SeletorUsuario` lista os perfis que a política de `profiles` copiada do molde deixa ver. Filtrar usuário por papel não entra: o contrato não define leitura dos papéis de terceiros.
 - Teclado: setas percorrem, Enter escolhe, Esc fecha e devolve o foco ao campo.
 
 **Pronto quando**
@@ -688,7 +683,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 ### E307 — Criar o envio de arquivos e os visualizadores de PDF e imagem
 - **Fase:** F19 · **Tipo:** front
 - **Depende de:** E030, E035, E204, E298, E299, E300, E303
-- **Contrato:** tabela `anexo` (`plano/contrato/dados_01_base_e_transversais.md`); grupo G24 e as observações de G08 e G19 (`plano/contrato/permissoes.md`); "arquivo nunca vai no banco" (`plano/contrato/dados_00_convencoes.md`, seção 9); componentes `EnvioAnexo`, `EnvioArrastarSoltar` e `VisualizadorPDF` e a regra de baixar em lote desligado (`plano/contrato/telas_1_acesso_inicio_processos.md`)
+- **Contrato:** tabela `anexo` (`plano/contrato/dados_01_base_e_transversais.md`); grupo G24 e as observações de G08 e G19 (`plano/contrato/permissoes.md`); tipos e tamanho de anexo (`plano/contrato/regras_complementares.md`, "Limites das rotas públicas e dos arquivos"); "arquivo nunca vai no banco" (`plano/contrato/dados_00_convencoes.md`, seção 9); componentes `EnvioAnexo`, `EnvioArrastarSoltar` e `VisualizadorPDF` e a regra de baixar em lote desligado (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `src/components/arquivos/calcularHash.ts`, `src/components/arquivos/caminhoDoAnexo.ts`, `src/components/arquivos/useEnvioDeArquivo.ts`, `src/components/arquivos/useAnexos.ts`, `src/components/arquivos/EnvioAnexo.tsx`, `src/components/arquivos/EnvioArrastarSoltar.tsx`, `src/components/arquivos/ListaDeAnexos.tsx`, `src/components/arquivos/VisualizadorPDF.tsx`, `src/components/arquivos/VisualizadorImagem.tsx`, `src/locales/pt/arquivos.json`, `src/components/arquivos/__tests__/envio.test.tsx`
 
 **O que fazer**
@@ -697,12 +692,12 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 3. `useEnvioDeArquivo({ bucket, entidadeTipo, entidadeId, categoria })`: confere tipo e tamanho; calcula o hash; envia com `supabase.storage.from(bucket).upload(caminho, arquivo, { upsert: false, contentType })`; depois insere em `anexo` as colunas `entidade_tipo`, `entidade_id`, `bucket`, `caminho`, `nome_arquivo`, `tipo_mime`, `tamanho_bytes`, `hash_sha256`, `categoria`, `descricao`, `versao`, `substitui_id` e `enviado_por`; devolve a linha criada. Expõe progresso e cancelamento.
 4. `EnvioAnexo`: botão "Anexar arquivo" com a lista do que foi enviado. Props: `multiplo`, `tiposAceitos`, `tamanhoMaximoMb` e `enviar` (função alternativa de envio: as telas públicas da F26 passam a que manda o arquivo pela função de borda, com o token).
 5. `EnvioArrastarSoltar`: área de soltar com o mesmo motor; também abre o seletor de arquivo por clique, Enter e Espaço; aceita vários arquivos, cada um com sua barra de progresso e seu erro.
-6. `useAnexos(entidadeTipo, entidadeId)` e `ListaDeAnexos`: lista os anexos com `cancelado_em` nulo (nome, tamanho, quem enviou, quando, versão). Ações: ver; enviar nova versão (`substitui_id` aponta para a anterior e `versao` soma 1); cancelar (preenche `cancelado_em`), para o autor, o coordenador e o administrador.
+6. `useAnexos(entidadeTipo, entidadeId)` e `ListaDeAnexos`: lista os anexos com `cancelado_em` nulo (nome, tamanho, quem enviou, quando, versão). Ações: ver; enviar nova versão (`substitui_id` aponta para a anterior e `versao` soma 1); cancelar (preenche `cancelado_em` e `motivo_cancelamento`), para o autor, o coordenador e o administrador; o motivo é obrigatório quando quem cancela não é o autor (sem ele o banco devolve `23514`).
 7. `VisualizadorPDF`: pede `createSignedUrl(caminho, 300)` e mostra o arquivo em `<iframe>`, no visualizador do próprio navegador, dentro de um diálogo de tela cheia. Onde o navegador não mostra PDF embutido, oferece o botão "Abrir o arquivo". `VisualizadorImagem`: mesma URL assinada, com zoom, giro e passagem para a imagem seguinte e a anterior.
 8. Escreva os testes: recusa por tipo e por tamanho, hash, caminho, sequência envio e registro, falha no registro, nova versão, cancelamento por papel e os dois visualizadores com URL assinada simulada.
 
 **Detalhes que não podem faltar**
-- Os buckets são os do `CHECK` de `anexo.bucket`: `documentos`, `fotos`, `importacoes`, `relatorios` e `publico`. O limite de tamanho e os tipos aceitos de cada um são os configurados na E030 (leia `supabase/config.toml`); o componente recusa antes de enviar e diz o limite.
+- Os buckets são os do `CHECK` de `anexo.bucket`: `documentos`, `fotos`, `importacoes`, `relatorios` e `publico`. Anexo aceita PDF, JPG, PNG, WEBP, XLSX e DOCX, até 20 MB; `fotos` aceita só imagem, e `importacoes` só CSV e XLSX (E030). O componente recusa antes de enviar e diz o limite.
 - Mesmo hash já anexado à mesma entidade: mostre "Este arquivo já foi anexado" e não envie de novo.
 - Se o registro em `anexo` falhar depois do envio, mostre o erro e registre o caminho na telemetria. Não apague nada: a limpeza de arquivo órfão é da E488.
 - Ver um arquivo de cada vez é permitido. Não existe baixar em lote nem compactar tudo.
@@ -734,7 +729,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - **Arquivos:** `src/components/colaboracao/useComentarios.ts`, `src/components/colaboracao/CampoComMencao.tsx`, `src/components/colaboracao/CaixaDeComentario.tsx`, `src/components/colaboracao/useAtividades.ts`, `src/components/colaboracao/LinhaDeAtividades.tsx`, `src/locales/pt/colaboracao.json`, `src/components/colaboracao/__tests__/colaboracao.test.tsx`
 
 **O que fazer**
-1. Sem arquivo de origem no molde. `useComentarios(entidadeTipo, entidadeId)`: lê `comentario` com `cancelado_em` nulo, fixados primeiro e depois por `created_at`, com nome e avatar do autor. Mutações: criar (`texto`, `mencoes`, `respondendo_a_id`); editar o próprio texto, gravando `editado_em`; fixar e desafixar (`fixado`); cancelar, preenchendo `cancelado_em`.
+1. Sem arquivo de origem no molde. `useComentarios(entidadeTipo, entidadeId)`: lê `comentario` com `cancelado_em` nulo, fixados primeiro e depois por `created_at`, com nome e avatar do autor. Mutações: criar (`texto`, `mencoes`, `respondendo_a_id`); editar o próprio texto, gravando `editado_em`; fixar e desafixar (`fixado`); cancelar, preenchendo `cancelado_em` e `motivo_cancelamento`, obrigatório quando quem cancela não é o autor.
 2. `CampoComMencao`: área de texto. Ao digitar `@`, abre a lista de usuários com a mesma busca do `SeletorUsuario` (E306); escolher insere `@Nome` e guarda o id. No envio, `mencoes` leva os ids dos nomes que continuam no texto.
 3. `CaixaDeComentario`: props `entidadeTipo` e `entidadeId`. Mostra a conversa (resposta recuada um nível), o `CampoComMencao` e o botão "Comentar"; Ctrl+Enter envia. Comentário alterado mostra "editado". Comentário cancelado que tem respostas vira "Comentário removido".
 4. `useAtividades(alvo)`, em que `alvo` é `{ entidadeTipo, entidadeId }` ou `{ processoId }`: lê `atividade` por `ocorrido_em` decrescente, 30 por página, com `useInfiniteQuery`, e filtro por `tipo`.
@@ -746,7 +741,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - `atividade` é só inserção e só por função (G15): a tela nunca grava nela. O registro de que alguém comentou nasce no banco.
 - Em `comentario`, criam e alteram todos menos o leitor; cancelam o autor, o coordenador e o administrador (G24). O leitor não vê o campo de comentar.
 - Comentário é texto puro, mostrado com as quebras de linha e sem HTML. `@Nome` aparece em destaque.
-- A notificação de quem foi mencionado nasce no servidor. A tela não insere em `notifications` (ver Lacunas).
+- A notificação de quem foi mencionado nasce no servidor. A tela não insere em `notifications`. Quem cria o aviso é um gatilho em `comentario` (`plano/contrato/regras_complementares.md`).
 - `entidade_tipo` é o nome da tabela da entidade: `processo_importacao`, `fornecedor_exterior`, `pedido_exterior` e assim por diante.
 - "Excluir" comentário é cancelar. Não existe `delete`.
 - Os tipos e as origens vêm de `src/dominio/valores.ts`; tipo sem ícone definido usa o ícone padrão, sem quebrar.
@@ -773,13 +768,10 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - **Contrato:** tabelas `etiqueta`, `etiqueta_vinculo`, `visao_salva` e `preferencia_usuario` (`plano/contrato/dados_01_base_e_transversais.md`); grupos G10, G24 e G25 (`plano/contrato/permissoes.md`); componente `VisoesSalvas` (tela `/processos/lista`, `plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `src/components/etiquetas/useEtiquetas.ts`, `src/components/etiquetas/Etiqueta.tsx`, `src/components/etiquetas/SeletorDeEtiquetas.tsx`, `src/components/tabela/useVisoesSalvas.ts`, `src/components/tabela/VisoesSalvas.tsx`, `src/lib/preferencias/usePreferencia.ts`, `src/lib/preferencias/SincronizarPreferencias.tsx`, `src/features/layout/components/LayoutAutenticado.tsx`, `src/components/etiquetas/__tests__/etiquetas.test.tsx`, `src/components/tabela/__tests__/VisoesSalvas.test.tsx`, `src/lib/preferencias/__tests__/usePreferencia.test.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Tirar etiqueta apaga o vínculo.
-
 **O que fazer**
 1. Sem arquivo de origem no molde. `useEtiquetas(escopo)` lê `etiqueta` do escopo pedido e do escopo `geral`; `useEtiquetasDe(entidadeTipo, entidadeId)` lê os vínculos da entidade.
 2. `Etiqueta`: selo com `nome` e `cor`; a cor do texto (clara ou escura) é calculada para dar contraste.
-3. `SeletorDeEtiquetas`: lista com busca. Marcar insere em `etiqueta_vinculo` (`etiqueta_id`, `entidade_tipo`, `entidade_id`); desmarcar desfaz o vínculo. "Criar etiqueta <nome>" só aparece para coordenador e administrador (G10), com escolha entre dez cores e do escopo.
+3. `SeletorDeEtiquetas`: lista com busca. Marcar insere em `etiqueta_vinculo` (`etiqueta_id`, `entidade_tipo`, `entidade_id`); desmarcar apaga a linha de `etiqueta_vinculo` com `delete` (permitido em G24). "Criar etiqueta <nome>" só aparece para coordenador e administrador (G10), com escolha entre dez cores e do escopo.
 4. `useVisoesSalvas(tela)`: lê as visões do usuário e as marcadas `compartilhada`. Mutações: salvar (`nome`, `filtros`, `colunas`, `ordenacao`, `agrupamento`), renomear, atualizar com o estado atual, marcar `padrao`, compartilhar e excluir.
 5. `VisoesSalvas`: props `tela`, `estadoAtual` e `aoAplicar(estado)`. Menu com a lista de visões e as ações "Salvar visão atual", "Atualizar <nome>", "Definir como padrão", "Compartilhar com a empresa" e "Excluir". Funciona com a `TabelaDados` (recebe `estadoAtual` e `aplicarEstado` da E304) e com qualquer tela que guarde filtros na URL, como o Kanban.
 6. Ao abrir uma tela sem nenhum parâmetro na URL, `VisoesSalvas` aplica a visão `padrao` do usuário, se houver.
@@ -793,11 +785,11 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - Visão compartilhada de outra pessoa pode ser aplicada, mas não alterada nem excluída; ofereça "Salvar como minha". Excluir visão própria usa `delete` (permitido em G25) e pede confirmação.
 - `tela` é a rota sem parâmetros (`/processos`, `/processos/lista`, `/conteineres`).
 - Chaves de preferência usadas: `tema` (`claro`, `escuro`, `sistema`), `densidade` (`confortavel`, `compacta`), `visao_inicial_processos` (`kanban`, `lista`, `calendario`, `linha-do-tempo`, `mapa`) e `resumo_diario_hora`.
-- `etiqueta_vinculo` não tem `cancelado_em` no contrato, e G24 não cita `DELETE`. Para desfazer o vínculo, faça o que a migração da E037 concedeu (cancelamento ou `delete`); se ela não concedeu nenhum dos dois, pare e registre (ver Lacunas).
+- `etiqueta_vinculo` não tem `cancelado_em`: tirar a etiqueta é `delete` do vínculo, para quem escreve no G24. A etiqueta em si nunca é apagada.
 - O leitor não etiqueta (G24: todos menos leitor). O escopo da etiqueta é um de `processo`, `fornecedor`, `produto` e `geral`.
 
 **Pronto quando**
-- [ ] Marcar uma etiqueta cria o vínculo; marcar de novo não duplica (restrição única tratada sem erro na tela)
+- [ ] Marcar uma etiqueta cria o vínculo; marcar de novo não duplica (restrição única tratada sem erro na tela); desmarcar apaga só o vínculo
 - [ ] "Criar etiqueta" não aparece para sessão simulada de `buyer`
 - [ ] Salvar, recarregar e aplicar uma visão devolve filtros, colunas, ordenação e agrupamento iguais (teste)
 - [ ] Marcar uma segunda visão como padrão deixa só ela marcada
@@ -818,12 +810,9 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - **Contrato:** tabelas `notifications` e `notification_preferences` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.1); tela `/notificacoes` e regras válidas para todas as telas, quinto item ("toda ação que grava mostra confirmação de sucesso ou o motivo da falha; ação destrutiva pede confirmação"), em `plano/contrato/telas_1_acesso_inicio_processos.md`
 - **Arquivos:** `src/lib/tempoReal.ts`, `src/components/notificacoes/useNotificacoes.ts`, `src/components/notificacoes/SinoDeNotificacoes.tsx`, `src/components/notificacoes/ItemDeNotificacao.tsx`, `src/components/DialogoDeConfirmacao.tsx`, `src/lib/avisos.ts`, `src/features/layout/components/Cabecalho.tsx`, `src/features/acesso/hooks/useAuth.tsx`, `src/locales/pt/notificacoes.json`, `src/lib/__tests__/tempoReal.test.ts`, `src/components/notificacoes/__tests__/notificacoes.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- `ocorrencia` também chega pelo Realtime.
-
 **O que fazer**
 1. Procure no molde como a tabela `notifications` é lida (busque `notifications` em `SUP:src/`) e use como ponto de partida; os nomes de coluna são os de `types.ts`.
-2. `src/lib/tempoReal.ts`: `useTempoReal({ tabela, filtro, eventos, aoMudar })` abre um canal `postgres_changes` no esquema `public` (`eventos` é `INSERT` e `UPDATE` por padrão; nada é apagado, então `DELETE` não é assinado), junta os avisos por 500 ms antes de chamar `aoMudar` e fecha o canal ao desmontar. Canal em `CHANNEL_ERROR`, `TIMED_OUT` ou `CLOSED` tenta de novo com espera crescente; enquanto não volta, o hook devolve `ligado = false`, para a consulta usar `refetchInterval` de 60 segundos.
+2. `src/lib/tempoReal.ts`: `useTempoReal({ tabela, filtro, eventos, aoMudar })` abre um canal `postgres_changes` no esquema `public` (`eventos` é `INSERT` e `UPDATE` por padrão; nada é apagado, então `DELETE` não é assinado), junta os avisos por 500 ms antes de chamar `aoMudar(ids)`, com os ids das linhas avisadas, e fecha o canal ao desmontar. Canal em `CHANNEL_ERROR`, `TIMED_OUT` ou `CLOSED` tenta de novo com espera crescente; enquanto não volta, o hook devolve `ligado = false`, para a consulta usar `refetchInterval` de 60 segundos.
 3. `useNotificacoes()`: lista paginada das notificações do usuário, contagem de não lidas, `marcarComoLida(id)` e `marcarTodas()`. Assina `INSERT` e `UPDATE` de `notifications` com filtro pelo usuário e invalida a consulta a cada aviso.
 4. `ItemDeNotificacao`: título, texto, tempo relativo e marca de não lida. Clicar marca como lida e navega para o destino que a notificação traz.
 5. `SinoDeNotificacoes`, no ponto de encaixe do `Cabecalho`: ícone com o contador (acima de 99 mostra "99+") e rótulo acessível "Notificações, N não lidas". Abre um painel com as 10 mais recentes, "Marcar todas como lidas" e "Ver todas", para `/notificacoes`.
@@ -837,7 +826,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - Tempo real invalida a consulta; não escreve dado do canal no cache nem na tela. O conteúdo do aviso serve só de sinal.
 - Visão não emite aviso: assine a tabela de base e invalide a consulta da visão.
 - Um canal por tabela e filtro, reaproveitado entre componentes. Em `sair()`, chame `supabase.removeAllChannels()`.
-- Se `notifications` não estiver na publicação `supabase_realtime` (E126), pare e registre em `PROGRESSO.md`. Não crie migração nesta etapa.
+- As tabelas publicadas são seis: `processo_importacao`, `processo_checklist_item`, `rastreio_evento`, `alerta`, `ocorrencia` e `notifications` (`plano/contrato/regras_complementares.md`). Se `notifications` não estiver na publicação `supabase_realtime` (E126), pare e registre em `PROGRESSO.md`. Não crie migração nesta etapa.
 - O aviso não rouba o foco e pode ser fechado pelo teclado. Não use som nem notificação do sistema operacional.
 - O destino da notificação é validado: só caminho interno começado por `/`.
 
@@ -949,14 +938,14 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 3. Troque por `useTranslation(<namespace>)` todas as importações diretas de JSON de texto feitas nas E301 a E312 (ache com `grep -RIn "locales/pt" src --include=*.tsx`). `rotas.json` continua lido por `tituloDaRota`.
 4. Complete `src/locales/pt/dominios.json` com um rótulo para cada valor de cada domínio de `src/dominio/valores.ts`.
 5. Crie `publico.json` em `pt`, `en` e `zh` (chinês simplificado), com as mesmas chaves: os textos comuns das telas públicas (cabeçalho, envio, sucesso, link inválido ou vencido, prazo encerrado). As E455 e E456 acrescentam os textos de cada tela nos três arquivos.
-6. `usarIdiomaPublico(idiomaDoLink)`: nas rotas `/publico/...`, o idioma é o do parâmetro `?lang=` (`pt`, `en` ou `zh`); sem ele, o `idioma` do `link_publico` que a função de borda devolve; sem os dois, `en`. A alternância grava `?lang=`, define o atributo `lang` de `<html>` e, ao sair da rota pública, o idioma volta para `pt`.
+6. `usarIdiomaPublico({ rota, idiomaDoLink })`: nas rotas `/publico/...`, o parâmetro `?lang=` (`pt`, `en` ou `zh`) vale sobre tudo. Sem ele, os links de fornecedor (`/publico/cotacao` e `/publico/pedido`) abrem em `en`, ou em `zh` quando o `idioma` do `link_publico` é `zh`; os links de parceiro (`/publico/processo` e `/publico/despesa`) abrem no `idioma` do link e, na falta, em `pt`. O padrão `pt` da coluna não vale para link de fornecedor. A alternância grava `?lang=`, define o atributo `lang` de `<html>` e, ao sair da rota pública, o idioma volta para `pt`.
 7. Em `src/lib/formato/`, crie as funções: `formatarNumero`, `formatarPercentual`, `formatarMoeda(valor, codigoDaMoeda)` (com `Intl.NumberFormat` e as casas de `moeda.casas_decimais`), `formatarData` (`dd/MM/aaaa`), `formatarDataHora`, `formatarTempoRelativo`, `formatarDias`, `formatarCNPJ`, `formatarNCM`, `formatarConteiner` (`MSKU 123456-5`), `formatarPeso` (kg) e `formatarVolume` (m³). Todas recebem o idioma como último argumento opcional, com `pt` por padrão.
 8. Escreva `locales.test.ts`: os três `publico.json` têm as mesmas chaves; todo valor de `valores.ts` tem rótulo em `pt/dominios.json`. Escreva `formato.test.ts` com um caso por função e o caso de valor nulo.
 
 **Detalhes que não podem faltar**
 - O sistema autenticado é só em português: o layout não tem seletor de idioma, e `profiles.preferred_locale` não muda a língua do sistema.
 - Inglês e chinês existem só nas quatro rotas `/publico/...`. Não traduza os outros namespaces.
-- Coluna `date` é formatada sem passar por fuso, com `parseISO`; coluna `timestamptz` aparece no fuso do navegador.
+- Coluna `date` é formatada sem passar por fuso, com `parseISO`; coluna `timestamptz` aparece sempre em horário de Brasília, com `timeZone: 'America/Sao_Paulo'` no `Intl.DateTimeFormat`, seja qual for o fuso do navegador. "Hoje" é o dia de Brasília: crie `hojeEmBrasilia()` em `data.ts`, e as telas usam essa função (`plano/contrato/dados_00_convencoes.md`, seção 2).
 - Valor nulo ou vazio vira "—". Nunca aparece "null", "NaN" nem "Invalid Date".
 - Valor de domínio nunca aparece cru na tela (`maritimo_fcl`): sempre o rótulo.
 - Os textos em inglês e em chinês redigidos aqui precisam de revisão de uma pessoa antes da F30: registre em `PROGRESSO.md`, em "Decisões pendentes do dono".
@@ -967,7 +956,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - [ ] `locales.test.ts` passa: mesmas chaves nos três `publico.json` e rótulo para todos os valores de domínio
 - [ ] `grep -RIln "locales/pt" src --include=*.ts --include=*.tsx` só devolve `src/routes/tituloDaRota.ts`, `src/i18n/index.ts` e arquivos de teste
 - [ ] `/publico/cotacao/abc?lang=zh` põe `lang="zh"` em `<html>`; voltar para `/entrar` devolve `lang="pt"` (teste)
-- [ ] `formatarMoeda('1234.5', 'BRL')` devolve `R$ 1.234,50` e `formatarData('2027-03-01')` devolve `01/03/2027` nos fusos `America/Sao_Paulo` e `Asia/Shanghai`
+- [ ] `formatarMoeda('1234.5', 'BRL')` devolve `R$ 1.234,50` e `formatarData('2027-03-01')` devolve `01/03/2027` nos fusos `America/Sao_Paulo` e `Asia/Shanghai`; `formatarDataHora('2027-03-10T01:00:00Z')` devolve `09/03/2027 22:00` nos dois
 - [ ] Todas as funções de formato devolvem "—" para nulo
 - [ ] Os testes das E301 a E312 continuam verdes depois da troca para `useTranslation`
 
@@ -1111,19 +1100,10 @@ Esperado: tudo verde nas duas zonas de tempo.
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Pontos ainda abertos. O executor relata na PR o que encontrar.
 
-- E300: o contrato não traz o formato do JSON de `perfil_atual()` (só "perfil, papéis e empresas"); a etapa manda ler a migração da E025.
-- E301: as abas de `/processos/:id` e as telas de detalhe não têm linha "Papéis"; adotei a herança da tela-mãe. `/cotacoes/nova` também não tem; registrei com a lista de edição de `/cotacoes` (comprador, coordenador, administrador).
-- E301: `/simulador`, `/simulador/nova` e `/simulador/comparar/:id` dizem "Papéis: todos", mas o grupo G20 de `permissoes.md` não deixa leitor e assistente lerem `simulacao_custo`. A rota fica aberta e a tela mostra "sem permissão"; falta decidir qual dos dois vale.
-- E297 e E302: `plano/00_VISAO_E_ARQUITETURA.md`, seção 6, não lista `layout` entre as pastas de `src/features/` nem `src/hooks/` e `src/test/`; adotei as três, que existem no molde ou são pedidas por outras fases.
-- E303 a E316: o contrato não nomeia os componentes de base. Nomes adotados: `EstadoCarregando`, `EstadoVazio`, `EstadoErro`, `EstadoSemPermissao`, `ConteudoComEstados`, `TabelaDados`, `BotaoExportar`, `Formulario`, `CampoMoeda`, `CampoPercentual`, `CampoData`, `CampoNCM`, `CampoCNPJ`, `CampoConteiner`, `CampoMarkdown`, `SeletorFornecedor`, `SeletorProduto`, `SeletorParceiro`, `SeletorNCM`, `SeletorLocal`, `SeletorMoeda`, `SeletorUsuario`, `ListaDeAnexos`, `VisualizadorImagem`, `Etiqueta`, `SeletorDeEtiquetas`, `SinoDeNotificacoes`, `DialogoDeConfirmacao`, `DicaContextual`, `TermoGlossario`, `CartaoIndicador`, `Medidor` e `MapaBase`.
-- E304: o contrato cita três componentes de exportar (`ExportarTabela`, `ExportarVisiveis`, `ExportarRelatorio`) sem dizer se são o mesmo; a base é uma só (`BotaoExportar`).
-- E305: a regra do dígito verificador do CNPJ alfanumérico e o algoritmo da ISO 6346 não estão em `pesquisa/`; a etapa manda seguir as funções do banco (E061 e E128). A biblioteca de markdown não está na tabela de tecnologia.
-- E306: não há visão nem função para listar usuários com o papel de cada um; por isso `SeletorUsuario` não filtra por papel (necessário para "atribuir responsável" a quem pode).
-- E307: o contrato não diz o limite de tamanho nem os tipos de arquivo aceitos por bucket.
-- E308: o contrato não diz quem cria a notificação de menção em `comentario` (não há função nem gatilho citado).
-- E309: `etiqueta_vinculo` não tem `cancelado_em` e o grupo G24 não concede `DELETE`; falta dizer como se tira uma etiqueta de uma entidade.
-- E310: as colunas de `notifications` e de `notification_preferences` não estão no contrato (vêm do molde), e a lista de tabelas publicadas no Realtime (E126) não está no contrato; o front precisa de `notifications`, `alerta`, `ocorrencia`, `processo_importacao` e `processo_checklist_item`.
-- E313: `link_publico.idioma` tem padrão `pt`, e a tela `/publico/cotacao/:token` pede inglês com alternância para chinês; falta dizer qual vale quando o link nasce com `pt`. Adotei: `?lang=`, depois o idioma do link, depois `en`.
+- E305: a regra do dígito verificador do CNPJ alfanumérico e o algoritmo da ISO 6346 não estão em `pesquisa/`: a conferir; a etapa manda seguir as funções do banco (E061 e E128). A biblioteca de markdown não está na tabela de tecnologia.
+- E306: não há visão nem função para listar usuários com o papel de cada um; por isso `SeletorUsuario` não filtra por papel.
+- E310: as colunas de `notifications` e de `notification_preferences` vêm do molde e são lidas em `types.ts`.
 - E315: nenhum arquivo de `pesquisa/` traz o endereço de um estilo aberto para `VITE_MAPA_ESTILO_URL`.
+

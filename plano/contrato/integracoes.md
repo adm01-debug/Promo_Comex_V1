@@ -211,6 +211,8 @@ Mantém o espelho local dos produtos de catálogo lidos do Gifts por credencial 
 | `rastreio-atualizar` | 2 h | Atualiza embarques ativos |
 | `fonte-bcb-ptax` | dias úteis, 13h30 e 19h | Câmbio do dia |
 | `rotina_fechar_dia` (banco) | diária, 1h | Saúde dos processos, free time, pendências |
+| `fonte-comtrade` | mensal | Preço declarado na origem |
+| `sincronizar-produtos-gifts` | diária | Espelho de produtos do Gifts |
 | `rotina_limpar_infra` (banco) | semanal, domingo, 3h | Apaga dado de infraestrutura com mais de 180 dias |
 | `rotina_atualizar_exposicao_cambial` (banco) | diária, 19h30 | Fotografia da exposição |
 | `consolidar-inteligencia` | diária, 3h | Pares importador e fornecedor, classe |
@@ -271,9 +273,9 @@ Não existe no kit tipo para câmbio, NCM, custo de compra, nota de importação
 | `fornecedor_exterior.homologado` | Fornecedor passa a homologado | `fornecedor_exterior:{comex_fornecedor_id}:homologado` | Singu | Propor cadastro no mestre |
 | `produto.ncm_revisao_proposta` | Parecer de classificação diverge do NCM do catálogo | `produto:{gifts_produto_id}:ncm:{ncm}` | Gifts | O dono do dado decide |
 
-A `{sequencia}` é o número de ordem do fato no próprio registro (a enésima mudança de etapa, o enésimo aviso de previsão, a enésima liberação do pagamento). Sem ela, o fato que se repete com o mesmo valor (a previsão que volta para uma data já avisada, o pagamento liberado de novo depois de travado) seria descartado como repetido, e o destino ficaria com a informação velha. Quem recebe guarda a maior sequência já tratada e ignora a que chegar atrasada.
+A `{sequencia}` é o número de ordem do fato no próprio registro (a enésima mudança de etapa, o enésimo aviso de previsão, a enésima liberação do pagamento). Sem ela, o fato que se repete com o mesmo valor (a previsão que volta para uma data já avisada, o pagamento liberado de novo depois de travado) seria descartado como repetido, e o destino ficaria com a informação velha. A sequência sai da contagem de fatos daquele tipo já registrados em `atividade` para o registro, mais um. Quem recebe guarda a maior sequência já tratada e ignora a que chegar atrasada.
 
-Regras de publicação: sempre por `eventos_publicar(p_tipo, 'comex', p_dados, p_ids, p_chave_unica, p_versao)`, em gatilho `SECURITY DEFINER`, na transação do fato; uma linha por tipo em `contratos_produzidos`; destino cadastrado por `eventos_destino_salvar`; rota provada por `eventos_rota_testar('comex', '<destino>')`. Evento do próprio Comex que aciona regra de tarefa do Comex usa destino apontando para a própria `tarefas-inbox`.
+Regras de publicação: sempre por `eventos_publicar(p_tipo, 'comex', p_dados, p_ids, p_chave_unica, p_versao)`, em função do banco ou em gatilho `SECURITY DEFINER`, nunca nos dois para o mesmo tipo, na transação do fato; uma linha por tipo em `contratos_produzidos`; destino cadastrado por `eventos_destino_salvar`; rota provada por `eventos_rota_testar('comex', '<destino>')`. Evento do próprio Comex que aciona regra de tarefa do Comex usa destino apontando para a própria `tarefas-inbox`.
 
 ### 5.4 Caminho alternativo já possível para pagar favorecido nacional
 
@@ -283,7 +285,7 @@ Pagamento a trading, despachante ou transportadora, que têm CNPJ, pode sair pel
 
 Públicas, no front (prefixo `VITE_`, vão para o navegador): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_NAME`, `VITE_APP_ENV`, `VITE_SENTRY_DSN`, `VITE_ENABLE_DEBUG`, `VITE_MAPA_ESTILO_URL`.
 
-De servidor, só em `supabase secrets` ou em segredo do GitHub:
+De servidor, em `supabase secrets` ou em segredo do GitHub. As duas exceções são `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER`, que ficam só no cofre do banco (Vault):
 
 | Variável | Para quê | Obrigatória |
 | --- | --- | --- |

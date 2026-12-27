@@ -14,9 +14,6 @@ Contrato desta fase: `plano/contrato/integracoes.md` (seções 1, 2.4, 3 e 6), `
 - **Contrato:** borda `alertas-avaliar` (`plano/contrato/integracoes.md`, seções 2.4 e 3); função `rotina_avaliar_alertas` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `regra_alerta` e `alerta` (`plano/contrato/dados_10_conhecimento_riscos.md`)
 - **Arquivos:** `supabase/functions/alertas-avaliar/index.ts`, `supabase/functions/alertas-avaliar/schema.ts`, `supabase/functions/alertas-avaliar/index.test.ts`, `supabase/config.toml`, `supabase/migrations/<carimbo>_cron_alertas_avaliar.sql`, `supabase/rollbacks/<carimbo>_revert_cron_alertas_avaliar.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- A rotina roda as 49 regras; aviso do mesmo processo no mesmo dia sai agrupado por pessoa.
-
 **O que fazer**
 1. Criar a pasta `supabase/functions/alertas-avaliar/` com `index.ts`, `schema.ts` e `index.test.ts`.
 2. Em `supabase/config.toml`, acrescentar o bloco `[functions.alertas-avaliar]` com `verify_jwt = false` e o comentário: "rotina agendada; autentica pelo cabeçalho `x-cron-secret`, conferido com a variável `CRON_SECRET`".
@@ -24,11 +21,11 @@ Contrato desta fase: `plano/contrato/integracoes.md` (seções 1, 2.4, 3 e 6), `
 4. Em `index.ts`, seguir o esqueleto do contrato: CORS por lista, `OPTIONS`, log com identificador de requisição, só método `POST` (outro método: 405) e `verifyCronSecret`. Sem segredo válido: 401 com `code = "NAO_AUTORIZADO"`.
 5. Com o cliente de serviço do `_shared` de autenticação (E222), chamar `rpc("rotina_avaliar_alertas")`. O retorno é um inteiro: quantos alertas novos a rodada criou.
 6. Gravar o batimento `alertas-avaliar` em `cron_heartbeats` com `recordCronHeartbeat`: sucesso com a contagem, erro com a mensagem resumida.
-7. Criar a migração do agendamento: `cron.schedule('alertas-avaliar', '*/30 * * * *', ...)`, chamando a função de borda pelo mecanismo da E228 (`_invoke_edge_function`, com o segredo lido do cofre). Antes de agendar, remover o agendamento de mesmo nome, se existir, para a migração poder rodar duas vezes. Gravar a reversão, que desagenda.
+7. Criar a migração que liga o job `comex-alertas-avaliar` (`*/30 * * * *`), criado desligado pela E228, com `cron.alter_job(..., active := true)`, achando o `jobid` pelo nome. Não criar outro job: a rotina rodaria em dobro. A reversão desliga.
 8. Escrever os testes descritos em "Como verificar".
 
 **Detalhes que não podem faltar**
-- A regra mora no banco. `rotina_avaliar_alertas` percorre as regras com `gatilho = 'agendado'`, cria o alerta com `chave_dedup`, expira o que perdeu o sentido e grava as notificações na fila. A função de borda não insere em `alerta` nem em `notifications`.
+- A regra mora no banco. `rotina_avaliar_alertas` percorre as regras ativas com `gatilho = 'agendado'` (entre as 49 do manual, seção 5), cria o alerta com `chave_dedup`, expira o que perdeu o sentido e grava as notificações na fila, já agrupadas: uma por pessoa, processo e dia, com o id dos alertas nos metadados. A função de borda não insere em `alerta` nem em `notifications`.
 - Regra com `gatilho = 'evento'` não passa por aqui: é disparada pelas funções do banco na hora do fato (por exemplo, `registrar_evento_rastreio`).
 - Duas execuções ao mesmo tempo não duplicam alerta, porque `alerta.chave_dedup` é única. Não criar trava própria na função de borda.
 - Erro do `rpc`: responder 500 com `code = "ERRO_INTERNO"` no formato único, gravar o batimento de erro e parar. O log leva só contagens e o identificador da requisição, nunca dado de processo.
@@ -39,7 +36,8 @@ Contrato desta fase: `plano/contrato/integracoes.md` (seções 1, 2.4, 3 e 6), `
 - [ ] `POST` sem `x-cron-secret` devolve 401 no formato `{ code, message, requestId }`.
 - [ ] `POST` com o segredo chama `rotina_avaliar_alertas` uma única vez e devolve `alertas_criados`.
 - [ ] `cron_heartbeats` tem a linha `alertas-avaliar` atualizada no sucesso e no erro.
-- [ ] `cron.job` tem uma linha `alertas-avaliar` com a agenda `*/30 * * * *`, e reaplicar a migração não cria segunda linha.
+- [ ] `cron.job` tem `comex-alertas-avaliar` ativo, com a agenda `*/30 * * * *`, e nenhum outro job chama a função.
+- [ ] Dois alertas do mesmo processo no mesmo dia geram uma notificação só para a mesma pessoa.
 - [ ] Chamar a função duas vezes seguidas, sem mudar os dados, não aumenta a contagem de `alerta`.
 - [ ] O bloco do `config.toml` traz o comentário de autenticação.
 
@@ -52,7 +50,7 @@ Casos do teste, com o cliente Supabase simulado: sem cabeçalho → 401; com cab
 ```sql
 select count(*) from alerta a join regra_alerta r on r.id = a.regra_id
  where r.codigo = 'FREE_TIME_VENCENDO';                         -- 1 ou mais
-select schedule from cron.job where jobname = 'alertas-avaliar'; -- */30 * * * *
+select schedule from cron.job where jobname = 'comex-alertas-avaliar'; -- */30 * * * *
 ```
 
 **Não fazer**
@@ -69,17 +67,17 @@ select schedule from cron.job where jobname = 'alertas-avaliar'; -- */30 * * * *
 **O que fazer**
 1. Ler antes de codificar: a migração da E027 (colunas reais de `notifications` e `notification_preferences`), `Promo_Supply_V2:supabase/functions/_shared/notifications.ts` e `Promo_Supply_V2:supabase/functions/alert-dispatcher/index.ts`, de onde se copia a chamada ao Resend. Listar na PR as colunas usadas.
 2. Criar `supabase/functions/_shared/email.ts` com `enviarEmail({ para, assunto, html, texto })`. Endereço: `https://api.resend.com/emails` (`pesquisa/08_padroes_do_ecossistema.md`, seção 9.6). Chave em `RESEND_API_KEY`. Remetente em `ALERT_EMAIL_FROM`, trocado pelo valor da chave `remetente_email` de `configuracao_sistema` quando a empresa tiver uma. Os campos do corpo são os do molde. A chamada passa pelo `_shared` de HTTP (tempo limite, novas tentativas, disjuntor) e grava `integracao_chamada_log` com `destino = 'resend'` e `operacao = 'emails.enviar'`.
-3. Criar `supabase/functions/_shared/notificacao_modelos.ts` com `montarEmail(notificacao, alerta, regra)`: assunto `[Promo Comex] <título>`; corpo com título, mensagem, severidade, código e título do processo, prazo (`alerta.vence_em`), orientação (`regra_alerta.orientacao_md`) e um botão para `APP_URL` mais a rota (`/processos/<id>` quando há processo; senão `/excecoes`).
+3. Criar `supabase/functions/_shared/notificacao_modelos.ts` com `montarEmail(notificacao, alertas, regras)`: uma notificação pode reunir vários alertas do mesmo processo no mesmo dia, e o e-mail traz um bloco por alerta, do mais grave para o menos grave. Assunto `[Promo Comex] <título>`; corpo com título, mensagem, severidade, código e título do processo, prazo (`alerta.vence_em`), orientação (`regra_alerta.orientacao_md`) e um botão para `APP_URL` mais a rota (`/processos/<id>` quando há processo; senão `/excecoes`).
 4. Criar `supabase/functions/notificacoes-enviar/` com os três arquivos e o bloco `verify_jwt = false` no `config.toml`, com o comentário de rotina (`x-cron-secret`).
 5. No `index.ts`: conferir o segredo; buscar até 50 notificações criadas nas últimas 72 horas que ainda não têm registro concluído em `webhook_events` para o canal `email`, das mais antigas para as mais novas; para cada uma, decidir os canais (ver detalhes) e entregar o canal `email` dentro de `withIdempotency`, com `source = 'notificacoes-enviar'` e `idempotency_key = '<id da notificação>:email'` em `webhook_events`.
 6. Alertas de sistema, no desenho do `alert-dispatcher` do molde: ler em `system_alerts` as linhas sem `dispatched_at` e com `dispatch_lease_until` nulo ou vencido; reservar cada uma por 5 minutos; enviar por e-mail aos usuários com papel `admin` (os da empresa do alerta; todos, quando `tenant_id` é nulo); gravar `dispatched_at`, `dispatch_status` e `dispatch_error`.
 7. Gravar o batimento `notificacoes-enviar` e responder `{ ok, lidas, email: { enviados, falhas, sem_preferencia, nao_configurado }, sistema: { enviados, falhas }, requestId }`.
-8. Agendar por migração a cada 5 minutos (`*/5 * * * *`), no padrão da E228, com reversão e sem duplicar o agendamento se ele já existir.
+8. Ligar por migração o job `comex-notificacoes-enviar` (`*/5 * * * *`), criado desligado pela E228, com `cron.alter_job(..., active := true)`. Não criar outro job; a reversão desliga.
 9. Conferir em `.env.example` as variáveis `RESEND_API_KEY`, `ALERT_EMAIL_FROM` e `APP_URL`.
 
 **Detalhes que não podem faltar**
 - Canal `sistema`: é a própria linha de `notifications`, que a tela lê em tempo real; a função não cria cópia. O canal `tarefa` de `regra_alerta.canais` não é entregue aqui (ver lacunas no fim do arquivo).
-- Canais de uma notificação: se ela nasceu de alerta (a referência ao `alerta` fica no campo de metadados, gravada pela E191), valem os de `regra_alerta.canais`; nos outros casos (menção, achado de monitoramento) vale só a preferência da pessoa. Em seguida aplicar `notification_preferences` do usuário, por tipo e canal: canal desligado não é enviado e conta em `sem_preferencia`.
+- Canais de uma notificação: se ela nasceu de alerta (os ids dos alertas ficam no campo de metadados, gravados pela E191), vale a união de `regra_alerta.canais` dos alertas reunidos nela; nos outros casos (menção, achado de monitoramento) vale só a preferência da pessoa. Em seguida aplicar `notification_preferences` do usuário, por tipo e canal: canal desligado não é enviado e conta em `sem_preferencia`.
 - Destinatário: só usuário interno ativo, pelo e-mail de `profiles`. Sem e-mail: pular e registrar o motivo no log. Esta etapa não envia nada a contato externo.
 - Notificação que não deve sair por e-mail (canal fora da regra ou preferência desligada) também ganha o registro em `webhook_events`, com o motivo em `response_payload`, para não ser lida de novo a cada rodada.
 - O e-mail não leva valor financeiro nem dado bancário, nem no alerta `DADO_BANCARIO_ALTERADO`: só título, processo e link. O detalhe fica atrás do login.
@@ -95,7 +93,8 @@ select schedule from cron.job where jobname = 'alertas-avaliar'; -- */30 * * * *
 - [ ] Cada envio tem linha em `integracao_chamada_log`, sem cabeçalho de autorização e sem corpo.
 - [ ] O HTML gerado para um alerta financeiro não contém valor em moeda nem número de conta.
 - [ ] Linha nova em `system_alerts` sai por e-mail aos administradores e fica com `dispatched_at` e `dispatch_status` preenchidos; a rodada seguinte não reenvia.
-- [ ] `cron.job` tem `notificacoes-enviar` com a agenda `*/5 * * * *`.
+- [ ] Notificação com dois alertas do mesmo processo gera um e-mail só, com os dois.
+- [ ] `cron.job` tem `comex-notificacoes-enviar` ativo, com a agenda `*/5 * * * *`, e nenhum outro job chama a função.
 
 **Como verificar**
 ```
@@ -126,7 +125,7 @@ select status_http from integracao_chamada_log where destino = 'resend' order by
 3. Em `notificacoes-enviar`, entregar o canal `whatsapp` das notificações pendentes, com a mesma seleção e as mesmas regras de canal e de preferência do e-mail (E268): `request_id = '<id da notificação>:whatsapp'`; destinatário por `dp_colaborador_id` (de `acesso_usuario`, pelo `auth_user_id`) e, sem vínculo, pelo e-mail de `profiles`. Usar `withIdempotency` com a chave `'<id>:whatsapp'`.
 4. Regra de pessoa ou grupo: alerta com `responsavel_id` vai à pessoa; sem responsável vai ao grupo `ZAPP_GRUPO_COMEX`; severidade `critica` vai aos dois. Alerta de sistema (`system_alerts`, E268) vai também ao grupo, quando o Zapp estiver configurado.
 5. Criar `_shared/contato_externo.ts` com `prepararAvisoExterno(contato, texto, ref)`, que devolve `{ tipo: 'zapp_link', consulta }` ou `{ tipo: 'texto_para_copiar', texto, idioma }`.
-6. Em `notificacoes-enviar`, para alerta cuja regra tem `avisa_externos = true`: listar os `processo_participante` externos do processo com `recebe_alertas = true` e, para cada um, gravar uma notificação ao responsável interno do processo com o título "Avisar <nome do contato>" e o resultado do passo 5 nos campos de link e de metadados. Uma por alerta e contato: `withIdempotency` com a chave `'<alerta_id>:externo:<contato_id>'`.
+6. Em `notificacoes-enviar`, para alerta cuja regra tem `avisa_externos = true`: listar os `processo_participante` externos do processo com `recebe_alertas = true` e, para cada um, gravar uma notificação ao responsável interno do processo com o título "Avisar <nome do contato>" e o resultado do passo 5 nos campos de link e de metadados. Uma por alerta e contato, mesmo quando a notificação interna reúne vários alertas: `withIdempotency` com a chave `'<alerta_id>:externo:<contato_id>'`.
 7. Escrever `docs/integracoes/zapp.md` com o pedido ao repositório `Zapp_Web_V2`: cadastrar `promo_comex` em `external_projects` e a chave do grupo. Abrir o pedido lá e deixar para o dono.
 8. Acrescentar a `.env.example` `ZAPP_MENSAGENS_URL`, `ZAPP_MENSAGENS_SECRET` e `ZAPP_GRUPO_COMEX`, se faltarem.
 
@@ -169,9 +168,6 @@ select operacao, status_http from integracao_chamada_log where destino = 'zapp' 
 - **Contrato:** borda `resumo-diario` (`plano/contrato/integracoes.md`, seções 2.4 e 3); visões `vw_processo_prazos` e `vw_pagamento_agenda` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `atividade` e `preferencia_usuario` (`plano/contrato/dados_01_base_e_transversais.md`), `alerta` (`plano/contrato/dados_10_conhecimento_riscos.md`)
 - **Arquivos:** `supabase/functions/resumo-diario/index.ts`, `supabase/functions/resumo-diario/schema.ts`, `supabase/functions/resumo-diario/index.test.ts`, `supabase/functions/_shared/notificacao_modelos.ts`, `supabase/config.toml`, `supabase/migrations/<carimbo>_cron_resumo_diario.sql`, `supabase/rollbacks/<carimbo>_revert_cron_resumo_diario.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Quem desligou tem `preferencia_usuario.resumo_diario_hora = 'desligado'`.
-
 **O que fazer**
 1. Criar a função com os três arquivos e o bloco `verify_jwt = false` no `config.toml`, com o comentário de rotina (`x-cron-secret`).
 2. No início, sair sem enviar se hoje for feriado nacional: linha em `feriado` do Brasil com `uf_id` nulo e `tipo = 'feriado'` cobrindo a data.
@@ -180,12 +176,12 @@ select operacao, status_http from integracao_chamada_log where destino = 'zapp' 
 5. Para cada usuário, montar três blocos: (a) mudanças: linhas de `atividade` na janela, dos processos em que ele é `responsavel_id` ou está em `processo_participante`, agrupadas por processo, no máximo 20; (b) prazos: linhas de `vw_processo_prazos` em que ele é o responsável, vencidas ou com vencimento nos próximos 7 dias; (c) alertas: `alerta` com `responsavel_id` dele e `status` em `aberto`, `reconhecido` ou `em_tratamento`, por severidade.
 6. Para quem tem papel `finance`, `diretor` ou `admin`, acrescentar o bloco de pagamentos da semana, de `vw_pagamento_agenda`: código, vencimento e travas.
 7. Se os blocos vierem vazios, não enviar. Senão, acrescentar `montarResumo(...)` a `_shared/notificacao_modelos.ts`, enviar com `enviarEmail` (E268) e gravar uma notificação "Resumo do dia" com link para `/pendencias`.
-8. Agendar por migração, sem duplicar se já existir: `30 10 * * 1-5`, que é 7h30 de Brasília com o banco em UTC. Conferir `show timezone` antes de gravar. Gravar o batimento `resumo-diario`.
+8. Ligar por migração o job `comex-resumo-diario` (`30 10 * * 1-5`, 7h30 de Brasília), criado desligado pela E228, com `cron.alter_job(..., active := true)`. Não criar outro job; a reversão desliga. Gravar o batimento `resumo-diario`.
 
 **Detalhes que não podem faltar**
 - A rotina roda com chave de serviço, sem RLS: o filtro por empresa do passo 4 é obrigatório, e um teste prova que usuário de uma empresa não recebe dado de outra.
 - Um resumo por pessoa por dia: `withIdempotency` com `source = 'resumo-diario'` e `idempotency_key = '<user_id>:<AAAA-MM-DD>'`.
-- Quem desligou o resumo diário nas preferências (tela `/perfil`, `PreferenciasNotificacao`) não recebe. A hora individual em `preferencia_usuario` (`resumo_diario_hora`) não é atendida: a rotina tem uma agenda só, a do contrato (ver lacunas).
+- Quem desligou o resumo diário não recebe: é a linha de `preferencia_usuario` com `chave = 'resumo_diario_hora'` e `valor = "desligado"`, gravada pela tela `/perfil` (`PreferenciasNotificacao`). Qualquer outro valor, ou nenhum, recebe às 7h30: a rotina tem uma agenda só, a do contrato.
 - O e-mail não leva valor financeiro nem dado bancário; o bloco de pagamentos mostra código, data e trava, sem valor.
 - Tipos de atividade listados primeiro: `etapa_mudou`, `marco_registrado`, `evento_rastreio`, `documento_conferido`, `pagamento`, `ocorrencia`, `alerta`. Os demais entram só se sobrar espaço.
 - Cada linha do e-mail leva o link `APP_URL` mais a rota do processo.
@@ -198,7 +194,8 @@ select operacao, status_http from integracao_chamada_log where destino = 'zapp' 
 - [ ] Rodar duas vezes no mesmo dia envia uma vez só.
 - [ ] Em feriado nacional cadastrado, a função responde `{ ok: true, motivo: "feriado" }` e não envia.
 - [ ] Usuário da empresa A não vê processo da empresa B (teste).
-- [ ] `cron.job` tem `resumo-diario` com `30 10 * * 1-5`.
+- [ ] Usuário com `resumo_diario_hora` igual a `desligado` não recebe e-mail nem notificação.
+- [ ] `cron.job` tem `comex-resumo-diario` ativo, com `30 10 * * 1-5`, e nenhum outro job chama a função.
 
 **Como verificar**
 ```
@@ -224,25 +221,26 @@ select count(*) from webhook_events where source = 'resumo-diario' and created_a
 **O que fazer**
 1. Copiar `Promo_Supply_V2:supabase/functions/_shared/ai_gateway.ts` sem mudar a lógica: recebe `apiKey` de quem chama, fala com o DeepSeek pelo endereço de conversa compatível com OpenAI, tem disjuntor (5 falhas, 30 segundos), 2 novas tentativas, tempo limite de 30 segundos e resposta de contingência. Não redigitar o endereço do provedor: fica o do molde.
 2. Criar `_shared/ia.ts` com a interface `ProvedorIA` (`conversar(mensagens, opcoes)`) e uma implementação, `deepseek`, que usa o `ai_gateway.ts`. Trocar de provedor (decisão D-10) passa a ser criar outra implementação, sem tocar em quem chama.
-3. Exportar `iaConfigurada()`: verdadeiro só com `DEEPSEEK_API_KEY`, teto e preço presentes.
+3. Exportar `iaConfigurada()`: verdadeiro só com `DEEPSEEK_API_KEY`, teto maior que zero, preço preenchido e a fonte `deepseek` com `ativa = true`. É o administrador quem liga a fonte.
 4. Exportar `modeloTexto()`: `IA_MODELO_TEXTO` ou, na falta, `deepseek-flash`.
 5. Exportar `tetoMensalUsd(cliente, tenantId)`: valor da chave `teto_ia_usd_mes` em `configuracao_sistema` da empresa; na falta, `IA_TETO_USD_MES`.
 6. Exportar `gastoDoMesUsd(cliente, tenantId)`: soma de `fonte_consumo.custo_usd` da fonte `deepseek`, da empresa, desde o primeiro dia do mês corrente.
 7. Exportar `chamarIA({ cliente, tenantId, usuarioId, operacao, mensagens, esquema, correlacaoId })`, que: confere a configuração; confere o teto; chama o provedor; lê os tokens de entrada e de saída da resposta; calcula o custo; insere `fonte_consumo`; grava `integracao_chamada_log`; valida a saída com o zod de `esquema`, quando houver; devolve `{ texto, json, tokens_entrada, tokens_saida, custo_usd, modelo }`.
 8. Exportar os erros prontos no formato único: `IA_NAO_CONFIGURADA` (503), `IA_TETO_ATINGIDO` (429), `IA_INDISPONIVEL` (503) e `IA_RESPOSTA_INVALIDA` (502); e a constante `AVISO_IA = "Sugestão gerada por IA. Revise antes de usar."`.
-9. Criar `supabase/seeds/fonte_ia.sql`, que insere em `fonte_dados` a linha `codigo = 'deepseek'`, `tipo = 'api'`, `paga = true`, `variavel_segredo = 'DEEPSEEK_API_KEY'`, `ativa = false`, sem duplicar ao rodar de novo.
+9. Criar `supabase/seeds/fonte_ia.sql`, que insere em `fonte_dados` a linha `codigo = 'deepseek'`, `categoria = 'ia'`, `tipo = 'api'`, `paga = true`, `variavel_segredo = 'DEEPSEEK_API_KEY'`, `ativa = false`, sem duplicar ao rodar de novo.
 
 **Detalhes que não podem faltar**
 - Preço: a pesquisa não traz o preço por token. O custo sai de `fonte_dados.configuracao` da linha `deepseek`, chaves `preco_entrada_usd_por_milhao` e `preco_saida_usd_por_milhao`, preenchidas pelo administrador depois de conferir a tabela do provedor. Sem preço, `iaConfigurada()` devolve falso: teto sem preço não protege nada.
-- Teto: se `gastoDoMesUsd` for maior ou igual a `tetoMensalUsd`, não chamar a rede e responder `IA_TETO_ATINGIDO`. Teto ausente ou zero conta como não configurada.
+- Teto: se `gastoDoMesUsd` for maior ou igual a `tetoMensalUsd`, não chamar a rede e responder `IA_TETO_ATINGIDO`. Teto ausente ou zero conta como não configurada: `teto_ia_usd_mes` nasce 0, que quer dizer IA desligada, e `IA_TETO_USD_MES` só vale quando a empresa não tem a chave.
 - Consumo: uma linha de `fonte_consumo` por chamada, com `tenant_id` informado (a chave de serviço não tem sessão para o gatilho preencher), `operacao` igual ao nome da função de borda, `descricao` com o modelo, `creditos` com o total de tokens, `custo_usd`, `resultados = 1` e `usuario_id` (nulo em rotina).
-- `categoria` da linha em `fonte_dados`: o domínio `categoria_fonte` não tem valor para IA (ver lacunas). Usar o valor de IA que o contrato trouxer no dia da execução; se não houver, usar `conformidade` e anotar em `PROGRESSO.md`, seção Achados.
+- `categoria` da linha em `fonte_dados`: `ia`.
 - Os nomes dos campos de uso de tokens são os do formato compatível com OpenAI: conferir em uma chamada real ou no código do molde antes de fixar.
 - O log nunca grava o texto enviado nem o recebido: só tamanhos, tokens, duração e status. Quem chama nunca inclui dado de `fornecedor_dado_bancario` nas mensagens.
 - Saída em JSON: tirar cercas de código, validar com o zod recebido; se falhar, repetir uma vez pedindo só JSON; se falhar de novo, `IA_RESPOSTA_INVALIDA`.
 - Toda função que usa este módulo devolve a saída como sugestão, com `AVISO_IA`, e não grava em tabela de negócio sem a confirmação de uma pessoa.
 
 **Pronto quando**
+- [ ] Com `teto_ia_usd_mes` em 0, ou com a fonte `deepseek` desligada, `chamarIA` devolve `IA_NAO_CONFIGURADA`.
 - [ ] Sem `DEEPSEEK_API_KEY`, `chamarIA` devolve `IA_NAO_CONFIGURADA` e nenhuma chamada de rede acontece.
 - [ ] Com gasto do mês igual ao teto, devolve `IA_TETO_ATINGIDO` sem chamar a rede.
 - [ ] Chamada feliz grava uma linha em `fonte_consumo`, com custo calculado pelos dois preços, e uma em `integracao_chamada_log` com `destino = 'deepseek'`.
@@ -272,9 +270,6 @@ select codigo, tipo, paga, ativa, variavel_segredo from fonte_dados where codigo
 - **Contrato:** borda `documento-extrair` (`plano/contrato/integracoes.md`, seção 2.4); tabelas `processo_documento` (`plano/contrato/dados_06_processo.md`), `documento_tipo` (`plano/contrato/dados_02_referencia.md`) e `anexo` (`plano/contrato/dados_01_base_e_transversais.md`); tela `/processos/:id/documentos` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `supabase/functions/documento-extrair/index.ts`, `supabase/functions/documento-extrair/schema.ts`, `supabase/functions/documento-extrair/index.test.ts`, `supabase/functions/documento-extrair/fixtures/`, `supabase/functions/_shared/extracao_documento.ts`, `supabase/functions/_shared/extracao_documento.test.ts`, o `deno.json` das funções (E009)
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- `dados_extraidos` segue o formato de `plano/contrato/regras_complementares.md`.
-
 **O que fazer**
 1. Criar `_shared/extracao_documento.ts` com duas funções: `textoDoPdf(bytes)`, que devolve o texto por página, e `extrairCampos({ texto, documentoTipo, chamarIA })`, que devolve os campos. A E274 reutiliza as duas.
 2. Para `textoDoPdf`, usar uma biblioteca de leitura de texto de PDF que rode em Deno, importada por `npm:` com versão fixa em `deno.json`. Provar com o teste antes de adotar e registrar a escolha na PR.
@@ -288,7 +283,7 @@ select codigo, tipo, paga, ativa, variavel_segredo from fonte_dados where codigo
 **Detalhes que não podem faltar**
 - O modelo não lê imagem. PDF digitalizado, sem texto, cai no passo 5: a pessoa digita.
 - Tipos atendidos, pelos códigos da carga E214: proforma (`PI`), invoice (`CI`), packing list (`PL`), BL (`BL`, `BL_DRAFT`, `HBL`) e AWB (`AWB`). Outro tipo: 422 com `TIPO_NAO_SUPORTADO`.
-- Formato de `dados_extraidos`: `{ versao: 1, documento_tipo, cabecalho: { ... }, itens: [ ... ], avisos: [] }`. Cada campo é `{ valor, confianca, trecho }`, com `confianca` de 0 a 1. Campos do cabeçalho: `numero`, `data_emissao`, `exportador_nome`, `importador_nome`, `importador_cnpj`, `incoterm`, `local_incoterm`, `moeda`, `valor_total`, `porto_embarque`, `porto_descarga`, `peso_bruto_kg`, `peso_liquido_kg`, `volumes`, `cbm`, `numero_bl`, `navio`, `viagem`, `conteineres`. Campos de item: `ordem`, `descricao`, `referencia`, `ncm_ou_hs`, `quantidade`, `unidade`, `preco_unitario`, `valor_total`, `caixas`, `peso_bruto_kg`, `peso_liquido_kg`, `cbm`. O contrato não fixa esse formato (ver lacunas): se a E179 já lê outro, usar o da E179.
+- Formato gravado em `dados_extraidos`, o de `plano/contrato/regras_complementares.md`: `{ campos: { <nome>: { valor, confianca } }, itens: [ { <nome>: { valor, confianca } } ] }`, com `confianca` de 0 a 1. É o que a conferência cruzada (E179) lê. O `trecho` de cada campo e os `avisos` vão só na resposta da função, para a tela de revisão. Nomes em `campos`: `numero`, `data_emissao`, `exportador_nome`, `importador_nome`, `importador_cnpj`, `incoterm`, `local_incoterm`, `moeda`, `valor_total`, `porto_embarque`, `porto_descarga`, `peso_bruto_kg`, `peso_liquido_kg`, `volumes`, `cbm`, `numero_bl`, `navio`, `viagem`, `conteineres`. Campos de item: `ordem`, `descricao`, `referencia`, `ncm_ou_hs`, `quantidade`, `unidade`, `preco_unitario`, `valor_total`, `caixas`, `peso_bruto_kg`, `peso_liquido_kg`, `cbm`.
 - Conferência depois da IA: o `trecho` precisa existir no texto extraído, senão a confiança cai para no máximo 0,3 e entra aviso; número, data (`AAAA-MM-DD`) e moeda (código de `moeda`) são convertidos; número de contêiner passa por `validar_numero_conteiner`.
 - Nunca gravar em `processo_importacao`, `processo_item`, `embarque` ou `pedido_exterior`: só em `processo_documento.dados_extraidos`. Depois da revisão, a tela grava `extraido_por = 'ia_revisada'` (E362).
 - Se `dados_extraidos` já existe e `forcar` não veio, devolver o que está gravado, sem gastar IA.
@@ -296,7 +291,8 @@ select codigo, tipo, paga, ativa, variavel_segredo from fonte_dados where codigo
 - Limite de taxa: 20 chamadas por usuário a cada 10 minutos.
 
 **Pronto quando**
-- [ ] PDF com texto devolve cabeçalho e itens, cada campo com `confianca` e `trecho`.
+- [ ] PDF com texto devolve `campos` e `itens`, cada campo com `valor`, `confianca` e, na resposta, `trecho`.
+- [ ] O que fica gravado em `dados_extraidos` só tem as chaves `campos` e `itens`.
 - [ ] PDF só com imagem devolve 422 `DOCUMENTO_SEM_TEXTO` com a mensagem exata.
 - [ ] Sem `DEEPSEEK_API_KEY` devolve 503 `IA_NAO_CONFIGURADA`.
 - [ ] Depois da chamada, `processo_documento.extraido_por = 'ia'` e nenhuma outra tabela de negócio mudou.
@@ -309,7 +305,7 @@ deno test supabase/functions/_shared/extracao_documento.test.ts supabase/functio
 ```
 As fixtures trazem um PDF de invoice com texto, gerado no próprio teste, e um PDF só com imagem; a IA é simulada por resposta gravada. Consulta depois do caso feliz:
 ```sql
-select extraido_por, dados_extraidos->>'versao' from processo_documento where id = '<id do teste>';  -- ia | 1
+select extraido_por, dados_extraidos ? 'campos' from processo_documento where id = '<id do teste>';  -- ia | t
 ```
 
 **Não fazer**
@@ -323,9 +319,6 @@ select extraido_por, dados_extraidos->>'versao' from processo_documento where id
 - **Contrato:** borda `documento-conferir` (`plano/contrato/integracoes.md`, seção 2.4); função `executar_conferencia_cruzada` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `conferencia_cruzada` (`plano/contrato/dados_06_processo.md`)
 - **Arquivos:** `supabase/functions/documento-conferir/index.ts`, `supabase/functions/documento-conferir/schema.ts`, `supabase/functions/documento-conferir/index.test.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- `dados_extraidos` segue o formato de `plano/contrato/regras_complementares.md`.
-
 **O que fazer**
 1. Criar a função com os três arquivos (`verify_jwt = true`).
 2. Entrada em `schema.ts`: `{ processo_id: uuid }`.
@@ -333,9 +326,10 @@ select extraido_por, dados_extraidos->>'versao' from processo_documento where id
 4. Chamar `rpc("executar_conferencia_cruzada", { processo_id })`.
 5. Ler as linhas de `conferencia_cruzada` do processo com a maior `executada_em` e montar o resumo: `campos_comparados`, `divergentes`, contagem por `gravidade` e a lista das divergências (`campo`, `item_ref`, os valores de cada documento, `tolerancia_aplicada`, `gravidade`), da mais grave para a menos grave.
 6. Responder `{ resumo, divergencias, executada_em, requestId }`.
-7. Traduzir os erros do banco para o formato único: sem permissão → 403; processo inexistente → 404; nenhum documento com `dados_extraidos` → 422 com `code = "SEM_DOCUMENTOS_LIDOS"` e, em `fields`, os tipos que faltam.
+7. Traduzir os erros do banco para o formato único: sem permissão → 403; processo inexistente → 404; menos de dois documentos com `dados_extraidos` → 422 com o código do banco, `CX062`, e, em `fields`, os tipos que faltam.
 
 **Detalhes que não podem faltar**
+- `dados_extraidos` tem o formato `{ campos: { <nome>: { valor, confianca } }, itens: [...] }` de `plano/contrato/regras_complementares.md`, gravado pela E272 ou pela pessoa.
 - A comparação é toda da função do banco, com as tolerâncias de `configuracao_sistema` (`tolerancia_conferencia_peso_pct` e `tolerancia_conferencia_valor_pct`). A função de borda não compara nada e não usa IA.
 - Não usar a chave de serviço: o papel e a empresa de quem chama têm de valer.
 - O alerta `DIVERGENCIA_DOCUMENTAL` nasce no banco, pela regra por evento. A função de borda não cria alerta.
@@ -345,7 +339,7 @@ select extraido_por, dados_extraidos->>'versao' from processo_documento where id
 
 **Pronto quando**
 - [ ] Processo com invoice e packing list com pesos diferentes devolve uma divergência no campo de peso.
-- [ ] Processo sem documento lido devolve 422 `SEM_DOCUMENTOS_LIDOS`.
+- [ ] Processo com menos de dois documentos lidos devolve 422 `CX062`.
 - [ ] Usuário com papel leitor recebe 403.
 - [ ] A resposta traz `executada_em` igual ao da última linha de `conferencia_cruzada`.
 - [ ] Nenhuma chamada a `chamarIA` no código da função.
@@ -355,7 +349,7 @@ select extraido_por, dados_extraidos->>'versao' from processo_documento where id
 supabase db reset
 deno test supabase/functions/documento-conferir
 ```
-Roteiro manual: no banco local, gravar `dados_extraidos` de dois documentos do mesmo processo com `peso_bruto_kg` diferentes além da tolerância, chamar a função com o token do comprador e conferir `resumo.divergentes = 1`.
+Roteiro manual: no banco local, gravar `dados_extraidos` de dois documentos do mesmo processo com `campos.peso_bruto_kg.valor` diferentes além da tolerância, chamar a função com o token do comprador e conferir `resumo.divergentes = 1`.
 ```sql
 select campo, confere from conferencia_cruzada where processo_id = '<id>' order by executada_em desc limit 5;
 ```
@@ -378,12 +372,12 @@ select campo, confere from conferencia_cruzada where processo_id = '<id>' order 
 5. Quando dois documentos trazem valores diferentes para o mesmo campo, não escolher: listar em `divergencias_entre_documentos` com os dois valores.
 6. Responder `{ proposta, campos_incertos, divergencias_entre_documentos, candidatos, aviso: AVISO_IA }`. Nada é gravado nesta ação.
 7. `confirmar`, entrada `{ acao, dados, anexos: [{ anexo_id, documento_tipo_codigo, dados_extraidos }], revisado: true, processo_id? }`. Sem `processo_id`, chamar `rpc("criar_processo", { dados })` com o token do usuário.
-8. Com o processo criado, e sempre com o cliente do usuário, para cada anexo: inserir `processo_documento` (`situacao = 'recebido'`, `anexo_id`, `dados_extraidos`, `extraido_por = 'ia_revisada'`), atualizar `anexo.entidade_tipo` para `processo_importacao` e `anexo.entidade_id` para o processo, e chamar `registrar_atividade` com o tipo `documento_anexado`. Responder `{ processo_id, codigo, documentos_ligados }`.
+8. Com o processo criado, e sempre com o cliente do usuário, para cada anexo: inserir `processo_documento` (`situacao = 'recebido'`, `anexo_id`, `dados_extraidos`, `extraido_por = 'ia_revisada'`; `dados_extraidos` no formato da E272, só com `campos` e `itens`), e chamar `registrar_atividade` com o tipo `documento_anexado`. Responder `{ processo_id, codigo, documentos_ligados }`.
 
 **Detalhes que não podem faltar**
 - Só cria depois da confirmação: `confirmar` sem `revisado: true` devolve 422. É a revisão humana obrigatória da tela.
 - Cadastros nunca são criados sozinhos. Fornecedor: procurar em `fornecedor_exterior` por semelhança sobre `normalizar_nome_empresa` e devolver até 5 em `candidatos.fornecedor`; a pessoa escolhe. Empresa: pelo CNPJ lido. Porto: por `unlocode` ou nome em `local_logistico`. NCM: só se os 8 dígitos existirem em `ncm`. O que não casar volta vazio, com aviso.
-- Antes do processo existir, o envio do arquivo grava `anexo` com `entidade_tipo = 'rascunho_processo'` e um `entidade_id` gerado pela tela. O caminho do arquivo no Storage não muda na confirmação.
+- Antes do processo existir, o envio do arquivo grava `anexo` com `entidade_tipo = 'processo_importacao'` (é sempre nome de tabela do contrato) e um `entidade_id` provisório gerado pela tela, igual para todos os arquivos do rascunho. A função só aceita anexo enviado pelo próprio usuário (`enviado_por`). Na confirmação a linha de `anexo` não muda: o gatilho `trg_anexo_protecao` (E035) recusa trocar entidade e caminho. Quem liga o arquivo ao processo é `processo_documento.anexo_id`.
 - Se `criar_processo` passar e a ligação de um documento falhar, responder 200 com `documentos_pendentes`. Repetir `confirmar` com `processo_id` só liga o que falta: anexo que já tem `processo_documento` é pulado.
 - Papéis: comprador, coordenador e administrador. Outros: 403.
 - Sem IA configurada, `propor` devolve 503 `IA_NAO_CONFIGURADA`; a tela oferece o caminho "do zero". `confirmar` não usa IA.
@@ -519,7 +513,7 @@ select classe, classe_pontuacao from fornecedor_exterior where id = '<id>';     
 
 **O que fazer**
 1. Criar `_shared/modelo_mensagem.ts` com `preencherModelo(corpo, valores)`: troca cada `{{variavel}}` pelo valor e devolve o texto e a lista `variaveis_faltando`.
-2. Criar a função com os três arquivos (`verify_jwt = true`). Entrada: `{ modelo_mensagem_id, fornecedor_id, contato_id?, entidade_tipo?, entidade_id?, variaveis_extra?, instrucao?, idiomas? }`, com `entidade_tipo` em `rfq`, `cotacao`, `pedido`, `processo` ou `amostra` e `idiomas` com padrão `["en", "zh"]`.
+2. Criar a função com os três arquivos (`verify_jwt = true`). Entrada: `{ modelo_mensagem_id, fornecedor_id, contato_id?, entidade_tipo?, entidade_id?, variaveis_extra?, instrucao?, idiomas? }`, com `entidade_tipo` em `rfq`, `cotacao_fornecedor`, `pedido_exterior`, `processo_importacao` ou `amostra` e `idiomas` com padrão `["en", "zh"]`.
 3. Ler o modelo (`corpo`, `assunto`, `variaveis`, `finalidade`, `orientacao_md`) com o cliente do usuário.
 4. Buscar os valores das variáveis no banco, também com o cliente do usuário: fornecedor (`nome_en`), contato (`nome`), empresa (`razao_social`) e, conforme a entidade, código, datas, itens com quantidade e unidade, incoterm e porto. `variaveis_extra` completa o que faltar.
 5. Preencher o modelo com `preencherModelo`.
@@ -575,7 +569,7 @@ select count(*) from interacao_fornecedor;   -- igual ao de antes da chamada
 8. `avaliar`, entrada `{ consulta_id, avaliacao: -1 | 1 }`: atualizar `assistente_consulta.avaliacao`, só em consulta do próprio usuário.
 
 **Detalhes que não podem faltar**
-- Toda leitura de dado usa o cliente do usuário: a IA só recebe o que o RLS e as visões deixam aquela pessoa ver. Leitor e assistente não têm valor financeiro nas visões, então o assistente também não tem.
+- Toda leitura de dado usa o cliente do usuário: a IA só recebe o que o RLS e as visões deixam aquela pessoa ver. Leitor e assistente não leem custos, pagamentos, câmbio nem simulações, que voltam vazios nas visões. Os valores do processo e do pedido são dado de operação e podem aparecer para todo papel com acesso ao processo (decisão D-13).
 - `fontes` guarda `[{ rotulo, tipo, id, titulo, rota }]`, com a rota da tela (`/conhecimento/<slug>`, `/conhecimento/glossario`, `/conhecimento/riscos`, `/processos/<id>`).
 - Pergunta sobre decisão fiscal, de classificação ou de tributo: acrescentar ao fim "Confirme com o despachante ou com o contador antes de decidir.". Detectar por palavras como NCM, alíquota, ICMS, imposto, multa, benefício, classificação.
 - A gravação em `assistente_consulta` é só pela função (G23): por isso a avaliação também passa por aqui.
@@ -590,7 +584,7 @@ select count(*) from interacao_fornecedor;   -- igual ao de antes da chamada
 - [ ] Resposta simulada com citação inventada (`A9`) sai sem ela.
 - [ ] Cada pergunta grava uma linha em `assistente_consulta` com tokens e custo.
 - [ ] `avaliar` em consulta de outro usuário devolve 403.
-- [ ] Usuário leitor perguntando o custo de um processo não recebe valor (teste com os dois papéis).
+- [ ] Usuário leitor perguntando o custo realizado de um processo não recebe valor (teste com os dois papéis).
 
 **Como verificar**
 ```
@@ -610,36 +604,34 @@ select pergunta, jsonb_array_length(fontes), tokens_entrada, avaliacao
 
 ### E279 — Criar a resposta de cotação por link
 - **Fase:** F17 · **Tipo:** borda
-- **Depende de:** E027, E030, E034, E035, E081, E082, E083, E084, E169, E192, E204, E221, E223, E224, E225
-- **Contrato:** borda `cotacao-publica` (`plano/contrato/integracoes.md`, seções 1 e 2.4); função `validar_link_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `link_publico` e `anexo` (`plano/contrato/dados_01_base_e_transversais.md`), `rfq`, `rfq_item`, `rfq_convite`, `cotacao_fornecedor` e `cotacao_fornecedor_item` (`plano/contrato/dados_05_sourcing.md`); tela `/publico/cotacao/:token` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
+- **Depende de:** E027, E030, E034, E035, E081, E082, E083, E084, E169, E190, E192, E204, E221, E223, E224, E225
+- **Contrato:** borda `cotacao-publica` (`plano/contrato/integracoes.md`, seções 1 e 2.4); funções `validar_link_publico` e `registrar_resposta_cotacao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `link_publico` e `anexo` (`plano/contrato/dados_01_base_e_transversais.md`), `rfq`, `rfq_item`, `rfq_convite`, `cotacao_fornecedor` e `cotacao_fornecedor_item` (`plano/contrato/dados_05_sourcing.md`); tela `/publico/cotacao/:token` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `supabase/functions/cotacao-publica/index.ts`, `supabase/functions/cotacao-publica/schema.ts`, `supabase/functions/cotacao-publica/index.test.ts`, `supabase/functions/_shared/link_publico.ts`, `supabase/functions/_shared/link_publico.test.ts`, `supabase/functions/_shared/link_publico_mensagens.ts`, `supabase/config.toml`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Grave por `registrar_resposta_cotacao` (E190). Limites em `plano/contrato/regras_complementares.md`.
-
 **O que fazer**
-1. Criar `_shared/link_publico.ts`, que as etapas E280 e E281 reutilizam, com `autenticarLink(req, tipo)`, `prepararEnvio(link, regras, arquivo)` e `confirmarEnvio(link, regras, caminho)`.
-2. `autenticarLink`, nesta ordem: conferir o método; recusar corpo acima do limite pelo cabeçalho de tamanho, antes de ler; aplicar o limite por endereço de origem; ler o token do cabeçalho `x-link-token`; chamar `rpc("validar_link_publico", { tipo, token })` com o cliente de serviço; aplicar o limite por token (pelo hash, nunca pelo token); carregar a linha de `link_publico` e devolver `{ link, idioma }`. Acrescentar `x-link-token` aos cabeçalhos aceitos no CORS (E221).
-3. Anexo em dois passos, sem o arquivo passar pelo corpo da função. `prepararEnvio` confere nome, tipo e tamanho declarados e devolve um endereço assinado de envio do Storage, de validade curta, para o caminho `<tenant_id>/<entidade_tipo>/<entidade_id>/<uuid>-<nome limpo>`. `confirmarEnvio` lê o objeto gravado com o cliente de serviço, confere tamanho e tipo pelo conteúdo (não só pela extensão), calcula o `hash_sha256` e insere `anexo` com `enviado_por_link_id` e `compartilhavel = false`.
+1. Criar `_shared/link_publico.ts`, que as etapas E280 e E281 reutilizam, com `autenticarLink(req, tipo)`, `prepararEnvio(link, regras, arquivos)` e `confirmarEnvio(link, regras, caminhos)`. As duas recebem listas: um envio com vários arquivos gasta uma gravação em cada passo, e não uma por arquivo.
+2. `autenticarLink`, nesta ordem: conferir o método; recusar corpo acima do limite pelo cabeçalho de tamanho, antes de ler, e parar a leitura no limite quando o cabeçalho não vier ou mentir; aplicar o limite por endereço de origem; ler o token do cabeçalho `x-link-token`; chamar `rpc("validar_link_publico", { tipo, token })` com o cliente de serviço, que devolve o `id` do link ou nulo; aplicar o limite por link (chave pelo `id`, nunca pelo token); carregar a linha de `link_publico` e devolver `{ link, idioma }`. Acrescentar `x-link-token` aos cabeçalhos aceitos no CORS (E221).
+3. Anexo em dois passos, sem o arquivo passar pelo corpo da função. `prepararEnvio` confere nome, tipo e tamanho declarados e devolve um endereço assinado de envio do Storage, de validade curta, para o caminho `<tenant_id>/<entidade_tipo>/<entidade_id>/<uuid>-<nome limpo>`. `confirmarEnvio` só aceita caminho que `prepararEnvio` gerou para este link; lê o objeto gravado com o cliente de serviço, confere tamanho e tipo pelo conteúdo (não só pela extensão), calcula o `hash_sha256` e insere `anexo` com `enviado_por_link_id` e `compartilhavel = false`.
 4. Criar `_shared/link_publico_mensagens.ts` com as mensagens de erro por código em inglês, chinês e português.
 5. Criar `cotacao-publica` com `verify_jwt = false` e o comentário "link público; autentica por token de `link_publico`, conferido por `validar_link_publico`". O link é do tipo `cotacao`, com `entidade_tipo = 'rfq_convite'`.
 6. `GET`: devolver o pedido de cotação (`rfq`: título, descrição, incoterm, porto, destino, moeda, prazo de resposta, prazo de entrega desejado, amostra, inspeção, condição de pagamento desejada), os itens (`rfq_item`: ordem, descrição, especificação, quantidades, personalização, embalagem, norma exigida e foto de referência por endereço assinado de 10 minutos), a resposta atual do mesmo fornecedor, se houver, as opções de moeda, incoterm e porto, e `pode_responder`. Passar `rfq_convite.status` de `enviado` para `visualizado`.
-7. `POST` em JSON: validar com zod e gravar `cotacao_fornecedor` (`origem_resposta = 'link_publico'`, `recebida_em = now()`, `status = 'recebida'`) e uma linha de `cotacao_fornecedor_item` por item e quantidade. Atualizar `rfq_convite.status` para `respondido` e `rfq.status` de `enviado` para `em_resposta`.
+7. `POST` em JSON: validar com zod e gravar por `rpc("registrar_resposta_cotacao", { dados })` (E190), com o cliente de serviço, mandando `origem_resposta = 'link_publico'` e o `rfq_id` e o `fornecedor_id` lidos do convite do link, nunca do corpo. A função do banco grava a proposta e os itens, atualiza a mesma proposta na correção e muda a situação do convite e do pedido de cotação. Ler a função e o teste da E190 para montar `dados`; a função de borda não insere direto em `cotacao_fornecedor`.
 8. `POST` com `?acao=anexo_preparar` e `?acao=anexo_confirmar`: receber a proforma pelos dois passos (bucket `documentos`, entidade `cotacao_fornecedor`) e gravar `cotacao_fornecedor.anexo_id`.
 9. Depois de gravar: `registrar_atividade` na cotação com o tipo `link_publico` e uma notificação ao `rfq.responsavel_id`.
 
 **Detalhes que não podem faltar**
-- Limites iniciais, os mesmos que a E487 depois reúne em um arquivo só: por token, 30 leituras e 6 gravações por minuto; por endereço, 60 requisições por minuto; acima disso, 429 com `Retry-After`. Corpo JSON de até 200 kB (413). Anexo em PDF, JPG, PNG ou XLSX, de até 10 MB ou o máximo do bucket (E030), o que for menor, no máximo 5 por cotação (415 no tipo errado).
+- Limites, os de `plano/contrato/regras_complementares.md` (a E487 depois reúne em um arquivo só): por link, 30 leituras e 6 gravações por minuto; por endereço de origem, 60 requisições por minuto; acima disso, 429 com `Retry-After`. Corpo JSON de até 200 kB (413). Anexo em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB, no máximo 5 por cotação (415 no tipo errado).
 - Sem o cabeçalho do token: 401. Token errado, vencido, revogado ou de outro tipo: sempre 404 com `code = "LINK_INVALIDO"` e a mesma mensagem, sem dizer o motivo.
 - Nenhum dado de outro fornecedor aparece. Não devolver `preco_alvo`, `decisao_md`, pontuação nem nome de outros convidados.
 - Interface do fornecedor em inglês com alternância para chinês: mensagens no `idioma` do link, trocável pelo cabeçalho `accept-language` (`en`, `zh` ou `pt`).
-- Só responde enquanto `rfq.status` for `enviado` ou `em_resposta` e `prazo_resposta` não tiver vencido; depois, 409 com `PRAZO_ENCERRADO`, e o `GET` segue mostrando a resposta dada.
-- Correção até o prazo: atualizar a mesma `cotacao_fornecedor`, enquanto o `status` dela for `recebida`, e os itens pela chave `(cotacao_id, rfq_item_id, quantidade)`. Antes de alterar, gravar em `atividade` (tipo `alterado`) os valores anteriores. A correção não retira item nem faixa (422). Nada é apagado. Arquivo reprovado em `confirmarEnvio` não ganha linha em `anexo` e sai do Storage.
+- Só responde enquanto `rfq.status` for `enviado` ou `em_resposta` e `prazo_resposta` não tiver vencido; depois, 409 com `PRAZO_ENCERRADO` (também quando o banco recusa com `CX106`), e o `GET` segue mostrando a resposta dada.
+- Correção até o prazo: `registrar_resposta_cotacao` atualiza a mesma proposta, enquanto o `status` dela for `recebida`. Antes de chamar, gravar em `atividade` (tipo `alterado`) os valores anteriores. A correção não retira item nem faixa (422). Nada é apagado. Arquivo reprovado em `confirmarEnvio` não ganha linha em `anexo` e sai do Storage.
 - Validação: `quantidade` precisa ser uma das faixas de `rfq_item.quantidades`; `preco_unitario` maior que zero; `moeda`, `incoterm` e porto escolhidos entre as opções que o `GET` devolve.
-- `registrar_atividade` não tem parâmetro de origem: mandar `origem: 'link_publico'` e `ator_externo` (nome do destinatário do link) dentro de `detalhe` (ver lacunas). Respostas com `Cache-Control: no-store` e `X-Robots-Tag: noindex`. O token nunca vai para o log.
+- `registrar_atividade` não tem parâmetro de origem: mandar `origem: 'link_publico'` e `ator_externo` (nome do destinatário do link) dentro de `detalhe`: a função lê as duas chaves (E169). Respostas com `Cache-Control: no-store` e `X-Robots-Tag: noindex`. O token nunca vai para o log.
 
 **Pronto quando**
 - [ ] `GET` com token válido devolve pedido e itens, sem `preco_alvo`.
+- [ ] `POST` com `fornecedor_id` de outro convidado no corpo grava para o fornecedor do link.
 - [ ] `POST` válido cria a cotação com `origem_resposta = 'link_publico'` e os itens, e muda convite e pedido de cotação de situação.
 - [ ] Segunda resposta dentro do prazo atualiza a mesma cotação e deixa os valores anteriores em `atividade`.
 - [ ] Sem token: 401. Token revogado, vencido, inexistente ou de outro tipo: o mesmo 404.
@@ -670,14 +662,11 @@ select status from rfq_convite where id = '<convite>';                          
 - **Contrato:** borda `pedido-publico` (`plano/contrato/integracoes.md`, seção 2.4); tabelas `pedido_exterior`, `pedido_item`, `producao_acompanhamento` e `processo_documento` (`plano/contrato/dados_06_processo.md`), `anexo` e `link_publico` (`plano/contrato/dados_01_base_e_transversais.md`); domínio `marco_producao`; tela `/publico/pedido/:token` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `supabase/functions/pedido-publico/index.ts`, `supabase/functions/pedido-publico/schema.ts`, `supabase/functions/pedido-publico/index.test.ts`, `supabase/config.toml`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Limites e resposta 404 única: `plano/contrato/regras_complementares.md`. Chaves: `link_publico_processo_ativo` e `link_publico_despesa_ativo`.
-
 **O que fazer**
 1. Criar a função com `verify_jwt = false` e o comentário de link público. O link é do tipo `pedido`, com `entidade_tipo = 'pedido_exterior'`. Autenticar com `autenticarLink` (E279).
 2. `GET`: devolver o pedido (`codigo`, `data_pedido`, `numero_proforma`, `data_carga_pronta_prometida`, `data_carga_pronta_atual`, `embalagem_md`, `marcacao_caixas_md`), os itens (`ordem`, `descricao_en`, `referencia_fornecedor`, `quantidade`, unidade, `especificacao_md`, `personalizacao_md`), o histórico de `producao_acompanhamento` com as fotos por endereço assinado, e a lista de documentos pedidos.
 3. `POST` com `acao = "andamento"`: gravar uma linha em `producao_acompanhamento` com `pedido_id`, `informado_em` (hoje), `marco` (domínio `marco_producao`), `pct_concluido`, `descricao`, `data_pronta_informada`, `atraso_dias` e `fonte = 'plataforma'`.
-4. `POST` com `acao = "foto_preparar"` e `acao = "foto_confirmar"`: receber a foto pelos dois passos de anexo da E279, no bucket `fotos`, entidade `producao_acompanhamento`.
+4. `POST` com `acao = "foto_preparar"` e `acao = "foto_confirmar"`: receber a lista de fotos pelos dois passos de anexo da E279, no bucket `fotos`, entidade `producao_acompanhamento`.
 5. `POST` com `acao = "documento_preparar"` e `acao = "documento_confirmar"`, mais `documento_tipo_codigo` e, quando o pedido embarca em mais de um processo, `processo_id`: receber o arquivo no bucket `documentos` e gravar `processo_documento`.
 6. Depois de cada gravação: `registrar_atividade` no pedido (tipo `link_publico`, com `origem` e `ator_externo` em `detalhe`) e notificação ao responsável do processo ou, sem processo, a quem criou o pedido.
 
@@ -687,7 +676,7 @@ select status from rfq_convite where id = '<convite>';                          
 - Processo do documento: achar os processos que têm `processo_item` ligado a `pedido_item` deste pedido. Um só: usar. Mais de um: exigir `processo_id` dentro dessa lista. Nenhum: gravar só o `anexo`, com entidade `pedido_exterior` e `categoria = 'documento'`, e avisar o comprador.
 - Tipos de documento aceitos do fornecedor: os de `documento_tipo` com `emissor = 'fornecedor'`, mais o rascunho de BL (`BL_DRAFT`). Conferir os códigos na carga E214.
 - Documento que já existe para o mesmo processo, tipo e pedido: se a situação é `pendente` ou `solicitado`, atualizar para `recebido` com o anexo; em outra situação, criar nova linha com `versao` seguinte e passar a anterior para `substituido`.
-- Limites iniciais (os da E487): por token, 30 leituras e 10 gravações por minuto; por endereço, 60 por minuto; corpo JSON de até 200 kB. Foto em JPG ou PNG e documento em PDF, JPG, PNG ou XLSX, de até 10 MB ou o máximo do bucket, o que for menor; até 10 fotos por envio.
+- Limites, os de `plano/contrato/regras_complementares.md`: por link, 30 leituras e 6 gravações por minuto; por endereço, 60 por minuto; corpo JSON de até 200 kB. Foto em JPG, PNG ou WEBP e documento em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB; até 10 fotos por envio, em uma chamada só de cada passo. Token inválido, vencido, revogado ou de outro tipo: o mesmo 404 `LINK_INVALIDO`. Este link não depende das chaves `link_publico_processo_ativo` e `link_publico_despesa_ativo`, que são das funções da E281.
 - Nunca devolver preço, valor do pedido, condição de pagamento nem dado bancário.
 - Interface em inglês e chinês, como na E279. Só aceita gravação com `pedido_exterior.status` diferente de `cancelado`, `concluido` e `rascunho`; fora disso, 409 `PEDIDO_FECHADO`.
 
@@ -695,6 +684,7 @@ select status from rfq_convite where id = '<convite>';                          
 - [ ] `GET` devolve pedido e itens sem nenhum campo de valor.
 - [ ] `andamento` com `marco = 'metade_produzida'` e 50% grava a linha com `fonte = 'plataforma'`.
 - [ ] Nova data 5 dias depois da prometida, sem motivo, devolve 422; com motivo, grava `atraso_dias = 5`.
+- [ ] Dez fotos em um envio passam sem esbarrar no limite de gravações.
 - [ ] Foto enviada aparece no `GET` seguinte por endereço assinado.
 - [ ] Rascunho de BL enviado cria `processo_documento` com `situacao = 'recebido'` no processo certo.
 - [ ] Pedido sem processo aceita o documento e grava só o `anexo`.
@@ -719,35 +709,32 @@ select count(*) from anexo where enviado_por_link_id is not null and bucket = 'f
 
 ### E281 — Criar o acompanhamento do processo e o lançamento de despesa por link
 - **Fase:** F17 · **Tipo:** borda
-- **Depende de:** E027, E033, E035, E060, E063, E065, E144, E169, E194, E279
+- **Depende de:** E027, E033, E035, E060, E063, E065, E144, E169, E192, E194, E279
 - **Contrato:** bordas `processo-publico` e `despesa-publica` (`plano/contrato/integracoes.md`, seção 2.4); visão `vw_processo_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `despesa_parceiro` (`plano/contrato/dados_08_aduana_fiscal.md`); `configuracao_sistema` e `link_publico`; decisão D-08 (`plano/00_VISAO_E_ARQUITETURA.md`); telas `/publico/processo/:token` e `/publico/despesa/:token`
-- **Arquivos:** `supabase/functions/processo-publico/index.ts`, `supabase/functions/processo-publico/schema.ts`, `supabase/functions/processo-publico/index.test.ts`, `supabase/functions/despesa-publica/index.ts`, `supabase/functions/despesa-publica/schema.ts`, `supabase/functions/despesa-publica/index.test.ts`, `supabase/config.toml`, `supabase/migrations/<carimbo>_config_links_publicos_parceiro.sql`, `supabase/rollbacks/<carimbo>_revert_config_links_publicos_parceiro.sql`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Limites e resposta 404 única: `plano/contrato/regras_complementares.md`. Chaves: `link_publico_processo_ativo` e `link_publico_despesa_ativo`.
+- **Arquivos:** `supabase/functions/processo-publico/index.ts`, `supabase/functions/processo-publico/schema.ts`, `supabase/functions/processo-publico/index.test.ts`, `supabase/functions/despesa-publica/index.ts`, `supabase/functions/despesa-publica/schema.ts`, `supabase/functions/despesa-publica/index.test.ts`, `supabase/config.toml`
 
 **O que fazer**
-1. Conferir em `configuracao_sistema` as chaves que ligam os dois links. Nomes desta etapa: `link_publico_processo_ativo` e `link_publico_despesa_ativo`, `tipo_valor = 'booleano'`, valor `false`, `editavel_por = 'admin'`. Se a E033 já gravou chaves para isso com outro nome, usar as da E033; se não gravou, criar as duas pela migração desta etapa, para cada empresa.
+1. Conferir que `configuracao_sistema` tem, para cada empresa, `link_publico_processo_ativo` e `link_publico_despesa_ativo` com valor `false` (carga da E033). Se faltarem, parar e relatar: esta etapa não cria chave.
 2. Criar as duas funções com `verify_jwt = false` e o comentário de link público. Autenticar com `autenticarLink` (E279): tipo `processo` (entidade `processo_importacao`) e tipo `despesa` (entidade `parceiro`, com `link_publico.processo_id`).
-3. Nas duas, logo depois de validar o token, ler a chave da empresa do link. Com valor `false`, responder igual a token inválido (404 `LINK_INVALIDO`) e gravar no log o motivo `link_desligado`.
+3. A chave desligada já derruba o link no banco: `criar_link_publico` recusa com `CX120` e `validar_link_publico` devolve nulo (E192). As duas funções tratam o nulo como token inválido, com a mesma resposta 404 `LINK_INVALIDO`, sem dizer o motivo.
 4. `processo-publico`, só `GET`: ler `vw_processo_publico` do processo do link e devolver código, título, etapa, marcos com as datas, embarque e os documentos com `anexo.compartilhavel = true`, cada um por endereço assinado de 10 minutos.
 5. `despesa-publica`, `GET`: devolver o código e o título do processo, as categorias de `custo_categoria` ativas, as moedas ativas e as despesas já lançadas por este parceiro neste processo, com a situação.
-6. `despesa-publica`, comprovante: `POST` com `acao = "anexo_preparar"` e `acao = "anexo_confirmar"`, pelos dois passos da E279, no bucket `documentos`, com a entidade provisória `link_publico` (o `id` do link).
-7. `despesa-publica`, `POST` em JSON com `custo_categoria_id`, `descricao`, `valor`, `moeda_id`, `data`, `documento_numero` e `anexo_id` do comprovante: gravar `despesa_parceiro` com `status = 'lancada'`, `processo_id` e `parceiro_id` vindos do link, nunca do corpo, e apontar o `anexo` para a entidade `despesa_parceiro`.
+6. `despesa-publica`, comprovante: `POST` com `acao = "anexo_preparar"` e `acao = "anexo_confirmar"`, pelos dois passos da E279, no bucket `documentos`. `anexo_preparar` gera o identificador da futura despesa e o devolve como `despesa_id`; o `anexo` nasce com `entidade_tipo = 'despesa_parceiro'` e esse `entidade_id`. O gatilho da E035 não deixa trocar a entidade depois, e com ela certa desde o começo o comprovante já fica restrito a quem lê o financeiro.
+7. `despesa-publica`, `POST` em JSON com `custo_categoria_id`, `descricao`, `valor`, `moeda_id`, `data`, `documento_numero`, `despesa_id` e `anexo_id` do comprovante: gravar `despesa_parceiro` com `id = despesa_id`, `status = 'lancada'`, `processo_id` e `parceiro_id` vindos do link, nunca do corpo.
 8. Depois de gravar: `registrar_atividade` no processo (tipo `link_publico`) e notificação a quem aprova despesas (papel financeiro).
 
 **Detalhes que não podem faltar**
 - Decisão D-08: os dois links nascem desligados e só o dono liga. Os links de cotação e de pedido (E279, E280) não dependem dessas chaves.
 - `processo-publico` nunca devolve preço, custo, margem, valor de mercadoria nem dado bancário: usar só as colunas de `vw_processo_publico`. Um teste confere que a resposta não tem chave com `valor`, `custo`, `preco`, `margem`, `banco`, `swift` ou `conta`.
 - `despesa-publica` mostra ao parceiro só as despesas dele naquele processo. Não mostra custo de outros parceiros nem previsão.
-- Comprovante obrigatório: o `anexo_id` precisa ter sido enviado por este mesmo link. Valor maior que zero. Data até hoje. Limites iniciais (os da E487): 30 leituras e 10 gravações por minuto por token; corpo JSON de até 200 kB; comprovante em PDF, JPG ou PNG, de até 10 MB ou o máximo do bucket.
+- Comprovante obrigatório: o `anexo_id` precisa ter sido enviado por este mesmo link (`enviado_por_link_id`) e ter `entidade_id` igual ao `despesa_id`. Valor maior que zero. Data até hoje. Limites, os de `plano/contrato/regras_complementares.md`: 30 leituras e 6 gravações por minuto por link; corpo JSON de até 200 kB; comprovante em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB.
 - Tabela de preço: se o parceiro tem linha vigente em `parceiro_tabela_preco` para a mesma `custo_categoria_id`, com `base` igual a `fixo` ou `por_processo`, gravar `valor_tabela` e `acima_da_tabela = (valor > valor_tabela)`. Nas outras bases, deixar `valor_tabela` nulo.
 - Mesma despesa enviada duas vezes (mesmo parceiro, processo, `documento_numero` e valor): devolver a linha já gravada, sem duplicar.
 - O parceiro não altera despesa que saiu de `lancada`: 409 `DESPESA_EM_ANALISE`.
 - Idioma das duas telas: português, com as mensagens do `idioma` do link.
 
 **Pronto quando**
-- [ ] Com a chave em `false`, as duas funções respondem como token inválido, mesmo com token válido, e o log traz `link_desligado`.
+- [ ] Com a chave em `false`, as duas funções respondem 404 `LINK_INVALIDO`, igual a token inexistente, mesmo para link criado quando a chave estava ligada.
 - [ ] Com a chave em `true`, `processo-publico` devolve marcos e documentos compartilháveis e nenhuma chave proibida.
 - [ ] Documento com `compartilhavel = false` não aparece.
 - [ ] `despesa-publica` grava a despesa com `parceiro_id` do link, mesmo que o corpo mande outro.
@@ -763,10 +750,10 @@ deno test supabase/functions/processo-publico supabase/functions/despesa-publica
 ```sql
 select chave, valor from configuracao_sistema where chave like 'link_publico_%';  -- as duas chaves, false
 ```
-Roteiro manual: criar um link com `criar_link_publico('processo', '<id>', 30)`, chamar a função e receber 404; passar a chave para `true` como administrador e receber 200.
+Roteiro manual, no banco local: com a chave em `false`, `criar_link_publico('processo', '<id>', 30)` é recusada com `CX120`; passar a chave para `true` como administrador, criar o link, chamar a função e receber 200; voltar a chave para `false` e receber 404 com o mesmo token.
 
 **Não fazer**
-- Não ligar as chaves em carga nem em migração: é decisão do dono.
+- Não criar as chaves de novo nem ligá-las em carga nem em migração: é decisão do dono.
 - Não aprovar nem glosar despesa pelo link: é da tela `/financeiro/despesas` (E420).
 - Não criar as telas públicas: são da E456.
 
@@ -924,21 +911,15 @@ select count(*) from audit_logs where created_at > now() - interval '5 minutes';
 
 Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
 
-- E268: o contrato não lista as colunas de `notifications` e de `notification_preferences` (vêm do molde, e a pesquisa 08 também não as traz) nem diz onde fica o estado de entrega por canal. A etapa usa `webhook_events` como controle de envio por notificação e canal e supõe que a E191 grava a referência ao `alerta` no campo de metadados da notificação.
+- E268: o contrato não lista as colunas de `notifications` e de `notification_preferences` (vêm do molde, e a pesquisa 08 também não as traz) nem diz onde fica o estado de entrega por canal. A etapa usa `webhook_events` como controle de envio por notificação e canal e usa os ids dos alertas que a E191 grava nos metadados da notificação.
 - E268: o contrato de `notificacoes-enviar` não cita a entrega de `system_alerts` ao time técnico; a etapa incluiu, porque a E486 conta com ela e não há outra função de borda para isso.
-- E268: não há função nem evento no contrato que crie tarefa quando `regra_alerta.cria_tarefa` é verdadeiro ou quando `canais` traz `tarefa`. O canal fica sem entrega.
+- E268: `cria_tarefa` é atendido pela E191, que publica `tarefa.solicitada`; `canais` com o valor `tarefa` não tem entrega própria no contrato.
 - E269: o endereço base do Zapp Web, usado no link que abre a conversa com terceiro, não está na lista de variáveis de `integracoes.md` (no molde é `VITE_ZAPP_URL`). A função devolve só a consulta do link; falta a variável para a tela montar o endereço.
 - E269: o contrato não diz quais valores valem em `processo_participante.tipos_alerta` e em `parceiro_contato.papeis_alerta`. A etapa compara com `regra_alerta.tipo`.
 - E269: o contrato não diz se contato externo pode receber e-mail automático. A etapa seguiu a regra do ecossistema (pesquisa 08, seção 9.6): nada automático a terceiro.
-- E270: `preferencia_usuario` prevê `resumo_diario_hora`, mas a rotina `resumo-diario` tem agenda única (dias úteis, 7h30). Não há chave de preferência nomeada para desligar o resumo.
-- E271: não existe tabela para o consumo de IA por chamada (tokens e custo); a etapa usa `fonte_consumo` com uma fonte `deepseek` em `fonte_dados`. O domínio `categoria_fonte` não tem valor para IA. O preço por token do provedor não está na pesquisa.
-- E272: o formato de `processo_documento.dados_extraidos` não está no contrato, embora seja gravado por `documento-extrair` e lido por `executar_conferencia_cruzada` (E179). A etapa propõe um formato.
+- E271: não existe tabela para o consumo de IA por chamada (tokens e custo); a etapa usa `fonte_consumo` com uma fonte `deepseek` em `fonte_dados`. O preço por token do provedor não está na pesquisa.
 - E274: o formato do parâmetro `dados` de `criar_processo` não está no contrato; a etapa manda ler a função da E175.
 - E276: o contrato dá a `ia-classificar-fornecedor` autenticação de rotina, mas a seção 3 não tem agenda para ela e não há onde guardar proposta pendente de confirmação.
-- E279, E280 e E281: o contrato não diz se o `uuid` devolvido por `validar_link_publico` é o do link ou o da entidade. As etapas tratam como o `id` de `link_publico`.
-- E279, E280 e E281: `registrar_atividade` não recebe `origem` nem `ator_externo`, que existem em `atividade` e são necessários para o que chega por link.
-- E279, E280 e E281: limites de taxa, tamanho de corpo, tamanho de anexo e tipos de arquivo dos links públicos não estão no contrato; as etapas usam os valores iniciais que a E487 também adota.
 - E279, E280 e E281: a linha "Grava" do contrato não cita tudo o que estas funções precisam alterar: `rfq_convite.status` e `rfq.status` (cotação), a atividade na linha do tempo e a notificação a quem acompanha.
-- E281: o contrato diz que `processo-publico` e `despesa-publica` nascem desligados em `configuracao_sistema`, mas não dá o nome das chaves.
 - E282: o contrato manda aplicar limite de linhas e não dá o número (a etapa usa 5.000) nem a lista de escopos exportáveis e de códigos de relatório.
 - E283: o contrato não diz qual `escopo` de `excecao_exportacao` vale para o dossiê e para o relatório de simulação; a etapa usa as rotas `/processos/:id` e `/simulador/:id`.

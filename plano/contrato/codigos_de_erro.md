@@ -15,7 +15,7 @@ Código devolvido em `DETAIL`; a mensagem vai para a tela. Função nova acresce
 | `CX022` | `mover_processo_etapa` | Só coordenador, diretor ou administrador pode forçar a etapa. |
 | `CX023` | `mover_processo_etapa` | Escreva a justificativa. |
 | `CX024` | `mover_processo_etapa` | Processo pausado, concluído ou cancelado não muda de etapa. |
-| `CX025` | `mover_processo_etapa` | O encerramento é feito pelo fechamento do processo. |
+| `CX025` | `mover_processo_etapa` | Não dá para pular para o encerramento: avance a partir da etapa anterior. |
 | `CX030` | `registrar_marco` | Marco desconhecido. |
 | `CX031` | `registrar_marco` | A data do marco não pode estar no futuro. |
 | `CX032` | `pausar_processo` | Informe o motivo da pausa. |
@@ -35,6 +35,7 @@ Código devolvido em `DETAIL`; a mensagem vai para a tela. Função nova acresce
 | `CX061` | `registrar_evento_rastreio` | Embarque não encontrado para este evento. |
 | `CX062` | `executar_conferencia_cruzada` | Não há ao menos dois documentos com dados lidos para comparar. |
 | `CX063` | `confirmar_recebimento` | Este recebimento já foi confirmado. |
+| `CX064` | `confirmar_recebimento` | O recebimento é conferido no Estoki. |
 | `CX070` | `verificar_conformidade_produto` | Informe o NCM do produto antes de verificar. |
 | `CX071` | `decidir_inspecao` | O relatório da inspeção ainda não foi registrado. |
 | `CX072` | `decidir_inspecao` | Liberar inspeção reprovada exige coordenador, diretor ou administrador, com parecer. |
@@ -42,11 +43,12 @@ Código devolvido em `DETAIL`; a mensagem vai para a tela. Função nova acresce
 | `CX081` | `verificar_dado_bancario` | Informe como a conta foi conferida e anexe a evidência. |
 | `CX082` | `fornecedor_dado_bancario_ler` | Seu papel não permite ver dados bancários. |
 | `CX083` | `liberar_pagamento` | O pagamento tem travas pendentes. |
-| `CX084` | `registrar_envio_pagamento` | A conta mudou ou não está verificada. O pagamento voltou para liberação. |
+| `CX084` | `registrar_envio_pagamento` | A conta mudou ou não está verificada. O pagamento precisa ser liberado de novo. |
 | `CX085` | `vincular_cambio_pagamento` | O valor passa do saldo do contrato de câmbio. |
 | `CX086` | `vincular_cambio_pagamento` | A moeda do contrato é diferente da moeda do pagamento. |
 | `CX087` | `aprovar_numerario` | Este numerário já foi decidido. |
 | `CX088` | `aprovar_despesa_parceiro` | A glosa exige motivo. |
+| `CX089` | `registrar_excecao_titular`, `desativar_dado_bancario` | Seu papel não permite, ou falta o motivo. |
 | `CX090` | `ratear_custos_processo` | O processo não tem itens para ratear. |
 | `CX091` | `fechar_processo` | Ainda há pendências para fechar o processo. |
 | `CX092` | `fechar_processo` | Este processo já foi fechado. |
@@ -54,6 +56,9 @@ Código devolvido em `DETAIL`; a mensagem vai para a tela. Função nova acresce
 | `CX094` | `radar_saldo` | Informe a modalidade de habilitação da empresa. |
 | `CX095` | `registrar_declaracao` | Já existe declaração com este número. |
 | `CX096` | `registrar_nova_vigencia` | Informe a base legal da mudança. |
+| `CX097` | `cancelar_pagamento` | Pagamento já enviado não é cancelado. |
+| `CX098` | `confirmar_pagamento_fornecedor` | Só pagamento enviado pode ser confirmado. |
+| `CX099` | `cumprir_condicao_pagamento` | A condição deste pagamento ainda não aconteceu ou falta a evidência. |
 | `CX100` | `processar_itens_brutos` | Fonte desconhecida ou desligada. |
 | `CX101` | `resolver_entidade` | Este nome já foi resolvido. |
 | `CX102` | `mesclar_fornecedores` | O cadastro a remover tem pagamento em aberto. |
@@ -70,3 +75,9 @@ Código devolvido em `DETAIL`; a mensagem vai para a tela. Função nova acresce
 | `CX120` | `criar_link_publico` | Este tipo de link está desligado nas configurações. |
 | `CX121` | `reenviar_evento` | Só o administrador reenvia eventos. |
 | `CX122` | `painel_indicadores` | O período é inválido. |
+| `CX130` | `processo_marco_proteger` | O previsto original não muda; replaneje em previsto_atual. |
+| `CX131` | `processo_marco_proteger` | Data digitada por pessoa não é sobrescrita pelo rastreio. |
+| `CX132` | `rastreio_evento_congelar` | Evento de rastreio não muda; cancele e lance outro. |
+| `CX133` | `declaracao_importacao_preparar` | Importador, adquirente e encomendante não batem com a modalidade do processo. |
+| `CX134` | `kanban_etapa_proteger_sistema` | Esta etapa é do manual: muda nome, cor, prazo e orientação, mas não sai do lugar nem é desativada. |
+| `CX135` | `kanban_etapa_conferir_uso` | Há processos nesta etapa. Mova-os antes de desativar. |

@@ -1,6 +1,6 @@
 # F05 — Banco: fornecedores no exterior e compra
 
-Objetivo: criar no banco as 24 tabelas do módulo de fornecedores e compra: o cadastro do fornecedor estrangeiro e o que pende dele (contatos, perfis em marketplaces, certificações, dados bancários), as listas de verificação, a avaliação, as ofertas, as listas de busca, o pedido de cotação com convites e propostas, as amostras, as conversas, os modelos de mensagem, as inspeções e os contratos. Precisa existir antes: a base da F01 (extensões da E016, padrão de migração da E017, empresas da E018, funções de autorização da E025, cifragem da E029), as transversais `link_publico` (E034) e `anexo` (E035), as referências `pais` (E041), `moeda` (E042), `incoterm` (E043), `unidade_medida` (E044) e `local_logistico` (E045), e `empresa` (E061), `parceiro` (E063) e `produto` (E068). No fim da fase as 24 tabelas existem com restrições, índices, RLS e políticas dos grupos G07, G08, G09 e G10, cada uma com teste pgTAP. Função de negócio, código automático, atividade, evento e carga inicial não são desta fase (ficam nas fases F12, F13 e F18). Para conferir a fase inteira: `supabase db reset` sem erro, `npm run teste:banco` verde e a consulta abaixo devolvendo 24.
+Objetivo: criar no banco as 24 tabelas do módulo de fornecedores e compra: o cadastro do fornecedor estrangeiro e o que pende dele (contatos, perfis em marketplaces, certificações, dados bancários), as listas de verificação, a avaliação, as ofertas, as listas de busca, o pedido de cotação com convites e propostas, as amostras, as conversas, os modelos de mensagem, as inspeções e os contratos. Precisa existir antes: a base da F01 (extensões da E016, padrão de migração da E017, empresas da E018, funções de autorização da E025, cifragem da E029), as transversais `link_publico` (E034) e `anexo` (E035), as referências `pais` (E041), `moeda` (E042), `incoterm` (E043), `unidade_medida` (E044) e `local_logistico` (E045), e `empresa` (E061), `parceiro` (E063) e `produto` (E068). No fim da fase as 24 tabelas existem com restrições, índices, RLS e políticas dos grupos G07, G08, G09 e G10, cada uma com teste pgTAP. Função de negócio, código automático, atividade, evento e carga inicial não são desta fase (ficam nas fases F12, F13 e F18). Para conferir a fase inteira: `npx supabase db reset` sem erro, `npm run teste:banco` verde e a consulta abaixo devolvendo 24.
 
 ```sql
 select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -16,22 +16,22 @@ Contrato desta fase: `plano/contrato/dados_05_sourcing.md` (tabelas e domínios)
 
 **Regras comuns das etapas desta fase** (valem para todas as etapas abaixo; cada etapa só escreve o que muda)
 
-1. **Arquivos.** Cada etapa cria três arquivos com o `<slug>` da linha "Arquivos": a migração `supabase/migrations/<carimbo>_<slug>.sql`, a reversão `supabase/rollbacks/<carimbo>_revert_<slug>.sql` e o teste `supabase/tests/<slug>.test.sql`. `<carimbo>` é `AAAAMMDDHHMMSS` da hora da criação, maior que o da última migração da pasta. Parta do modelo de migração da E017 e siga a ordem de blocos da seção 6 de `plano/contrato/dados_00_convencoes.md`.
-2. **Colunas.** Copie as colunas do bloco `### tabela:` do contrato, na ordem, e acrescente as colunas padrão da seção 3 das convenções (`id`, `tenant_id`, `created_at`, `updated_at`, `created_by`, `updated_by`). `CK dom(x)` vira `CHECK (coluna IN (...))` com os valores do bloco `### dominio: x`, copiados sem alterar. `CK 1..5` vira `BETWEEN 1 AND 5`.
+1. **Arquivos.** Cada etapa cria três arquivos com o `<slug>` da linha "Arquivos": a migração `supabase/migrations/<carimbo>_<slug>.sql`, a reversão `supabase/rollbacks/<carimbo>_revert_<slug>.sql` e o teste `supabase/tests/<slug>.test.sql`. `<carimbo>` é `AAAAMMDDHHMMSS` da hora da criação, maior que o da última migração da pasta. Regere também `src/integrations/supabase/types.ts` (`npm run gerar:tipos`). Parta do modelo de migração da E017 e siga a ordem de blocos da seção 6 de `plano/contrato/dados_00_convencoes.md`.
+2. **Colunas.** Copie as colunas do bloco `### tabela:` do contrato, na ordem, e acrescente as colunas padrão da seção 3 das convenções (`id`, `tenant_id`, `created_at`, `updated_at`, `created_by`, `updated_by`). `CK dom(x)` vira `CHECK (coluna IN (...))` com os valores do bloco `### dominio: x`, copiados sem alterar. `CK 1..5` vira `BETWEEN 1 AND 5`. Onde o contrato marca `codigo` como `UQ`, a unicidade é por empresa: `(tenant_id, codigo)` (`plano/contrato/regras_complementares.md`).
 3. **Nomes.** `ck_<tabela>_<assunto>`, `uq_<tabela>_<colunas>`, `fk_<tabela>_<coluna>`, `idx_<tabela>_<colunas>`, `trg_<tabela>_<acao>`. Chave estrangeira com `ON DELETE RESTRICT`, salvo quando a etapa disser `CASCADE`.
-4. **Cancelamento.** Todas as tabelas desta fase recebem `cancelado_em timestamptz`, `cancelado_por uuid` e `motivo_cancelamento text`, depois das colunas do contrato, e a restrição `ck_<tabela>_cancelamento`: `cancelado_em IS NULL OR btrim(coalesce(motivo_cancelamento, '')) <> ''`. Nenhuma tabela desta fase dá `DELETE` a `authenticated`.
-5. **Gatilhos padrão.** `a_fill_tenant_id` (`BEFORE INSERT`, função `fill_tenant_id_from_profile()`) e `trg_<tabela>_updated_at` (`BEFORE UPDATE`, função padrão da E017).
+4. **Cancelamento.** Todas as tabelas desta fase, menos `fornecedor_dado_bancario` (gravada só por função, E075), recebem `cancelado_em timestamptz`, `cancelado_por uuid` e `motivo_cancelamento text`, depois das colunas do contrato, e a restrição `ck_<tabela>_cancelamento`: `cancelado_em IS NULL OR btrim(coalesce(motivo_cancelamento, '')) <> ''`. Nenhuma tabela desta fase dá `DELETE` a `authenticated`.
+5. **Gatilhos padrão.** `a_fill_tenant_id` (`BEFORE INSERT`, função `fill_tenant_id_from_profile()`) e `trg_<tabela>_updated_at` (`BEFORE UPDATE`, função padrão da E017). Sem usuário na sessão, `a_fill_tenant_id` não resolve a empresa: função ou rotina que grava informa `tenant_id`, copiado da linha mãe; sem ele o `INSERT` falha com `23502`.
 6. **Privilégios.** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`; `REVOKE ALL ON <tabela> FROM anon, authenticated`; `GRANT SELECT, INSERT, UPDATE ON <tabela> TO authenticated`; `GRANT ALL ON <tabela> TO service_role`. A etapa avisa quando o `GRANT` é menor.
 7. **Políticas** (`DROP POLICY IF EXISTS` antes de cada `CREATE POLICY`). Sempre a restritiva `tenant_isolation_<tabela>`: `AS RESTRICTIVE FOR ALL TO authenticated USING (tenant_in_my_group(tenant_id)) WITH CHECK (tenant_in_my_group(tenant_id))`. Depois quatro permissivas, com os papéis que a etapa indicar:
-   - `<tabela>_ler`: `FOR SELECT TO authenticated USING (...)`. "Todos da empresa" é `USING (tenant_in_my_group(tenant_id))`.
-   - `<tabela>_criar`: `FOR INSERT TO authenticated WITH CHECK (comex_papel_em(ARRAY[...]::app_role[]))`.
-   - `<tabela>_alterar`: `FOR UPDATE TO authenticated`, com `USING` e `WITH CHECK` iguais: `comex_papel_em(ARRAY[...]::app_role[]) AND cancelado_em IS NULL`.
-   - `<tabela>_cancelar`: `FOR UPDATE TO authenticated`, com `USING` e `WITH CHECK` iguais: `comex_papel_em(ARRAY[...]::app_role[])`. É por ela que passa quem preenche `cancelado_em` ou desfaz um cancelamento.
+   - `<tabela>_leitura`: `FOR SELECT TO authenticated USING (...)`. "Todos da empresa" é `USING (tenant_in_my_group(tenant_id))`.
+   - `<tabela>_insercao`: `FOR INSERT TO authenticated WITH CHECK ((SELECT comex_papel_em(ARRAY[...]::app_role[])) AND cancelado_em IS NULL)`.
+   - `<tabela>_alteracao`: `FOR UPDATE TO authenticated`, com `USING` e `WITH CHECK` iguais: `(SELECT comex_papel_em(ARRAY[...]::app_role[])) AND cancelado_em IS NULL`.
+   - `<tabela>_cancelamento`: `FOR UPDATE TO authenticated`, com `USING` e `WITH CHECK` iguais: `(SELECT comex_papel_em(ARRAY[...]::app_role[]))`. É por ela que passa quem preenche `cancelado_em` ou desfaz um cancelamento.
    Valores do enum `app_role`: administrador `admin`, diretor `diretor`, coordenador `coordinator`, comprador `buyer`, financeiro `finance`, assistente `assistente`, leitor `viewer`.
 8. **Comentários e prova.** `COMMENT ON TABLE` e `COMMENT ON COLUMN` em português, com o texto do contrato. O bloco `DO $prova$` do fim levanta exceção se faltar a tabela, a RLS, alguma política, gatilho ou índice citado na etapa.
-9. **Teste pgTAP.** Estrutura `BEGIN; SELECT plan(n); ... SELECT * FROM finish(); ROLLBACK;`. Códigos de erro esperados: `23514` (`CHECK`), `23505` (único), `23503` (chave estrangeira), `23502` (obrigatório), `42501` (RLS ou privilégio). Para agir como um papel, use os usuários de semente da E031 e a mesma troca de usuário dos testes da E032, em `supabase/tests/`.
-10. **Como verificar.** Em toda etapa: `supabase db reset` aplica tudo sem erro e `npm run teste:banco` mostra o arquivo da etapa verde. A etapa acrescenta a consulta de conferência e o resultado esperado.
-11. **Produção.** A migração roda só no banco local. A PR fica aberta para o dono, sem mesclar (regra 5 de `plano/README.md`).
+9. **Teste pgTAP.** Estrutura `BEGIN; SELECT plan(n); ... SELECT * FROM finish(); ROLLBACK;`. Códigos de erro esperados: `23514` (`CHECK`), `23505` (único), `23503` (chave estrangeira), `23502` (obrigatório), `42501` (RLS ou privilégio). Cada teste cria os próprios dados e não depende das sementes: para agir como um papel, crie a empresa e o usuário com `testes.criar_empresa` e `testes.criar_usuario` (E018 e E019) e entre com `testes.entrar_como` (E010).
+10. **Como verificar.** Em toda etapa: `npx supabase db reset` aplica tudo sem erro e `npm run teste:banco` mostra o arquivo da etapa verde. A etapa acrescenta a consulta de conferência e o resultado esperado.
+11. **Produção.** A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
 
 ### E071 — Criar fornecedor_exterior, com busca e índices de semelhança
 - **Fase:** F05 · **Tipo:** banco
@@ -39,41 +39,42 @@ Contrato desta fase: `plano/contrato/dados_05_sourcing.md` (tabelas e domínios)
 - **Contrato:** tabela `fornecedor_exterior` e domínios `tipo_declarado_fornecedor`, `status_fornecedor` e `origem_fornecedor` (`plano/contrato/dados_05_sourcing.md`); domínio `classe_fornecedor` (`plano/contrato/dados_04_inteligencia.md`); grupo G07 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_fornecedor_exterior.sql`, `supabase/rollbacks/<carimbo>_revert_fornecedor_exterior.sql`, `supabase/tests/fornecedor_exterior.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Colunas novas: `capacidade_mensal`, `tem_conta_verificada`, `sancao_triado_em` e `sancao_resultado`. `tem_conta_verificada` só muda pelas funções da E182: recuse alteração direta.
-
 **O que fazer**
 1. Crie `public.fornecedor_exterior` com as colunas do contrato, as colunas padrão e as de cancelamento (regras comuns 2 e 4).
 2. Crie os `CHECK` de domínio de `tipo_declarado`, `classe`, `status` e `origem`. Os valores de `classe` estão no domínio `classe_fornecedor`, em `dados_04_inteligencia.md`.
-3. Crie as chaves `pais_id` → `pais`, `porto_embarque_id` → `local_logistico` e `grupo_id` → a própria tabela, e a restrição única `uq_fornecedor_exterior_codigo`.
+3. Crie as chaves `pais_id` → `pais`, `porto_embarque_id` → `local_logistico` e `grupo_id` → a própria tabela, e a restrição única `uq_fornecedor_exterior_codigo` em `(tenant_id, codigo)`.
 4. Crie as restrições de regra: `ck_fornecedor_exterior_grupo` (`grupo_id IS NULL OR grupo_id <> id`); `ck_fornecedor_exterior_bloqueio` (`status <> 'bloqueado' OR btrim(coalesce(motivo_bloqueio, '')) <> ''`); `ck_fornecedor_exterior_numeros` (`funcionarios`, `area_m2` e `prazo_producao_dias` nulos ou maiores ou iguais a zero).
 5. Crie a função de gatilho `fornecedor_exterior_atualizar_busca()` e o gatilho `trg_fornecedor_exterior_busca` (`BEFORE INSERT OR UPDATE`). A função grava em `busca` um `tsvector` na configuração `portuguese`, com `unaccent`: peso A para `codigo`, `nome_en`, `nome_local` e `nome_curto`; peso B para `produtos_principais`, `categorias` e `certificacoes` (com `array_to_string(coluna, ' ')`); peso C para `cidade`, `provincia` e `codigo_registro`. Copie a forma do gatilho de busca da migração da E050.
-6. Crie os índices `idx_fornecedor_exterior_classe`, `idx_fornecedor_exterior_status`, `idx_fornecedor_exterior_pais_id_cidade`, `idx_fornecedor_exterior_busca` (`USING gin (busca)`), `idx_fornecedor_exterior_nome_en_trgm` (`USING gin (nome_en gin_trgm_ops)`) e `idx_fornecedor_exterior_grupo_id` (`WHERE grupo_id IS NOT NULL`).
-7. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas (regras comuns 5 a 7).
-8. Escreva a reversão e o teste.
+6. Crie a função de gatilho `fornecedor_exterior_proteger_espelho()`, **sem** `SECURITY DEFINER`, e o gatilho `trg_fornecedor_exterior_espelho` (`BEFORE INSERT OR UPDATE`): quando `current_user` é `authenticated`, levanta `42501` se a linha nova entra com `tem_conta_verificada = true` ou `sancao_resultado` diferente de `nao_triado`, ou se muda o valor de `tem_conta_verificada`, `sancao_resultado` ou `sancao_triado_em`.
+7. Crie os índices `idx_fornecedor_exterior_classe`, `idx_fornecedor_exterior_status`, `idx_fornecedor_exterior_pais_id_cidade`, `idx_fornecedor_exterior_busca` (`USING gin (busca)`), `idx_fornecedor_exterior_nome_en_trgm` (`USING gin (nome_en gin_trgm_ops)`) e `idx_fornecedor_exterior_grupo_id` (`WHERE grupo_id IS NOT NULL`).
+8. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas (regras comuns 5 a 7).
+9. Escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G07: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - `gin_trgm_ops` e `unaccent` ficam no esquema em que a E016 instalou as extensões. Qualifique o nome com esse esquema se ele não estiver no `search_path` da migração.
-- `codigo` é obrigatório e único, mas não é gerado aqui: até a E168, quem insere informa o código (no teste, `FOR-TESTE-0001`).
+- `tem_conta_verificada` é cópia do que está em `fornecedor_dado_bancario`: diz só que há conta ativa e verificada, e é por ela que o comprador sabe. Só muda pelas funções e pelo gatilho da E182, que são `SECURITY DEFINER` e por isso rodam como dono do banco, não como `authenticated`. Se a função do passo 6 fosse `SECURITY DEFINER`, ela nunca veria `authenticated` e a trava não funcionaria.
+- `sancao_resultado` nasce `nao_triado`; `sancao_resultado` e `sancao_triado_em` são gravadas pelo conector `fonte-sancoes` (E247). `capacidade_mensal` é texto, com a unidade.
+- `codigo` (formato `FOR-000123`, sem ano) é obrigatório e único por empresa, mas não é gerado aqui: até a E168, quem insere informa o código (no teste, `FOR-TESTE-0001`).
 - `classe` nasce `indefinido` e `classe_pontuacao` nasce 0. Nada desta etapa calcula esses campos.
 - `singu_fornecedor_id` é chave de outro sistema: `uuid` sem chave estrangeira. Não declare a tabela em `chave_mestra_alvo`: pela decisão D-04 de `plano/00_VISAO_E_ARQUITETURA.md` o cadastro mora no Comex.
 - `nome_en` guarda a razão social como está no documento. Não normalize nem passe para maiúsculas.
-- Casos do teste. Feliz: comprador insere "Dongguan Chuangyizhe Technology Co., Ltd." e a linha sai com `classe = 'indefinido'`, `status = 'prospecto'` e `busca` casando com `to_tsquery('portuguese', 'chuangyizhe')`. Recusas: leitor insere (`42501`); `origem` fora do domínio (`23514`); `codigo` repetido (`23505`); `status = 'bloqueado'` sem motivo (`23514`); comprador preenche `cancelado_em` (`42501`); coordenador cancela sem motivo (`23514`).
+- Casos do teste. Feliz: comprador insere "Dongguan Chuangyizhe Technology Co., Ltd." e a linha sai com `classe = 'indefinido'`, `status = 'prospecto'` e `busca` casando com `to_tsquery('portuguese', 'chuangyizhe')`. Recusas: leitor insere (`42501`); `origem` fora do domínio (`23514`); `codigo` repetido na mesma empresa (`23505`); comprador grava `tem_conta_verificada = true`, na inserção ou na alteração (`42501`); comprador grava `sancao_resultado = 'limpo'` (`42501`); `status = 'bloqueado'` sem motivo (`23514`); comprador preenche `cancelado_em` (`42501`); coordenador cancela sem motivo (`23514`).
 
 **Pronto quando**
 - [ ] A tabela tem todas as colunas do contrato, na ordem, mais as padrão e as três de cancelamento.
-- [ ] Os seis índices do passo 6 existem com os nomes dados.
+- [ ] Os seis índices do passo 7 existem com os nomes dados.
+- [ ] `tem_conta_verificada`, `sancao_resultado` e `sancao_triado_em` não mudam por gravação direta de usuário, e mudam quando quem grava é o dono do banco ou o `service_role`.
 - [ ] `busca` é preenchida na inserção e atualizada quando `nome_en` muda.
 - [ ] Existem exatamente cinco políticas na tabela, uma delas restritiva.
-- [ ] O teste cobre o caso feliz e as seis recusas.
+- [ ] O teste cobre o caso feliz e todas as recusas.
 
 **Como verificar**
 Rode os comandos da regra comum 10. Depois:
 ```sql
 select indexname from pg_indexes where schemaname = 'public' and tablename = 'fornecedor_exterior' order by 1;
 ```
-Esperado: os seis índices do passo 6, a chave primária e `uq_fornecedor_exterior_codigo`.
+Esperado: os seis índices do passo 7, a chave primária e `uq_fornecedor_exterior_codigo`.
 ```sql
 select count(*) from pg_policies where tablename = 'fornecedor_exterior';
 ```
@@ -99,7 +100,7 @@ Esperado: 5.
 6. Escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07, com a exceção da matriz: `_ler`, todos da empresa; `_criar`, `buyer`, `coordinator`, `admin` e `assistente` (o assistente cria contato); `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G07, com a exceção da matriz: `_leitura`, todos da empresa; `_insercao`, `buyer`, `coordinator`, `admin` e `assistente` (o assistente cria contato); `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - Um fornecedor tem no máximo um contato principal ativo. O segundo é recusado com `23505`; para trocar, desmarca-se o atual e marca-se o novo na mesma transação.
 - `telefone` e `whatsapp` guardam o número como foi informado, com o código do país. Não aplique máscara nem validação de formato brasileiro: os números são da China e da Índia.
 - Mantenha os padrões do contrato: `idioma` nasce `en` e `fuso_horario` nasce `Asia/Shanghai`. Não valide o fuso contra lista.
@@ -110,7 +111,7 @@ Esperado: 5.
 - [ ] A tabela existe com as colunas do contrato, as padrão e as de cancelamento.
 - [ ] A chave para `fornecedor_exterior` é `ON DELETE CASCADE`.
 - [ ] O índice único parcial do contato principal existe e recusa o segundo principal ativo.
-- [ ] A política `fornecedor_contato_criar` aceita `assistente`; a `fornecedor_contato_alterar` não.
+- [ ] A política `fornecedor_contato_insercao` aceita `assistente`; a `fornecedor_contato_alteracao` não.
 - [ ] O teste cobre o caso feliz e as cinco recusas.
 
 **Como verificar**
@@ -144,7 +145,7 @@ Esperado: 5.
 6. Escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G07: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - A restrição única vale também para linha cancelada: para recolocar o perfil de uma plataforma, o coordenador desfaz o cancelamento. Não troque por índice parcial: a unicidade total é a do contrato, e é nela que a função `promover_item_lista` (E190) se apoia para não duplicar perfil.
 - `auditada` verdadeira não obriga `auditora`: na coleta do estudo, 13 de 100 cartões de fábrica auditada não mostravam a certificadora (`HISTORICO.md`, seção "Lista de 100 fábricas auditadas de mochila").
 - `auditora` e `selos` são texto livre. Os nomes vistos no estudo são SGS, Bureau Veritas, TÜV Rheinland e CTI; não crie `CHECK` com eles.
@@ -185,7 +186,7 @@ Esperado: as restrições de domínio, as três do passo 4, a de cancelamento e 
 6. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G07: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - `tipo` é texto livre. Os valores do comentário do contrato (`licenca_comercial`, `registro_exportador`, `BSCI`, `SEDEX_SMETA`, `ISO_9001`, `ISO_14001`, `FSC`, `relatorio_auditoria`, `laudo_produto`) vão para o `COMMENT ON COLUMN`; não crie `CHECK`.
 - Marcar `verificado` exige dizer como foi conferido. A pesquisa manda conferir o certificado no emissor, não em PDF solto (`pesquisa/06_riscos_conformidade_glossario.md`, seção 2, "Auditorias").
 - `valido_ate` alimenta a regra de alerta `LICENCA_VENCENDO` (30, 15 e 7 dias antes; `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5). Por isso o índice.
@@ -216,41 +217,38 @@ Esperado: 5.
 
 ### E075 — Criar fornecedor_dado_bancario, com a conta cifrada e acesso restrito
 - **Fase:** F05 · **Tipo:** banco
-- **Depende de:** E017, E018, E025, E029, E035, E041, E042, E071
-- **Contrato:** tabela `fornecedor_dado_bancario` (`plano/contrato/dados_05_sourcing.md`); seção 10 de `plano/contrato/dados_00_convencoes.md`; grupo G08 e funções `comex_ve_financeiro()` e `comex_edita_financeiro()` (`plano/contrato/permissoes.md`)
+- **Depende de:** E017, E018, E025, E026, E029, E035, E041, E042, E063, E071
+- **Contrato:** tabela `fornecedor_dado_bancario` (`plano/contrato/dados_05_sourcing.md`); seção 10 de `plano/contrato/dados_00_convencoes.md`; grupo G08 e função `comex_ve_dado_bancario()` (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_fornecedor_dado_bancario.sql`, `supabase/rollbacks/<carimbo>_revert_fornecedor_dado_bancario.sql`, `supabase/tests/fornecedor_dado_bancario.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Siga o bloco novo da tabela: `fornecedor_id` aceita nulo; entram `parceiro_id`, `alterado_por`, `excecao_titular_por` e `excecao_titular_motivo`; exatamente um entre fornecedor e parceiro.
-- Cada alteração é linha nova. Só as funções da E182 gravam; ninguém tem `INSERT` nem `UPDATE` direto.
-- A cifra é a do banco (E029); o `CHECK` de tamanho mínimo do texto cifrado é 60.
-- O comprador não lê esta tabela: usa `fornecedor_exterior.tem_conta_verificada`.
-- Quem verifica é diferente de quem incluiu e de quem alterou.
-
 **O que fazer**
-1. Leia a seção 9.10 de `pesquisa/08_padroes_do_ecossistema.md` e o que a E029 deixou pronto (formato do texto cifrado e onde ele é produzido).
-2. Crie `public.fornecedor_dado_bancario` com as colunas do contrato, as padrão e as de cancelamento. Chaves: `fornecedor_id` → `fornecedor_exterior`, `pais_banco_id` → `pais`, `moeda_id` → `moeda`, `anexo_id` → `anexo`, `substitui_id` → a própria tabela.
-3. Crie as restrições: `ck_fornecedor_dado_bancario_conta_cifrada` (`length(conta) >= 40 AND conta !~ '^[0-9 .\-]+$'`); `ck_fornecedor_dado_bancario_swift` (`swift = upper(swift) AND length(swift) IN (8, 11)`); `ck_fornecedor_dado_bancario_substitui` (`substitui_id IS NULL OR substitui_id <> id`); `ck_fornecedor_dado_bancario_verificacao` (`NOT verificado OR (verificado_por IS NOT NULL AND verificado_em IS NOT NULL AND btrim(coalesce(metodo_verificacao, '')) <> '' AND verificado_por IS DISTINCT FROM created_by)`).
-4. Crie o índice `idx_fornecedor_dado_bancario_fornecedor_id_ativo` em `(fornecedor_id, ativo)`.
-5. Ligue os gatilhos padrão e a RLS. Privilégios, diferentes da regra comum 6: `REVOKE ALL ... FROM anon, authenticated`; `GRANT SELECT (id, tenant_id, fornecedor_id, verificado, verificado_em, ativo, substitui_id, cancelado_em, created_at) ON fornecedor_dado_bancario TO authenticated`; `GRANT INSERT, UPDATE ON fornecedor_dado_bancario TO authenticated`; `GRANT ALL ... TO service_role`.
-6. Crie as políticas: a restritiva de empresa; `fornecedor_dado_bancario_ler_situacao` (`FOR SELECT`, `USING (comex_ve_financeiro())`); `fornecedor_dado_bancario_criar` (`FOR INSERT`, `WITH CHECK (comex_edita_financeiro())`); `fornecedor_dado_bancario_alterar` (`FOR UPDATE`, `comex_edita_financeiro() AND cancelado_em IS NULL` no `USING` e no `WITH CHECK`); `fornecedor_dado_bancario_cancelar` (`FOR UPDATE`, `comex_papel_em(ARRAY['admin']::app_role[])`).
-7. Grave em `COMMENT ON COLUMN ... conta`: "Texto cifrado (AES-GCM, chave na variável DADOS_BANCARIOS_CHAVE). Nunca gravar em claro. Não copiar para audit_logs."
+1. Leia `docs/banco/dado_sensivel.md` e a migração da E029 (`cifrar_conta` e `decifrar_conta`).
+2. Crie `public.fornecedor_dado_bancario` com as colunas do contrato e as padrão, sem as de cancelamento. Chaves: `fornecedor_id` → `fornecedor_exterior`, `parceiro_id` → `parceiro`, `pais_banco_id` → `pais`, `moeda_id` → `moeda`, `anexo_id` → `anexo`, `substitui_id` → a própria tabela. `fornecedor_id` e `parceiro_id` aceitam nulo.
+3. Crie as restrições: `ck_fornecedor_dado_bancario_favorecido` (`num_nonnulls(fornecedor_id, parceiro_id) = 1`); `ck_fornecedor_dado_bancario_conta_cifrada` (`length(conta) >= 60 AND conta !~ '^[0-9 .\-]+$'`); `ck_fornecedor_dado_bancario_swift` (`swift = upper(swift) AND length(swift) IN (8, 11)`); `ck_fornecedor_dado_bancario_substitui` (`substitui_id IS NULL OR substitui_id <> id`); `ck_fornecedor_dado_bancario_verificacao` (`NOT verificado OR (verificado_por IS NOT NULL AND verificado_em IS NOT NULL AND btrim(coalesce(metodo_verificacao, '')) <> '' AND verificado_por IS DISTINCT FROM created_by AND verificado_por IS DISTINCT FROM alterado_por)`); `ck_fornecedor_dado_bancario_excecao` (`(excecao_titular_por IS NULL) = (btrim(coalesce(excecao_titular_motivo, '')) = '')`).
+4. Crie os índices `idx_fornecedor_dado_bancario_fornecedor_id_ativo` em `(fornecedor_id, ativo)`, `idx_fornecedor_dado_bancario_parceiro_id_ativo` em `(parceiro_id, ativo)` e os de apoio em `tenant_id` e `substitui_id`.
+5. Ligue os gatilhos padrão e a RLS. Privilégios, diferentes da regra comum 6: `REVOKE ALL ... FROM PUBLIC, anon, authenticated, service_role`; `GRANT SELECT (id, tenant_id, fornecedor_id, parceiro_id, moeda_id, verificado, verificado_por, verificado_em, metodo_verificacao, beneficiario_confere_razao_social, excecao_titular_por, ativo, substitui_id, alterado_por, created_by, created_at) ON fornecedor_dado_bancario TO authenticated`; `GRANT SELECT ON fornecedor_dado_bancario TO service_role`. Ninguém recebe `INSERT`, `UPDATE` nem `DELETE`.
+6. Crie só duas políticas: a restritiva de empresa e `fornecedor_dado_bancario_leitura` (`FOR SELECT`, `USING ((SELECT comex_ve_dado_bancario()))`).
+7. Grave em `COMMENT ON COLUMN ... conta`: "Texto cifrado no banco (pgcrypto, AES-256; chave DADOS_BANCARIOS_CHAVE no Vault). Nunca gravar em claro. Não copiar para audit_logs."
 8. Escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Ninguém lê `beneficiario`, `banco`, `swift`, `conta` e os demais campos sensíveis direto da tabela: `authenticated` não tem `SELECT` nessas colunas. O único caminho de leitura é a função `fornecedor_dado_bancario_ler`, criada na E182.
-- Comprador e coordenador enxergam só a situação (existe conta, está verificada, está ativa), pelas colunas liberadas no passo 5. Assistente e leitor não enxergam nada.
-- A tabela não cifra nem decifra: recebe o texto já cifrado pelo mecanismo da E029. O número 40 do `CHECK` é o tamanho mínimo de um texto AES-GCM em base64 (vetor de 12 bytes, etiqueta de 16 e conteúdo); confira com o formato da E029 e ajuste se ele for outro, dizendo isso na PR.
-- Verificar é ato de pessoa diferente de quem cadastrou (grupo G08): o `CHECK` do passo 3 recusa `verificado_por = created_by`.
-- O gatilho genérico de auditoria (ligado na E205) não pode copiar a coluna `conta` para `audit_logs`. O teste desta etapa já deixa a guarda: depois de inserir e alterar uma linha com `conta = 'CIFRADO_E075_' || repeat('x', 40)`, a consulta `SELECT count(*) FROM audit_logs a WHERE to_jsonb(a)::text LIKE '%CIFRADO_E075_%'` devolve 0.
-- Dado sensível e segredo: a chave fica só na variável de ambiente `DADOS_BANCARIOS_CHAVE`; nenhum valor de chave ou de conta real entra em migração, teste ou semente. A PR fica aberta para o dono.
-- Casos do teste. Feliz: financeiro insere a conta; administrador marca `verificado` com `metodo_verificacao = 'video_chamada'`; comprador lê `verificado` e `ativo`. Recusas: comprador lê `conta` (`42501`); comprador insere (`42501`); assistente lê a situação (zero linhas); `conta = '6222 0212 3456 7890'` (`23514`); o próprio financeiro que cadastrou verifica (`23514`); `swift` com 9 caracteres (`23514`); financeiro preenche `cancelado_em` (`42501`).
+- Quem grava são só as funções da E182, que são `SECURITY DEFINER` do dono do banco: `propor_dado_bancario` inclui e `verificar_dado_bancario` verifica. Nenhum papel da tela, nem a chave de serviço, insere ou altera direto. Por isso a tabela não tem política de escrita nem colunas de cancelamento.
+- Cada alteração é linha nova: a anterior fica com `ativo = false` e a nova aponta para ela em `substitui_id`. Quem faz isso é o gatilho da E182.
+- As colunas liberadas no passo 5 são a situação e o histórico (existe conta, de quem, quem incluiu, quem verificou, quando), só para financeiro, diretor e administrador. `beneficiario`, `banco`, `swift`, `conta`, `endereco_banco`, `pais_banco_id`, `anexo_id` e o motivo da exceção saem só pela função `fornecedor_dado_bancario_ler` (E182), que registra cada leitura.
+- Comprador e coordenador propõem a conta e não leem esta tabela: `SELECT` devolve zero linhas. Eles sabem que há conta verificada por `fornecedor_exterior.tem_conta_verificada`. Assistente e leitor também recebem zero linhas.
+- A cifra é a de `cifrar_conta` (E029). O número 60 do `CHECK` recusa conta gravada em claro: o texto cifrado de uma conta de 8 dígitos passa disso com folga.
+- Verificar é ato de pessoa diferente de quem incluiu e de quem alterou (grupo G08): o `CHECK` de verificação repete a regra no banco, além da função.
+- A conta é de um fornecedor ou de um parceiro pago por remessa ao exterior (inspetora, laboratório), nunca dos dois nem de nenhum.
+- `service_role` lê porque a triagem de sanções (E247) confere o nome do banco; ele não decifra a conta.
+- O gatilho genérico de auditoria (ligado na E205) não pode copiar a coluna `conta` para `audit_logs`. O teste desta etapa já deixa a guarda: guarde a cifra gravada numa variável e, depois de inserir e alterar a linha, prove que nenhuma linha de `audit_logs`, convertida em texto, contém essa cifra nem a conta de teste.
+- Nenhum valor de chave ou de conta real entra em migração, teste ou semente. Peça ao dono, na PR, que olhe esta etapa com atenção.
+- Casos do teste. As linhas são gravadas como dono do banco, com `tenant_id` e `alterado_por` informados e `conta = cifrar_conta('00001234')`; se o segredo não existir no cofre local, o teste cria um dentro da transação. Feliz: conta de fornecedor; conta de parceiro; a mesma linha verificada por outra pessoa; financeiro lê `verificado` e `ativo`. Recusas: comprador lê a situação (zero linhas); financeiro lê `conta` ou `banco` (`42501`); financeiro, administrador e `service_role` inserem ou alteram direto (`42501`); `conta = '6222 0212 3456 7890'` (`23514`); linha com fornecedor e parceiro, e linha sem nenhum (`23514`); `verificado_por` igual a `created_by` (`23514`); `verificado_por` igual a `alterado_por` (`23514`); `swift` com 9 caracteres (`23514`); exceção de titular sem motivo (`23514`).
 
 **Pronto quando**
 - [ ] `has_column_privilege('authenticated', 'public.fornecedor_dado_bancario', 'conta', 'SELECT')` devolve falso, e o mesmo para `beneficiario`, `banco` e `swift`.
-- [ ] `anon` não tem privilégio nenhum na tabela.
-- [ ] As quatro restrições do passo 3 e a de cancelamento existem.
-- [ ] Existem cinco políticas, com os nomes do passo 6.
+- [ ] `anon` não tem privilégio nenhum; `authenticated` e `service_role` não têm `INSERT`, `UPDATE` nem `DELETE`.
+- [ ] As seis restrições do passo 3 e os quatro índices do passo 4 existem.
+- [ ] Existem duas políticas, com os nomes do passo 6.
 - [ ] O teste da guarda de auditoria passa.
 - [ ] Nenhum arquivo da etapa contém conta real nem valor de chave.
 
@@ -260,14 +258,16 @@ Rode os comandos da regra comum 10. Depois:
 select column_name from information_schema.column_privileges
 where table_name = 'fornecedor_dado_bancario' and grantee = 'authenticated' and privilege_type = 'SELECT' order by 1;
 ```
-Esperado: só as nove colunas do passo 5.
+Esperado: só as dezesseis colunas do passo 5.
 ```sql
-select policyname from pg_policies where tablename = 'fornecedor_dado_bancario' order by 1;
+select has_table_privilege('authenticated', 'public.fornecedor_dado_bancario', 'INSERT') as usuario_insere,
+       has_table_privilege('service_role', 'public.fornecedor_dado_bancario', 'UPDATE') as servico_altera,
+       (select count(*) from pg_policies where tablename = 'fornecedor_dado_bancario') as politicas;
 ```
-Esperado: os cinco nomes do passo 6.
+Esperado: `f`, `f`, `2`.
 
 **Não fazer**
-- Não criar o gatilho `registrar_alteracao_dado_bancario`, a função `fornecedor_dado_bancario_ler` nem `liberar_pagamento` (E182).
+- Não criar o gatilho `registrar_alteracao_dado_bancario`, as funções `propor_dado_bancario`, `verificar_dado_bancario` e `fornecedor_dado_bancario_ler`, nem `liberar_pagamento` (E182).
 - Não ligar o gatilho de auditoria nesta tabela (E205).
 - Não criar índice único de conta ativa: quem desativa a conta anterior é o gatilho da E182.
 - Não criar visão nem tela que mostre a conta (E402).
@@ -279,7 +279,7 @@ Esperado: os cinco nomes do passo 6.
 - **Arquivos:** `supabase/migrations/<carimbo>_verificacao_modelo.sql`, `supabase/rollbacks/<carimbo>_revert_verificacao_modelo.sql`, `supabase/tests/verificacao_modelo.test.sql`
 
 **O que fazer**
-1. Crie `public.verificacao_modelo` com as colunas do contrato, as padrão e as de cancelamento; `uq_verificacao_modelo_codigo`; o `CHECK` de `finalidade` com os nove valores escritos no contrato.
+1. Crie `public.verificacao_modelo` com as colunas do contrato, as padrão e as de cancelamento; `uq_verificacao_modelo_codigo` em `(tenant_id, codigo)`; o `CHECK` de `finalidade` com os nove valores escritos no contrato.
 2. Crie `ck_verificacao_modelo_numeros`: `versao >= 1 AND (pontuacao_minima IS NULL OR pontuacao_minima >= 0)`.
 3. Crie `public.verificacao_modelo_item` com as colunas do contrato, as padrão e as de cancelamento; chave `modelo_id` → `verificacao_modelo` com `ON DELETE CASCADE`.
 4. Deixe `risco_catalogo_id` como `uuid` sem chave estrangeira: a tabela `risco_catalogo` só nasce na E159 e a restrição entra na E167 (`plano/contrato/fks_tardias.md`).
@@ -288,7 +288,7 @@ Esperado: os cinco nomes do passo 6.
 7. Escreva a reversão (apaga primeiro o item) e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G10, iguais nas duas tabelas: `_ler`, todos da empresa; `_criar` e `_alterar` com `comex_pode_configurar()` no lugar de `comex_papel_em(...)` (coordenador e administrador); `_cancelar`, `admin`.
+- Políticas do grupo G10, iguais nas duas tabelas: `_leitura`, todos da empresa; `_insercao` e `_alteracao` com `comex_pode_configurar()` no lugar de `comex_papel_em(...)` (coordenador e administrador); `_cancelamento`, `admin`.
 - As finalidades são as do contrato: `due_diligence_fornecedor`, `conferencia_proforma`, `conferencia_invoice_packing`, `conferencia_bl`, `pre_embarque`, `primeira_importacao`, `recebimento`, `encerramento`, `outro`.
 - Item retirado de um modelo é cancelado, nunca apagado: as execuções antigas (E077) continuam apontando para ele.
 - `critico = true` quer dizer que a reprovação do item reprova o conjunto; `exige_evidencia = true` quer dizer que a resposta precisa de anexo. Esta etapa só guarda os dois sinais; nenhuma regra os aplica aqui.
@@ -317,16 +317,13 @@ Esperado: 5 em cada tabela.
 **Não fazer**
 - Não carregar os modelos iniciais (E219).
 - Não criar a chave estrangeira de `risco_catalogo_id` (E167).
-- Não criar função que aplique o modelo a uma entidade: o contrato não tem essa função (ver lacunas no fim do arquivo).
+- Não criar `aplicar_verificacao` nem `concluir_verificacao`, que usam estes modelos (E190).
 
 ### E077 — Criar verificacao_execucao e verificacao_execucao_item
 - **Fase:** F05 · **Tipo:** banco
 - **Depende de:** E017, E018, E025, E035, E076
 - **Contrato:** tabelas `verificacao_execucao` e `verificacao_execucao_item` e domínio `resposta_checklist` (`plano/contrato/dados_05_sourcing.md`); seção 7 de `plano/contrato/dados_00_convencoes.md`; grupo G09 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_verificacao_execucao.sql`, `supabase/rollbacks/<carimbo>_revert_verificacao_execucao.sql`, `supabase/tests/verificacao_execucao.test.sql`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Aplicar e concluir são as funções `aplicar_verificacao` e `concluir_verificacao` (E190).
 
 **O que fazer**
 1. Crie `public.verificacao_execucao` com as colunas do contrato, as padrão e as de cancelamento; chave `modelo_id` → `verificacao_modelo`; `CHECK` de `status` com os quatro valores do contrato.
@@ -337,11 +334,11 @@ Esperado: 5 em cada tabela.
 6. Ligue, nas duas tabelas, os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09, iguais nas duas tabelas: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
-- O contrato diz que a execução se aplica a fornecedor, pedido, embarque ou processo, sem listar os valores. Use os nomes das tabelas, como `link_publico` faz, e escreva no `COMMENT ON COLUMN` de `entidade_tipo` a qual tabela cada valor aponta.
+- Políticas do grupo G09, iguais nas duas tabelas: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
+- `entidade_tipo` é sempre nome de tabela do contrato (`plano/contrato/regras_complementares.md`). Escreva no `COMMENT ON COLUMN` de `entidade_tipo` a qual tabela cada valor aponta.
 - Cancelar uma execução é gravar, na mesma alteração, `status = 'cancelada'`, `cancelado_em` e o motivo; por isso só coordenador e administrador cancelam.
-- Esta etapa não copia os itens do modelo para a execução, não calcula pontuação e não aplica `critico` nem `exige_evidencia`: o contrato não tem função para isso. O teste insere os itens à mão.
-- Nada garante no banco que `modelo_item_id` é do mesmo modelo da execução. Não invente gatilho; a lacuna está registrada no fim do arquivo.
+- Abrir a execução com a cópia dos itens é da função `aplicar_verificacao`; calcular a pontuação e aplicar `critico` e `exige_evidencia` é da `concluir_verificacao` (as duas na E190). Aqui o teste insere os itens à mão.
+- Nada garante no banco que `modelo_item_id` é do mesmo modelo da execução. Não invente gatilho: `aplicar_verificacao` copia os itens do modelo certo.
 - Casos do teste. Feliz: comprador abre uma execução do modelo de teste para um `fornecedor_exterior`, insere dois itens e responde um com `ok`. Recusas: `entidade_tipo = 'fornecedor'` (`23514`); `resposta = 'talvez'` (`23514`); mesmo item duas vezes na execução (`23505`); `status = 'concluida'` sem `concluida_em` (`23514`); `status = 'cancelada'` sem `cancelado_em` (`23514`); leitor insere (`42501`).
 
 **Pronto quando**
@@ -360,7 +357,7 @@ Esperado: a lista com `fornecedor_exterior`, `pedido_exterior`, `embarque` e `pr
 
 **Não fazer**
 - Não criar chave estrangeira em `entidade_id`.
-- Não criar função nem gatilho de instanciar itens ou de pontuar.
+- Não criar `aplicar_verificacao` nem `concluir_verificacao` (E190), nem gatilho de instanciar itens ou de pontuar.
 - Não criar o componente que executa a lista na tela (E395).
 
 ### E078 — Criar fornecedor_avaliacao
@@ -378,7 +375,7 @@ Esperado: a lista com `fornecedor_exterior`, `pedido_exterior`, `embarque` e `pr
 6. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`. Na `_criar`, acrescente ao `WITH CHECK`: `AND avaliado_por = (SELECT auth.uid())`, para ninguém avaliar em nome de outro.
+- Políticas do grupo G07: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`. Na `_insercao`, acrescente ao `WITH CHECK`: `AND avaliado_por = (SELECT auth.uid())`, para ninguém avaliar em nome de outro.
 - Cada pessoa avalia o fornecedor uma vez por processo; a segunda tentativa é recusada com `23505`. Avaliação sem processo (por exemplo, depois de uma cotação) não tem esse limite.
 - Avaliação cancelada sai da média: o gatilho recalcula também quando `cancelado_em` muda.
 - `REVOKE ALL ON FUNCTION fornecedor_avaliacao_atualizar_nota_geral() FROM PUBLIC, anon, authenticated`: ela só roda pelo gatilho.
@@ -423,7 +420,7 @@ Esperado: 5.
 6. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07, com a exceção da matriz: `_ler`, todos da empresa; `_criar`, `buyer`, `coordinator`, `admin` e `assistente` (o assistente cria oferta); `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G07, com a exceção da matriz: `_leitura`, todos da empresa; `_insercao`, `buyer`, `coordinator`, `admin` e `assistente` (o assistente cria oferta); `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - Preço sempre com moeda (seção 2 das convenções): o `CHECK` do passo 4 recusa preço sem `moeda_id`.
 - Preço de vitrine não é preço firme e não inclui frete nem imposto (`HISTORICO.md`, seção "Lista de 100 fábricas auditadas de mochila"). Escreva isso no `COMMENT ON TABLE`.
 - Uma oferta com faixa (por exemplo, 2,75 a 5,25) usa `preco_min` e `preco_max`; preço único repete o valor nos dois.
@@ -468,9 +465,9 @@ Esperado: 5.
 6. Ligue, nas duas tabelas, os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07, iguais nas duas tabelas: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G07, iguais nas duas tabelas: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - `nome_bruto` guarda o nome como veio da fonte e nunca é reescrito.
-- `tem_trading_no_nome` é preenchido por quem carrega a lista. Escreva a regra no `COMMENT ON COLUMN`: verdadeiro quando o nome traz "Trading", "Import", "Export", "Imp & Exp" ou "Supply Chain". No estudo, 10 das 100 fábricas auditadas tinham esses termos (`HISTORICO.md`).
+- `tem_trading_no_nome` é preenchido por quem carrega a lista. Escreva a regra no `COMMENT ON COLUMN`: verdadeiro quando o nome, sem diferenciar maiúsculas, contém "trading", "trade", "import and export", "import & export" ou "imp&exp" (a mesma regra da E404). No estudo, 10 das 100 fábricas auditadas tinham esses termos (`HISTORICO.md`).
 - Descartar pede motivo; promover pede o fornecedor. Quem promove é a função `promover_item_lista` (E190); esta etapa só garante a coerência.
 - `limites_md` existe para registrar o que o dado não garante (preço de vitrine, ordem do site não é nota de qualidade). Não o torne obrigatório.
 - Use no teste a lista real do estudo: `nome = 'Fábricas auditadas de mochila'`, `plataforma = 'made_in_china'`, `total_na_fonte = 252`, `total_coletado = 100`, e como item a primeira linha de `dados/fabricas_mochila_made_in_china.csv` ("Shenzhen Lebon Handbags Luggage Co., Ltd", posição 1, 51 funcionários, 1.600 m², 15 anos, auditora SGS, menor preço 7,89, menor pedido 200).
@@ -505,7 +502,7 @@ Esperado: 5 em cada tabela.
 - **Arquivos:** `supabase/migrations/<carimbo>_rfq.sql`, `supabase/rollbacks/<carimbo>_revert_rfq.sql`, `supabase/tests/rfq.test.sql`
 
 **O que fazer**
-1. Crie `public.rfq` com as colunas do contrato, as padrão e as de cancelamento; `uq_rfq_codigo`; `CHECK` de domínio de `status`.
+1. Crie `public.rfq` com as colunas do contrato, as padrão e as de cancelamento; `uq_rfq_codigo` em `(tenant_id, codigo)`; `CHECK` de domínio de `status`.
 2. Crie as chaves de `rfq`: `empresa_id` → `empresa`, `incoterm_id` → `incoterm`, `porto_embarque_id` e `destino_id` → `local_logistico`, `moeda_id` → `moeda`.
 3. Deixe `cotacao_vencedora_id` e `processo_id` como `uuid` sem chave estrangeira: apontam para `cotacao_fornecedor` (E083) e `processo_importacao` (E112), e as restrições entram na E167.
 4. Crie as restrições de regra de `rfq`: `ck_rfq_decisao` (`cotacao_vencedora_id IS NULL OR btrim(coalesce(decisao_md, '')) <> ''`); `ck_rfq_status_cancelamento` (`(status = 'cancelado') = (cancelado_em IS NOT NULL)`).
@@ -515,7 +512,7 @@ Esperado: 5 em cada tabela.
 8. Ligue, nas duas tabelas, os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09, iguais nas duas tabelas: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G09, iguais nas duas tabelas: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - `codigo` (formato `RFQ-2027-0001`) é obrigatório e único, mas quem gera é o gatilho da E168; no teste, informe o código.
 - Escolher a vencedora exige a justificativa em `decisao_md`: o manual pede a cotação vencedora escolhida pelo custo nacionalizado, com a justificativa (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 2).
 - Cancelar o pedido de cotação é gravar junto `status = 'cancelado'`, `cancelado_em` e o motivo; por isso só coordenador e administrador cancelam.
@@ -550,9 +547,6 @@ Esperado: duas linhas (`cotacao_vencedora_id` e `processo_id`).
 - **Contrato:** tabela `rfq_convite` e domínios `canal_contato` e `status_convite` (`plano/contrato/dados_05_sourcing.md`); tabela `link_publico` (`plano/contrato/dados_01_base_e_transversais.md`); grupo G09 (`plano/contrato/permissoes.md`); `plano/contrato/fks_tardias.md`
 - **Arquivos:** `supabase/migrations/<carimbo>_rfq_convite.sql`, `supabase/rollbacks/<carimbo>_revert_rfq_convite.sql`, `supabase/tests/rfq_convite.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- `link_publico_id` é gravado por `enviar_rfq` (E190).
-
 **O que fazer**
 1. Crie `public.rfq_convite` com as colunas do contrato, as padrão e as de cancelamento.
 2. Crie as chaves `rfq_id` → `rfq`, `fornecedor_id` → `fornecedor_exterior`, `contato_id` → `fornecedor_contato` e `link_publico_id` → `link_publico`.
@@ -564,13 +558,13 @@ Esperado: duas linhas (`cotacao_vencedora_id` e `processo_id`).
 8. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
-- O link de resposta sem login é uma linha de `link_publico`, uma por fornecedor convidado: `tipo = 'cotacao'`, `entidade_tipo = 'rfq_convite'` e `entidade_id` igual ao `id` do convite. O índice do passo 5 impede que dois convites usem o mesmo link.
+- Políticas do grupo G09: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
+- O link de resposta sem login é uma linha de `link_publico`, uma por fornecedor convidado: `tipo = 'cotacao'`, `entidade_tipo = 'rfq_convite'` e `entidade_id` igual ao `id` do convite. Quem cria o link e grava `link_publico_id` é a função `enviar_rfq` (E190), uma vez por convidado. O índice do passo 5 impede que dois convites usem o mesmo link.
 - Esta tabela nunca guarda token nem endereço do link. O token existe só no momento da criação (função `criar_link_publico`, E192) e o banco guarda apenas o hash, em `link_publico.token_hash`.
 - Um fornecedor é convidado uma vez por pedido de cotação: o segundo convite é recusado com `23505`.
 - O contato tem de ser do mesmo fornecedor do convite. O banco não confere isso nesta etapa; registre a observação no `COMMENT ON COLUMN` de `contato_id`.
 - Quando o fornecedor abre ou responde pelo link, quem muda `status` para `visualizado` ou `respondido` é a função de borda `cotacao-publica` (E279), com chave de serviço. Não crie política para `anon`.
-- Casos do teste. Feliz: comprador convida um fornecedor por `email`, com `status = 'pendente'`; depois grava `link_publico_id` de um link de teste criado no próprio teste. Recusas: mesmo fornecedor duas vezes no mesmo pedido (`23505`); mesmo `link_publico_id` em dois convites (`23505`); `canal = 'sms'` (`23514`); `lembretes_enviados = 2` com `ultimo_lembrete_em` nulo (`23514`); leitor insere (`42501`).
+- Casos do teste. Feliz: comprador convida um fornecedor por `email`, com `status = 'pendente'`; depois, como dono do banco (é como roda `enviar_rfq`), o teste grava `link_publico_id` de um link criado nele mesmo. Recusas: mesmo fornecedor duas vezes no mesmo pedido (`23505`); mesmo `link_publico_id` em dois convites (`23505`); `canal = 'sms'` (`23514`); `lembretes_enviados = 2` com `ultimo_lembrete_em` nulo (`23514`); leitor insere (`42501`).
 
 **Pronto quando**
 - [ ] A tabela existe com as colunas do contrato, as padrão e as de cancelamento.
@@ -611,8 +605,8 @@ Esperado: 0.
 7. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
-- O mesmo fornecedor pode mandar mais de uma proposta para o mesmo pedido (revisão de preço): a unicidade inclui `recebida_em`. Não reduza a unicidade ao par pedido e fornecedor.
+- Políticas do grupo G09: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
+- Até o prazo, resposta corrigida atualiza a mesma proposta (`registrar_resposta_cotacao`, E190). Proposta nova, de uma renegociação, é outra linha: por isso a unicidade inclui `recebida_em`. Não reduza a unicidade ao par pedido e fornecedor.
 - Um pedido de cotação tem no máximo uma proposta `aprovada`: a segunda é recusada com `23505`. É a mesma proposta que `rfq.cotacao_vencedora_id` aponta.
 - `origem_resposta = 'link_publico'` é gravada pela função de borda `cotacao-publica` (E279), com chave de serviço; `lida_por_ia` vem de leitura de documento com revisão humana; `digitada` e `importada` vêm da tela.
 - `pontuacao` é preenchida pela função `pontuar_cotacoes` (E190). Nesta etapa é só uma coluna.
@@ -653,13 +647,13 @@ Esperado: índice único em `(rfq_id)` com o predicado `status = 'aprovada' AND 
 6. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G09: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - Há uma linha por item do pedido e por faixa de quantidade: o fornecedor cota 500, 1.000 e 3.000 peças em três linhas. A unicidade do contrato garante isso.
 - `preco_unitario` está na moeda da proposta (`cotacao_fornecedor.moeda_id`). Não repita a moeda aqui.
 - `custo_nacionalizado_unit_brl` é preenchido pelo simulador (função de borda `calcular-custo`, E234), em reais. Ninguém digita esse valor.
 - `desvio_especificacao_md` registra o que o fornecedor mudou em relação ao pedido (material, medida, embalagem). É o campo que protege contra "preço bom com especificação trocada" (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 2). Mantenha opcional.
 - As medidas da caixa são as declaradas pelo fornecedor; não crie coluna gerada de cubagem, porque o contrato não tem essa coluna nesta tabela.
-- O banco não confere que `rfq_item_id` é do mesmo pedido de cotação da proposta. Não invente gatilho; a lacuna está registrada no fim do arquivo.
+- O banco não confere que `rfq_item_id` é do mesmo pedido de cotação da proposta. Não invente gatilho; o ponto está no fim do arquivo.
 - Casos do teste. Feliz: comprador grava três linhas do mesmo item, para 500, 1.000 e 3.000 peças, com preços 3,10, 2,90 e 2,75. Recusas: mesma quantidade duas vezes para o mesmo item (`23505`); `quantidade = 0` (`23514`); `preco_unitario` negativo (`23514`); `rfq_item_id` inexistente (`23503`); leitor insere (`42501`).
 
 **Pronto quando**
@@ -688,7 +682,7 @@ Esperado: `fk_cotacao_fornecedor_item_cotacao_id` com `c`, `fk_cotacao_fornecedo
 - **Arquivos:** `supabase/migrations/<carimbo>_amostra.sql`, `supabase/rollbacks/<carimbo>_revert_amostra.sql`, `supabase/tests/amostra.test.sql`
 
 **O que fazer**
-1. Crie `public.amostra` com as colunas do contrato, as padrão e as de cancelamento; `uq_amostra_codigo`.
+1. Crie `public.amostra` com as colunas do contrato, as padrão e as de cancelamento; `uq_amostra_codigo` em `(tenant_id, codigo)`.
 2. Crie as chaves `fornecedor_id` → `fornecedor_exterior`, `produto_id` → `produto`, `rfq_id` → `rfq`, `cotacao_id` → `cotacao_fornecedor`, `moeda_id` → `moeda` e `courier_parceiro_id` → `parceiro`. Deixe `processo_id` sem chave estrangeira (alvo criado na E112; restrição na E167).
 3. Crie os `CHECK` de domínio de `tipo`, `status` e `resultado`.
 4. Crie as restrições de regra: `ck_amostra_numeros` (`quantidade > 0`; `custo`, `custo_frete`, `valor_declarado_usd` e `tributos_pagos_brl` nulos ou maiores ou iguais a zero); `ck_amostra_moeda` (`(custo IS NULL AND custo_frete IS NULL) OR moeda_id IS NOT NULL`); `ck_amostra_datas` (`enviada_em` nula ou maior ou igual a `solicitada_em`; `recebida_em` nula ou maior ou igual a `enviada_em`, quando esta existe).
@@ -698,7 +692,7 @@ Esperado: `fk_cotacao_fornecedor_item_cotacao_id` com `c`, `fk_cotacao_fornecedo
 8. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09, com a exceção da matriz: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator`, `admin` e `assistente`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G09, com a exceção da matriz: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator`, `admin` e `assistente`; `_cancelamento`, `coordinator` e `admin`.
 - `codigo` (formato `AMO-2027-0001`) é gerado na E168; no teste, informe o código.
 - Reprovar pede o motivo em `avaliacao_md` (`plano/contrato/telas_2_inteligencia_fornecedores.md`, tela `/amostras/:id`).
 - Amostra de ouro aprovada precisa dizer onde está guardada: é a referência física contra o lote ("amostra perfeita, lote ruim", `pesquisa/06_riscos_conformidade_glossario.md`, seção 2). `lacrada_e_assinada` marca a contraprova assinada pelas duas partes.
@@ -730,34 +724,32 @@ Esperado: 13 (três de domínio, nove de regra dos passos 4 a 6 e a de cancelame
 - **Contrato:** tabela `interacao_fornecedor` e domínio `canal_contato` (`plano/contrato/dados_05_sourcing.md`); grupo G09 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_interacao_fornecedor.sql`, `supabase/rollbacks/<carimbo>_revert_interacao_fornecedor.sql`, `supabase/tests/interacao_fornecedor.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Coluna nova `proxima_acao_feita_em`. `entidade_tipo` guarda nome de tabela.
-
 **O que fazer**
 1. Crie `public.interacao_fornecedor` com as colunas do contrato, as padrão e as de cancelamento.
 2. Crie as chaves `fornecedor_id` → `fornecedor_exterior` e `contato_id` → `fornecedor_contato`.
 3. Crie o `CHECK` de domínio de `canal` e o `CHECK` de `direcao` com os três valores do contrato (`enviada`, `recebida`, `interna`).
-4. Crie `ck_interacao_fornecedor_entidade`: `(entidade_tipo IS NULL AND entidade_id IS NULL) OR (entidade_id IS NOT NULL AND entidade_tipo IN ('rfq', 'cotacao', 'pedido', 'processo', 'amostra'))`.
-5. Crie `ck_interacao_fornecedor_proxima_acao`: `proxima_acao_em IS NULL OR btrim(coalesce(proxima_acao, '')) <> ''`.
+4. Crie `ck_interacao_fornecedor_entidade`: `(entidade_tipo IS NULL AND entidade_id IS NULL) OR (entidade_id IS NOT NULL AND entidade_tipo IN ('rfq', 'cotacao_fornecedor', 'pedido_exterior', 'processo_importacao', 'amostra'))`.
+5. Crie `ck_interacao_fornecedor_proxima_acao`: `(proxima_acao_em IS NULL AND proxima_acao_feita_em IS NULL) OR btrim(coalesce(proxima_acao, '')) <> ''`.
 6. Crie os índices do contrato: `idx_interacao_fornecedor_fornecedor_id_ocorrida_em` em `(fornecedor_id, ocorrida_em DESC)` e `idx_interacao_fornecedor_proxima_acao_em` em `(proxima_acao_em) WHERE proxima_acao_em IS NOT NULL`.
 7. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09, com a exceção da matriz: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator`, `admin` e `assistente`; `_cancelar`, `coordinator` e `admin`. Na `_criar`, acrescente ao `WITH CHECK`: `AND (usuario_id IS NULL OR usuario_id = (SELECT auth.uid()))`.
-- Os cinco valores de `entidade_tipo` são os do comentário do contrato. Escreva no `COMMENT ON COLUMN` a que tabela cada um aponta: `rfq` → `rfq`; `cotacao` → `cotacao_fornecedor`; `pedido` → `pedido_exterior`; `processo` → `processo_importacao`; `amostra` → `amostra`. `entidade_id` não tem chave estrangeira.
+- Políticas do grupo G09, com a exceção da matriz: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator`, `admin` e `assistente`; `_cancelamento`, `coordinator` e `admin`. Na `_insercao`, acrescente ao `WITH CHECK`: `AND (usuario_id IS NULL OR usuario_id = (SELECT auth.uid()))`.
+- `entidade_tipo` guarda nome de tabela (`plano/contrato/regras_complementares.md`). O comentário do contrato cita os assuntos pelo nome curto; os cinco valores são os do passo 4: `rfq`, `cotacao_fornecedor`, `pedido_exterior`, `processo_importacao` e `amostra`. `entidade_id` não tem chave estrangeira.
+- `proxima_acao_feita_em` marca a próxima ação cumprida. Vazia, com `proxima_acao_em` vencida, a ação aparece em `vw_minhas_pendencias` (E194).
 - `resumo` é obrigatório; `texto` guarda a mensagem inteira e é opcional. `compromisso_assumido` guarda o que o fornecedor prometeu.
 - `ocorrida_em` nasce com a hora atual, mas aceita data passada: a pessoa pode registrar depois uma conversa antiga.
 - A tabela é a memória da negociação: conversa registrada errada é cancelada com motivo, não apagada.
 - Mensagem enviada pela tela de mensagens vira uma linha aqui (`plano/contrato/telas_2_inteligencia_fornecedores.md`, tela `/mensagens`); essa gravação é da E412.
 - Não grave em `texto` conta bancária recebida por mensagem: dado bancário vai só para `fornecedor_dado_bancario`. Escreva o aviso no `COMMENT ON COLUMN` de `texto`.
-- Casos do teste. Feliz: assistente registra uma conversa `recebida` por `wechat` com `proxima_acao = 'cobrar proforma'` e data para daqui a três dias. Recusas: `entidade_tipo = 'rfq'` sem `entidade_id` (`23514`); `entidade_tipo = 'embarque'` (`23514`); `proxima_acao_em` sem `proxima_acao` (`23514`); `usuario_id` de outra pessoa (`42501`); `canal = 'fax'` (`23514`); leitor insere (`42501`).
+- Casos do teste. Feliz: assistente registra uma conversa `recebida` por `wechat` com `proxima_acao = 'cobrar proforma'` e data para daqui a três dias. Recusas: `entidade_tipo = 'rfq'` sem `entidade_id` (`23514`); `entidade_tipo = 'embarque'` (`23514`); `entidade_tipo = 'pedido'` (`23514`); `proxima_acao_em` ou `proxima_acao_feita_em` sem `proxima_acao` (`23514`); `usuario_id` de outra pessoa (`42501`); `canal = 'fax'` (`23514`); leitor insere (`42501`).
 
 **Pronto quando**
 - [ ] A tabela existe com as colunas do contrato, as padrão e as de cancelamento.
-- [ ] `entidade_tipo` aceita só os cinco valores do contrato e exige `entidade_id` junto.
+- [ ] `entidade_tipo` aceita só os cinco nomes de tabela e exige `entidade_id` junto.
 - [ ] Os dois índices do contrato existem, o segundo parcial.
 - [ ] As políticas de criar e de alterar aceitam `assistente`.
-- [ ] O teste cobre o caso feliz e as seis recusas.
+- [ ] O teste cobre o caso feliz e todas as recusas.
 
 **Como verificar**
 Rode os comandos da regra comum 10. Depois:
@@ -783,7 +775,7 @@ Esperado: 5.
 
 **O que fazer**
 1. Crie `public.modelo_mensagem` com as colunas do contrato, as padrão e as de cancelamento.
-2. Crie `uq_modelo_mensagem_codigo`, o `CHECK` de domínio de `finalidade` e o `CHECK` de `idioma` com os quatro valores do contrato (`en`, `zh`, `pt`, `es`).
+2. Crie `uq_modelo_mensagem_codigo` em `(tenant_id, codigo)`, o `CHECK` de domínio de `finalidade` e o `CHECK` de `idioma` com os quatro valores do contrato (`en`, `zh`, `pt`, `es`).
 3. Crie `ck_modelo_mensagem_corpo`: `btrim(corpo) <> ''`.
 4. Crie `ck_modelo_mensagem_variaveis`: `array_position(variaveis, NULL) IS NULL`.
 5. Crie o índice `idx_modelo_mensagem_finalidade_idioma` em `(finalidade, idioma) WHERE ativo AND cancelado_em IS NULL`.
@@ -791,7 +783,7 @@ Esperado: 5.
 7. Escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09 (a matriz põe `modelo_mensagem` neste grupo): `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G09 (a matriz põe `modelo_mensagem` neste grupo): `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - `corpo` usa variáveis no formato `{{variavel}}`, e `variaveis` lista os nomes sem as chaves (por exemplo `{fornecedor_nome,produto,quantidade}`). O banco não confere se o corpo e a lista batem; quem confere é a carga (E219) e a tela.
 - O mesmo assunto tem um modelo por idioma: `PRIMEIRO_CONTATO_EN` e `PRIMEIRO_CONTATO_ZH` são linhas diferentes, com `codigo` diferente.
 - `orientacao_md` diz quando usar e o que nunca dizer. Mantenha opcional.
@@ -830,33 +822,33 @@ Esperado: 5.
 - **Contrato:** tabela `inspecao` e domínios `tipo_inspecao` e `status_inspecao` (`plano/contrato/dados_05_sourcing.md`); grupo G09 (`plano/contrato/permissoes.md`); `plano/contrato/fks_tardias.md`
 - **Arquivos:** `supabase/migrations/<carimbo>_inspecao.sql`, `supabase/rollbacks/<carimbo>_revert_inspecao.sql`, `supabase/tests/inspecao.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Coluna nova `excecao_agendamento_md`. A decisão final é gravada por `decidir_inspecao` (E181).
-
 **O que fazer**
-1. Crie `public.inspecao` com as colunas do contrato, as padrão e as de cancelamento; `uq_inspecao_codigo`.
+1. Crie `public.inspecao` com as colunas do contrato, as padrão e as de cancelamento; `uq_inspecao_codigo` em `(tenant_id, codigo)`.
 2. Crie as chaves `fornecedor_id` → `fornecedor_exterior`, `parceiro_id` → `parceiro`, `moeda_id` → `moeda`, `relatorio_anexo_id` → `anexo` e `reinspecao_de_id` → a própria tabela. Deixe `processo_id` e `pedido_id` sem chave estrangeira (alvos criados na E112 e na E117; restrições na E167).
 3. Crie os `CHECK` de domínio de `tipo` e `status`.
 4. Crie `ck_inspecao_numeros`: `aql_critico`, `aql_maior`, `aql_menor`, `tamanho_lote`, `tamanho_amostra`, `aceite_maior`, `aceite_menor`, `defeitos_criticos`, `defeitos_maiores`, `defeitos_menores` e `custo` nulos ou maiores ou iguais a zero; `pct_produzido` e `pct_embalado` nulos ou entre 0 e 100; `tamanho_amostra <= tamanho_lote` quando os dois existem.
 5. Crie as restrições de regra: `ck_inspecao_resultado_data` (`status NOT IN ('aprovada', 'aprovada_condicional', 'reprovada') OR data_realizada IS NOT NULL`); `ck_inspecao_decisao` (`libera_embarque IS NULL OR (decidido_por IS NOT NULL AND decidido_em IS NOT NULL)`); `ck_inspecao_reinspecao` (`reinspecao_de_id IS NULL OR reinspecao_de_id <> id`); `ck_inspecao_moeda` (`custo IS NULL OR moeda_id IS NOT NULL`); `ck_inspecao_status_cancelamento` (`(status = 'cancelada') = (cancelado_em IS NOT NULL)`).
-6. Crie os índices `idx_inspecao_fornecedor_id`, `idx_inspecao_processo_id_status`, `idx_inspecao_pedido_id` e `idx_inspecao_status_data_agendada`.
-7. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
+6. Crie a função de gatilho `inspecao_proteger_decisao()`, **sem** `SECURITY DEFINER`, e o gatilho `trg_inspecao_decisao` (`BEFORE INSERT OR UPDATE`): quando `current_user` é `authenticated`, levanta `42501` se `libera_embarque`, `decidido_por` ou `decidido_em` entram preenchidas ou mudam.
+7. Crie os índices `idx_inspecao_fornecedor_id`, `idx_inspecao_processo_id_status`, `idx_inspecao_pedido_id` e `idx_inspecao_status_data_agendada`.
+8. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`. O assistente não escreve nesta tabela, só em `inspecao_item` (E089).
+- Políticas do grupo G09: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`. O assistente não escreve nesta tabela, só em `inspecao_item` (E089).
 - Mantenha os padrões de amostragem do contrato: nível `II`, crítico 0, maior 2,5 e menor 4,0. É o usual em bens de consumo (`pesquisa/06_riscos_conformidade_glossario.md`, seção 4).
 - `tamanho_amostra`, `aceite_maior` e `aceite_menor` são calculados pela função `tamanho_amostra_aql` (E190). Aqui são colunas simples.
+- A decisão final é gravada só por `decidir_inspecao` (E181), que confere o papel e o parecer. Sem o gatilho do passo 6, o comprador liberaria pela tabela uma inspeção reprovada, porque a política deixa ele alterar a linha. A função é `SECURITY DEFINER` e roda como dono do banco; por isso passa.
 - Inspeção reprovada pode ter `libera_embarque = true`: é a decisão de liberar com ressalva, e ela exige quem decidiu e quando. Não proíba essa combinação.
-- Não crie `CHECK` que exija 80% embalado para agendar a pré-embarque: a regra tem exceção, tratada na tela (E411).
+- Não crie `CHECK` que exija 80% embalado para agendar a pré-embarque: a regra tem exceção, escrita em `excecao_agendamento_md` pela tela (E411).
 - O índice `(processo_id, status)` serve à trava de pagamento, que procura inspeção reprovada sem decisão (`liberar_pagamento`, E182).
-- Casos do teste. Feliz: comprador cria uma inspeção `pre_embarque` com lote de 4.000 peças e amostra de 200; registra `reprovada` com `data_realizada`; depois grava a decisão `libera_embarque = false`, com `decidido_por` e `decidido_em`. Recusas: `status = 'aprovada'` sem `data_realizada` (`23514`); `libera_embarque = true` sem `decidido_por` (`23514`); `pct_embalado = 120` (`23514`); `tamanho_amostra` maior que `tamanho_lote` (`23514`); `custo` sem moeda (`23514`); assistente insere (`42501`).
+- Casos do teste. Feliz: comprador cria uma inspeção `pre_embarque` com lote de 4.000 peças e amostra de 200; registra `reprovada` com `data_realizada`; depois, como dono do banco, o teste grava a decisão `libera_embarque = false`, com `decidido_por` e `decidido_em`. Recusas: `status = 'aprovada'` sem `data_realizada` (`23514`); comprador grava `libera_embarque = true` direto (`42501`); como dono do banco, `libera_embarque = true` sem `decidido_por` (`23514`); `pct_embalado = 120` (`23514`); `tamanho_amostra` maior que `tamanho_lote` (`23514`); `custo` sem moeda (`23514`); assistente insere (`42501`).
 
 **Pronto quando**
 - [ ] A tabela existe com as colunas do contrato, as padrão e as de cancelamento.
 - [ ] `processo_id` e `pedido_id` existem sem chave estrangeira.
 - [ ] Os padrões de `aql_nivel_inspecao`, `aql_critico`, `aql_maior` e `aql_menor` são os do contrato.
 - [ ] As restrições dos passos 4 e 5 existem.
-- [ ] Os quatro índices do passo 6 existem.
+- [ ] Os quatro índices do passo 7 existem.
+- [ ] Nenhum papel da tela grava `libera_embarque`, `decidido_por` ou `decidido_em` direto na tabela.
 - [ ] Existem cinco políticas, sem `assistente`.
 
 **Como verificar**
@@ -869,7 +861,7 @@ Esperado: `aql_critico` 0, `aql_maior` 2.5, `aql_menor` 4.0, `aql_nivel_inspecao
 
 **Não fazer**
 - Não criar as chaves estrangeiras de `processo_id` e `pedido_id` (E167) nem o gatilho de código (E168).
-- Não criar `tamanho_amostra_aql` (E190), a trava de pagamento (E182) nem o alerta `INSPECAO_REPROVADA` (E191 e E217).
+- Não criar `decidir_inspecao` (E181), `tamanho_amostra_aql` (E190), a trava de pagamento (E182) nem o alerta `INSPECAO_REPROVADA` (E191 e E217).
 
 ### E089 — Criar inspecao_item
 - **Fase:** F05 · **Tipo:** banco
@@ -888,7 +880,7 @@ Esperado: `aql_critico` 0, `aql_maior` 2.5, `aql_menor` 4.0, `aql_nivel_inspecao
 8. Escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G09, com a exceção da matriz: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator`, `admin` e `assistente`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G09, com a exceção da matriz: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator`, `admin` e `assistente`; `_cancelamento`, `coordinator` e `admin`.
 - `grupo` é texto livre. Os grupos sugeridos pelo contrato vão para o `COMMENT ON COLUMN`: quantidade, embalagem, marcação, aparência, função, medidas, teste.
 - Item reprovado precisa da gravidade, porque é ela que entra na contagem de defeitos críticos, maiores e menores da inspeção. A contagem em `inspecao.defeitos_*` é digitada ou vem do relatório; nenhum gatilho soma os itens.
 - `especificado` é o que o pedido pede e `encontrado` é o que o inspetor achou. Os dois são texto, para aceitar medida, cor e descrição.
@@ -937,7 +929,7 @@ Esperado: 2 (criar e alterar).
 7. Ligue os gatilhos padrão, a RLS, os privilégios e as cinco políticas; escreva a reversão e o teste.
 
 **Detalhes que não podem faltar**
-- Políticas do grupo G07: `_ler`, todos da empresa; `_criar` e `_alterar`, `buyer`, `coordinator` e `admin`; `_cancelar`, `coordinator` e `admin`.
+- Políticas do grupo G07: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - `idiomas` nasce `{en}`; contrato bilíngue grava `{en,zh}`. Não crie `CHECK` nos valores.
 - `tem_carimbo_empresa` registra se o documento tem o carimbo da empresa do fornecedor. O manual trata o carimbo como item obrigatório da etapa de pedido (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 3), e a pesquisa explica que documento carimbado vincula a empresa chinesa (`pesquisa/06_riscos_conformidade_glossario.md`, seção 3). A coluna nasce falsa e esta etapa não a torna obrigatória.
 - `multa_atraso_pct_dia` é percentual por dia de atraso e `multa_atraso_teto_pct` é o teto da multa; `tolerancia_quantidade_pct` é a variação de quantidade aceita. Escreva isso nos comentários das colunas.
@@ -971,17 +963,7 @@ Esperado: 5.
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Só ficaram os pontos ainda sem resposta em `plano/contrato/`. O executor relata na PR o que encontrar.
 
-- E075: `plano/contrato/dados_00_convencoes.md` (seção 10) diz que a conta é cifrada com AES-GCM na função de borda, mas `plano/contrato/integracoes.md` não tem nenhuma função de borda que grave `fornecedor_dado_bancario`; e `fornecedor_dado_bancario_ler` é função de banco, que não tem a chave `DADOS_BANCARIOS_CHAVE`. Falta dizer quem cifra na gravação e quem decifra na leitura.
-- E075: o grupo G08 diz que o comprador vê só se há conta verificada, sem dizer por qual objeto. A etapa resolveu com `GRANT` de `SELECT` em nove colunas não sensíveis.
-- E077: o contrato não tem função para aplicar um modelo de verificação a uma entidade (copiar os itens), responder, calcular a pontuação, aplicar `critico` e `exige_evidencia` e concluir. Sem ela a regra fica na tela, o que contraria `plano/README.md` (seção 5, front e tela).
-- E077 e E086: os valores aceitos de `entidade_tipo` não estão padronizados. `interacao_fornecedor` usa nomes curtos no comentário (`rfq`, `cotacao`, `pedido`, `processo`, `amostra`), `link_publico` usa nomes de tabela e `verificacao_execucao` não lista nenhum. A E077 adotou nomes de tabela e a E086 os nomes curtos do contrato.
-- E078: o contrato não diz quem mantém `fornecedor_exterior.nota_geral`. A etapa criou o gatilho `trg_fornecedor_avaliacao_nota_geral`.
-- E082: `criar_link_publico` devolve só o token; o contrato não diz quem grava `rfq_convite.link_publico_id` depois de criar o link.
 - E082, E084 e E086: nada no contrato garante que `contato_id` é do mesmo fornecedor do convite ou da conversa, nem que `rfq_item_id` é do mesmo pedido de cotação da proposta.
-- E071, E081, E085 e E088: os exemplos de código do contrato divergem do formato `PREFIXO-AAAA-NNNN` de `gerar_codigo`: `FOR-000123` não tem ano.
-- E088: a regra da tela `/inspecoes/:id` ("só agenda inspeção pré-embarque com produção concluída e ao menos 80% embalado, ou registra a exceção") não tem coluna para guardar a exceção.
-- Toda a fase: a seção 3 de `dados_00_convencoes.md` manda dar `cancelado_em`, `cancelado_por` e `motivo_cancelamento` à "tabela em que o usuário exclui", mas os blocos `### tabela:` não trazem essas colunas (só `anexo` e `comentario` trazem `cancelado_em`). A fase aplicou as três colunas às 24 tabelas, porque os grupos G07 a G10 têm papel na coluna "Cancela".
-- Toda a fase: `dados_00_convencoes.md` (seção 5) cita `comex_pode_ler(tabela)` e `comex_pode_escrever(tabela)`; `permissoes.md` cita `comex_papel_em(papeis)`, `comex_ve_financeiro()`, `comex_edita_financeiro()` e `comex_pode_configurar()`. As etapas usam as de `permissoes.md`.
-- E071 e E078: o contrato não nomeia funções de gatilho. As etapas criaram `fornecedor_exterior_atualizar_busca()` e `fornecedor_avaliacao_atualizar_nota_geral()` como funções internas, sem acesso por `authenticated`.
+- E075: nenhuma função do contrato desativa uma conta sem trocar por outra (`ativo = false`), embora a E402 preveja esse botão para o administrador.

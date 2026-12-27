@@ -11,7 +11,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 - **Arquivos:** `docs/agentes/pre_requisitos.md`
 
 **O que fazer**
-1. Leia inteiros, nesta ordem: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md`, `plano/01_ANALISE_DOS_SISTEMAS.md`, `plano/05_MANUAL_DA_IMPORTACAO.md`, os 19 arquivos de `plano/contrato/`, `plano/ROTEIRO_parte1.md`, `plano/ROTEIRO_parte2.md` e `pesquisa/08_padroes_do_ecossistema.md`.
+1. Leia inteiros, nesta ordem: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md`, `plano/01_ANALISE_DOS_SISTEMAS.md`, `plano/05_MANUAL_DA_IMPORTACAO.md`, todos os arquivos de `plano/contrato/`, `plano/ROTEIRO_parte1.md`, `plano/ROTEIRO_parte2.md` e `pesquisa/08_padroes_do_ecossistema.md`.
 2. Rode `python3 plano/ferramentas/validar_plano.py` e guarde a saída.
 3. Confira a máquina, um comando por ferramenta: `git --version`, `node --version`, `npm --version`, `docker info`, `deno --version`, `python3 --version`, `psql --version`.
 4. Confira os acessos no GitHub: escrita em branch de `adm01-debug/Promo_Comex_V1`; leitura de `adm01-debug/Promo_Supply_V2` (o molde) e de `adm01-debug/Promo_Tarefas_Integra-o_Sistemas` (o kit). Clone o molde e o kit fora da árvore do Comex, só para leitura.
@@ -27,7 +27,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 - Se a raiz do repositório tiver algo além de `README.md`, `HISTORICO.md`, `dados/`, `plano/` e `pesquisa/`, registre na PR e não apague nada.
 
 **Pronto quando**
-- [ ] O validador imprime `contrato: 187 tabelas, 99 domínios, 26 visões, 52 funções, 57 funções de borda, 115 telas` e termina com `OK`.
+- [ ] O validador imprime os totais do contrato (na revisão do plano: 187 tabelas, 100 domínios, 28 visões, 99 funções, 57 funções de borda e 115 telas) e termina com `OK`. Total diferente quer dizer que o contrato mudou depois: vale o que o validador imprime.
 - [ ] `docs/agentes/pre_requisitos.md` existe com as três seções.
 - [ ] As sete ferramentas respondem e as versões estão na PR.
 - [ ] Os três repositórios foram acessados e a evidência está na PR.
@@ -165,13 +165,14 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 1. Instale o CLI como dependência de desenvolvimento: `npm install --save-dev supabase`. Confira com `npx supabase --version`.
 2. Rode `npx supabase init`, sem aceitar a criação de arquivos de editor.
 3. Se o CLI criar `supabase/config.jsonc` em vez de `supabase/config.toml`, rode `npx supabase config convert --to toml`. O arquivo `config.jsonc.bak` que sobra não é versionado (já está no `.gitignore`).
-4. Edite `supabase/config.toml`: `project_id = "promo-comex-v1"`; em `[auth]`, `site_url = "http://localhost:8080"` (porta de desenvolvimento do molde, pesquisa 08, seção 1.3); em `[db.seed]`, `enabled = true` e `sql_paths = ["./seeds/dev/*.sql", "./seeds/*.sql"]`. Deixe o resto no padrão do CLI.
+4. Edite `supabase/config.toml`: `project_id = "promo-comex-v1"`; em `[auth]`, `site_url = "http://localhost:8080"` (porta de desenvolvimento do molde, pesquisa 08, seção 1.3); em `[db.seed]`, `enabled = true` e `sql_paths = ["./seeds/dev/[0-9]*.sql", "./seeds/*.sql", "./seeds/dev/e*.sql"]`. Deixe o resto no padrão do CLI.
 5. Rode `npx supabase config validate`, depois `npx supabase start`, `npx supabase status`, `npx supabase db reset` e `npx supabase stop`.
 6. Crie `docs/agentes/banco_local.md` com: como subir, parar e zerar o banco; como obter a URL do banco (`npx supabase status -o env`, variável `DB_URL`); o modo padrão de rodar uma consulta de conferência (`psql "$DB_URL" -c "<consulta>"`); e a regra do item abaixo sobre a nuvem.
 
 **Detalhes que não podem faltar**
 - Fatos do registro de mudanças oficial da Supabase (avisos de 04/11/2026 e 23/11/2026), que não estão em `pesquisa/`: o CLI v3 é a versão instalada por padrão; desde a v3.4.0 o `init` cria `config.jsonc`; a seção `[inbucket]` passou a se chamar `[local_smtp]`; `--linked`, `--project-ref` e `--db-url` foram trocados por `--remote`; comando sem `--remote` atua no banco local. Antes de usar qualquer comando, confira a sintaxe com `npx supabase <grupo> <comando> --help`; se divergir do que está escrito aqui, vale o CLI, e a divergência vai na PR.
 - O plano inteiro cita `supabase/config.toml`. Mantenha TOML; não deixe os dois formatos no repositório (o JSON teria precedência).
+- A ordem de `sql_paths` importa: primeiro a base de desenvolvimento (`00_base.sql`, E031; `05_cofre.sql`, E029; `10_kit_eventos.sql`, E022), depois as cargas de `seeds/`, que precisam da empresa já criada, e por fim a demonstração (`e220_demonstracao.sql`, E220), que precisa das cargas. Padrão sem arquivo ainda gera só aviso; se o CLI der erro, inclua o padrão na etapa que cria o primeiro arquivo e registre na PR.
 - Nesta fase o executor nunca usa `--remote`, `supabase link` nem `supabase login`. Produção só recebe migração por PR aprovada pelo dono.
 - A versão maior do Postgres local é a padrão do CLI; a E015 cria o projeto da nuvem na mesma versão maior.
 - Nenhuma chave entra no repositório: as chaves locais aparecem em `npx supabase status` e vão para `.env.local`, que é ignorado pelo Git.
@@ -416,29 +417,27 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 - **Contrato:** `plano/contrato/integracoes.md`, seção 6 (variáveis de ambiente)
 - **Arquivos:** `.env.example`, `src/lib/env.ts`, `src/lib/env.test.ts`, `scripts/validar-ambiente.mjs`, `scripts/validar-ambiente.test.mjs`, `src/App.tsx`, `package.json`, `package-lock.json`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER` ficam no Vault.
-
 **O que fazer**
-1. Crie `.env.example` com todos os nomes da seção 6 de `plano/contrato/integracoes.md`: os 7 públicos (prefixo `VITE_`) e os 43 de servidor, na ordem do contrato, em blocos com um comentário por bloco dizendo para que serve e se é obrigatória.
+1. Crie `.env.example` com os nomes da seção 6 de `plano/contrato/integracoes.md`, na ordem do contrato, em blocos com um comentário por bloco dizendo para que serve e se é obrigatória: os 7 públicos (prefixo `VITE_`) e 41 dos 43 de servidor. Ficam de fora `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER`: são segredos só do cofre do banco (Vault), criados na E029, e não aparecem neste arquivo nem comentados.
 2. Deixe todo valor vazio, com estas exceções que não são segredo: `VITE_APP_NAME=Promo Comex`, `VITE_APP_ENV=development`, `VITE_ENABLE_DEBUG=false`, `IA_MODELO_TEXTO=deepseek-flash`.
 3. O padrão `PROMO_EVENTOS_<DESTINO>` entra como linha comentada, explicando que há uma variável por destino e que os nomes nascem na E287.
 4. Instale `zod` na versão do molde (pesquisa 08, seção 1.1: `^4.6.7`).
 5. Crie `src/lib/env.ts` com um esquema zod das sete variáveis públicas e a função `lerAmbiente()`, que devolve `{ ok: true, valores }` ou `{ ok: false, faltando: string[] }`. Obrigatórias: `VITE_SUPABASE_URL` (URL) e `VITE_SUPABASE_PUBLISHABLE_KEY`. As demais são opcionais, com os padrões do passo 2.
 6. Troque a leitura direta de variáveis em `src/App.tsx` por `lerAmbiente()`: a página de estado lista os nomes que faltam.
-7. Crie `scripts/validar-ambiente.mjs`: lê os nomes entre crases da seção 6 do contrato e os nomes de `.env.example`; sai com 1 e lista o que falta ou sobra. Com `--arquivo <caminho>`, confere também que as obrigatórias de servidor têm valor naquele arquivo.
+7. Crie `scripts/validar-ambiente.mjs`: lê os nomes entre crases da seção 6 do contrato (ignorando `VITE_`, que é só o prefixo), separa os que o contrato diz ficar "no cofre do banco" e lê os nomes de `.env.example`, inclusive o de linha comentada (`PROMO_EVENTOS_<DESTINO>`). Sai com 1 e lista o que falta ou sobra; nome do cofre dentro do arquivo conta como sobra. Com `--arquivo <caminho>`, confere também que as obrigatórias de servidor têm valor naquele arquivo e que as duas do cofre não estão nele.
 8. Escreva os testes dos dois validadores.
 
 **Detalhes que não podem faltar**
 - Nenhum valor real no `.env.example`: nem chave, nem URL de projeto, nem e-mail.
 - Comentário no topo do arquivo: tudo que começa com `VITE_` vai para o navegador; variável de servidor só existe em `supabase secrets` ou em segredo do GitHub; em desenvolvimento, as públicas vão em `.env.local` e as de função em `supabase/functions/.env`, ambos ignorados pelo Git.
-- São 15 obrigatórias de servidor: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, `ALLOWED_ORIGINS`, `CRON_SECRET`, `APP_URL`, `LINK_PUBLICO_PEPPER`, as seis do barramento do kit, `RESEND_API_KEY`, `ALERT_EMAIL_FROM` e `DADOS_BANCARIOS_CHAVE`.
+- São 13 obrigatórias como variável de servidor: `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, `ALLOWED_ORIGINS`, `CRON_SECRET`, `APP_URL`, as seis do barramento do kit, `RESEND_API_KEY` e `ALERT_EMAIL_FROM`. As outras duas obrigatórias do contrato, `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER`, são segredos do cofre do banco: nenhuma função de borda as lê.
 - Os validadores e a página de estado mostram nomes, nunca valores.
 - Variável nova de etapa futura entra primeiro no contrato e depois aqui; o validador reprova nome que não está no contrato.
 - A conferência das variáveis no servidor, em tempo de execução, é da função `saude` (E227).
 
 **Pronto quando**
-- [ ] `node scripts/validar-ambiente.mjs` sai com 0 e imprime `50 variáveis conferidas` (7 públicas e 43 de servidor).
+- [ ] `node scripts/validar-ambiente.mjs` sai com 0 e imprime `48 variáveis conferidas` (7 públicas e 41 de servidor).
+- [ ] `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER` não aparecem em `.env.example`; acrescentar uma delas faz o script sair com 1 (teste automatizado).
 - [ ] Apagar uma linha do `.env.example` faz o script sair com 1 citando o nome (teste automatizado).
 - [ ] `lerAmbiente()` devolve `ok: false` com os dois nomes obrigatórios quando nada está definido (teste).
 - [ ] `grep -v '^#' .env.example | grep -c '=.\+'` → `4` (só as quatro exceções têm valor).
@@ -480,13 +479,13 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 - Se o roteador da E301 declarar rota filha com caminho relativo, o ajuste da leitura de rotas é feito lá ou na E469, nunca afrouxando a regra dos outros tipos.
 
 **Pronto quando**
-- [ ] `npm run verificar:contrato` imprime os cinco resumos com os totais 187, 26, 52, 57 e 115 e sai com 0.
-- [ ] Nesta etapa a saída tem 437 linhas `PENDENTE`.
+- [ ] `npm run verificar:contrato` imprime os cinco resumos com os mesmos totais que `validar_plano.py` imprime (na revisão do plano: 187 tabelas, 28 visões, 99 funções, 57 funções de borda e 115 telas) e sai com 0.
+- [ ] Nesta etapa a saída tem uma linha `PENDENTE` por item do contrato: a soma dos cinco totais (484, com os totais acima).
 - [ ] `node scripts/verificar-contrato.mjs --estrito` sai com 1.
 - [ ] O teste cobre: item pronto, item pendente, nome parecido que não casa, função com parênteses no contrato e saída `--json`.
 
 **Como verificar**
-`npm run verificar:contrato | grep -c '^PENDENTE'` → `437`. `node scripts/verificar-contrato.mjs --tipo=borda | grep -c '^PENDENTE'` → `57`. `npm run test -- scripts/verificar-contrato.test.mjs` → todos passam.
+`npm run verificar:contrato | grep -c '^PENDENTE'` → `484`, ou a soma dos cinco totais se o contrato tiver mudado. `node scripts/verificar-contrato.mjs --tipo=borda | grep -c '^PENDENTE'` → `57`. `npm run test -- scripts/verificar-contrato.test.mjs` → todos passam.
 
 **Não fazer**
 - Não conferir colunas, políticas nem tipos: só a existência do item (colunas e políticas são da E197 e da E469).
@@ -533,10 +532,8 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Só ficaram os pontos ainda sem resposta em `plano/contrato/`. O executor relata na PR o que encontrar.
 
 - E004 e E006: nem o plano nem `pesquisa/08_padroes_do_ecossistema.md` registram a versão do Node do molde; a etapa manda ler no molde e, na falta, usar a LTS ativa.
-- E005: o contrato e os critérios gerais citam `supabase/config.toml`, mas o Supabase CLI v3.4.0 ou mais novo cria `supabase/config.jsonc` por padrão (registro de mudanças da Supabase de 23/11/2026, fato que não está em `pesquisa/`). A etapa converte para TOML; falta o contrato dizer qual formato vale.
-- E005 e E031: o contrato não diz onde ficam as sementes de desenvolvimento em relação às cargas reais; a etapa separa em `supabase/seeds/dev/` e `supabase/seeds/`.
 - E012: `plano/contrato/integracoes.md` não lista os nomes concretos de `PROMO_EVENTOS_<DESTINO>` nem os valores aceitos de `VITE_APP_ENV` e de `PORTAL_UNICO_AMBIENTE`.
 - E013: o contrato não diz em que arquivo de `src/routes/` fica a lista de rotas completas; a comparação de telas usa texto literal e pode precisar de ajuste na E301 ou na E469.

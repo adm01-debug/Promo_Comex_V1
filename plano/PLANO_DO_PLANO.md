@@ -13,5 +13,5 @@ Como estas 500 etapas foram feitas, na ordem.
 9. Escrever cada etapa por inteiro (`etapas/`).
 10. Simular os cenários do dia a dia contra o contrato (`ferramentas/simulador/`, `simulacoes/RELATORIO.md`).
 11. Corrigir contrato, manual, roteiro e etapas com o que a simulação e a escrita acharam; simular de novo.
-12. Conferência final por programa: numeração, títulos, dependências, cobertura do contrato, nomes citados, segredos. **Não houve revisão por um segundo leitor independente**; cada PR do executor deve ser conferida contra o contrato.
+12. Conferência final por programa: numeração, títulos, dependências, cobertura do contrato, nomes citados, segredos. Depois dela, cinco leitores que não escreveram as etapas revisaram as 500 (`REVISAO.md`). É revisão de texto: nenhum SQL nem código foi executado, então cada PR do executor continua sendo conferida contra o contrato.
 13. Publicar no repositório por PR.

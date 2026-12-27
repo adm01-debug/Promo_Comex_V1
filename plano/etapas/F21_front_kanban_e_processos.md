@@ -12,35 +12,32 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 2. **A casca da página já existe.** A E301 criou uma página para cada rota do contrato. Os caminhos de página citados aqui seguem o molde (`Promo_Supply_V2:src/pages/pedidos/Pedidos.tsx`); se a casca estiver em outro caminho, edite a casca existente e mantenha a linha da rota em `src/routes/AppRoutes.tsx`. Não crie arquivo duplicado.
 3. **Reutilize a fundação.** Estados de carregando, vazio, erro e sem permissão (E303); `TabelaDados` (E304); campos de moeda, data, NCM, CNPJ, contêiner, percentual e markdown (E305); seletores de fornecedor, produto, parceiro, NCM, local, moeda e usuário (E306); envio de arquivo e visualizadores (E307); comentário e linha de atividades (E308); etiquetas, visões salvas e preferências (E309); dicas e glossário (E312); gráficos (E314); mapa (E315). Não recrie nenhum deles.
 4. **Papéis.** Na tela, use os valores do enum `app_role`: `admin` (administrador), `diretor`, `coordinator` (coordenador), `buyer` (comprador), `finance` (financeiro), `assistente`, `viewer` (leitor). A tela só esconde o que o papel não pode; quem decide é o banco (RLS e funções). Erro de permissão do banco vira mensagem, nunca tela quebrada.
-5. **Valores financeiros.** Leitor e assistente não veem valores. Antes de consultar tabela com coluna de valor, pergunte `comex_ve_financeiro()` (uma chamada, guardada em cache na sessão) e monte o `select` sem as colunas de valor quando a resposta for falsa. No lugar do valor, a tela mostra "—" com a dica "Seu papel não vê valores".
+5. **Valores financeiros.** A tela não mostra valores a leitor e assistente. É apresentação, não segurança: o banco deixa todo papel com acesso ao Comex ler preço de item, valor da mercadoria e frete (decisão D-13); o que é restrito de verdade está em tabela que eles não leem (G19 e G20). Pergunte `usePermissoes().veFinanceiro` (E300) e, quando for falso, monte o `select` sem as colunas de valor e mostre "—" com a dica "Seu papel não vê valores".
 6. **Exportar e link público.** Botão de exportar só aparece quando `usuario_pode_exportar('<rota da tela>')` devolve verdadeiro; a exportação é feita pela função de borda `exportar-relatorio`, nunca montada no navegador. Link público de acompanhamento de processo e de lançamento de despesa nasce desligado em `configuracao_sistema`.
-7. **Nada é apagado.** Nenhuma tela chama `delete`, salvo em `visao_salva` e `preferencia_usuario` do próprio usuário. "Excluir" é cancelar com motivo.
+7. **Nada é apagado.** Nenhuma tela chama `delete`, salvo em `visao_salva` e `preferencia_usuario` do próprio usuário e em `etiqueta_vinculo` (tirar etiqueta). "Excluir" é cancelar com motivo.
 8. **Textos e domínios.** Textos em `src/locales/pt/<módulo>.json`; valores de domínio de `src/dominio/valores.ts`; rótulos de domínio em `src/locales/pt/dominios.json`.
 9. **Testes.** Em pastas `__tests__` ao lado do código (`components/__tests__`, `hooks/__tests__`, `src/lib/**/__tests__`), com o cliente Supabase simulado. Cada etapa de tela testa o fluxo principal e o estado de erro.
 
 ### E329 — Criar os dados do Kanban: etapas, cartões, filtros e atualização em tempo real
 - **Fase:** F21 · **Tipo:** front
-- **Depende de:** E109, E112, E126, E194, E298, E299, E300
+- **Depende de:** E109, E112, E126, E194, E298, E299, E300, E310
 - **Contrato:** tela `/processos`, linha "Dados" (`plano/contrato/telas_1_acesso_inicio_processos.md`); visão `vw_kanban_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `kanban_etapa` (`plano/contrato/dados_06_processo.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/types/kanban.ts`, `src/features/processos/schemas/filtrosProcesso.ts`, `src/features/processos/hooks/useFiltrosProcesso.ts`, `src/features/processos/hooks/useKanbanEtapas.ts`, `src/features/processos/hooks/useKanbanProcessos.ts`, `src/features/processos/hooks/useKanbanTempoReal.ts`, `src/lib/processos/agruparKanban.ts`, `src/stores/kanbanStore.ts`, `src/features/processos/hooks/__tests__/dadosKanban.test.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- O quadro traz ativos e pausados. Filtros aceitos: também `macrofase`, `etapa` e situação.
-
 **O que fazer**
 1. Em `types/kanban.ts`, declare `EtapaKanban` (linha de `kanban_etapa`) e `CartaoKanban` (linha de `vw_kanban_processo`), os dois tirados de `Database`. Não redigite campos.
-2. Em `schemas/filtrosProcesso.ts`, crie o esquema zod `filtrosProcessoSchema`: `q` (texto), `responsavel` (uuid ou `eu`), `fornecedor` (uuid), `modal[]`, `modalidade[]`, `prioridade[]`, `saude[]`, `etiqueta[]` (uuid), `com_alerta` e `com_pendencia` (booleanos), `eta_de`, `eta_ate` e `free_time_ate` (datas), `raia` (`sem`, `fornecedor`, `modal`, `responsavel`, `prioridade`) e `recolhidas[]` (macrofases). As listas vêm de `src/dominio/valores.ts`.
-3. Em `useFiltrosProcesso.ts`, leia e grave esses filtros na URL com `useSearchParams`. Valor inválido é descartado em silêncio.
+2. Em `schemas/filtrosProcesso.ts`, crie o esquema zod `filtrosProcessoSchema`: `q` (texto), `responsavel` (uuid ou `eu`), `fornecedor` (uuid), `modal[]`, `modalidade[]`, `prioridade[]`, `saude[]`, `macrofase[]`, `etapa[]` (códigos de `kanban_etapa`), `situacao[]` (domínio `status_processo`), `etiqueta[]` (uuid), `com_alerta` e `com_pendencia` (booleanos), `eta_de`, `eta_ate` e `free_time_ate` (datas), `raia` (`sem`, `fornecedor`, `modal`, `responsavel`, `prioridade`) e `recolhidas[]` (macrofases). As listas vêm de `src/dominio/valores.ts`.
+3. Em `useFiltrosProcesso.ts`, leia e grave esses filtros na URL com `useSearchParams`. Valor inválido é descartado em silêncio. Sem `situacao` na URL, valem `rascunho`, `ativo` e `pausado`. No quadro só esses três valores são aceitos; a lista (E340) aceita os cinco.
 4. Em `useKanbanEtapas.ts`, busque `kanban_etapa` com `ativo = true`, ordenado por `ordem`. Chave `['processos','etapas']`, validade de 5 minutos.
-5. Em `useKanbanProcessos.ts`, busque `vw_kanban_processo` com os filtros aplicados no servidor (`eq`, `in`, `gte`, `lte`; `q` em `or` com `ilike` sobre código, título, fornecedor, BL e número da declaração, escapando vírgula e parênteses do termo). Ordene pela ordem na coluna e, em empate, pelo tempo na etapa. Limite de 500 linhas. Chave `['processos','kanban', filtros]`. No mesmo arquivo, crie `useContagemPorEtapa`: busca só a coluna da etapa, sem filtros, e devolve o total por etapa.
+5. Em `useKanbanProcessos.ts`, busque `vw_kanban_processo` com os filtros aplicados no servidor (`eq`, `in`, `gte`, `lte`; `q` em `or` com `ilike` sobre código, título, fornecedor, BL e número da declaração, escapando vírgula e parênteses do termo). `situacao` filtra por `status`, porque a visão traz todas as situações; `macrofase` e `etapa` viram a lista de ids das etapas de `useKanbanEtapas`. Ordene pela ordem na coluna e, em empate, pelo tempo na etapa. Limite de 500 linhas. Chave `['processos','kanban', filtros]`. No mesmo arquivo, crie `useContagemPorEtapa`: busca só a coluna da etapa dos processos em rascunho, ativos e pausados, sem os outros filtros, em páginas de 1.000 linhas até acabar (o PostgREST corta a resposta no limite dele), e devolve o total por etapa. A pendência que veio de etapa anterior já vem na visão, em `pendencias_herdadas` (lista de `{ etapa_codigo, etapa_nome, quantidade }`): declare o tipo com zod em `types/kanban.ts` e não faça segunda consulta.
 6. Em `agruparKanban.ts`, escreva funções puras: `agruparPorEtapa(cartoes, etapas)`, `agruparPorRaia(cartoes, raia)` e `totaisDaColuna(cartoes)` (contagem e soma do valor em dólar).
 7. Em `kanbanStore.ts` (zustand), guarde `arrastandoId`, `movimentosPendentes` (conjunto de ids), `selecionados` (conjunto de ids) e `tempoRealLigado`.
-8. Em `useKanbanTempoReal.ts`, abra `supabase.channel('processos-kanban')` com `postgres_changes` (`event: '*'`, `schema: 'public'`, `table: 'processo_importacao'`). Para cada aviso: ignore se o id está em `movimentosPendentes`; se o id é o `arrastandoId`, guarde para aplicar ao soltar; nos demais, junte os ids por 400 ms, rebusque essas linhas em `vw_kanban_processo` e troque-as no cache de todas as chaves `['processos','kanban', *]`. Se a etapa do cartão mudou, devolva o evento `{ id, codigo, etapaAnterior, etapaNova }` para a tela avisar. Feche com `supabase.removeChannel` ao desmontar.
+8. Em `useKanbanTempoReal.ts`, use `useTempoReal` (E310) em `processo_importacao`, com `INSERT` e `UPDATE`. Para cada id avisado: ignore se está em `movimentosPendentes`; se é o `arrastandoId`, guarde para tratar ao soltar (E332); nos demais, rebusque essas linhas em `vw_kanban_processo` e troque-as no cache de todas as chaves `['processos','kanban', *]`. Se a etapa do cartão mudou, devolva o evento `{ id, codigo, etapaAnterior, etapaNova }` para a tela avisar.
 9. Escreva os testes.
 
 **Detalhes que não podem faltar**
-- O corpo do aviso do Realtime serve só de sinal (o id). O dado mostrado vem sempre da visão, para leitor e assistente nunca receberem coluna de valor pelo canal.
-- Canal em `CHANNEL_ERROR`, `TIMED_OUT` ou `CLOSED`: grave `tempoRealLigado = false` e ligue `refetchInterval` de 60 segundos nas consultas; ao voltar a `SUBSCRIBED`, invalide `['processos','kanban']` uma vez e desligue o intervalo.
+- O corpo do aviso do Realtime serve só de sinal (o id). O dado mostrado vem sempre da visão, nunca do corpo do aviso.
+- Quando `useTempoReal` devolver `ligado = false`, grave `tempoRealLigado = false` e ligue `refetchInterval` de 60 segundos nas consultas; quando voltar a `true`, invalide `['processos','kanban']` uma vez e desligue o intervalo.
 - Linha que saiu da visão (processo concluído, cancelado ou fora do filtro) some do cache; linha nova entra na etapa dela.
 - Se a consulta devolver 500 linhas, exponha `limiteAtingido = true`.
 - Nada de saúde, prazo ou pendência é calculado aqui: os campos já vêm prontos da visão (regra de `calcular_saude_processo`).
@@ -53,14 +50,15 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] Aviso de cartão em `movimentosPendentes` é ignorado; aviso do cartão em arrasto fica guardado.
 - [ ] Com o canal fechado, o intervalo de 60 s liga; ao reconectar, desliga.
 - [ ] `agruparPorEtapa`, `agruparPorRaia` e `totaisDaColuna` têm teste com cartões de exemplo.
+- [ ] `pendencias_herdadas` da visão chega ao cartão com a etapa de origem; lista vazia ou nula não quebra (teste).
 
 **Como verificar**
-`npm run test -- src/features/processos/hooks/__tests__/dadosKanban.test.ts` verde e `npm run typecheck` sem erro. No banco local, depois de `supabase db reset`: `select count(*) from vw_kanban_processo;` devolve número maior que zero (processos de demonstração da E220) e `select count(*) from kanban_etapa where ativo;` devolve 14.
+`npm run test -- src/features/processos/hooks/__tests__/dadosKanban.test.ts` verde e `npm run typecheck` sem erro. No banco local, depois de `supabase db reset`: `select count(*) from vw_kanban_processo where status in ('rascunho','ativo','pausado');` devolve número maior que zero (processos de demonstração da E220) e `select count(*) from kanban_etapa where ativo;` devolve 14.
 
 **Não fazer**
 - Não desenhar componente de tela (E330, E331) nem a mutação de mover (E332).
 - Não criar visão, coluna ou função.
-- Não assinar outras tabelas neste canal.
+- Não assinar outras tabelas neste gancho.
 
 ### E330 — Criar o quadro e as colunas do Kanban
 - **Fase:** F21 · **Tipo:** tela
@@ -85,6 +83,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Com `limiteAtingido`, mostre a faixa "O quadro mostra 500 processos; use os filtros ou a lista".
 - Preferência `visao_inicial_processos` (`preferencia_usuario`): ao entrar em `/processos` pelo menu, se a preferência apontar outra visão, redirecione para ela. Troca feita no `SeletorDeVisao` não é redirecionada de volta.
 - Acessibilidade: o quadro é uma região com o nome "Quadro de processos"; cada coluna é uma lista com o nome "<etapa>, N processos".
+- O quadro mostra rascunhos, ativos e pausados. Processo novo nasce em `rascunho`, na coluna Planejamento, e vira `ativo` ao avançar a primeira etapa.
 - A coluna mantém a posição de rolagem quando chega atualização.
 
 **Pronto quando**
@@ -93,6 +92,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] Os estados carregando, erro, vazio sem filtro e vazio com filtro têm teste.
 - [ ] O vazio sem filtro mostra as colunas e os dois botões com os destinos certos.
 - [ ] O `SeletorDeVisao` preserva os filtros ao trocar de rota.
+- [ ] Processo em `rascunho` aparece na coluna Planejamento e entra na contagem.
 - [ ] O aviso de movimento por outro usuário aparece e o cartão fica destacado.
 
 **Como verificar**
@@ -108,18 +108,15 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** tela `/processos`, linha "Cartão mostra" e componente `CartaoProcesso` (`plano/contrato/telas_1_acesso_inicio_processos.md`); função `calcular_saude_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/components/CartaoProcesso.tsx`, `src/features/processos/components/ColunaEtapa.tsx`, `src/locales/pt/processos.json`, `src/features/processos/components/__tests__/CartaoProcesso.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- O cartão mostra a pendência herdada, com a etapa de origem. `saude_motivos` já vem como texto pronto.
-
 **O que fazer**
 1. Crie `CartaoProcesso` como componente de apresentação: recebe `processo` (`CartaoKanban`), `etapa` (`EtapaKanban`) e as marcas `selecionado`, `destacado` e `emArrasto`. Não busca dados.
 2. Desenhe, nesta ordem, os campos do contrato: código (ligação para `/processos/:id`); título (até duas linhas); fornecedor; ícone do modal com rótulo na dica; semáforo de saúde; ETA com o desvio em dias; dias na etapa contra o SLA; BL; número da declaração e canal; fim do free time; pendências obrigatórias; alertas; avatar do responsável; etiquetas.
-3. Semáforo: cor pelo campo de saúde (`verde`, `amarelo`, `vermelho`, `cinza`), sempre com ícone e texto para leitor de tela ("No prazo", "Atenção", "Em risco", "Pausado"). Ao passar o mouse ou focar, a dica lista os motivos gravados em `saude_motivos`, um por linha. Se o motivo vier como código, traduza pela chave `saude.motivo.<codigo>` de `processos.json`; sem tradução, mostre o próprio texto.
+3. Semáforo: cor pelo campo de saúde (`verde`, `amarelo`, `vermelho`, `cinza`), sempre com ícone e texto para leitor de tela ("No prazo", "Atenção", "Em risco", "Pausado"). Ao passar o mouse ou focar, a dica lista os motivos gravados em `saude_motivos`, um por linha. Cada motivo já vem do banco como texto pronto: mostre como está, sem traduzir.
 4. ETA: data no formato `dd/MM`; ao lado, o desvio contra a primeira ETA: "+N d" em vermelho, "−N d" em verde, nada quando é zero. Na dica: "Primeira previsão: dd/MM/aaaa".
 5. Dias na etapa: "N d de SLA M d", com barra fina; âmbar acima de `sla_dias`, vermelha acima de `sla_critico_dias`. Sem SLA na etapa, só "N d".
 6. Free time: "Free time até dd/MM (faltam N d)"; "vencido há N d" em vermelho quando passou; âmbar com 7 dias ou menos e vermelho com 3 ou menos (os degraus da regra `FREE_TIME_VENCENDO` em `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5).
 7. Canal: selo com o nome e a cor do canal (verde, amarelo, vermelho, cinza), ao lado do número da declaração.
-8. Pendências e alertas: ícone com o número; some quando é zero. Prioridade `alta` ou `urgente` ganha marca no canto. Etiquetas: até três, depois "+N" (componente da E309).
+8. Pendências e alertas: ícone com o número (`pendencias_abertas` já soma a etapa atual e as anteriores); some quando é zero. Processo em `rascunho` leva o selo "Rascunho". Pendência herdada (`pendencias_herdadas`) ganha linha própria, uma por etapa de origem: "N de <etapa de origem>", com ligação para `/processos/:id/checklist?etapa=<código da etapa de origem>`. Prioridade `alta` ou `urgente` ganha marca no canto. Etiquetas: até três, depois "+N" (componente da E309).
 9. Troque o bloco provisório da `ColunaEtapa` pelo `CartaoProcesso` e escreva os testes.
 
 **Detalhes que não podem faltar**
@@ -133,6 +130,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Pronto quando**
 - [ ] Os 14 campos do contrato aparecem com um processo completo de exemplo.
+- [ ] Processo em Chegada com item obrigatório pendente em Trânsito mostra "1 de Em trânsito", com a ligação para essa etapa.
 - [ ] Processo sem BL, sem declaração e sem free time não deixa linha vazia.
 - [ ] A dica do semáforo lista todos os motivos.
 - [ ] Desvio de ETA positivo, negativo e zero têm teste.
@@ -152,37 +150,43 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** tela `/processos`, linha "Regras"; funções `validar_saida_etapa` e `mover_processo_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `processo_etapa_historico` (`plano/contrato/dados_06_processo.md`); molde em `pesquisa/08_padroes_do_ecossistema.md`, seção 4.5; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/components/QuadroKanban.tsx`, `src/features/processos/components/ColunaEtapa.tsx`, `src/features/processos/hooks/useMoverProcesso.ts`, `src/features/processos/hooks/useReordenarNaColuna.ts`, `src/features/processos/schemas/validacaoEtapa.ts`, `src/lib/processos/resolverSoltura.ts`, `src/lib/processos/__tests__/resolverSoltura.test.ts`, `src/features/processos/components/__tests__/arrastarKanban.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mande `de_etapa_id` em `mover_processo_etapa`. No erro `CX021`, avise "este cartão já foi movido" e recarregue. Pular etapa só com forçar; cartão pausado não se move; coluna que não se aplica ao modal não aceita o cartão.
-
 **O que fazer**
 1. Abra o molde `Promo_Supply_V2:src/components/compras/SolicitacaoKanban.tsx` e copie a montagem: `DndContext` com `closestCorners`, um `SortableContext` por coluna (`verticalListSortingStrategy`) e `DragOverlay` com o `CartaoProcesso`.
 2. Sensores: `PointerSensor` com distância de ativação de 6 px e `TouchSensor` com atraso de 200 ms. O sensor de teclado entra na E338.
-3. Em `schemas/validacaoEtapa.ts`, tipifique com zod o retorno de `validar_saida_etapa` e de `mover_processo_etapa`, lendo o formato gravado nas migrações da E171 e da E172. Os cinco grupos de pendência do contrato são: itens obrigatórios pendentes, documentos obrigatórios não aprovados, pagamento condicionado, inspeção reprovada e licença que bloqueia embarque.
-4. Em `resolverSoltura.ts`, escreva a função pura que recebe cartão, etapa de origem, etapa de destino e posição, e devolve uma decisão: `reordenar`, `avancar`, `retroceder` (destino com `ordem` menor) ou `invalido` (mesma posição, ou etapa que não se aplica ao modal ou à modalidade do processo, por `aplica_modais` e `aplica_modalidades`).
-5. Em `useMoverProcesso.ts`, crie a mutação que chama `supabase.rpc('mover_processo_etapa', { processo_id, para_etapa_id, forcar, justificativa })`. Em `onMutate`: ponha o id em `movimentosPendentes`, guarde a cópia do cache e mova o cartão para a etapa e a posição de destino. Em `onError`: devolva o cache guardado e mostre a mensagem do banco. Em `onSettled`: tire o id de `movimentosPendentes` e rebusque o cartão na visão.
-6. Ao soltar em outra coluna com decisão `avancar`: chame `validar_saida_etapa(processo_id)`. Sem pendência, dispare `useMoverProcesso` com `forcar = false`. Com pendência, devolva o cartão à origem e abra o `DialogoMoverEtapa` (E333) com a lista. Com decisão `retroceder`, abra o mesmo diálogo pedindo a justificativa.
-7. Ao soltar na mesma coluna (`reordenar`): em `useReordenarNaColuna.ts`, calcule a nova `ordem_na_coluna` como o ponto médio entre os vizinhos (primeiro: menor − 1; último: maior + 1) e grave com `update` só dessa coluna em `processo_importacao`, com cache otimista e volta em caso de erro. Depois de um `avancar` aceito, grave a posição do mesmo jeito.
-8. Durante o arrasto, destaque as colunas de destino válidas e esmaeça as inválidas; mostre na coluna o lugar onde o cartão vai cair.
-9. Habilite o arrasto só para `buyer`, `coordinator` e `admin`; para os demais, o cartão continua clicável e não se move.
+3. Em `schemas/validacaoEtapa.ts`, tipifique com zod os dois retornos (`plano/contrato/regras_complementares.md`): `validar_saida_etapa` devolve `{ pode_sair, pendencias: [{ tipo, etapa_codigo, item_id, titulo, responsavel_id, o_que_fazer }] }`; `mover_processo_etapa` devolve `{ processo_id, de, para, forcado, pendencias_levadas }`. As pendências são de cinco grupos: item obrigatório, documento não aprovado, pagamento condicionado, inspeção reprovada e licença que bloqueia embarque; os valores de `tipo` são `checklist`, `documento`, `pagamento`, `inspecao` e `licenca`.
+4. Em `resolverSoltura.ts`, escreva a função pura que recebe o cartão, as etapas ativas, a etapa de origem, a de destino e a posição, e devolve uma decisão:
+   - `invalido`: mesma posição; etapa que não se aplica ao modal ou à modalidade do processo (`aplica_modais`, `aplica_modalidades`; vazio quer dizer todos); ou cartão que não está `ativo` nem `rascunho`.
+   - `reordenar`: mesma coluna, outra posição.
+   - `retroceder`: destino com `ordem` menor.
+   - `avancar`: destino é a próxima etapa que se aplica ao processo. Etapa que não se aplica e fica no meio do caminho não conta como pulada.
+   - `pular`: destino adiante da próxima etapa aplicável. Devolve também a lista das etapas puladas.
+5. Em `useMoverProcesso.ts`, crie a mutação que chama `supabase.rpc('mover_processo_etapa', { processo_id, de_etapa_id, para_etapa_id, forcar, justificativa, origem })`. `origem` é `arrastar` no arrasto (mouse, toque ou teclado) e `botao` no menu "Mover para…", no lote, na gaveta e no cabeçalho do processo. `de_etapa_id` é a etapa em que a pessoa viu o cartão, guardada no início do arrasto ou na abertura do diálogo; nunca a leia do cache na hora de chamar, porque o tempo real pode já ter trocado o valor. Em `onMutate`: ponha o id em `movimentosPendentes`, guarde a cópia do cache e mova o cartão para a etapa e a posição de destino. Em `onError`: devolva o cache guardado e mostre a mensagem do banco; com `CX021`, feche o diálogo, avise "Este cartão já foi movido por outra pessoa" e invalide `['processos','kanban']` em vez de devolver a cópia velha. Em `onSettled`: tire o id de `movimentosPendentes` e rebusque o cartão na visão.
+6. Ao soltar em outra coluna com decisão `avancar`: chame `validar_saida_etapa(processo_id)`. Sem pendência, dispare `useMoverProcesso` com `forcar = false`. Com pendência, devolva o cartão à origem e abra o `DialogoMoverEtapa` (E333) com a lista. Com decisão `retroceder`, abra o mesmo diálogo pedindo a justificativa. Com decisão `pular`, abra o diálogo no modo `pular`, sem mover o cartão.
+7. Ao soltar na mesma coluna (`reordenar`): em `useReordenarNaColuna.ts`, calcule a nova `ordem_na_coluna` como o ponto médio entre os vizinhos (primeiro: menor − 1; último: maior + 1). Se algum vizinho não tem ordem, numere antes a coluna inteira, na ordem mostrada, de 1.000 em 1.000. Grave com `update` só dessa coluna em `processo_importacao`, com cache otimista e volta em caso de erro. Depois de um `avancar` aceito, grave a posição do mesmo jeito.
+8. Durante o arrasto, destaque as colunas de destino válidas e esmaeça as inválidas (coluna que não se aplica ao modal não aceita o cartão); mostre na coluna o lugar onde o cartão vai cair.
+9. Habilite o arrasto só para `buyer`, `coordinator` e `admin`; para os demais, o cartão continua clicável e não se move. Cartão pausado aparece cinza e não se arrasta, para ninguém. O diretor não arrasta: quando a trava pede decisão dele, ele força pelo diálogo, aberto na gaveta (E336) ou no cabeçalho do processo (E352).
 10. Escreva os testes.
 
 **Detalhes que não podem faltar**
-- A tela não decide regra: pausa, etapa pulada e papel são conferidos pelo banco. Se `mover_processo_etapa` recusar, o cartão volta e a mensagem do banco aparece inteira, com o código do erro.
+- A tela antecipa a regra para orientar; quem decide é o banco, que confere de novo pausa, etapa pulada, origem e papel. Se `mover_processo_etapa` recusar, o cartão volta e a mensagem do banco aparece inteira, com o código do erro.
 - Enquanto a validação roda, o cartão fica no destino com aparência de "validando" e não pode ser arrastado de novo.
-- Corrida com outro usuário: se chegou aviso do Realtime para o cartão em arrasto, ao soltar cancele o movimento, aplique o estado novo e avise "Este processo foi movido por outra pessoa enquanto você arrastava".
-- Movimento aceito mostra "Movido para <etapa>". Não há "desfazer" depois do aceite: voltar é retrocesso e pede justificativa.
+- Corrida com outro usuário: se chegou aviso do Realtime para o cartão em arrasto, ao soltar rebusque o cartão. Se a etapa dele mudou, cancele o movimento, aplique o estado novo e avise "Este cartão já foi movido por outra pessoa". Se mudou só outra coisa (prioridade, saúde, ordem), aplique a mudança e siga com o movimento. O aviso pode não chegar a tempo: a garantia é o `de_etapa_id`, que faz o banco recusar com `CX021`.
+- Movimento aceito mostra "Movido para <etapa>". Não há "desfazer" depois do aceite: voltar é retrocesso e pede justificativa. Entrar em Encerramento é movimento normal. Dali em diante só o fechamento conclui o processo: com `CX025`, mostre a mensagem com a ligação para `/processos/:id/custos`.
 - `Esc` durante o arrasto cancela sem chamar o banco.
-- O histórico grava `origem = 'arrastar'`, que é o padrão da coluna.
+- O histórico grava a `origem` enviada: `arrastar` ou `botao`.
 
 **Pronto quando**
 - [ ] Soltar em coluna seguinte sem pendência chama `validar_saida_etapa` e depois `mover_processo_etapa`, nessa ordem.
 - [ ] Erro em `mover_processo_etapa` devolve o cartão à coluna e à posição de origem e mostra a mensagem.
 - [ ] Com pendência, `mover_processo_etapa` não é chamada e o diálogo abre.
 - [ ] Soltar em coluna anterior abre o pedido de justificativa.
+- [ ] Soltar duas etapas adiante abre o modo `pular` e não chama `mover_processo_etapa`; num processo por courier, soltar de Produção em Trânsito é `avancar`, porque Inspeção e Embarque não se aplicam.
+- [ ] Dois usuários movem o mesmo cartão: o segundo recebe `CX021`, vê o aviso, e o quadro mostra a etapa gravada pelo primeiro (teste com o cliente simulado).
+- [ ] A chamada leva o `de_etapa_id` do início do arrasto, mesmo que o cache tenha mudado no meio (teste).
+- [ ] Cartão pausado não se arrasta, e coluna que não se aplica ao modal não aceita o cartão.
 - [ ] Reordenar na mesma coluna grava só `ordem_na_coluna`.
 - [ ] Leitor, assistente, financeiro e diretor não conseguem arrastar.
-- [ ] `resolverSoltura` tem teste para os quatro resultados.
+- [ ] `resolverSoltura` tem teste para os cinco resultados.
 
 **Como verificar**
 `npm run test -- src/lib/processos/__tests__/resolverSoltura.test.ts src/features/processos/components/__tests__/arrastarKanban.test.tsx` verde. Roteiro: como comprador, arrastar um cartão sem pendência para a etapa seguinte; conferir com `select para_etapa_id, forcado, retrocesso, origem from processo_etapa_historico order by movido_em desc limit 1;` (uma linha, `forcado = false`, `origem = 'arrastar'`). Arrastar um cartão com item obrigatório pendente: o cartão volta e o diálogo abre.
@@ -198,32 +202,33 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** componente `DialogoMoverEtapa` e linha "Regras" da tela `/processos` (`plano/contrato/telas_1_acesso_inicio_processos.md`); funções `validar_saida_etapa`, `mover_processo_etapa` e `marcar_checklist_item` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função `comex_pode_forcar_etapa()` (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/components/DialogoMoverEtapa.tsx`, `src/features/processos/hooks/usePodeForcarEtapa.ts`, `src/features/processos/schemas/moverEtapa.ts`, `src/locales/pt/processos.json`, `src/features/processos/components/__tests__/DialogoMoverEtapa.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mande `de_etapa_id` em `mover_processo_etapa`. No erro `CX021`, avise "este cartão já foi movido" e recarregue. Pular etapa só com forçar; cartão pausado não se move; coluna que não se aplica ao modal não aceita o cartão.
-
 **O que fazer**
 1. Crie `usePodeForcarEtapa`: chama `supabase.rpc('comex_pode_forcar_etapa')` uma vez por sessão e guarda em cache. Se a E300 já expõe esse resultado, reutilize.
-2. Crie `DialogoMoverEtapa` com as propriedades `processo`, `etapaOrigem`, `etapaDestino`, `modo` (`pendencias`, `retroceder` ou `confirmar`) e `pendencias`.
-3. Modo `pendencias`: título "Faltam itens para sair de <etapa de origem>". Liste as pendências nos cinco grupos do contrato, cada linha com o título, o prazo quando houver e a ligação para onde se resolve: lista de verificação (`/processos/:id/checklist`), documentos (`/processos/:id/documentos`), financeiro (`/processos/:id/financeiro`), qualidade (`/processos/:id/qualidade`) e aduana (`/processos/:id/aduana`).
-4. Item de lista de verificação do tipo `manual` pode ser concluído ali mesmo, com `marcar_checklist_item(item_id, 'feito', observacao, null)`. Depois de cada conclusão, chame de novo `validar_saida_etapa`; ficando sem pendência, o botão principal vira "Mover para <etapa de destino>".
+2. Crie `DialogoMoverEtapa` com as propriedades `processo`, `etapaOrigem`, `etapaDestino`, `modo` (`pendencias`, `retroceder` ou `pular`), `etapasPuladas` e `pendencias`. `etapaOrigem` é a que a pessoa viu ao abrir: vai como `de_etapa_id` em toda chamada.
+3. Modo `pendencias`: título "Faltam itens para sair de <etapa de origem>". Liste as pendências nos cinco grupos do contrato, cada linha com o título, o responsável, o que fazer (`o_que_fazer`) e a ligação para onde se resolve: lista de verificação (`/processos/:id/checklist`), documentos (`/processos/:id/documentos`), financeiro (`/processos/:id/financeiro`), qualidade (`/processos/:id/qualidade`) e aduana (`/processos/:id/aduana`). Pendência com `etapa_codigo` diferente da etapa de origem vem primeiro, com a marca "veio da etapa <nome>", e a ligação leva àquela etapa da lista de verificação.
+4. Item de lista de verificação do tipo `manual` (leia o `tipo` em `processo_checklist_item` pelo `item_id`) pode ser concluído ali mesmo, com `marcar_checklist_item(item_id, 'feito', observacao, null)`. Depois de cada conclusão, chame de novo `validar_saida_etapa`; ficando sem pendência, o botão principal vira "Mover para <etapa de destino>".
 5. Bloco "Forçar mudança": só para quem `usePodeForcarEtapa` devolve verdadeiro. Campo "Justificativa" obrigatório, com 20 caracteres no mínimo, e o aviso "A mudança forçada fica gravada no histórico com o seu nome". O botão chama `useMoverProcesso` com `forcar = true` e a justificativa.
-6. Para quem não pode forçar, mostre no lugar do bloco: "Só coordenador, diretor ou administrador pode forçar a mudança. Resolva as pendências ou peça a um deles."
-7. Modo `retroceder`: título "Voltar de <origem> para <destino>". Campo "Por que o processo está voltando?" obrigatório (20 caracteres). Chama `useMoverProcesso` com `forcar = false` e a justificativa. Se o banco devolver pendência, mude para o modo `pendencias`.
-8. Modo `confirmar`: usado quando o destino pula uma ou mais etapas; liste as etapas puladas e peça confirmação antes de seguir para a validação.
+6. As pendências forçadas não somem: seguem com o cartão, na etapa em que nasceram, e travam a próxima saída. Diga isso no bloco. Para quem não pode forçar, mostre no lugar do bloco: "Só coordenador, diretor ou administrador pode forçar a mudança. Resolva as pendências ou peça a um deles."
+7. Modo `retroceder`: título "Voltar de <origem> para <destino>". Campo "Por que o processo está voltando?" obrigatório (20 caracteres). Chama `useMoverProcesso` com `forcar = false` e a justificativa.
+8. Modo `pular`: usado quando o destino fica além da próxima etapa aplicável. Pular só existe com forçar. Para quem `usePodeForcarEtapa` devolve verdadeiro, liste as etapas puladas, avise "Os itens obrigatórios delas entram como pendência do processo", peça a justificativa e chame `useMoverProcesso` com `forcar = true`. Para os demais, mostre "Só é possível avançar uma etapa por vez" e o botão "Mover para <próxima etapa>", que segue o caminho normal.
 9. Valide os campos com react-hook-form e zod (`schemas/moverEtapa.ts`) e escreva os testes.
 
 **Detalhes que não podem faltar**
-- A regra é do banco: mesmo que o botão apareça por engano, `mover_processo_etapa` confere o papel de novo. Recusa do banco aparece dentro do diálogo, que não fecha.
+- A regra é do banco: mesmo que o botão apareça por engano, `mover_processo_etapa` confere o papel de novo. Recusa do banco aparece dentro do diálogo, que não fecha, salvo `CX021`: o cartão já foi movido por outra pessoa, e o diálogo fecha, avisa e recarrega o quadro.
 - Fechar o diálogo sem confirmar deixa o cartão na etapa de origem.
 - Enquanto a mutação roda, os botões ficam desabilitados e o diálogo não fecha por `Esc`.
 - Depois de forçar, o histórico fica com `forcado = true` e `justificativa` preenchida; depois de retroceder, com `retrocesso = true`.
 - O foco entra no título, a lista de pendências é lida como lista e o primeiro erro de campo recebe o foco.
+- O diretor chega a este diálogo pela gaveta e pelo cabeçalho do processo, só quando há pendência, e só pode forçar: para ele o botão de mover sem forçar não aparece.
 - O diálogo é reutilizado pelo botão de avançar do cabeçalho (E352), pelo menu "Mover para" e pelo lote (E338): não ponha nele nada que dependa do arrasto.
 
 **Pronto quando**
 - [ ] As pendências aparecem agrupadas, cada uma com a ligação certa.
 - [ ] Concluir um item manual revalida e, sem pendência, libera o botão de mover.
-- [ ] O bloco de forçar não aparece para comprador, financeiro, assistente e leitor.
+- [ ] O bloco de forçar não aparece para comprador, financeiro, assistente e leitor; aparece para coordenador, diretor e administrador.
+- [ ] No modo `pular`, o comprador não consegue forçar, e o coordenador só segue com justificativa.
+- [ ] Pendência de etapa anterior aparece primeiro, com a etapa de origem.
+- [ ] `CX021` fecha o diálogo, avisa e recarrega o quadro.
 - [ ] Forçar sem justificativa ou com menos de 20 caracteres mostra erro no campo e não chama o banco.
 - [ ] Retroceder sem justificativa não chama o banco.
 - [ ] Erro devolvido pelo banco aparece no diálogo e o cartão fica na origem.
@@ -245,8 +250,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **O que fazer**
 1. Crie `BarraFiltrosProcesso`, ligada a `useFiltrosProcesso` (E329). Ela é usada no Kanban, na lista, no calendário, na linha do tempo e no mapa: por isso não recebe nada específico do quadro.
 2. Campo de busca: procura por código, título, fornecedor, BL e número da declaração; espera 300 ms depois da última tecla; tem botão de limpar.
-3. Filtros em menus: responsável (seletor de usuário da E306, com a opção "Eu"), fornecedor (seletor da E306), modal, modalidade, prioridade, saúde e etiqueta (listas de múltipla escolha), ETA de e até, free time até.
-4. Atalhos de um clique, como botões de alternar: "Meus processos" (`responsavel = eu`), "Em risco" (`saude` em amarelo e vermelho), "Com pendência" (`com_pendencia`), "Com alerta" (`com_alerta`) e "Free time em 7 dias" (`free_time_ate` = hoje + 7).
+3. Filtros em menus: responsável (seletor de usuário da E306, com a opção "Eu"), fornecedor (seletor da E306), macrofase, etapa, modal, modalidade, prioridade, saúde, situação e etiqueta (listas de múltipla escolha; no quadro, situação oferece só rascunho, ativo e pausado), ETA de e até, free time até.
+4. Atalhos de um clique, como botões de alternar: "Meus processos" (`responsavel = eu`), "Em risco" (`saude` em amarelo e vermelho), "Com pendência" (`com_pendencia`), "Com alerta" (`com_alerta`) e "Free time em 7 dias" (`free_time_ate` = hoje, em Brasília, + 7).
 5. Abaixo da barra, mostre uma ficha para cada filtro ativo, com "x" para tirar, o total de processos encontrados e "Limpar filtros".
 6. Ligue as visões salvas com o componente da E309, usando `tela = '/processos'`: "Salvar visão" grava em `visao_salva` o nome, `filtros` (o objeto de `filtrosProcessoSchema` sem `raia`), `agrupamento` (a raia) e as marcas `padrao` e `compartilhada`; a lista de visões aplica a escolhida trocando os parâmetros da URL.
 7. Ao abrir `/processos` sem nenhum parâmetro, aplique a visão do usuário marcada como `padrao`, se houver.
@@ -289,7 +294,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 4. O cabeçalho das colunas fica fixo no topo ao rolar entre as faixas.
 5. Recolhimento por macrofase: acima dos cabeçalhos, desenhe uma linha com as oito macrofases (`planejar`, `comprar`, `produzir`, `embarcar`, `transitar`, `nacionalizar`, `entregar`, `encerrar`), cada uma cobrindo as colunas dela. Clicar recolhe a macrofase em uma coluna estreita, com o nome na vertical, a contagem e a soma. A lista de recolhidas grava o filtro `recolhidas` na URL.
 6. Durante um arrasto, parar 800 ms sobre uma macrofase recolhida abre a macrofase.
-7. Aviso de limite: quando a etapa tem `limite_wip` e o total de processos na etapa (o total sem filtro, de `useContagemPorEtapa`) passa dele, o cabeçalho mostra "T/limite" em âmbar com ícone e a dica "Acima do limite de N processos nesta etapa: possível gargalo".
+7. Aviso de limite: quando a etapa tem `limite_wip` e o total de processos na etapa (o total de rascunhos, ativos e pausados, de `useContagemPorEtapa`) passa dele, o cabeçalho mostra "T/limite" em âmbar com ícone e a dica "Acima do limite de N processos nesta etapa: possível gargalo".
 8. Escreva os testes.
 
 **Detalhes que não podem faltar**
@@ -324,12 +329,12 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **O que fazer**
 1. Crie `useProcessoResumo(id)`: lê a linha do processo em `vw_processo_resumo`. Chave `['processo', id, 'resumo']`.
-2. Crie `useChecklistProcesso(id, etapaId)`: lê `processo_checklist_item` do processo e da etapa, ordenado por `ordem`, e expõe a mutação que chama `marcar_checklist_item(item_id, status, observacao, anexo_id)`.
-3. Crie `useAlertasProcesso(id)`: lê `alerta` com `processo_id = id` e `status` em `aberto`, `reconhecido` e `em_tratamento`, do mais grave para o menos grave; expõe as mutações `reconhecer_alerta(alerta_id)` e `resolver_alerta(alerta_id, resolucao)`.
-4. Crie `ChecklistDaEtapaAtual`: lista os itens da etapa atual com título, marca de obrigatório, responsável e prazo; caixa para concluir; item obrigatório pendente em destaque; rodapé "N de M feitos".
+2. Crie `useChecklistProcesso(id, etapaId)`: lê `processo_checklist_item` do processo na etapa atual, ordenado por `ordem`, e os obrigatórios `pendente` ou `bloqueado` das etapas anteriores; não traz item `nao_se_aplica`; expõe a mutação que chama `marcar_checklist_item(item_id, status, observacao, anexo_id)`.
+3. Crie `useAlertasProcesso(id)`: lê `alerta` com `processo_id = id` e `status` em `aberto`, `reconhecido` e `em_tratamento`, sem os adiados para depois de hoje (`adiado_ate`), do mais grave para o menos grave; expõe as mutações `reconhecer_alerta(alerta_id)` e `resolver_alerta(alerta_id, resolucao)`.
+4. Crie `ChecklistDaEtapaAtual`: lista os itens da etapa atual com título, marca de obrigatório, responsável e prazo; caixa para concluir; item obrigatório pendente em destaque; rodapé "N de M feitos". A pendência herdada vem no topo, em bloco próprio, marcada "veio da etapa <nome>".
 5. Crie `AlertasDoProcesso`: lista os alertas com severidade, título, mensagem e idade; botões "Reconhecer" e "Resolver" (resolver pede um texto).
 6. Crie `GavetaProcesso` com o `Sheet` do shadcn, à direita, 480 px. Blocos, nesta ordem: cabeçalho (código, título, semáforo com os motivos por extenso, etapa e tempo nela, responsável); partes e rota (fornecedor, modalidade, modal, incoterm, origem e destino, despachante e agente); próximos três prazos (`vw_processo_prazos` do processo, por data); `ChecklistDaEtapaAtual`; `AlertasDoProcesso`; últimas cinco atividades (linha de atividades da E308, filtrada por `processo_id`).
-7. Rodapé fixo com "Abrir processo" (`/processos/:id`) e "Mover para…" (abre o `DialogoMoverEtapa` da E333 depois de escolher a etapa).
+7. Rodapé fixo com "Abrir processo" (`/processos/:id`) e "Mover para…" (abre o `DialogoMoverEtapa` da E333 depois de escolher a etapa; para `buyer`, `coordinator` e `admin`, e só em processo ativo ou rascunho). Para `diretor`, no lugar dele, "Decidir avanço": só aparece quando `validar_saida_etapa` devolve `pode_sair = false` e abre o diálogo para forçar a próxima etapa.
 8. A gaveta abre pelo parâmetro `processo=<id>` na URL: clicar no cartão põe o parâmetro, fechar tira, e o botão de voltar do navegador fecha. Ligue o `aoAbrir` do `CartaoProcesso`.
 9. Escreva os testes.
 
@@ -338,13 +343,15 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Valores (mercadoria, custo previsto e realizado) só entram no bloco de partes para quem `comex_ve_financeiro()` é verdadeiro.
 - Cada bloco carrega sozinho e falha sozinho: erro em alertas não esconde a lista de verificação.
 - Concluir item pela gaveta invalida `['processos','kanban']`, porque muda o número de pendências do cartão.
-- Leitor vê tudo sem os botões de concluir, reconhecer, resolver e mover. Assistente conclui item de lista de verificação (G14) e não vê "Mover para…".
+- Leitor vê tudo sem os botões de concluir, reconhecer, resolver e mover. Assistente conclui item de lista de verificação (G14) e não vê "Mover para…". O financeiro também conclui item (G14); o diretor não.
 - Dispensar item obrigatório exige motivo (regra de `marcar_checklist_item`): a ação "Dispensar" abre campo de motivo.
 - Processo que o usuário não pode ver, ou id inexistente: a gaveta mostra "Processo não encontrado" e o botão de fechar.
 
 **Pronto quando**
 - [ ] Clicar em um cartão abre a gaveta e põe `processo=<id>` na URL; voltar no navegador fecha.
 - [ ] Os seis blocos aparecem com um processo de exemplo.
+- [ ] Pendência de etapa anterior aparece no topo, com a etapa de origem.
+- [ ] O diretor só vê "Decidir avanço" quando há pendência.
 - [ ] Concluir um item chama `marcar_checklist_item` e atualiza o contador do cartão.
 - [ ] Reconhecer e resolver alerta chamam as funções certas.
 - [ ] Leitor não vê botões de ação; papel sem acesso a valores não vê o bloco de valores.
@@ -401,13 +408,10 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** ação "mover em lote" e regra "arrastar funciona por teclado" da tela `/processos`; ação em lote da tela `/processos/lista` (`plano/contrato/telas_1_acesso_inicio_processos.md`); grupos G14 e G24 (`plano/contrato/permissoes.md`); padrão "Arrastar com validação" em `pesquisa/04_plataformas_globais.md`, seção E; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/components/QuadroKanban.tsx`, `src/features/processos/components/CartaoProcesso.tsx`, `src/features/processos/components/BarraAcoesEmLote.tsx` (interno), `src/features/processos/hooks/useAcoesEmLote.ts`, `src/features/processos/hooks/useAtalhosKanban.ts`, `src/locales/pt/processos.json`, `src/features/processos/components/__tests__/loteETeclado.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mande `de_etapa_id` em `mover_processo_etapa`. No erro `CX021`, avise "este cartão já foi movido" e recarregue. Pular etapa só com forçar; cartão pausado não se move; coluna que não se aplica ao modal não aceita o cartão.
-
 **O que fazer**
 1. Seleção: caixa de marcar no canto do cartão (aparece ao passar o mouse, ao focar ou quando já há seleção); `Shift` + clique marca o intervalo na mesma coluna; o menu do cabeçalho da coluna tem "Selecionar todos". Os ids ficam em `selecionados` no `kanbanStore`.
 2. Com um ou mais selecionados, mostre a barra de ações em lote, fixa no rodapé: "N selecionados", "Mover para…", "Atribuir responsável", "Etiquetar" e "Limpar seleção".
-3. "Mover para…" em lote (`useAcoesEmLote`): depois de escolher a etapa, percorra os cartões um a um, em sequência: chame `validar_saida_etapa`; sem pendência, chame `mover_processo_etapa` com `forcar = false`; com pendência ou erro, pule. No fim, mostre o resultado: "X movidos, Y não movidos", com a lista dos não movidos e o motivo de cada um.
+3. "Mover para…" em lote (`useAcoesEmLote`): depois de escolher a etapa, percorra os cartões um a um, em sequência: passe por `resolverSoltura` (E332); só `avancar` segue. Chame `validar_saida_etapa`; sem pendência, chame `mover_processo_etapa` com `forcar = false`, `origem = 'botao'` e, em `de_etapa_id`, a etapa em que o cartão estava quando foi selecionado; com pendência ou erro, pule. No fim, mostre o resultado: "X movidos, Y não movidos", com a lista dos não movidos e o motivo de cada um.
 4. "Atribuir responsável": escolha no seletor de usuário (E306) e grave `responsavel_id` com `update` em `processo_importacao`, um cartão por vez.
 5. "Etiquetar": escolha etiquetas de escopo `processo` (componente da E309) e insira em `etiqueta_vinculo` com `entidade_tipo = 'processo_importacao'`; vínculo que já existe é ignorado.
 6. Menu "Mover para…" no cartão (ícone de três pontos e tecla `M`): lista as etapas ativas e segue o mesmo caminho do arrasto (`resolverSoltura`, validação e `DialogoMoverEtapa`). É a alternativa ao arrasto para quem não usa mouse.
@@ -418,7 +422,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Detalhes que não podem faltar**
 - Lote nunca força: cartão com pendência fica onde está e aparece no resultado com a ligação "Abrir", para ser tratado sozinho.
-- Retrocesso em lote não existe: se a etapa escolhida fica antes da etapa de algum cartão, esse cartão entra em "não movidos" com o motivo "Voltar etapa pede justificativa individual".
+- Retrocesso em lote não existe: se a etapa escolhida fica antes da etapa de algum cartão, esse cartão entra em "não movidos" com o motivo "Voltar etapa pede justificativa individual". Do mesmo jeito: destino além da próxima etapa ("Pular etapa pede justificativa individual"), cartão pausado ("Processo pausado não muda de etapa"), etapa que não se aplica ao modal e `CX021` ("Já foi movido por outra pessoa").
 - Mover em lote aparece para `buyer`, `coordinator` e `admin`. Atribuir aparece para os mesmos (G14). Etiquetar aparece para todos menos `viewer` (G24).
 - A execução é sequencial, com "3 de 8" na barra; o botão "Parar" interrompe antes do próximo cartão.
 - Os atalhos não disparam com o foco em campo de texto, seletor ou diálogo aberto.
@@ -426,7 +430,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Pronto quando**
 - [ ] Selecionar por caixa, por `Shift` + clique e por "Selecionar todos" funciona.
-- [ ] Mover 3 cartões, um deles com pendência, resulta em 2 movidos e 1 listado com o motivo.
+- [ ] Mover 3 cartões, um deles com pendência, resulta em 2 movidos e 1 listado com o motivo; cartão pausado e cartão a duas etapas do destino entram nos não movidos, cada um com o seu motivo.
 - [ ] Atribuir responsável e etiquetar em lote gravam e atualizam os cartões.
 - [ ] Um cartão é movido de coluna só com o teclado, e os anúncios em português são emitidos.
 - [ ] O menu "Mover para…" leva ao mesmo diálogo do arrasto quando há pendência.
@@ -452,7 +456,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 3. Cabeçalho de cada item: cor e nome da etapa, contagem, aviso de limite (E335) e a soma em dólar para quem vê valores.
 4. Dentro do item, os `CartaoProcesso` em uma coluna só, com a largura da tela.
 5. Sem arrasto: os sensores ficam desligados. Cada cartão ganha o botão "Mover para…", que abre uma folha inferior com as etapas e segue o caminho da E338 (validação e `DialogoMoverEtapa`).
-6. A etapa aberta fica na URL (`etapa=<codigo>`). Sem o parâmetro, abre a primeira etapa que tem cartão.
+6. A etapa aberta fica na URL (`aberta=<codigo>`; `etapa` é filtro e não serve para isso). Sem o parâmetro, abre a primeira etapa que tem cartão.
 7. A `BarraFiltrosProcesso` vira o botão "Filtros", com o número de filtros ativos, que abre os mesmos campos em folha de tela cheia; a busca fica fixa no topo.
 8. A `GavetaProcesso` e o `DialogoMoverEtapa` abrem em tela cheia. O `SeletorDeVisao` vira um menu.
 9. Raias são ignoradas em tela estreita (o parâmetro continua na URL e volta a valer em tela larga). A seleção em lote fica desligada.
@@ -487,17 +491,14 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** tela `/processos/lista` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaProcessos`, `SeletorDeColunas`, `VisoesSalvas`, `ExportarTabela`; visões `vw_kanban_processo` e `vw_processo_resumo`; função `usuario_pode_exportar` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `exportar-relatorio` (`plano/contrato/integracoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/ProcessosLista.tsx`, `src/features/processos/components/TabelaProcessos.tsx`, `src/features/processos/components/ExportarTabela.tsx`, `src/features/processos/hooks/useListaProcessos.ts`, `src/features/processos/types/colunasProcesso.ts`, `src/features/processos/components/__tests__/TabelaProcessos.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Um componente só de exportar, `BotaoExportar`. A lista aceita na URL `macrofase`, `etapa` e situação.
-
 **O que fazer**
-1. Em `colunasProcesso.ts`, declare as 30 colunas do contrato, cada uma com chave, rótulo, de onde vem e se ordena: código, título, etapa, saúde, fornecedor, modalidade, modal, incoterm, origem, destino, ETD, ETA, primeira ETA, desvio, chegada, BL, contêineres, declaração, canal, desembaraço, free time, valor em dólar, custo previsto, custo realizado, responsável, despachante, agente, dias na etapa, pendências, alertas.
-2. Em `useListaProcessos.ts`, busque `vw_kanban_processo` com os filtros da E329, `range` de 50 linhas por página, `count: 'exact'` e a ordenação lida da URL. Para as colunas que não existem nessa visão, faça uma segunda consulta em `vw_processo_resumo` com `id in (<ids da página>)` e junte por id. Essas colunas não ordenam.
+1. Em `colunasProcesso.ts`, declare as colunas do contrato, cada uma com chave, rótulo, de onde vem e se ordena: código, título, etapa, saúde, fornecedor, modalidade, modal, incoterm, origem, destino, ETD, ETA, primeira ETA, desvio, chegada, BL, contêineres, declaração, canal, desembaraço, free time, valor em dólar, custo previsto, custo realizado, responsável, despachante, agente, dias na etapa, pendências, alertas.
+2. Em `useListaProcessos.ts`, busque `vw_kanban_processo` com os filtros da E329 (inclusive `macrofase` e `etapa`, usados pelos contadores do painel) e a paginação e a ordenação da E304, com `count: 'exact'`. O filtro `situacao` aceita os cinco valores de `status_processo`; sem ele, vêm rascunhos, ativos e pausados. A visão traz também origem, destino, ETD, chegada, contêineres, desembaraço, despachante e agente (E194). Para as que não existem nela (incoterm, custo previsto e custo realizado), faça uma segunda consulta em `vw_processo_resumo` com `id in (<ids da página>)` e junte por id. Essas colunas não ordenam.
 3. Crie `TabelaProcessos` sobre a `TabelaDados` (E304), com o `SeletorDeColunas` dela. Colunas visíveis no primeiro uso: código, título, etapa, saúde, fornecedor, modal, ETA, desvio, BL, declaração, canal, free time, responsável, dias na etapa, pendências e alertas.
 4. Células: saúde e canal com o mesmo selo do cartão (E331); desvio com sinal e cor; free time com dias restantes; código como ligação para `/processos/:id`.
 5. Agrupar: opção por etapa, fornecedor, responsável, modal ou modalidade, com linhas de cabeçalho de grupo dentro da página; a escolha vai para a URL (`agrupar`).
 6. Monte `ProcessosLista.tsx` com `SeletorDeVisao`, `BarraFiltrosProcesso` e as `VisoesSalvas` da E309 com `tela = '/processos/lista'`, guardando `filtros`, `colunas`, `ordenacao` e `agrupamento`.
-7. Crie `ExportarTabela`: o botão só é desenhado quando `usuario_pode_exportar('/processos/lista')` devolve verdadeiro. Ao clicar, chame `exportar-relatorio` com `escopo = '/processos/lista'`, o `formato` escolhido, os `filtros`, a `ordenacao` e as chaves das `colunas` visíveis, conforme o `schema.ts` da função (E282); mostre a ligação do arquivo devolvido (`url`) e o número de linhas.
+7. Crie `ExportarTabela` como configuração do `BotaoExportar` da E304, o único componente de exportar: ele só desenha o botão quando `usuario_pode_exportar('/processos/lista')` devolve verdadeiro e, ao clicar, chama `exportar-relatorio` com `escopo = '/processos/lista'`, o `formato` escolhido, os `filtros`, a `ordenacao` e as chaves das `colunas` visíveis, conforme o `schema.ts` da função (E282); mostra a ligação do arquivo devolvido (`url`) e o número de linhas.
 8. Ação em lote: seleção de linhas com as ações "Atribuir responsável" e "Etiquetar" de `useAcoesEmLote` (E338).
 9. Escreva os testes.
 
@@ -510,6 +511,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Página, ordenação, colunas e agrupamento ficam na URL.
 
 **Pronto quando**
+- [ ] `/processos/lista?situacao=ativo&macrofase=produzir` abre filtrada, e `?situacao=rascunho` mostra os rascunhos.
 - [ ] As colunas do contrato disponíveis nas visões aparecem no seletor.
 - [ ] Ordenar por ETA e trocar de página fazem nova consulta ao servidor.
 - [ ] Uma visão salva devolve filtros, colunas, ordenação e agrupamento.
@@ -536,7 +538,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 2. Crie `CalendarioMensal` com grade CSS de sete colunas e `date-fns` com a localidade `ptBR`, semana começando na segunda-feira. Não acrescente biblioteca de calendário.
 3. Em cada dia, mostre os eventos como fichas com ícone e cor por tipo e o código do processo. Com mais de três, mostre "+N", que abre a lista do dia.
 4. Feriados e paradas: faixa de fundo cobrindo o intervalo, com o nome. Mostre os da China por padrão; chaves para ligar Brasil e Índia. Os tipos de `feriado` (`feriado`, `parada_fabrica`, `alta_temporada`, `porto_fechado`) têm tons diferentes.
-5. Crie `FiltroTipoEvento`: lista os tipos de prazo que a visão devolve. Ligados por padrão: embarque (ETD), chegada (ETA), fim de free time e pagamento. Os demais tipos (item de lista de verificação, corte de carga e de documentos, validade de licença, prazo de exigência, vencimento de numerário) ficam disponíveis, desligados. A escolha vai para a URL (`tipos`).
+5. Crie `FiltroTipoEvento`: lista os valores de `vw_processo_prazos.tipo_prazo` (E194). Ligados por padrão: `etd`, `eta`, `free_time` e `pagamento`. Disponíveis, desligados: `item`, `corte_carga`, `corte_documentos`, `licenca`, `exigencia` e `numerario`. A escolha vai para a URL (`tipos`).
 6. Crie `LegendaDeEventos` com cor, ícone e nome de cada tipo e dos tipos de feriado.
 7. Navegação: mês anterior, próximo e "Hoje"; o mês fica na URL (`mes=AAAA-MM`). Clicar em um evento abre a `GavetaProcesso` (E336).
 8. Monte a página com `SeletorDeVisao` e `BarraFiltrosProcesso`: os filtros de processo restringem os prazos pelos ids dos processos filtrados.
@@ -585,7 +587,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Processo sem `previsto_original` nos marcos mostra só a barra do realizado e a nota "sem previsão registrada".
 - Retrocesso de etapa aparece como novo trecho da macrofase anterior; não apague o trecho antigo.
 - Marco com `realizado_em` e `realizado_rastreio_em` diferentes usa `realizado_em` (o dado digitado vale); a divergência aparece na dica.
-- A barra do realizado para em hoje; nunca desenhe realizado no futuro.
+- A barra do realizado para em hoje (dia de Brasília); nunca desenhe realizado no futuro.
 - Estados: carregando (esqueleto de barras), vazio ("Nenhum processo para mostrar") e erro.
 - Em tela estreita, a coluna de nomes mostra só o código, e a rolagem horizontal fica dentro do gráfico, não na página.
 
@@ -648,25 +650,22 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** tela `/processos/novo` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componente `AssistenteNovoProcesso`; funções `criar_processo`, `verificar_conformidade_produto` e `radar_saldo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `processo_importacao` e `processo_item` (`plano/contrato/dados_06_processo.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.1; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/ProcessoNovo.tsx`, `src/features/processos/components/AssistenteNovoProcesso.tsx`, `src/features/processos/schemas/novoProcesso.ts`, `src/features/processos/hooks/useCriarProcesso.ts`, `src/features/processos/hooks/useConformidadeItem.ts`, `src/features/processos/hooks/useRadarSaldo.ts`, `src/routes/papeisPorRota.ts`, `src/features/processos/components/__tests__/AssistenteNovoProcesso.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- A recompra nasce por `duplicar_processo`. Pergunte se há cobertura cambial e a data de necessidade. O segundo embarque usa `etapa_inicial_codigo`.
-
 **O que fazer**
 1. Em `papeisPorRota.ts`, confira que `/processos/novo` aceita só `buyer`, `coordinator` e `admin`.
 2. Crie `AssistenteNovoProcesso` com os seis passos do contrato, o passo atual na URL (`passo`) e o rascunho guardado em `sessionStorage`: origem → empresa e modalidade → fornecedor e itens → rota e incoterm → parceiros → revisão.
-3. Passo "origem": quatro cartões de escolha (do zero; de uma cotação aprovada; de uma simulação aprovada; de um documento). Nesta etapa só "do zero" funciona; os outros três aparecem desligados e são ligados na E345 e na E346.
-4. Passo "empresa e modalidade": `empresa_id`, `titulo`, `prioridade`, `responsavel_id`, `referencia_interna` e `modalidade`. Ao lado da modalidade, mostre a tabela comparativa de direta, conta e ordem e encomenda do manual (seção 1.1): quem compra, quem registra a declaração, quem fecha o câmbio, de qual estado é o ICMS, que nota a empresa recebe. Fora da direta, peça `importador_registro_parceiro_id` (parceiro do tipo `trading`) e `trading_contrato_id` (contrato vigente dessa trading com a empresa e a modalidade).
+3. Passo "origem": quatro cartões de escolha (do zero; de uma cotação aprovada; de uma simulação aprovada; de um documento). Nesta etapa só "do zero" funciona; os outros três aparecem desligados e são ligados na E345 e na E346. Abaixo dos cartões, duas ligações: "É uma recompra? Abra o processo anterior e use Duplicar para recompra" (`/processos/lista?situacao=concluido`; a recompra nasce por `duplicar_processo`, na E352) e "É mais um embarque de um pedido?" (`/pedidos`; o segundo embarque é aberto pelo pedido, na E347).
+4. Passo "empresa e modalidade": `empresa_id`, `titulo`, `prioridade`, `responsavel_id`, `referencia_interna`, `data_necessidade` ("Quando a mercadoria precisa estar no estoque?") e `modalidade`. Ao lado da modalidade, mostre a tabela comparativa de direta, conta e ordem e encomenda do manual (seção 1.1): quem compra, quem registra a declaração, quem fecha o câmbio, de qual estado é o ICMS, que nota a empresa recebe. Fora da direta, peça `importador_registro_parceiro_id` (parceiro do tipo `trading`) e `trading_contrato_id` (contrato vigente dessa trading com a empresa e a modalidade).
 5. Passo "fornecedor e itens": `fornecedor_principal_id`, `pais_origem_id` (sugerido pelo país do fornecedor), `moeda_id` e a tabela de itens com as colunas de `processo_item`: produto (opcional), descrição, descrição em inglês, NCM, quantidade, unidade, preço unitário, caixas, peso líquido, peso bruto, volume e preço nacional de referência.
 6. Para cada item, `useConformidadeItem` mostra licenças, antidumping e alíquotas: com produto, chame `verificar_conformidade_produto(produto_id)`; sem produto, leia `ncm_exigencia` e `medida_defesa_comercial` pelos prefixos do NCM (e o país de origem) e `ncm_aliquota` vigente.
-7. Passo "rota e incoterm": `modal`, `incoterm_id` (com a marca de recomendado e a orientação de `incoterm`), `local_incoterm`, `origem_id`, `destino_id`, `recinto_id`, `uf_desembaraco_id`, `uf_destino_id`, `beneficio_fiscal_id`, `frete_internacional`, `seguro_internacional`, `taxa_cambio_prevista`, `data_pedido`, `data_carga_pronta_prevista`, `etd`, `eta` e `consome_radar`. Sugira a ETA somando ao ETD o `transit_tipico_dias` de `rota_logistica`.
+7. Passo "rota e incoterm": `modal`, `incoterm_id` (com a marca de recomendado e a orientação de `incoterm`), `local_incoterm`, `origem_id`, `destino_id`, `recinto_id`, `uf_desembaraco_id`, `uf_destino_id`, `beneficio_fiscal_id`, `frete_internacional`, `seguro_internacional`, `taxa_cambio_prevista`, `data_pedido`, `data_carga_pronta_prevista`, `etd`, `eta` e `cobertura_cambial` ("Haverá pagamento ao exterior por esta mercadoria?", ligado por padrão; desligado só para amostra ou reposição sem pagamento). Sugira a ETA somando ao ETD o `transit_tipico_dias` de `rota_logistica`.
 8. Passo "parceiros": `despachante_id`, `agente_carga_id`, `seguradora_id` e `transportadora_id`, cada um com o seletor de parceiro (E306) filtrado pelo tipo.
-9. Passo "revisão": resumo de tudo, avisos e o botão "Criar processo", que chama `criar_processo(dados)` (`useCriarProcesso`). Depois de criado, mostre o código, as licenças criadas (`licenca` do processo) e os riscos sugeridos (`processo_risco` com o título de `risco_catalogo`), com os botões "Abrir processo" e "Ver no Kanban".
+9. Passo "revisão": resumo de tudo, avisos e o botão "Criar processo", que chama `criar_processo(dados)` (`useCriarProcesso`). Depois de criado, mostre o código, as licenças criadas (`licenca` do processo) e os riscos sugeridos (`processo_risco` com o título de `risco_catalogo`), com os botões "Abrir processo" e "Ver no Kanban". Diga que ele nasceu como rascunho, na coluna Planejamento, e vira ativo ao avançar a primeira etapa.
 10. Valide cada passo com zod (`schemas/novoProcesso.ts`) e escreva os testes.
 
 **Detalhes que não podem faltar**
-- As chaves de `dados` são os nomes das colunas de `processo_importacao` e, em `itens`, os de `processo_item`. Confira com o comentário da função na migração da E175; se divergir, vale a migração.
+- As chaves de `dados` são os nomes das colunas de `processo_importacao` e, em `itens`, os de `processo_item`. Confira com o comentário da função na migração da E175; se divergir, vale a migração. A tela não manda `tipo_compra` nem `consome_radar`: quem define é a função.
 - Radar: `useRadarSaldo` chama `radar_saldo(empresa_id, na_data)` com a data prevista de chegada. Se o valor do processo em dólar passar do saldo, mostre o aviso "Este processo estoura o limite do Radar em US$ X" no passo de rota e na revisão. É aviso; quem registra o movimento previsto é `criar_processo`.
-- `consome_radar` vem marcado. Em conta e ordem o valor conta para o adquirente e, em encomenda, para os dois (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 6): mostre essa frase ao lado do campo.
+- O valor consome o limite do Radar nas três modalidades, menos quando não há cobertura cambial. Em conta e ordem conta para a empresa como adquirente e, em encomenda, como encomendante, além do limite da trading (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.1): mostre essa frase ao lado do campo de cobertura cambial.
 - Carga pronta ou ETD dentro de parada de fábrica (`feriado` da China, tipo `parada_fabrica`) gera aviso com o nome da parada.
 - Avisos do manual ao escolher a modalidade: contrato e vínculo no Portal Único antes do registro; incentivo do estado da trading não vale na conta e ordem; adiantar dinheiro além do sinal na encomenda pode requalificar a operação.
 - Item com licença antes do embarque ou com antidumping fica marcado na tabela e entra na lista de avisos da revisão.
@@ -677,11 +676,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] A tabela comparativa das modalidades aparece ao lado do campo.
 - [ ] Item com NCM que tem exigência ou antidumping mostra o aviso antes de criar.
 - [ ] O aviso do Radar aparece quando o valor passa do saldo.
-- [ ] "Criar processo" chama `criar_processo` uma vez e mostra código, licenças e riscos.
+- [ ] "Criar processo" chama `criar_processo` uma vez e mostra código, licenças e riscos; os dados levam `cobertura_cambial` e `data_necessidade`.
 - [ ] Assistente, financeiro, diretor e leitor não abrem a rota.
 
 **Como verificar**
-`npm run test -- src/features/processos/components/__tests__/AssistenteNovoProcesso.test.tsx` verde. Roteiro: como comprador, criar um processo do zero com um item; conferir `select codigo, status, modalidade from processo_importacao order by created_at desc limit 1;` e `select count(*) from processo_checklist_item where processo_id = '<id>';` (maior que zero) e `select count(*) from processo_marco where processo_id = '<id>';` (maior que zero).
+`npm run test -- src/features/processos/components/__tests__/AssistenteNovoProcesso.test.tsx` verde. Roteiro: como comprador, criar um processo do zero com um item; conferir `select codigo, status, modalidade from processo_importacao order by created_at desc limit 1;` (`rascunho`) e `select count(*) from processo_checklist_item where processo_id = '<id>';` (maior que zero) e `select count(*) from processo_marco where processo_id = '<id>';` (maior que zero).
 
 **Não fazer**
 - Não inserir em `processo_importacao` nem em `processo_item` com `insert`: a criação é só por `criar_processo`.
@@ -694,22 +693,19 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** tela `/processos/novo` (`plano/contrato/telas_1_acesso_inicio_processos.md`); funções `criar_processo_de_cotacao` e `criar_processo_de_simulacao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `rfq`, `cotacao_fornecedor` e `cotacao_fornecedor_item` (`plano/contrato/dados_05_sourcing.md`); tabelas `simulacao_custo` e `simulacao_item` (`plano/contrato/dados_09_financeiro_custos.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/components/AssistenteNovoProcesso.tsx`, `src/features/processos/schemas/novoProcesso.ts`, `src/features/processos/hooks/useCriarProcesso.ts`, `src/features/processos/hooks/useOrigensDeProcesso.ts`, `src/features/processos/components/__tests__/AssistenteCotacaoSimulacao.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- A recompra nasce por `duplicar_processo`. Pergunte se há cobertura cambial e a data de necessidade. O segundo embarque usa `etapa_inicial_codigo`.
-
 **O que fazer**
-1. Em `useOrigensDeProcesso`, crie duas consultas. Cotações: `rfq` com `cotacao_vencedora_id` preenchida e `processo_id` nulo, junto com a `cotacao_fornecedor` vencedora e o fornecedor. Simulações: `simulacao_custo` com `status = 'aprovada'` e `processo_id` nulo.
+1. Em `useOrigensDeProcesso`, crie duas consultas. Cotações: `rfq` com `cotacao_vencedora_id` preenchida e `processo_id` nulo, `status` da cotação igual a `aprovada`, junto com a `cotacao_fornecedor` vencedora e o fornecedor. Simulações: `simulacao_custo` com `status = 'aprovada'` e `processo_id` nulo.
 2. No passo "origem", ligue o cartão "De uma cotação aprovada": ao escolher, abre a lista de cotações (código do pedido de cotação, título, fornecedor, data, validade). Aceite também a entrada direta por `?cotacao=<id da cotacao_fornecedor>` na URL.
-3. Caminho por cotação: preencha os passos seguintes com o que a cotação traz. Fornecedor, moeda, incoterm, porto de embarque e percentual de sinal ficam travados (vêm de `cotacao_fornecedor`). Os itens vêm de `cotacao_fornecedor_item`: para cada item, o usuário escolhe a faixa de quantidade cotada e o preço acompanha a faixa. Empresa, modalidade, rota e parceiros são preenchidos como no caminho do zero.
-4. Na revisão do caminho por cotação, chame `criar_processo_de_cotacao(cotacao_id, dados)`, com os dados complementares em `dados`. Depois de criado, mostre o código do processo e o código do pedido (`pedido_exterior`) aberto junto.
+3. Caminho por cotação: preencha os passos seguintes com o que a cotação traz. Fornecedor, moeda, incoterm, porto de embarque e percentual de sinal ficam travados (vêm de `cotacao_fornecedor`). Os itens vêm de `cotacao_fornecedor_item`: para cada item, o usuário escolhe a faixa de quantidade cotada e o preço acompanha a faixa. Empresa, modalidade, data de necessidade, cobertura cambial, rota e parceiros são preenchidos como no caminho do zero.
+4. Na revisão do caminho por cotação, chame `criar_processo_de_cotacao(cotacao_id, dados)`, com os dados complementares em `dados`. Preço, moeda e quantidade são lidos da cotação pela função, não do que a tela mandar: a tela manda só a faixa escolhida de cada item, em `dados.itens`, com o `cotacao_fornecedor_item_id`. Depois de criado, mostre o código do processo e o código do pedido (`pedido_exterior`) aberto junto.
 5. Ligue o cartão "De uma simulação aprovada": lista de simulações (código, nome, fornecedor, custo total, data de referência). Aceite também `?simulacao=<id>`.
-6. Caminho por simulação: a função não recebe dados complementares. Mostre os passos dois a quatro em modo leitura, com o que a simulação define (empresa, modalidade, fornecedor, itens, modal, incoterm, origem, destino, estados e benefício), e o passo de parceiros com a nota "Os parceiros são informados no processo, depois de criado".
-7. Na revisão do caminho por simulação, chame `criar_processo_de_simulacao(simulacao_id)`. Depois de criado, mostre o código e o custo previsto gravado.
+6. Caminho por simulação: a função aceita como complemento só o título, a cobertura cambial e a data de necessidade; peça os três. Mostre os passos dois a quatro em modo leitura, com o que a simulação define (empresa, modalidade, fornecedor, itens, modal, incoterm, origem, destino, estados e benefício), e o passo de parceiros com a nota "Os parceiros são informados no processo, depois de criado".
+7. Na revisão do caminho por simulação, chame `criar_processo_de_simulacao(simulacao_id, dados)`, com `dados` levando título, cobertura cambial e data de necessidade. Depois de criado, mostre o código e o custo previsto gravado.
 8. A conformidade dos itens (E344, passo 6) e o aviso do Radar aparecem nos dois caminhos.
 9. Estenda `useCriarProcesso` para escolher a função pelo caminho e escreva os testes.
 
 **Detalhes que não podem faltar**
-- Cotação com `valida_ate` no passado aparece na lista com o selo "vencida" e pede confirmação antes de seguir.
+- Cotação com `valida_ate` no passado aparece na lista com o selo "vencida" e não pode ser escolhida (`CX045`): ofereça a ligação para a cotação, com "Peça a atualização ao fornecedor".
 - Só aparece o que ainda não virou processo. Se a função recusar porque outro usuário criou antes, mostre a mensagem do banco e a ligação para o processo existente.
 - As chaves aceitas em `dados` por `criar_processo_de_cotacao` são as da migração da E176; confira antes de montar o objeto.
 - Simulação com data de referência em regime tributário diferente do atual mostra o aviso da simulação (campo `avisos`) na revisão.
@@ -721,8 +717,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] `?cotacao=<id>` e `?simulacao=<id>` abrem o assistente já no caminho certo.
 - [ ] No caminho por cotação, trocar a faixa de quantidade troca o preço do item.
 - [ ] A revisão chama `criar_processo_de_cotacao` com `cotacao_id` e `dados`, uma vez.
-- [ ] A revisão do caminho por simulação chama `criar_processo_de_simulacao` só com o id.
-- [ ] Cotação ou simulação que já virou processo não aparece na lista.
+- [ ] A revisão do caminho por simulação chama `criar_processo_de_simulacao` com o id e só os três complementos.
+- [ ] Cotação ou simulação que já virou processo não aparece na lista; cotação vencida não abre o assistente.
 
 **Como verificar**
 `npm run test -- src/features/processos/components/__tests__/AssistenteCotacaoSimulacao.test.tsx` verde. Roteiro: com a simulação aprovada dos dados de demonstração, abrir `/processos/novo?simulacao=<id>` e criar. Conferência: `select status, processo_id from simulacao_custo where id = '<id>';` devolve `virou_processo` e o id; `select count(*) from custo_lancamento where processo_id = '<id do processo>' and tipo = 'previsto';` é maior que zero.
@@ -740,7 +736,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **O que fazer**
 1. Leia `supabase/functions/processo-criar-de-documento/schema.ts` (E274) e espelhe a entrada e a saída das duas ações, `propor` e `confirmar`, em `schemas/processoDeDocumento.ts`. Não invente campo.
 2. No passo "origem", ligue o cartão "De um documento". Ao escolher, mostre o envio de arquivos (E307): de um a cinco PDFs de pedido, proforma ou invoice, com o tipo de cada um escolhido pelo usuário (códigos de `documento_tipo`). Aviso fixo: "Envie juntos todos os documentos da mesma compra."
-3. Em `useProcessoDeDocumento`, envie os arquivos ao bucket `documentos` e grave cada `anexo` com `entidade_tipo = 'rascunho_processo'` e um `entidade_id` gerado pela tela, igual para todos os arquivos do rascunho (é o que a E274 espera; se o `CHECK` de `anexo.entidade_tipo` recusar esse valor, pare e registre em `PROGRESSO.md`). Depois, chame `supabase.functions.invoke('processo-criar-de-documento', { body: { acao: 'propor', anexos: [{ anexo_id, documento_tipo_codigo }] } })`.
+3. Em `useProcessoDeDocumento`, envie os arquivos ao bucket `documentos` e grave cada `anexo` com `entidade_tipo = 'processo_importacao'` e um `entidade_id` provisório (uuid gerado pela tela), igual para todos os arquivos do rascunho. Quem liga os arquivos ao processo criado é a ação `confirmar` da E274; a tela não altera a linha de `anexo`. Depois, chame `supabase.functions.invoke('processo-criar-de-documento', { body: { acao: 'propor', anexos: [{ anexo_id, documento_tipo_codigo }] } })`.
 4. Enquanto a função trabalha, mostre o progresso ("lendo 2 documentos…") e o botão "Cancelar".
 5. Com a resposta (`proposta`, `campos_incertos`, `divergencias_entre_documentos`, `candidatos`), abra a revisão dos campos lidos: o PDF de um lado (visualizador da E307) e os campos do outro, agrupados nos passos do assistente (empresa e modalidade; fornecedor e itens; rota e incoterm).
 6. Cada campo mostra o valor lido, a confiança em percentual (a função devolve de 0 a 1) e o documento de origem. Campo listado em `campos_incertos` fica em destaque e precisa ser corrigido ou marcado "conferido". Campo que a função não achou aparece vazio, com a marca "não encontrado".
@@ -778,23 +774,20 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 ### E347 — Criar a lista e o detalhe de pedidos de compra
 - **Fase:** F21 · **Tipo:** tela
 - **Depende de:** E117, E118, E120, E147, E177, E192, E195, E283, E304, E307, E344
-- **Contrato:** telas `/pedidos` e `/pedidos/:id` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaPedidos`, `BarraSaldoPedido`, `CabecalhoPedido`, `TabelaItensPedido`, `AlocacaoEmProcessos`, `LinhaProducao`, `GerarDocumentoPedido`, e `BotaoLinkFornecedor` da aba Pedidos; visão `vw_pedido_saldo`; funções `alocar_item_pedido` e `criar_link_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `gerar-pdf` (`plano/contrato/integracoes.md`); regras comuns no topo deste arquivo
+- **Contrato:** telas `/pedidos` e `/pedidos/:id` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaPedidos`, `BarraSaldoPedido`, `CabecalhoPedido`, `TabelaItensPedido`, `AlocacaoEmProcessos`, `LinhaProducao`, `GerarDocumentoPedido`, e `BotaoLinkFornecedor` da aba Pedidos; visão `vw_pedido_saldo`; visão `vw_fornecedor_credito`; funções `criar_processo`, `alocar_item_pedido`, `gerar_parcelas_pedido`, `cancelar_pedido` e `criar_link_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `gerar-pdf` (`plano/contrato/integracoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/pedidos/Pedidos.tsx`, `src/pages/pedidos/PedidoDetalhe.tsx`, `src/features/pedidos/components/TabelaPedidos.tsx`, `src/features/pedidos/components/BarraSaldoPedido.tsx`, `src/features/pedidos/components/CabecalhoPedido.tsx`, `src/features/pedidos/components/TabelaItensPedido.tsx`, `src/features/pedidos/components/AlocacaoEmProcessos.tsx`, `src/features/pedidos/components/LinhaProducao.tsx`, `src/features/pedidos/components/GerarDocumentoPedido.tsx`, `src/features/pedidos/components/BotaoLinkFornecedor.tsx`, `src/features/pedidos/hooks/usePedidos.ts`, `src/features/pedidos/hooks/usePedido.ts`, `src/features/processos/components/AssistenteNovoProcesso.tsx`, `src/locales/pt/pedidos.json`, `src/features/pedidos/components/__tests__/pedidos.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Crie o pedido por `criar_pedido`; confirmar gera as parcelas (`gerar_parcelas_pedido`); cancelar é `cancelar_pedido`. Mostre o crédito aberto de `vw_fornecedor_credito`.
 
 **O que fazer**
 1. `/pedidos`: `TabelaPedidos` sobre a `TabelaDados`, lendo `vw_pedido_saldo` com paginação no servidor. Uma linha por pedido, que se abre para mostrar os itens. Colunas: código, fornecedor, data, situação, situação da produção, próxima data e a `BarraSaldoPedido`. Filtros na URL: busca, fornecedor, situação (`status_pedido`), período e "com saldo a embarcar".
 2. `BarraSaldoPedido`: barra em quatro partes (pedido, alocado, embarcado, recebido), com os números na dica e em texto para leitor de tela.
-3. `/pedidos/:id`: `CabecalhoPedido` (código, fornecedor, situação, datas do pedido e da proforma, incoterm e local, condição de pagamento com `pct_sinal`, `gatilho_sinal` e `gatilho_saldo`, carga pronta prometida e atual) e as ações.
+3. `/pedidos/:id`: `CabecalhoPedido` (código, fornecedor, situação, datas do pedido e da proforma, incoterm e local, condição de pagamento com `pct_sinal`, `gatilho_sinal` e `gatilho_saldo`, carga pronta prometida e atual) e as ações. Havendo linha em `vw_fornecedor_credito` para o fornecedor, mostre a faixa "Crédito em aberto com este fornecedor", com o motivo e, para quem vê valores, o valor.
 4. `TabelaItensPedido`: itens de `pedido_item`, com descrição, descrição em inglês, referência do fornecedor, NCM, quantidade, unidade, embalagem, quantidade alocada e recebida, e saldo.
-5. `AlocacaoEmProcessos`: lista os processos que embarcam o pedido (`processo_item` ligado aos itens, com código e etapa do processo). Ação "Alocar em processo": escolher os itens e as quantidades e (a) um processo existente, chamando `alocar_item_pedido(pedido_item_id, processo_id, quantidade)` para cada item, ou (b) "processo novo", que leva a `/processos/novo?pedido=<id>`.
-6. No `AssistenteNovoProcesso`, aceite `?pedido=<id>`: preencha fornecedor, moeda e incoterm com os do pedido e liste os itens do pedido com a quantidade a alocar (padrão: o saldo). Depois de `criar_processo`, chame `alocar_item_pedido` para cada um desses itens.
+5. `AlocacaoEmProcessos`: lista os processos que embarcam o pedido (`processo_item` ligado aos itens, com código e etapa do processo). Ação "Alocar em processo": escolher os itens e as quantidades e (a) um processo existente, chamando `alocar_item_pedido(pedido_item_id, processo_id, quantidade)` para cada item, ou (b) "processo novo", que leva a `/processos/novo?pedido=<id>`, também para embarque parcial.
+6. No `AssistenteNovoProcesso`, aceite `?pedido=<id>`: preencha fornecedor, moeda e incoterm com os do pedido e liste os itens com a quantidade a embarcar (padrão: o saldo). Cada item vai em `dados.itens` com o `pedido_item_id`: `criar_processo` cria os itens e liga ao pedido na mesma transação. Não chame `alocar_item_pedido` depois, senão o item entra duas vezes. Quando a carga já andou (segundo embarque de um pedido em produção, por exemplo), pergunte em que etapa ela está, exija a justificativa e mande `etapa_inicial_codigo`: o processo nasce ativo nessa etapa, com os marcos já feitos copiados do pedido.
 7. `LinhaProducao`: linha do tempo de `producao_acompanhamento` do pedido (data, marco do domínio `marco_producao`, percentual, descrição, nova data de carga pronta, atraso em dias, fonte) com as fotos anexadas. Formulário "Registrar andamento" para quem pode gravar.
 8. `GerarDocumentoPedido`: chama `gerar-pdf` com `{ tipo: 'pedido_compra', id }` (formato do `schema.ts` da E283) e abre o endereço devolvido; pedido em rascunho sai com a marca "DRAFT". `BotaoLinkFornecedor`: chama `criar_link_publico('pedido', pedido_id, validade_dias)` e mostra o endereço `/publico/pedido/<token>` uma única vez, com "Copiar".
-9. Ações de situação: "Enviar ao fornecedor" (grava `status = 'enviado'`) e "Registrar confirmação" (pede `numero_proforma`, `data_proforma` e `data_carga_pronta_prometida`; grava `status = 'confirmado'`).
-10. Mostre os pagamentos do pedido (`pagamento_exterior` com `pedido_id`), só para quem vê valores. Escreva os testes.
+9. Ações de situação: "Enviar ao fornecedor" (grava `status = 'enviado'`) e "Registrar confirmação" (pede `numero_proforma`, `data_proforma` e `data_carga_pronta_prometida`; grava `status = 'confirmado'` e, em seguida, chama `gerar_parcelas_pedido(pedido_id)`, que cria o sinal e o saldo). Se a geração falhar, a confirmação fica gravada: mostre o erro e o botão "Gerar parcelas", que repete só a função. "Cancelar pedido", para `coordinator` e `admin`: motivo obrigatório e `cancelar_pedido(pedido_id, motivo)`, que recusa com `CX052` quando há pagamento enviado sem tratamento; antes, mostre o que será desfeito (alocações em processos não embarcados e parcelas não pagas).
+10. Mostre os pagamentos do pedido (`pagamento_exterior` com `pedido_id`), só para comprador, coordenador, financeiro, diretor e administrador (G19): para os demais a consulta não é feita. Escreva os testes.
 
 **Detalhes que não podem faltar**
 - Preço unitário e valor total só aparecem para quem `comex_ve_financeiro()` é verdadeiro; para os demais, monte o `select` sem essas colunas.
@@ -803,11 +796,14 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - O token aparece uma vez; depois, só validade e número de acessos, para quem lê `link_publico` (coordenador, diretor, administrador).
 - Assistente registra andamento de produção (G14) e não muda a situação do pedido.
 - Atraso: quando `data_pronta_informada` passa da data prometida, a linha de produção mostra "atraso de N dias" em vermelho.
-- No passo 6, se uma alocação falhar depois de o processo criado, mostre quais itens falharam; o processo continua criado e o ajuste é feito na aba Itens.
+- No passo 6 é tudo ou nada: se um item passar do saldo, a função recusa e nenhum processo é criado. Mostre a mensagem do banco e mantenha o rascunho do assistente.
 
 **Pronto quando**
 - [ ] A lista pagina no servidor e a linha abre os itens com o saldo.
 - [ ] A barra de saldo mostra as quatro quantidades.
+- [ ] Registrar confirmação chama `gerar_parcelas_pedido` uma vez, e repetir não duplica parcela.
+- [ ] "Cancelar pedido" chama `cancelar_pedido` e não aparece para o comprador.
+- [ ] Processo aberto com `?pedido=` leva `pedido_item_id` nos itens e não chama `alocar_item_pedido`; com a etapa informada, leva `etapa_inicial_codigo` e a justificativa.
 - [ ] Alocar em processo existente chama `alocar_item_pedido` por item e atualiza o saldo.
 - [ ] Alocar acima do saldo mostra o erro do banco.
 - [ ] "Gerar link" mostra o endereço uma vez e o botão de copiar.
@@ -823,12 +819,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E348 — Criar a lista de embarques e o cadastro em lote
 - **Fase:** F21 · **Tipo:** tela
-- **Depende de:** E127, E128, E195, E254, E263, E272, E304, E305, E306, E307
-- **Contrato:** tela `/embarques` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaEmbarques`, `FiltroSituacaoRastreio`, `DialogoNovoEmbarque`; visão `vw_embarque_rastreio`; função `validar_numero_conteiner` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `embarque` e `conteiner` (`plano/contrato/dados_07_logistica.md`); funções de borda `rastreio-registrar`, `documento-extrair` e `fonte-logcomex-rastreio` (`plano/contrato/integracoes.md`); `pesquisa/01_logcomex_e_52wmb.md`, seções "Cadastro de embarque" e "Atualização"; regras comuns no topo deste arquivo
+- **Depende de:** E127, E128, E178, E195, E254, E263, E272, E304, E305, E306, E307
+- **Contrato:** tela `/embarques` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaEmbarques`, `FiltroSituacaoRastreio`, `DialogoNovoEmbarque`; visão `vw_embarque_rastreio`; funções `criar_embarque` e `validar_numero_conteiner` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `embarque` e `conteiner` (`plano/contrato/dados_07_logistica.md`); funções de borda `rastreio-registrar`, `documento-extrair` e `fonte-logcomex-rastreio` (`plano/contrato/integracoes.md`); `pesquisa/01_logcomex_e_52wmb.md`, seções "Cadastro de embarque" e "Atualização"; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/embarques/Embarques.tsx`, `src/features/embarques/components/TabelaEmbarques.tsx`, `src/features/embarques/components/FiltroSituacaoRastreio.tsx`, `src/features/embarques/components/DialogoNovoEmbarque.tsx`, `src/features/embarques/hooks/useEmbarques.ts`, `src/features/embarques/hooks/useCadastrarEmbarque.ts`, `src/features/embarques/schemas/embarque.ts`, `src/lib/planilhaCsv.ts`, `public/modelos/embarques.csv`, `src/locales/pt/embarques.json`, `src/features/embarques/components/__tests__/embarques.test.tsx`, `src/lib/__tests__/planilhaCsv.test.ts`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Grave por `criar_embarque`.
 
 **O que fazer**
 1. `TabelaEmbarques` sobre a `TabelaDados`, lendo `vw_embarque_rastreio` com paginação no servidor. Colunas: processo, conhecimento (BL ou AWB), armador, navio e viagem, origem e destino, ETD, ETA atual, primeira ETA, desvio, último evento com data, situação do rastreio, contêineres e situação do embarque.
@@ -837,8 +830,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 4. Via digitação: `modal`; uma chave entre `bl_master`, `bl_house`, `numero_reserva`, contêiner, `awb` e `codigo_rastreio_courier`; `armador_id` (parceiro do tipo `armador` ou `cia_aerea`); `navio`, `viagem`, `origem_id`, `destino_id`, `etd`, `eta`, `free_time_dias` e a lista de contêineres (número e tipo). Valide com zod (`schemas/embarque.ts`).
 5. Via PDF do BL: envie o arquivo (E307), chame `documento-extrair` com `{ anexo_id, documento_tipo_codigo: 'BL' }` (formato do `schema.ts` da E272) e preencha o formulário da via digitação com o cabeçalho lido (`numero_bl`, `navio`, `viagem`, portos, pesos, volumes e contêineres), mostrando a confiança de cada campo. O usuário revisa e salva. PDF sem texto devolve `DOCUMENTO_SEM_TEXTO`: mostre a mensagem e deixe o formulário para digitação.
 6. Via planilha: crie `planilhaCsv.ts` com `lerCsv(arquivo)`, que devolve cabeçalho e linhas, aceita separador `;` ou `,` e aspas. Publique o modelo `public/modelos/embarques.csv` com as colunas `processo_codigo`, `modal`, `bl_master`, `bl_house`, `numero_reserva`, `awb`, `conteineres` (separados por `|`), `armador_scac`, `navio`, `viagem`, `origem_unlocode`, `destino_unlocode`, `etd`, `eta` e `free_time_dias`. Mostre a prévia com a validação por linha e grave só as linhas válidas.
-7. `useCadastrarEmbarque`: insere `embarque` (com a próxima `sequencia` do processo) e depois os `conteiner`. Se a inserção de um contêiner falhar, mostre o erro e mantenha o embarque para correção.
-8. Ações da linha: "Ativar rastreio" (chama `rastreio-registrar` com o embarque) e "Desativar rastreio" (grava `rastreio_ativo = false`).
+7. `useCadastrarEmbarque`: chama `criar_embarque(processo_id, dados)`, que grava embarque e contêineres juntos e valida o número de cada um. É tudo ou nada: com um contêiner inválido (`CX060`) nada é gravado, e o formulário fica como estava, para correção. Na planilha, uma chamada por linha.
+8. Ações da linha: "Ativar rastreio" (chama `rastreio-registrar` com o embarque) e "Desativar rastreio" (grava `rastreio_ativo = false` e `rastreio_situacao = 'desligado'`).
 9. Bloco "Achados automaticamente", só quando a fonte de rastreio ativa em `fonte_dados` é a Logcomex e está configurada: lista os embarques achados pela operação correspondente de `fonte-logcomex-rastreio` (E254), com "Aceitar" (pede o processo e registra) e "Rejeitar".
 10. Escreva os testes.
 
@@ -852,7 +845,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Pronto quando**
 - [ ] A lista filtra pelas quatro situações de rastreio, pela URL.
-- [ ] Cadastrar por digitação grava o embarque e os contêineres.
+- [ ] Cadastrar por digitação chama `criar_embarque` uma vez e grava o embarque e os contêineres.
 - [ ] Contêiner com dígito errado é recusado na tela e pelo banco.
 - [ ] A via PDF preenche o formulário e exige salvar à mão.
 - [ ] A planilha modelo com três linhas, uma errada, grava duas e lista um erro.
@@ -864,6 +857,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não chamar a API da Logcomex nem de agregador pelo navegador.
 - Não acrescentar biblioteca de planilha: nesta etapa a planilha é CSV.
+- Não inserir em `embarque` nem em `conteiner` com `insert`: a gravação é por `criar_embarque`.
 - Não gravar evento de rastreio aqui (E359).
 
 ### E349 — Criar o painel de free time e sobreestadia
@@ -872,18 +866,16 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Contrato:** tela `/conteineres` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaFreeTime` e `ResumoSobreestadia`; visão `vw_conteiner_free_time`; funções `registrar_evento_rastreio` e `calcular_free_time` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `sobreestadia` (`plano/contrato/dados_07_logistica.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/conteineres/Conteineres.tsx`, `src/features/embarques/components/TabelaFreeTime.tsx`, `src/features/embarques/components/ResumoSobreestadia.tsx`, `src/features/embarques/hooks/useFreeTime.ts`, `src/features/embarques/hooks/useRegistrarDevolucaoVazio.ts`, `src/features/embarques/components/__tests__/freeTime.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mostre se o dia base conta (`free_time_conta_dia_base`) e deixe ajustar pelo contrato do armador.
-
 **O que fazer**
 1. Em `useFreeTime`, leia `vw_conteiner_free_time` com paginação no servidor, ordenado por dias restantes, do menor para o maior.
 2. `TabelaFreeTime` sobre a `TabelaDados`. Colunas: contêiner, tipo, processo, armador, porto ou terminal, descarga, fim do free time, dias restantes, faixa, diária e valor acumulado estimado.
 3. A faixa vem pronta da visão (folga, atenção, vencendo, vencido). Mostre como selo com cor e texto; a linha vencida mostra "vencido há N dias".
 4. Filtros na URL: situação (as quatro faixas), armador, porto e período de chegada. Acima da tabela, quatro contadores, um por faixa, que filtram ao clicar.
 5. "Salvar como visão": use as visões salvas da E309 com `tela = '/conteineres'`.
-6. Ação "Registrar devolução do vazio": diálogo com data e hora, local e comprovante (envio da E307). Em `useRegistrarDevolucaoVazio`, chame `registrar_evento_rastreio` com `embarque_id`, `conteiner_id`, `codigo = 'vazio_devolvido'`, `ocorrido_em`, `local_bruto` e `digitado_por`; depois, `calcular_free_time(embarque_id)`.
-7. `ResumoSobreestadia`: lê `sobreestadia` e mostra, por tipo (`demurrage`, `detention`, `armazenagem`), o total previsto, o total cobrado e o contestado, e a lista das cobranças abertas com a ligação para o processo.
-8. Escreva os testes.
+6. Ação "Registrar devolução do vazio": diálogo com data e hora, local e comprovante (envio da E307). Em `useRegistrarDevolucaoVazio`, chame `registrar_evento_rastreio` com `embarque_id`, `conteiner_id`, `codigo = 'vazio_devolvido'`, `ocorrido_em`, `e_previsao = false` e `local_bruto` (quem digitou é gravado pelo banco); depois, `calcular_free_time(embarque_id)`.
+7. Mostre em cada linha como o prazo é contado: "o dia da descarga conta como primeiro dia" ou "conta a partir do dia seguinte" (`embarque.free_time_conta_dia_base`). Ação "Ajustar contagem", para `buyer`, `coordinator` e `admin`: muda a marca conforme o contrato do armador, grava em `embarque` e chama `calcular_free_time(embarque_id)`.
+8. `ResumoSobreestadia`: lê `sobreestadia` e mostra, por tipo (`demurrage`, `detention`, `armazenagem`), o total previsto, o total cobrado e o contestado, e a lista das cobranças abertas com a ligação para o processo.
+9. Escreva os testes.
 
 **Detalhes que não podem faltar**
 - Diária, valor acumulado e o `ResumoSobreestadia` só aparecem para quem `comex_ve_financeiro()` é verdadeiro. Os demais veem datas, dias e faixa.
@@ -899,6 +891,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] Os quatro contadores somam o total e filtram ao clicar.
 - [ ] Registrar devolução chama `registrar_evento_rastreio` e depois `calcular_free_time`.
 - [ ] Data futura ou anterior à descarga é recusada.
+- [ ] Desligar "o dia da descarga conta" empurra o fim do free time em um dia, depois de `calcular_free_time`.
 - [ ] O leitor não vê diária, valor nem o resumo.
 - [ ] O filtro "vencido" pode ser salvo como visão.
 
@@ -953,15 +946,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
 
-- E329, E340: `vw_kanban_processo` está descrita em texto, sem nomes de coluna; e a tela `/processos/lista` pede colunas (incoterm, origem, destino, ETD, chegada, contêineres, desembaraço, custo previsto, custo realizado, despachante, agente) que a descrição da visão não lista. A etapa E340 completa com `vw_processo_resumo`, sem ordenar por elas.
-- E329: o contrato não diz se processos em `rascunho` e `pausado` entram em `vw_kanban_processo` ("processo ativo"), e não há visão para listar processos concluídos e cancelados.
-- E331: o formato de `processo_importacao.saude_motivos` (código ou texto pronto) não está definido.
-- E332: `mover_processo_etapa` não recebe a posição do cartão nem a origem do movimento; `ordem_na_coluna` é gravada por `update` direto, e o botão de avançar (E352) fica registrado com `origem = 'arrastar'`, o padrão da coluna.
-- E332, E333: o formato do retorno de `validar_saida_etapa` e de `mover_processo_etapa`, e os códigos de erro, não estão no contrato; a tela depende do que a E171 e a E172 gravarem.
-- E332, E333: a tela `/processos` diz que movem cartão comprador, coordenador e administrador; `comex_pode_forcar_etapa()` inclui diretor. Adotado: diretor não move nem força pela tela.
-- E344, E345: as chaves do argumento `dados` de `criar_processo` e de `criar_processo_de_cotacao` não estão no contrato.
-- E346: o contrato de entrada e saída de `processo-criar-de-documento` (ações de proposta e de confirmação, formato dos campos lidos e limite de confiança) não está detalhado; a tela segue o `schema.ts` gravado na E274.
-- E347, E356: não há função para criar pedido com itens em uma transação; e "alocar em processo novo" não é um dos quatro caminhos do assistente (adotado: caminho do zero com `?pedido=`).
-- E348: "planilha" não tem formato definido; adotado CSV, porque a lista de bibliotecas de `plano/00_VISAO_E_ARQUITETURA.md` não tem leitor de XLSX. Não há função para gravar embarque e contêineres juntos.
-- E348: os "embarques achados automaticamente" não têm tabela; a tela depende da operação da função `fonte-logcomex-rastreio`, cujo contrato de entrada e saída não está detalhado.
-- E341: os valores da coluna de tipo de `vw_processo_prazos` não estão enumerados.
+Pontos ainda abertos. O executor relata na PR o que encontrar.
+
+- E348: "planilha" não tem formato definido; adotado CSV. Os "embarques achados automaticamente" não têm tabela: a tela depende da operação de `fonte-logcomex-rastreio` (E254).
+

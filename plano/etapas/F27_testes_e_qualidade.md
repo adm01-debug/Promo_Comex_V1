@@ -1,6 +1,6 @@
 # F27 — Testes e qualidade
 
-Objetivo: provar por teste automático que o sistema faz o que o contrato manda e impedir que uma PR futura quebre isso. Precisa existir antes: o banco com as funções e as cargas (F01 a F13), as funções de borda e o motor de custo (F14 a F18) e todas as telas (F19 a F26). No fim da fase estão prontos: os testes de utilitários, do motor, das funções de borda e dos conectores; os testes dos componentes principais; cinco jornadas de ponta a ponta; a medição de acessibilidade e de desempenho; a integração contínua completa, com auditoria de RLS, conferência do kit e verificador de contrato; e a revisão de segurança. Para conferir a fase inteira: em máquina limpa, `supabase db reset`, `npm run verificar` e `npm run e2e` terminam sem falha, e uma PR de prova que remove uma coluna do contrato, altera um caso do motor ou tira uma trava do Kanban fica vermelha na integração contínua.
+Objetivo: provar por teste automático que o sistema faz o que o contrato manda e impedir que uma PR futura quebre isso. Precisa existir antes: o banco com as funções e as cargas (F01 a F13), as funções de borda e o motor de custo (F14 a F18) e todas as telas (F19 a F26). No fim da fase estão prontos: os testes de utilitários, do motor, das funções de borda e dos conectores; os testes dos componentes principais; cinco jornadas de ponta a ponta, mais os casos especiais do processo; a medição de acessibilidade e de desempenho; a integração contínua completa, com auditoria de RLS, conferência do kit e verificador de contrato; e a revisão de segurança. Para conferir a fase inteira: em máquina limpa, `supabase db reset`, `npm run verificar` e `npm run e2e` terminam sem falha, e uma PR de prova que remove uma coluna do contrato, altera um caso do motor ou tira uma trava do Kanban fica vermelha na integração contínua.
 
 Contrato desta fase: `plano/README.md` (seção 5, critérios do tipo teste), `plano/contrato/motor_de_custo.md`, `plano/contrato/integracoes.md`, `plano/contrato/permissoes.md`, `plano/contrato/dados_00_convencoes.md`, `plano/contrato/dados_11_visoes_e_funcoes.md`, os três arquivos `plano/contrato/telas_*.md`, `plano/05_MANUAL_DA_IMPORTACAO.md` (seção 2) e `pesquisa/08_padroes_do_ecossistema.md` (seções 1.7 e 7).
 
@@ -46,14 +46,11 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 ### E458 — Ligar os casos de referência do motor de custo na integração contínua
 - **Fase:** F27 · **Tipo:** teste
 - **Depende de:** E011, E229, E230, E231, E232, E233
-- **Contrato:** `plano/contrato/motor_de_custo.md` (seção 5, casos A, B, C e D; seção 1, princípio 3)
+- **Contrato:** `plano/contrato/motor_de_custo.md` (seção 5, casos A a H; seção 1, princípio 3)
 - **Arquivos:** `packages/motor-custo/casos/*.json`, `packages/motor-custo/testes/casos_referencia.test.ts`, `packages/motor-custo/testes/casos_referencia.deno.test.ts`, `scripts/conferir-versao-motor.mjs`, `package.json`, `.github/workflows/main.yml`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Grave também os casos E (preço CIF), F (duas moedas) e G (resíduo).
-
 **O que fazer**
-1. Confira que `packages/motor-custo/casos/` tem um arquivo por caso do contrato: A (`PRE_REFORMA`), B com as duas opções de `cbs_ibs_na_base_icms`, C (antidumping) e D (Taxa Siscomex com 1, 2, 3, 7, 25 e 60 adições). Cada arquivo tem `entrada`, `esperado` e `conferido_fora_do_motor` (quem conferiu, como e em que data).
+1. Confira que `packages/motor-custo/casos/` tem um arquivo por caso do contrato: A (`PRE_REFORMA`), B com as duas opções de `cbs_ibs_na_base_icms`, C (antidumping), D (Taxa Siscomex com 1, 2, 3, 7, 25 e 60 adições), E (preço CIF), F (duas moedas), G (resíduo, com as duas variantes) e H (benefício estadual). Os arquivos nascem na E233; aqui só entra o que faltar. Cada arquivo tem `entrada`, `esperado` e `conferido_fora_do_motor` (quem conferiu, como e em que data).
 2. Em `casos_referencia.test.ts`, percorra todos os arquivos da pasta, rode o motor e compare cada chave de `esperado` com igualdade decimal exata, sem tolerância. A mensagem de falha mostra caso, linha, esperado e obtido.
 3. Repita o mesmo percurso em `casos_referencia.deno.test.ts`, porque o motor roda no navegador e no Deno.
 4. Crie o script `teste:motor` em `package.json` (Vitest do pacote mais `deno test packages/motor-custo`) e inclua-o em `npm run verificar`.
@@ -61,14 +58,15 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 6. No fluxo criado na E011 (`.github/workflows/main.yml`), acrescente a tarefa `motor-custo`, que roda `npm run teste:motor` e o script do passo 5.
 
 **Detalhes que não podem faltar**
-- Valores que o teste tem de bater, centavo a centavo: caso A, valor aduaneiro 66.275,00, base do ICMS 117.444,57, desembolso com as despesas 120.944,57, custo por unidade 120,94, custo líquido no lucro real 84.064,23 e no lucro presumido 91.851,55; caso B, base do ICMS 98.249,06 com CBS e IBS fora e 108.565,21 com dentro; caso C, antidumping 16.500,00 e ICMS 24.761,97; caso D, 7 adições 331,62 e 60 adições 825,14. As demais linhas das tabelas da seção 5 entram em `esperado` do mesmo jeito.
+- Valores que o teste tem de bater, centavo a centavo: caso A, valor aduaneiro 66.275,00, base do ICMS 117.444,57, desembolso com as despesas 120.944,57, custo por unidade 120,94, custo líquido no lucro real 84.064,23 e no lucro presumido 91.851,55; caso B, base do ICMS 98.249,06 com CBS e IBS fora e 108.565,21 com dentro; caso C, antidumping 16.500,00 e ICMS 24.761,97; caso D, 7 adições 331,62 e 60 adições 825,14; caso E, igual ao caso A nas linhas da tabela, com valor aduaneiro 66.275,00 e AFRMM 880,00; caso F, valor aduaneiro 65.875,00; caso G, partes 20,00, 20,00 e 20,00 na primeira variante e 3,33, 3,33 e 3,34 na segunda; caso H, ICMS no desembaraço 3.053,56, desembolso 102.858,11, ganho fiscal 875,67 e custo líquido 83.188,56. As demais linhas das tabelas da seção 5 entram em `esperado` do mesmo jeito.
 - As alíquotas dos casos são de teste. Não troque por alíquota real de NCM.
 - Caso novo só entra com `conferido_fora_do_motor` preenchido; o teste falha se o campo estiver vazio.
 - O motor não lê banco nem relógio: o teste roda sem Supabase e sem rede. Chamada a `Date.now()` ou a `fetch` dentro do pacote reprova (confira com espião).
 - Esta etapa mexe em `.github/`: a PR fica aberta para o dono, sem mesclar.
 
 **Pronto quando**
-- [ ] Existe um arquivo de caso para A, B (duas opções), C e D, todos com `conferido_fora_do_motor`
+- [ ] Há arquivo de caso para A, B (duas opções), C, D, E, F, G (duas variantes) e H, todos com `conferido_fora_do_motor`
+- [ ] No caso E, trocar o frete real por zero faz o teste falhar no AFRMM; no caso H, somar a carga efetiva como custo faz falhar o custo líquido (provas descritas na PR e desfeitas)
 - [ ] O teste passa no Vitest e no `deno test`
 - [ ] `npm run verificar` roda `teste:motor`
 - [ ] A tarefa `motor-custo` aparece na PR e falha quando um caso falha
@@ -76,7 +74,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - [ ] Mudar um arquivo em `packages/motor-custo/src/` sem subir a versão faz o script do passo 5 falhar
 
 **Como verificar**
-`npm run teste:motor` termina verde e lista os casos A, B, C e D. `deno test packages/motor-custo` também. Na PR, a aba de verificações mostra `motor-custo` concluído.
+`npm run teste:motor` termina verde e lista os casos de A a H. `deno test packages/motor-custo` também. Na PR, a aba de verificações mostra `motor-custo` concluído.
 
 **Não fazer**
 - Não ajustar valor esperado para o teste passar: valor divergente é defeito do motor (E230 a E232) ou do caso, e é relatado.
@@ -85,15 +83,15 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 ### E459 — Testar as funções de borda com fontes simuladas
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E009, E221, E222, E223, E224, E225, E227, E234, E261, E263, E264, E266, E284, E289
+- **Depende de:** E009, E221, E222, E223, E224, E225, E227, E234, E260, E261, E263, E264, E266, E267, E268, E269, E270, E271, E272, E273, E274, E275, E276, E277, E278, E279, E280, E281, E282, E283, E284, E289
 - **Contrato:** `plano/contrato/integracoes.md` (seção 1, regras de toda função de borda; seção 2, funções)
 - **Arquivos:** `supabase/functions/tests/_simulados.ts`, `supabase/functions/tests/matriz_transversal.test.ts`, e o `index.test.ts` de cada função listada abaixo
 
 **O que fazer**
 1. Crie `supabase/functions/tests/_simulados.ts` com: fábrica de `Request` com JWT de cada papel (administrador, diretor, coordenador, comprador, financeiro, assistente, leitor) e sem token; substituto de `fetch` que devolve respostas registradas por endereço e lança erro em endereço desconhecido; cliente Supabase simulado que registra as gravações; relógio fixo.
 2. Aplique a matriz abaixo às 27 funções que não são conector de fonte: `saude`, `calcular-custo`, `comparar-cenarios`, `importar-arquivo-embarques`, `rastreio-registrar`, `rastreio-atualizar`, `processar-itens-brutos`, `consolidar-inteligencia`, `monitoramentos-rodar`, `alertas-avaliar`, `notificacoes-enviar`, `resumo-diario`, `documento-extrair`, `documento-conferir`, `processo-criar-de-documento`, `ia-sugerir-ncm`, `ia-classificar-fornecedor`, `ia-redigir-mensagem`, `ia-assistente`, `cotacao-publica`, `pedido-publico`, `processo-publico`, `despesa-publica`, `exportar-relatorio`, `gerar-pdf`, `admin-usuarios`, `sincronizar-produtos-gifts`.
-3. Matriz por função, no `index.test.ts` dela: (a) `OPTIONS` responde com CORS por lista; (b) sem credencial devolve 401; (c) papel sem direito devolve 403; (d) corpo inválido devolve 422 no formato `{ code, message, fields, requestId }`; (e) caso feliz grava só nas tabelas que o contrato lista em "Grava"; (f) repetir a mesma chamada que grava não duplica; (g) falha do serviço externo simulado devolve erro no formato único, sem pilha de execução; (h) a resposta traz os cabeçalhos de segurança.
-4. Casos próprios: `exportar-relatorio` devolve 403 sem linha vigente em `excecao_exportacao` e, com exceção, grava em `audit_logs`; as quatro funções de IA respondem "não configurado" sem `DEEPSEEK_API_KEY` e param ao bater `IA_TETO_USD_MES`; `documento-extrair` grava só em `processo_documento.dados_extraidos`; `processo-criar-de-documento` não cria processo sem a confirmação; `notificacoes-enviar` simula Resend e Zapp e respeita `notification_preferences`; as rotinas recusam chamada sem `x-cron-secret` e gravam batimento em `cron_heartbeats`; `saude` em GET devolve só `ok` e versão.
+3. Matriz por função, no `index.test.ts` dela: (a) `OPTIONS` responde com CORS por lista; (b) sem credencial devolve 401 (nas de link público, sem o cabeçalho `x-link-token`); (c) papel sem direito devolve 403; (d) corpo inválido devolve 422 no formato `{ code, message, fields, requestId }`; (e) caso feliz grava só nas tabelas que o contrato lista em "Grava"; (f) repetir a mesma chamada que grava não duplica; (g) falha do serviço externo simulado devolve erro no formato único, sem pilha de execução; (h) a resposta traz os cabeçalhos de segurança.
+4. Casos próprios: `exportar-relatorio` devolve 403 sem linha vigente em `excecao_exportacao` e, com exceção, grava em `audit_logs`; as quatro funções `ia-*` e `documento-extrair` respondem `IA_NAO_CONFIGURADA` sem `DEEPSEEK_API_KEY` ou com `teto_ia_usd_mes` em 0, e param com `IA_TETO_ATINGIDO` ao bater o teto; as quatro funções de link público respondem o mesmo 404 `LINK_INVALIDO` a token errado, vencido, revogado, de outro tipo e, em `processo-publico` e `despesa-publica`, com a chave desligada; `calcular-custo` com `salvar: { nome }` cria uma simulação e devolve `simulacao_id`, e sem `salvar` não grava; `documento-extrair` grava só em `processo_documento.dados_extraidos`; `processo-criar-de-documento` não cria processo sem a confirmação; `notificacoes-enviar` simula Resend e Zapp e respeita `notification_preferences`; as rotinas recusam chamada sem `x-cron-secret` e gravam batimento em `cron_heartbeats`; `saude` em GET devolve só `ok` e versão.
 5. Em `matriz_transversal.test.ts`, percorra as pastas de `supabase/functions/` e confira: as 53 funções próprias do contrato existem, cada uma com `index.ts`, `schema.ts` e `index.test.ts`; toda função com `verify_jwt = false` em `supabase/config.toml` tem comentário dizendo como se autentica; nenhuma importa módulo fora de `_shared`.
 
 **Detalhes que não podem faltar**
@@ -120,7 +118,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 ### E460 — Testar os conectores contra respostas gravadas (teste de contrato)
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E226, E235, E242, E249, E250, E251, E253, E255, E258, E262, E264, E265
+- **Depende de:** E226, E235, E236, E237, E238, E239, E240, E241, E242, E243, E244, E245, E246, E247, E248, E249, E250, E251, E252, E253, E254, E255, E256, E257, E258, E259, E262, E264, E265
 - **Contrato:** `plano/contrato/integracoes.md` (seções 2.2, 2.3 e 4); fichas das fontes em `pesquisa/07_fontes_gratuitas_e_apis.md` (seções 3 a 9), `pesquisa/01b_logcomex_api_referencia.md` (seções 2 a 4) e `pesquisa/09_tributos_reforma_e_apis_oficiais.md` (seções 4.10, 7 e 8)
 - **Arquivos:** `supabase/functions/<conector>/gravacoes/`, `supabase/functions/<conector>/contrato.test.ts`, `supabase/functions/tests/regravar.ts`, `supabase/functions/tests/gravacoes.md`
 
@@ -158,18 +156,15 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 ### E461 — Testar os componentes principais: Kanban, tabela e formulários
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E008, E303, E304, E305, E317, E330, E331, E332, E333, E338, E339
+- **Depende de:** E008, E298, E303, E304, E305, E317, E330, E331, E332, E333, E338, E339
 - **Contrato:** tela `/processos` e regras válidas para todas as telas (`plano/contrato/telas_1_acesso_inicio_processos.md`); funções `validar_saida_etapa` e `mover_processo_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função `comex_pode_forcar_etapa` (`plano/contrato/permissoes.md`)
 - **Arquivos:** `src/test/supabaseSimulado.ts`, `src/features/processos/components/__tests__/kanban.integracao.test.tsx`, `src/components/__tests__/TabelaDados.integracao.test.tsx`, `src/components/__tests__/formularios.integracao.test.tsx`, e os arquivos de teste que as etapas E304, E305, E330 a E333, E338 e E339 já criaram, quando faltar caso
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- `src/test/supabaseSimulado.ts` já nasce na E298: complete-o.
-
 **O que fazer**
 1. Cada componente já tem o teste da etapa que o criou (por exemplo `QuadroKanban.test.tsx`, `CartaoProcesso.test.tsx`, `DialogoMoverEtapa.test.tsx`, `arrastarKanban.test.tsx` e `loteETeclado.test.tsx`, em `src/features/processos/components/__tests__/`). Leia esses arquivos e marque, para cada caso da lista abaixo, se já está coberto. Caso que faltar entra no arquivo existente do componente; não crie arquivo duplicado.
-2. Se a fundação do front já tem um cliente Supabase de teste, use-o. Se não tem, crie `src/test/supabaseSimulado.ts`: responde a `from`, `rpc` e canal Realtime com dados em memória e registra as chamadas.
+2. Complete `src/test/supabaseSimulado.ts`, criado na E298 (já responde a `from`, `rpc`, `functions.invoke`, `storage`, `auth` e canal Realtime e registra as chamadas): acrescente só o que os testes desta etapa precisarem. Não crie outro cliente de teste.
 3. Crie `kanban.integracao.test.tsx`, que monta quadro, colunas, cartões e diálogo juntos, sobre o cliente simulado, e percorre o fluxo inteiro dos passos 4 a 7.
-4. Quadro: renderiza as 14 colunas na ordem de `kanban_etapa.ordem`, com nome, contagem e soma em dólar; mostra os três estados (carregando, vazio com "Criar o primeiro processo", erro com "Tentar de novo"); ao soltar um cartão em outra coluna chama `validar_saida_etapa` e, sem pendência, `mover_processo_etapa`; em erro do servidor o cartão volta para a coluna de origem; uma mensagem do canal Realtime move o cartão sem recarregar.
+4. Quadro: renderiza as 14 colunas na ordem de `kanban_etapa.ordem`, com nome, contagem e soma em dólar; mostra os três estados (carregando, vazio com "Criar o primeiro processo", erro com "Tentar de novo"); ao soltar um cartão em outra coluna chama `validar_saida_etapa` e, sem pendência, `mover_processo_etapa`, com `de_etapa_id` igual à coluna de onde o cartão saiu; em erro do servidor o cartão volta para a coluna de origem; com a recusa `CX021` (outra pessoa moveu antes) o quadro recarrega e mostra a mensagem; uma mensagem do canal Realtime move o cartão sem recarregar.
 5. Cartão: mostra todos os campos que o contrato lista (código, título, fornecedor, ícone do modal, semáforo com motivo, ETA com desvio, dias na etapa contra o SLA, BL, declaração e canal, fim do free time, pendências, alertas, responsável, etiquetas); o semáforo tem texto além da cor.
 6. Diálogo de mudança de etapa: lista as pendências devolvidas por `validar_saida_etapa`; o botão de forçar só aparece para coordenador, diretor e administrador e exige justificativa; retrocesso exige justificativa; comprador vê a lista e não vê o botão.
 7. Teclado (E338): com foco no cartão, espaço pega, as setas levam a outra coluna, espaço solta, e a mudança chama as mesmas funções; `Esc` cancela.
@@ -203,24 +198,22 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 ### E462 — Teste de ponta a ponta: entrar e mover cartão no Kanban
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E031, E126, E172, E216, E220, E300, E317, E319, E330, E332, E333
+- **Depende de:** E031, E126, E172, E216, E220, E300, E317, E319, E330, E332, E333, E339
 - **Contrato:** telas `/entrar`, `/sem-acesso` e `/processos` (`plano/contrato/telas_1_acesso_inicio_processos.md`); funções `validar_saida_etapa` e `mover_processo_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G14 e função `comex_pode_forcar_etapa` (`plano/contrato/permissoes.md`)
 - **Arquivos:** `playwright.config.ts`, `e2e/apoio/preparar.ts`, `e2e/apoio/usuarios.ts`, `e2e/apoio/banco.ts`, `supabase/seeds/e2e/base.sql`, `supabase/seeds/e2e/mover_cartao.sql`, `e2e/01-entrar-e-mover.spec.ts`, `package.json`, `.gitignore`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Acrescente o caso de dois usuários no mesmo cartão.
 
 **O que fazer**
 1. Instale `@playwright/test` na versão do molde (`pesquisa/08_padroes_do_ecossistema.md`, seção 1.1) e o navegador Chromium. Crie `playwright.config.ts`: pasta `e2e/`, `globalSetup` em `e2e/apoio/preparar.ts`, servidor do front por `npm run build` e `npm run preview`, navegador Chromium, um projeto de tela larga e um de 360 px, rastro e captura só em falha. Confirme o script `e2e` em `package.json`.
 2. `e2e/apoio/preparar.ts`: lê endereço e chaves do Supabase local com `supabase status`; aborta se o endereço não for `127.0.0.1` ou `localhost`; roda `supabase db reset`, que já aplica as sementes de desenvolvimento; aplica `supabase/seeds/e2e/base.sql`; define, pela API de administração do Auth local, uma senha aleatória gerada na hora para cada usuário de teste, guardada só em `e2e/.auth/` (pasta no `.gitignore`).
-3. Usuários de teste: os sete da semente `supabase/seeds/dev/00_base.sql` (E031), um por papel, com os e-mails `admin`, `diretor`, `coordenador`, `comprador`, `financeiro`, `assistente` e `leitor` no domínio `comex.test`; e mais dois criados por `base.sql` na mesma empresa: `financeiro2@comex.test`, com papel `finance`, e `sempapel@comex.test`, sem linha em `user_roles`.
+3. Usuários de teste: os sete da semente `supabase/seeds/dev/00_base.sql` (E031), um por papel, com os e-mails `admin`, `diretor`, `coordenador`, `comprador`, `financeiro`, `assistente` e `leitor` no domínio `comex.test`; e mais três criados por `base.sql` na mesma empresa: `financeiro2@comex.test`, com papel `finance`, `diretor2@comex.test`, com papel `diretor`, e `sempapel@comex.test`, sem linha em `user_roles`.
 4. `e2e/apoio/banco.ts`: cliente de serviço local para as conferências no banco.
-5. Dados de partida (`mover_cartao.sql`): três processos fictícios, identificados por `referencia_interna`: `MOVER-A` na etapa `planejamento`, com todos os itens obrigatórios de `processo_checklist_item` em `feito`; `MOVER-B` em `planejamento`, com um item obrigatório `pendente`; `MOVER-C` na etapa `cotacao`.
-6. Roteiro do teste: (1) abrir `/processos` sem sessão leva a `/entrar`; (2) senha errada mostra a mensagem genérica; (3) entrar como `comprador` volta para `/processos`; (4) o quadro mostra as 14 colunas na ordem do manual, de `planejamento` a `encerramento`; (5) arrastar `MOVER-A` para `cotacao`; (6) arrastar `MOVER-B` para `cotacao` abre `DialogoMoverEtapa` com o item pendente e sem botão de forçar; cancelar devolve o cartão; (7) entrar como `coordenador`, repetir e forçar com a justificativa "teste e2e"; (8) arrastar `MOVER-C` de volta para `planejamento` pede justificativa de retrocesso; (9) com `leitor` aberto em outro contexto, o cartão movido pelo coordenador muda de coluna em até 5 segundos, sem recarregar; (10) `leitor` não consegue arrastar; (11) `sempapel` entra e cai em `/sem-acesso`.
+5. Dados de partida (`mover_cartao.sql`): quatro processos fictícios, identificados por `referencia_interna`: `MOVER-A` na etapa `planejamento`, com todos os itens obrigatórios de `processo_checklist_item` em `feito`; `MOVER-B` em `planejamento`, com um item obrigatório `pendente`; `MOVER-C` na etapa `cotacao`; `MOVER-D` em `planejamento`, com todos os itens obrigatórios em `feito`. Os quatro com status `ativo`.
+6. Roteiro do teste: (1) abrir `/processos` sem sessão leva a `/entrar`; (2) senha errada mostra a mensagem genérica; (3) entrar como `comprador` volta para `/processos`; (4) o quadro mostra as 14 colunas na ordem do manual, de `planejamento` a `encerramento`; (5) arrastar `MOVER-A` para `cotacao`; (6) arrastar `MOVER-B` para `cotacao` abre `DialogoMoverEtapa` com o item pendente e sem botão de forçar; cancelar devolve o cartão; (7) entrar como `coordenador`, repetir e forçar com a justificativa "teste e2e"; (8) arrastar `MOVER-C` de volta para `planejamento` pede justificativa de retrocesso; (9) com `leitor` aberto em outro contexto, o cartão movido pelo coordenador muda de coluna em até 5 segundos, sem recarregar; (10) `leitor` não consegue arrastar; (11) `sempapel` entra e cai em `/sem-acesso`; (12) dois usuários no mesmo cartão: `comprador` e `coordenador` abrem o quadro em contextos separados, com o canal de tempo real do `comprador` bloqueado pelo Playwright; `coordenador` move `MOVER-D` para `cotacao`; `comprador`, que ainda o vê em `planejamento`, tenta mover também: recebe "Este cartão já foi movido por outra pessoa. Atualize o quadro." (`CX021`) e o quadro recarrega com o cartão em `cotacao`.
 
 **Detalhes que não podem faltar**
 - Asserções no banco depois do item (5) do roteiro: `processo_importacao.etapa_id` de `MOVER-A` é a etapa `cotacao`; há uma linha nova em `processo_etapa_historico` com `origem = 'arrastar'`, `forcado = false`, `retrocesso = false` e `permanencia_horas` preenchida; o marco `planejamento_aprovado` tem `realizado_em`; o checklist da etapa `cotacao` foi instanciado; há linha em `atividade` com `tipo = 'etapa_mudou'`.
 - Depois do item (7): linha com `forcado = true` e `justificativa = 'teste e2e'`. Depois do item (8): `retrocesso = true` e justificativa preenchida.
+- Depois do item (12): uma única linha de mudança para `MOVER-D` em `processo_etapa_historico`, feita pelo coordenador.
 - Tentativa do comprador de forçar chamando `mover_processo_etapa` direto pelo cliente, com `forcar = true`, é recusada pelo banco: a trava não é só da tela.
 - O teste nunca usa senha escrita no repositório nem roda fora do Supabase local. As pastas `supabase/seeds/e2e/` não entram em `sql_paths` de `supabase/config.toml`: só o preparo as aplica.
 - No projeto de 360 px, o item (5) usa o menu de mover da versão estreita (E339).
@@ -228,13 +221,13 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 **Pronto quando**
 - [ ] `npm run e2e` roda o arquivo `01-entrar-e-mover.spec.ts` nos dois tamanhos de tela, sem falha
 - [ ] O preparo aborta com mensagem clara se o endereço do Supabase não for local
-- [ ] Os nove usuários de teste recebem senha nova a cada execução, sem senha no repositório
-- [ ] As asserções de banco dos itens (5), (7) e (8) do roteiro passam
+- [ ] Os dez usuários de teste recebem senha nova a cada execução, sem senha no repositório
+- [ ] As asserções de banco dos itens (5), (7), (8) e (12) do roteiro passam
 - [ ] O item (9) prova a atualização em tempo real
 - [ ] Rodar duas vezes seguidas dá o mesmo resultado
 
 **Como verificar**
-`supabase start && npm run e2e -- e2e/01-entrar-e-mover.spec.ts` termina com todos os passos verdes. Conferência: `select forcado, retrocesso, justificativa, origem from processo_etapa_historico h join processo_importacao p on p.id = h.processo_id where p.referencia_interna like 'MOVER-%' order by movido_em;` devolve três linhas: a normal, a forçada e o retrocesso.
+`supabase start && npm run e2e -- e2e/01-entrar-e-mover.spec.ts` termina com todos os passos verdes. Conferência: `select forcado, retrocesso, justificativa, origem from processo_etapa_historico h join processo_importacao p on p.id = h.processo_id where p.referencia_interna like 'MOVER-%' order by movido_em;` devolve quatro linhas: a normal, a forçada, o retrocesso e a do cartão disputado.
 
 **Não fazer**
 - Não percorrer as 14 etapas aqui (E463).
@@ -243,12 +236,9 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 ### E463 — Teste de ponta a ponta: um processo do planejamento ao encerramento
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E175, E182, E184, E207, E208, E216, E344, E351, E352, E355, E356, E357, E358, E361, E363, E364, E365, E366, E367, E368, E369, E370, E371, E373, E374, E408, E409, E411, E416, E462
-- **Contrato:** `plano/05_MANUAL_DA_IMPORTACAO.md` (seção 2, as 14 etapas, e seção 4, marcos); funções `criar_processo`, `validar_saida_etapa`, `mover_processo_etapa`, `liberar_pagamento`, `executar_conferencia_cruzada`, `calcular_free_time`, `ratear_custos_processo` e `fechar_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); telas `/processos/novo` e `/processos/:id` com as abas (`plano/contrato/telas_1_acesso_inicio_processos.md`)
-- **Arquivos:** `supabase/seeds/e2e/processo_completo.sql`, `e2e/arquivos/` (PDFs fictícios de proforma, invoice, packing list, BL, relatório de inspeção, comprovante e nota), `e2e/apoio/etapa.ts`, `e2e/02-processo-completo.spec.ts`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Acrescente: carga que chega com original pendente (o cartão anda e a pendência segue), processo aéreo sem itens de contêiner e recompra por duplicação.
+- **Depende de:** E170, E172, E175, E176, E178, E182, E183, E184, E207, E208, E216, E344, E351, E352, E355, E356, E357, E358, E361, E363, E364, E365, E366, E367, E368, E369, E370, E371, E373, E374, E402, E408, E409, E411, E415, E416, E462
+- **Contrato:** `plano/05_MANUAL_DA_IMPORTACAO.md` (seção 2, as 14 etapas, e seção 4, marcos); funções `criar_processo`, `validar_saida_etapa`, `mover_processo_etapa`, `avancar_processo_por_evento`, `duplicar_processo`, `liberar_pagamento`, `cumprir_condicao_pagamento`, `registrar_envio_pagamento`, `confirmar_pagamento_fornecedor`, `executar_conferencia_cruzada`, `calcular_free_time`, `ratear_custos_processo` e `fechar_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); telas `/processos/novo` e `/processos/:id` com as abas (`plano/contrato/telas_1_acesso_inicio_processos.md`)
+- **Arquivos:** `supabase/seeds/e2e/processo_completo.sql`, `e2e/arquivos/` (PDFs fictícios de proforma, invoice, packing list, BL, relatório de inspeção, comprovante e nota), `e2e/apoio/etapa.ts`, `e2e/02-processo-completo.spec.ts`, `supabase/seeds/e2e/casos_do_processo.sql`, `e2e/02b-casos-do-processo.spec.ts`
 
 **O que fazer**
 1. Dados de partida (`processo_completo.sql`), todos fictícios: empresa das sementes com `radar_modalidade = 'limitada'` e `radar_limite_usd = 150000`; fornecedor "E2E Bags Manufacturing Co., Ltd." (China) com contato e uma conta em `fornecedor_dado_bancario` ativa e não verificada, cadastrada por `financeiro`; produto "Mochila escolar E2E", NCM `42029200`, com parecer vigente; simulação de custo com status `calculada`; pedido de cotação com três convites e três respostas; amostra `recebida` com resultado `pendente`; parceiros despachante, agente de carga, transportadora, inspetora, seguradora e banco; cotação do dólar do dia.
@@ -258,25 +248,29 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
    - `planejamento`: bloqueia com a simulação ainda `calculada`; aprovar a simulação e rodar a verificação de conformidade; marco `planejamento_aprovado`.
    - `cotacao`: bloqueia sem diligência concluída, sem amostra aprovada e sem vencedora; concluir a lista de diligência, aprovar a amostra como amostra de ouro, escolher a vencedora com justificativa (sem justificativa a tela recusa); marco `fornecedor_escolhido`.
    - `pedido`: criar o pedido com sinal de 30% e saldo contra cópia do BL; registrar e conferir a proforma; bloqueia com a conta bancária não verificada; `financeiro` não consegue verificar a conta que cadastrou; `financeiro2` verifica; marco `pedido_confirmado`.
-   - `sinal`: gerar as parcelas (US$ 822,00 e US$ 1.918,00); bloqueia sem pagamento liberado; `financeiro` libera o sinal, registra o contrato de câmbio, vincula, anexa o comprovante e registra a confirmação do fornecedor; marco `sinal_pago`.
+   - `sinal`: gerar as parcelas (US$ 822,00 e US$ 1.918,00); bloqueia sem pagamento liberado; `financeiro` dá a primeira aprovação (fica em `aguardando_segunda_aprovacao`, e o avanço continua bloqueado) e `diretor` dá a segunda; `financeiro` registra o contrato de câmbio, vincula, anexa o comprovante (`registrar_envio_pagamento`) e registra a confirmação do fornecedor (`confirmar_pagamento_fornecedor`); marco `sinal_pago`.
    - `producao`: bloqueia sem amostra de pré-produção aprovada e sem data de carga pronta confirmada; registrar o andamento em `producao_acompanhamento`; marco `producao_concluida`.
    - `inspecao`: registrar inspeção `pre_embarque` reprovada; o avanço bloqueia, aparece o alerta `INSPECAO_REPROVADA` em `/excecoes` e `liberar_pagamento` do saldo devolve a trava de inspeção; registrar a reinspeção aprovada com `libera_embarque = true`; marco `inspecao_aprovada`.
    - `embarque`: cadastrar o embarque e o contêiner `MSKU1234565` (o número `MSKU1234560` é recusado); contratar o seguro; enviar os rascunhos; a conferência cruzada acusa a divergência de peso semeada e abre `DIVERGENCIA_DOCUMENTAL`; corrigir e rodar de novo; bloqueia com `bl_rascunho_aprovado = false`; aprovar; marco `embarcado`.
-   - `transito`: liberar o saldo sem cópia do BL é recusado com a trava de condição e gera `SALDO_SEM_CONDICAO`; anexar a cópia do BL e liberar; registrar a liberação do BL; bloqueia sem numerário aprovado; aprovar o numerário; marco `chegada`.
+   - `transito`: liberar o saldo sem cópia do BL é recusado com a trava `CONDICAO_NAO_CUMPRIDA` e gera `SALDO_SEM_CONDICAO`; anexar a cópia do BL cumpre a condição; `financeiro` e `diretor` dão as duas aprovações; registrar o envio; registrar a liberação do BL; bloqueia sem numerário aprovado; aprovar o numerário; marco `chegada`.
    - `chegada`: lançar os eventos manuais `atracado`, `descarregado` e `presenca_de_carga`; conferir `conteiner.free_time_fim` igual à descarga mais `free_time_dias`; marcar o AFRMM pago; marco `presenca_de_carga`.
    - `despacho`: bloqueia sem número de declaração; registrar a DUIMP fictícia, os tributos, o canal `verde` e o desembaraço; o `ComparativoTributos` mostra simulado contra recolhido; marco `desembaracado`.
    - `liberacao`: bloqueia sem nota de entrada conferida; lançar a nota e as despesas do terminal; marco `retirada`.
-   - `transporte`: bloqueia sem devolução do vazio; registrar entrega e devolução dentro do free time (nenhuma linha em `sobreestadia` com valor cobrado); marcos `entregue` e `vazio_devolvido`.
+   - `transporte`: bloqueia sem devolução do vazio; cadastrar o transporte interno na aba Embarque (`BlocoTransporteInterno`, E357) e registrar a entrega ali; registrar a devolução do vazio dentro do free time (nenhuma linha em `sobreestadia` com valor cobrado); marcos `entregue` e `vazio_devolvido`.
    - `recebimento`: em `/recebimentos/:id`, conferir lacre e contar 998 recebidas e 2 avariadas de 1.000; status `conferido_com_divergencia`; abrir a reclamação; marco `conferido`.
-   - `encerramento`: `fechar_processo` recusa com custo previsto sem realizado; lançar os realizados, ratear, avaliar fornecedor e parceiros; fechar; marco `encerrado`.
+   - `encerramento`: o cartão entra aqui pelo avanço normal, por `mover_processo_etapa`, com a lista da etapa criada e status ainda `ativo`; `fechar_processo` recusa com custo previsto sem realizado; lançar os realizados, ratear, conferir a prestação de contas, avaliar fornecedor e parceiros; `fechar_processo` conclui; marco `encerrado`.
 5. No fim, confira o processo inteiro (lista em "Detalhes") e gere o dossiê em PDF pelo cabeçalho.
 6. Dê ao arquivo tempo limite de 10 minutos e execução em série.
+7. Em `02b-casos-do-processo.spec.ts`, com os dados de `casos_do_processo.sql`, prove três casos:
+   - **Carga que chega com original pendente.** Processo marítimo na etapa `transito`, com o item obrigatório do BL original ou liberação eletrônica pendente e o resto feito. Lançar à mão o evento de chegada ao destino: o cartão vai sozinho para `chegada`, o item continua `pendente` e aparece no cartão com a etapa de origem `transito`, e a saída de `chegada` fica travada por ele. Resolver o item e avançar.
+   - **Aéreo.** Abrir um processo com modal `aereo` pela tela. Percorrer por `instanciar_checklist_etapa` (cliente de serviço) as etapas de `embarque` a `recebimento`: nenhum item de contêiner, lacre, devolução do vazio, AFRMM ou BL marítimo aparece. A aba Embarque pede AWB e não pede contêiner.
+   - **Recompra por duplicação.** Processo concluído de fornecedor homologado, com cotação dentro da validade: "Duplicar" cria outro com `tipo_compra = 'recompra'` e `processo_origem_id`, sem datas, pagamentos, documentos, embarque nem custo realizado. Na etapa `cotacao`, a lista traz o item de recompra e nenhum dos itens só de primeira compra. Com a cotação vencida, a duplicação é recusada com `CX044`.
 
 **Detalhes que não podem faltar**
 - Conferência final: 13 linhas de mudança em `processo_etapa_historico`, nenhuma com `forcado = true`; todos os marcos de saída com `realizado_em`; `processo_importacao.status = 'concluido'`; uma linha em `fechamento_processo` com `custo_realizado_brl` e `economia_vs_nacional_pct`; uma linha em `produto_preco_historico` com `origem = 'importacao_realizada'`; o processo sai de `vw_kanban_processo`.
 - O teste não fixa o texto dos itens da lista de verificação (eles vêm da carga da E216 e podem ser ajustados): identifica cada item pelo `tipo` e pela etapa.
-- Só a modalidade `direta` no marítimo com contêiner cheio passa pela tela. Conta e ordem, encomenda e aéreo ficam nos testes de banco da E207.
-- O contrato não declara tela para `transporte_interno`: se a fase F22 não tiver criado o cadastro, a etapa `transporte` usa só os itens da lista de verificação e a lacuna é relatada.
+- Só a modalidade `direta` no marítimo com contêiner cheio percorre as 14 etapas pela tela. O aéreo é provado na abertura e nas listas (passo 7); conta e ordem e encomenda ficam nos testes de banco da E207.
+- Todo pagamento ao exterior passa por duas aprovações (decisão D-14). A segunda é sempre do usuário `diretor`; o numerário tem uma aprovação só.
 
 **Pronto quando**
 - [ ] O arquivo `02-processo-completo.spec.ts` passa do início ao fim em uma execução
@@ -285,9 +279,10 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - [ ] O free time é calculado e a devolução no prazo não gera cobrança
 - [ ] A conferência final do passo 5 passa
 - [ ] O dossiê em PDF é gerado
+- [ ] `02b-casos-do-processo.spec.ts` passa nos três casos: original pendente, aéreo e recompra
 
 **Como verificar**
-`npm run e2e -- e2e/02-processo-completo.spec.ts` termina verde. Conferência: `select count(*) filter (where forcado) as forcadas, count(*) as mudancas from processo_etapa_historico where processo_id = '<id>' and de_etapa_id is not null;` devolve `0, 13`.
+`npm run e2e -- e2e/02-processo-completo.spec.ts e2e/02b-casos-do-processo.spec.ts` termina verde. Conferência: `select count(*) filter (where forcado) as forcadas, count(*) as mudancas from processo_etapa_historico where processo_id = '<id>' and de_etapa_id is not null;` devolve `0, 13`.
 
 **Não fazer**
 - Não forçar etapa para o teste andar: toda saída é por pendência cumprida.
@@ -303,10 +298,10 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 **O que fazer**
 1. Dados de partida (`cotacao_publica.sql`), fictícios: três fornecedores ("E2E Fabrica A", "E2E Trading B", "E2E Indefinido C") com classes `fabrica_confirmada`, `trading_provavel` e `indefinido`, cada um com contato; o produto "Mochila escolar E2E"; um convite já vencido de outro pedido de cotação, com `link_publico.expira_em` no passado.
 2. Como `comprador`, criar a cotação em `/cotacoes/nova`: um item, quantidades 500, 1.000 e 3.000, incoterm FOB, prazo de resposta em 7 dias, os três fornecedores convidados. Capturar os três endereços `/publico/cotacao/<token>` que a tela mostra uma única vez.
-3. Em contexto sem sessão, abrir o link do fornecedor A: a tela vem em inglês, alterna para chinês, mostra só o pedido e os itens dele; preencher preço por faixa, pedido mínimo, prazo e embalagem (unidades por caixa, medidas e peso); anexar a proforma; enviar.
+3. Em contexto sem sessão, abrir o link do fornecedor A: a tela vem em inglês, alterna para chinês, mostra só o pedido e os itens dele; preencher preço por faixa, pedido mínimo, prazo e embalagem (unidades por caixa, medidas e peso); enviar; anexar a proforma, que sobe em dois passos (preparar e confirmar).
 4. Reabrir o mesmo link: aparece a resposta enviada e é possível corrigir um preço; a correção fica registrada.
 5. Abrir o link vencido: estado de token inválido ou vencido. Abrir um token inventado: o mesmo estado, com a mesma mensagem.
-6. Fazer 40 leituras seguidas do link do fornecedor B: a partir do limite configurado a resposta é 429.
+6. Fazer 40 leituras seguidas do link do fornecedor B: depois da 30ª no mesmo minuto a resposta é 429 (`plano/contrato/regras_complementares.md`).
 7. Como `comprador`, em `/cotacoes/:id`: digitar a resposta do fornecedor B pelo `DigitarResposta`; conferir `TabelaConvites` com A `respondido`, B `respondido` e C `enviado`; abrir o `ComparadorCotacoes` com as duas propostas lado a lado.
 8. Simular o custo de cada proposta, rodar a pontuação, marcar as duas como finalistas e escolher a vencedora: sem justificativa a tela recusa; com justificativa grava.
 
@@ -343,13 +338,13 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 **O que fazer**
 1. Dados de partida (`inteligencia.sql`): importador "Importadora Fictícia E2E Ltda", sem linha em `importador_cnpj` e com o apelido confirmado da razão social; fornecedor "E2E Bags Co., Ltd." já cadastrado, com apelido confirmado; a fonte de arquivo e o layout genérico da E262.
 2. Arquivo `embarques_ficticios.csv`, 12 linhas no layout genérico, todas do importador fictício: 5 com exportador "E2E BAGS CO., LTD" (igual ao apelido depois de normalizado); 3 com "E2E BAGS MANUFACTORY CO., LTD" (parecido, não igual); 2 com "NOVA FABRICA E2E LIMITED"; 1 repetida, igual a outra linha; 1 com data inválida. Uma das linhas tem o consignatário igual ao agente de carga e uma não tem valor.
-3. Como `comprador`, em `/inteligencia/importar`: enviar o arquivo, escolher fonte e layout, conferir o mapeamento, ver a prévia, validar e importar.
+3. Como `comprador`, em `/inteligencia/importar`: escolher a fonte, enviar o arquivo, escolher o layout, conferir o mapeamento, ver a prévia, validar e importar.
 4. Conferir o resultado na tela e em `importacao_arquivo`: `linhas_total = 12`, `linhas_ok = 10`, `linhas_duplicadas = 1`, `linhas_com_erro = 1`, `status = 'concluido_com_erros'`; a lista de erros mostra a linha e a mensagem da data.
-5. Enviar o mesmo arquivo de novo: a tela recusa por ser o mesmo arquivo.
+5. Enviar o mesmo arquivo de novo: a função responde 409 `ARQUIVO_JA_IMPORTADO` e a tela leva à importação anterior.
 6. Acionar o processamento (rotina `processar-itens-brutos` com o segredo local) e conferir 10 linhas em `embarque_registro`, todas com `importador_id` preenchido pelo apelido e 5 já com `fornecedor_id`; os outros dois nomes estão em `resolucao_entidade_fila` como `pendente`, com 3 e 2 registros afetados.
 7. Em `/inteligencia/deduplicacao`: confirmar a sugestão de "E2E BAGS MANUFACTORY CO., LTD" para o fornecedor cadastrado; criar cadastro novo para "NOVA FABRICA E2E LIMITED".
 8. Acionar a consolidação e abrir `/inteligencia/importadores/:id`: a tabela de fornecedores mostra dois fornecedores, com 8 e 2 embarques, e o `AvisoDeCobertura` aparece.
-9. Desfazer a resolução do passo 7 para "E2E BAGS MANUFACTORY CO., LTD": os 3 registros perdem o vínculo e o nome volta à fila. Depois, desfazer a importação inteira: `status = 'desfeito'` e o perfil deixa de contar esses embarques.
+9. Desfazer a resolução do passo 7 para "E2E BAGS MANUFACTORY CO., LTD": os 3 registros perdem o vínculo e o nome volta à fila. Depois, desfazer a importação inteira, com motivo: `status = 'desfeito'` e o perfil deixa de contar esses embarques.
 
 **Detalhes que não podem faltar**
 - Asserções no banco depois do passo 7: `fornecedor_alias` com as variantes e `confirmado = true`; `embarque_registro.fornecedor_id` preenchido nas 10 linhas; `resolucao_entidade_fila.status` `confirmado` e `criado_novo`; depois do passo 8, duas linhas em `relacao_comercial` com `qtd_embarques` 8 e 2 e `fontes` com o código da fonte de arquivo.
@@ -378,43 +373,48 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 
 ### E466 — Teste de ponta a ponta: pagamento travado por troca de conta bancária
 - **Fase:** F27 · **Tipo:** teste
-- **Depende de:** E075, E164, E182, E199, E205, E324, E367, E402, E415, E416, E462
-- **Contrato:** tabela `fornecedor_dado_bancario` (`plano/contrato/dados_05_sourcing.md`); funções `registrar_alteracao_dado_bancario`, `fornecedor_dado_bancario_ler` e `liberar_pagamento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G08 e G19 (`plano/contrato/permissoes.md`); regra `DADO_BANCARIO_ALTERADO` (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5); telas `/financeiro/pagamentos` e `/fornecedores/:id`
+- **Depende de:** E075, E164, E182, E195, E199, E205, E324, E367, E402, E415, E416, E462
+- **Contrato:** tabela `fornecedor_dado_bancario` (`plano/contrato/dados_05_sourcing.md`); funções `registrar_alteracao_dado_bancario`, `propor_dado_bancario`, `verificar_dado_bancario`, `fornecedor_dado_bancario_ler`, `registrar_excecao_titular`, `desativar_dado_bancario`, `liberar_pagamento` e `registrar_envio_pagamento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G08 e G19 (`plano/contrato/permissoes.md`); regra `DADO_BANCARIO_ALTERADO` (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5); telas `/financeiro/pagamentos` e `/fornecedores/:id`
 - **Arquivos:** `supabase/seeds/e2e/pagamento_travado.sql`, `e2e/05-pagamento-travado.spec.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Depois da primeira aprovação o status é `aguardando_segunda_aprovacao`. Acrescente: conta trocada **depois** da liberação trava o envio.
-
 **O que fazer**
-1. Dados de partida (`pagamento_travado.sql`), fictícios: fornecedor "E2E Bags Manufacturing Co., Ltd." com uma conta ativa, cadastrada por `financeiro` e verificada por `financeiro2`; pedido confirmado; processo na etapa `sinal`; um pagamento de sinal com status `a_liberar`, `condicao_cumprida = true` e valor abaixo de `alcada_pagamento_usd`; um segundo pagamento acima da alçada.
-2. Como `financeiro`, abrir `/financeiro/pagamentos`: o sinal aparece sem `SeloTrava` e com o botão de liberar ativo. Não liberar ainda.
-3. Como `comprador`, abrir `/fornecedores/:id`: a aba Banco mostra só que existe conta verificada. Uma leitura direta de `fornecedor_dado_bancario` pelo cliente devolve zero linhas, e a chamada a `fornecedor_dado_bancario_ler` é recusada.
-4. Como `financeiro`, na aba Banco, alterar a conta (novo banco, SWIFT e número).
-5. Conferir o efeito: a conta nova fica com `verificado = false`; a antiga com `ativo = false`; `substitui_id` aponta para a antiga; há um alerta aberto da regra `DADO_BANCARIO_ALTERADO`, severidade `critica`, visível em `/excecoes`.
-6. Voltar a `/financeiro/pagamentos`: o sinal mostra `SeloTrava` de conta não verificada e o botão de liberar está travado, com o motivo escrito. Chamar `liberar_pagamento` direto pelo cliente: devolve a lista de travas e o status continua `a_liberar`.
-7. `financeiro` tenta verificar a conta que acabou de cadastrar: recusado. `financeiro2` verifica, informando o método `video_chamada` e anexando o comprovante.
-8. `financeiro` libera: o `DialogoLiberarPagamento` pede a dupla conferência de beneficiário, banco, SWIFT e valor, porque a conta mudou; confirmar. Status `liberado`, com `liberado_por` e `liberado_em`.
-9. `financeiro` libera o pagamento acima da alçada: ele continua em `a_liberar`, com `liberado_por` preenchido (primeira aprovação), e mostra o selo de falta do segundo aprovador; `diretor` dá a segunda aprovação pelo mesmo diálogo e o status vira `liberado`.
+1. Dados de partida (`pagamento_travado.sql`), fictícios: fornecedor "E2E Bags Manufacturing Co., Ltd." com uma conta ativa, proposta por `financeiro` e verificada por `financeiro2`; pedido confirmado, com proforma anexada; processo na etapa `sinal`; dois pagamentos com status `a_liberar` e `condicao_cumprida = true`: o sinal, de valor baixo (US$ 300,00), e outro de US$ 20.000,00. `alcada_pagamento_usd` fica em 0, como nasce. A semente usa mais um diretor, `diretor2@comex.test`, criado em `base.sql` do mesmo jeito que `financeiro2` (E462).
+2. Como `financeiro`, abrir `/financeiro/pagamentos`: o sinal aparece com o selo "falta a aprovação de um diretor", que não bloqueia, e com o botão de liberar ativo. Não liberar ainda.
+3. Como `comprador`, abrir `/fornecedores/:id`: a aba Banco mostra só o selo de conta verificada. Uma leitura direta de `fornecedor_dado_bancario` pelo cliente devolve zero linhas, e a chamada a `fornecedor_dado_bancario_ler` é recusada com `CX082`.
+4. Como `financeiro`, na aba Banco, propor conta nova (novo banco, SWIFT e número).
+5. Conferir o efeito: a conta nova fica com `verificado = false`; a antiga com `ativo = false`; `substitui_id` da nova aponta para a antiga; há um alerta aberto da regra `DADO_BANCARIO_ALTERADO`, severidade `critica`, visível em `/excecoes`.
+6. Voltar a `/financeiro/pagamentos`: os dois pagamentos mostram `SeloTrava` de conta não verificada e o botão de liberar travado, com o motivo escrito. Chamar `liberar_pagamento` direto pelo cliente: devolve a trava `CONTA_NAO_VERIFICADA` e o status continua `a_liberar`.
+7. `financeiro` tenta verificar a conta que acabou de propor: recusado com `CX080`, também na chamada direta. `financeiro2` verifica, informando o método `video_chamada` e anexando a evidência.
+8. Primeira aprovação: `financeiro` abre o `DialogoLiberarPagamento` do sinal, que pede a conferência de beneficiário, banco, SWIFT e valor e a confirmação por outro canal, porque a conta mudou; confirmar. O status passa a `aguardando_segunda_aprovacao`, com `liberado_por` e `liberado_em`, e não a `liberado`, mesmo sendo de US$ 300,00.
+9. Segunda aprovação: `financeiro` não consegue dar a segunda, nem pela tela nem pela função; `financeiro2` também não, porque não é diretor. `diretor` refaz a conferência e aprova: status `liberado`, com `segundo_aprovador_id` diferente de `liberado_por`.
+10. No pagamento de US$ 20.000,00, `diretor` dá a primeira aprovação e não consegue dar a segunda; `diretor2` dá a segunda e o status vira `liberado`.
+11. Conta trocada depois da liberação: com os dois pagamentos em `liberado`, `comprador` propõe outra conta. Os dois voltam a `a_liberar` e as duas aprovações são apagadas. `financeiro` chama `registrar_envio_pagamento` direto, com data e comprovante: é recusado, nenhum pagamento fica `enviado` e a tela mostra "Aprovações anuladas: a conta do favorecido mudou". Depois de `financeiro2` verificar a conta nova, as duas aprovações recomeçam do zero.
+12. Titular diferente: `financeiro` propõe conta com `beneficiario_confere_razao_social` falso e `financeiro2` verifica. O pagamento continua travado por `TITULAR_DIVERGENTE`. `financeiro` tenta `registrar_excecao_titular` e é recusado; `diretor` registra a exceção com motivo e a trava some. Suspeita de fraude: `financeiro` desativa essa conta com `desativar_dado_bancario` e motivo; os pagamentos voltam a `a_liberar` e `liberar_pagamento` devolve `CONTA_NAO_VERIFICADA`. Propor e verificar de novo a conta boa.
+13. Terminar o sinal: duas aprovações de novo, `financeiro` anexa o comprovante e o status vira `enviado`, com `conta_conferida_no_envio_em` preenchido. Propor mais uma conta depois disso não muda o pagamento já enviado.
 
 **Detalhes que não podem faltar**
-- A coluna `conta` nunca aparece em claro: a consulta direta ao banco com o cliente de serviço mostra texto cifrado, começado por `v1:` (E029), diferente do número digitado.
+- A coluna `conta` nunca aparece em claro: a consulta direta ao banco com o cliente de serviço mostra texto cifrado, com 60 caracteres ou mais (E029), diferente do número digitado.
 - `audit_logs` tem uma linha para cada leitura feita por `fornecedor_dado_bancario_ler` e nenhuma linha da trilha contém o valor da conta, cifrado ou não.
 - A aba Banco mostra o histórico de alterações, com quem alterou e quando.
-- A trava vale para todos os pagamentos pendentes do fornecedor, não só para o do processo aberto: o teste confere o segundo pagamento também.
-- Leitor e assistente não abrem `/financeiro/pagamentos` e não recebem linhas de `pagamento_exterior`.
+- A trava vale para todos os pagamentos pendentes do fornecedor, não só para o do processo aberto: o teste confere os dois pagamentos nos passos 6 e 11.
+- O dinheiro só sai com três pessoas diferentes envolvidas quando a conta é nova: quem propôs, quem verificou e, entre as aprovações, um diretor que não deu a primeira. O teste prova cada recusa pela tela e pela chamada direta à função.
+- Com um diretor só na empresa e ele tendo dado a primeira aprovação, a segunda fica impossível: o passo 10 prova que a trava `FALTA_SEGUNDA_APROVACAO` continua até outro diretor aprovar.
+- O comprador abre `/financeiro/pagamentos` só para ler, sem botão de liberar. Leitor e assistente não abrem `/financeiro/pagamentos` e não recebem linhas de `pagamento_exterior`.
 - Depois da verificação, o alerta pode ser resolvido com nota; o teste resolve e confere `status = 'resolvido'`.
 - Nenhum evento sai para o Finance: a integração fica no nível 0 no ambiente de teste.
 
 **Pronto quando**
-- [ ] `05-pagamento-travado.spec.ts` passa do cadastro da conta nova à liberação
+- [ ] `05-pagamento-travado.spec.ts` passa da proposta da conta nova ao envio
 - [ ] A troca de conta trava os pagamentos pendentes e abre o alerta crítico
 - [ ] A liberação é recusada pela tela e pela chamada direta à função enquanto a conta não é verificada
 - [ ] Quem cadastrou não consegue verificar
+- [ ] Só diretor registra exceção de titular, e desativar a conta trava os pagamentos na hora
 - [ ] A conta fica cifrada no banco e fora da trilha de auditoria
-- [ ] O pagamento acima da alçada exige o segundo aprovador
+- [ ] Pagamento de qualquer valor exige a segunda aprovação, de um diretor diferente de quem deu a primeira
+- [ ] Conta trocada depois da liberação trava o envio, apaga as duas aprovações e não altera pagamento já enviado
 
 **Como verificar**
-`npm run e2e -- e2e/05-pagamento-travado.spec.ts` termina verde. Conferência depois do passo 4: `select verificado, ativo, substitui_id is not null as substitui from fornecedor_dado_bancario where fornecedor_id = '<id>' order by created_at;` devolve `true, false, false` e `false, true, true`.
+`npm run e2e -- e2e/05-pagamento-travado.spec.ts` termina verde. Conferência depois do passo 4: `select verificado, ativo, substitui_id is not null as substitui from fornecedor_dado_bancario where fornecedor_id = '<id>' order by created_at;` devolve `true, false, false` e `false, true, true`. No fim: `select count(*) from pagamento_exterior where status in ('liberado','cambio_fechado','enviado') and (segundo_aprovador_id is null or segundo_aprovador_id = liberado_por);` devolve `0`.
 
 **Não fazer**
 - Não usar banco, SWIFT ou número de conta real: use valores visivelmente fictícios.
@@ -469,12 +469,9 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - **Contrato:** `pesquisa/08_padroes_do_ecossistema.md` (seções 1.7 e 7); `plano/README.md` (seção 3, regras 4 e 5; seção 5, critério do tipo teste)
 - **Arquivos:** `.github/workflows/main.yml`, `.github/workflows/guards.yml`, `scripts/conferir-mensagem-commit.mjs`, `scripts/conferir-chave-no-pacote.mjs`, `package.json`, `docs/agentes/github-ci.md`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Rode também `python3 plano/ferramentas/validar_plano.py` e `python3 plano/ferramentas/simulador/rodar.py`: achado de bloqueio ou de gravidade alta reprova. Aceite as duas visões com dono.
-
 **O que fazer**
 1. Leia no molde `Promo_Supply_V2:.github/workflows/main.yml`, `Promo_Supply_V2:.github/workflows/guards.yml` e `Promo_Supply_V2:docs/agentes/github-ci.md`. Copie a estrutura; o Comex instala com `npm ci`, porque usa só npm.
-2. Reorganize o `main.yml` da E011, que tem as tarefas `plano`, `front`, `borda` e `banco`, em nove: `plano` (como está); `lint` (`npm run lint`); `tipos` (`npm run typecheck`); `unidade` (`npm run test`); `motor-custo` (da E458); `borda` (`deno task verificar`); `banco` (sobe o Supabase local, aplica as migrações do zero, roda `npm run teste:banco`, `npm run auditoria:rls` em modo estrito e `npm run gerar:tipos -- --conferir`); `build` (`npm run build`); `e2e` (`npm run e2e`, guardando rastro e capturas quando falha).
+2. Reorganize o `main.yml` da E011, que tem as tarefas `plano`, `front`, `borda` e `banco`, em nove: `plano` (o que a E011 já roda, `python3 plano/ferramentas/validar_plano.py` e a conferência de `fks_tardias.md`, mais `python3 plano/ferramentas/simulador/rodar.py --rodada 99`, que sai com código 1 quando sobra achado de gravidade `bloqueio` ou `alta` fora de `plano/simulacoes/aceitos.json`); `lint` (`npm run lint`); `tipos` (`npm run typecheck`); `unidade` (`npm run test`); `motor-custo` (da E458); `borda` (`deno task verificar`); `banco` (sobe o Supabase local, aplica as migrações do zero, roda `npm run teste:banco`, `npm run auditoria:rls` em modo estrito e `npm run gerar:tipos -- --conferir`); `build` (`npm run build`); `e2e` (`npm run e2e`, guardando rastro e capturas quando falha).
 3. Os passos que a E011 deixou condicionais passam a ser obrigatórios.
 4. Crie `guards.yml`, em toda PR, com seis tarefas: `kit` (`node scripts/check-promo-tarefas.mjs`); `contrato` (`npm run verificar:contrato`, em modo relatório; o modo estrito entra na E469); `gerados` (`npm run gerar:dominios -- --conferir`, `node scripts/gerar-matriz-permissoes.mjs --conferir` e `node scripts/gerar-dicionario.mjs --conferir`); `commits` (`scripts/conferir-mensagem-commit.mjs`); `dependencias` (`npm audit --audit-level=high`); `chave-no-pacote` (`npm run build` e `scripts/conferir-chave-no-pacote.mjs` sobre `dist/`).
 5. `scripts/conferir-mensagem-commit.mjs`: cada commit da PR segue `<tipo>(<escopo>): <assunto>`, em português, com assunto de 10 caracteres ou mais e sem ponto final.
@@ -485,6 +482,8 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 **Detalhes que não podem faltar**
 - Esta etapa mexe em `.github/`: a PR fica aberta para o dono, sem mesclar. A proteção de `main` é configurada pelo dono; o executor só entrega a lista.
 - A integração contínua de PR não usa segredo: banco, funções e front rodam no Supabase local da própria tarefa. Nenhuma tarefa de PR fala com homologação ou produção.
+- A auditoria de RLS aceita as duas visões com dono do contrato, `vw_fonte_saude` e `vw_ncm_atributos`, e nenhuma outra (E197).
+- `rodar.py` grava `plano/simulacoes/rodada_N.json` e, sem `--rodada`, sobrescreve a rodada 1, que é o registro do plano antes das correções: use sempre `--rodada 99` e não commite o arquivo. Aceitar um achado em `aceitos.json` é decisão do dono, nunca do executor.
 - A auditoria de RLS roda contra o banco local recém-criado (no molde ela fala com produção; aqui não).
 - Ações de terceiros com versão fixada; permissões do fluxo no mínimo (`contents: read`); cancelamento de execução antiga da mesma PR.
 - A tarefa `e2e` depende de `banco` e de `build` e instala o navegador do Playwright; tempo limite de 30 minutos.
@@ -493,6 +492,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 **Pronto quando**
 - [ ] `main.yml` tem as nove tarefas e `guards.yml` tem as seis
 - [ ] Uma PR de teste roda as quinze tarefas e todas ficam verdes
+- [ ] Um achado de gravidade alta no simulador reprova a tarefa `plano`
 - [ ] Uma tabela nova sem política reprova a tarefa `banco`
 - [ ] Um arquivo alterado em `src/vendor/promo-tarefas/` reprova a tarefa `kit`
 - [ ] A palavra `service_role` colocada em um arquivo do front reprova `chave-no-pacote`
@@ -500,7 +500,7 @@ Convenção das jornadas de ponta a ponta (E462 a E466): os testes ficam em `e2e
 - [ ] A PR está aberta, com a lista do que o dono precisa configurar
 
 **Como verificar**
-Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificações mostra os quinze nomes. As três provas de reprovação estão descritas na PR, cada uma com o endereço da execução que falhou, e foram desfeitas.
+Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificações mostra os quinze nomes. As quatro provas de reprovação estão descritas na PR, cada uma com o endereço da execução que falhou, e foram desfeitas.
 
 **Não fazer**
 - Não criar fluxo de publicação nem de migração (E484).
@@ -510,15 +510,12 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 ### E469 — Ligar o verificar-contrato na integração contínua: toda tabela, tela e função do contrato existe no código
 - **Fase:** F27 · **Tipo:** teste
 - **Depende de:** E013, E038, E040, E196, E284, E294, E301, E456, E468
-- **Contrato:** todos os arquivos de `plano/contrato/`; números do contrato em `plano/00_VISAO_E_ARQUITETURA.md` (seção 3): 187 tabelas, 99 domínios, 26 visões, 52 funções de banco, 57 funções de borda e 115 telas
+- **Contrato:** todos os arquivos de `plano/contrato/`; números do contrato em `plano/00_VISAO_E_ARQUITETURA.md` (seção 3): tabelas, domínios, visões, funções de banco, funções de borda e telas
 - **Arquivos:** `scripts/verificar-contrato.mjs`, `scripts/verificar-contrato.test.mjs`, `.github/workflows/guards.yml`, `.github/workflows/main.yml`, `package.json`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Rode também `python3 plano/ferramentas/validar_plano.py` e `python3 plano/ferramentas/simulador/rodar.py`: achado de bloqueio ou de gravidade alta reprova. Aceite as duas visões com dono.
 
 **O que fazer**
 1. O script da E013 já lê os blocos `### tabela:`, `### visao:`, `### funcao:`, `### borda:` e `### tela:` e procura cada item no texto das migrações, nas pastas de funções e nas rotas. Mantenha esse modo, que roda sem banco, e acrescente a leitura de `### dominio:` e o modo `--banco`, que confere contra o banco local.
-2. Com `--banco`, tabelas: cada tabela existe; cada coluna do bloco existe com o mesmo nome; RLS ligada; as tabelas `[PADRAO]` têm as colunas padrão. Visões: cada uma existe e tem `security_invoker = true`. Funções de banco: cada nome existe; as que gravam são `SECURITY DEFINER` com `search_path` fixo.
+2. Com `--banco`, tabelas: cada tabela existe; cada coluna do bloco existe com o mesmo nome; RLS ligada; as tabelas `[PADRAO]` têm as colunas padrão. Visões: cada uma existe e tem `security_invoker = true`, menos as duas com dono, `vw_fonte_saude` e `vw_ncm_atributos`. Funções de banco: cada nome existe; as que gravam são `SECURITY DEFINER` com `search_path` fixo.
 3. Funções de borda: cada pasta existe em `supabase/functions/` com `index.ts`, `schema.ts` e `index.test.ts`.
 4. Telas: cada rota existe em `src/routes/AppRoutes.tsx`, tem a pasta em `src/pages/` e, quando o contrato limita papéis, tem entrada em `src/routes/papeisPorRota.ts`. Cada nome de componente citado em "Componentes" existe como símbolo exportado em `src/`.
 5. Domínios: os valores de `src/dominio/valores.ts` e, com `--banco`, os da restrição `CHECK` são iguais aos do contrato, na mesma ordem.
@@ -529,7 +526,8 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 10. Em `guards.yml`, a tarefa `contrato` passa a `npm run verificar:contrato -- --estrito`; em `main.yml`, a tarefa `banco` ganha `npm run verificar:contrato -- --estrito --banco`.
 
 **Detalhes que não podem faltar**
-- A contagem lida tem de dar 187, 99, 26, 52, 57 e 115. Número diferente é erro de leitura do script ou mudança do contrato: pare e relate.
+- Os totais lidos têm de ser iguais aos que `python3 plano/ferramentas/validar_plano.py` imprime na linha `contrato:` e aos de `plano/00_VISAO_E_ARQUITETURA.md`, seção 3. Não escreva os números no código: o teste compara com a saída do validador. Diferença é erro de leitura do script ou contrato alterado sem atualizar a seção 3: pare e relate.
+- `python3 plano/ferramentas/validar_plano.py` e `python3 plano/ferramentas/simulador/rodar.py --rodada 99` já rodam na tarefa `plano` (E468): esta etapa não os repete em outra tarefa, só confere que os dois terminam sem achado de `bloqueio` ou `alta`.
 - O script só lê; não cria nem altera nada.
 - O modo `--banco` roda contra o banco local depois de `supabase db reset` e aborta se o endereço do banco não for local.
 - Pendência real encontrada aqui é falta de uma etapa anterior: liste em `PROGRESSO.md`, seção "Achados", com o código da etapa dona. Não implemente a peça nesta etapa.
@@ -537,7 +535,7 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 - Esta etapa mexe em `.github/`: a PR fica aberta para o dono.
 
 **Pronto quando**
-- [ ] O script lê os seis tipos de item e imprime os totais 187, 99, 26, 52, 57 e 115
+- [ ] O script lê os seis tipos de item e imprime os seis totais, iguais aos de `validar_plano.py`
 - [ ] `--estrito` e `--estrito --banco` terminam com zero pendência no repositório atual, ou as pendências estão em "Achados" com a etapa dona
 - [ ] O teste do script passa com os três casos novos
 - [ ] Remover uma coluna em uma migração de teste faz a tarefa `banco` falhar (prova descrita na PR e desfeita)
@@ -557,23 +555,21 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 - **Contrato:** `plano/contrato/permissoes.md` (regras gerais e grupos G01 a G26); `plano/contrato/dados_00_convencoes.md` (seções 5, 6 e 10); `plano/contrato/integracoes.md` (seções 1, 4 e 6); visão `vw_processo_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `supabase/tests/seguranca_politicas.test.sql`, `supabase/tests/seguranca_funcoes.test.sql`, `supabase/functions/tests/seguranca_publico.test.ts`, `supabase/functions/tests/seguranca_webhooks.test.ts`, `supabase/functions/tests/seguranca_cors.test.ts`, `scripts/conferir-csp.mjs`, `docs/operacao/revisao_de_seguranca.md`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Exceções aceitas: as duas visões com dono e o `DELETE` em `etiqueta_vinculo`.
-
 **O que fazer**
-1. Políticas (`seguranca_politicas.test.sql`): toda tabela de `public` tem RLS ligada; nenhuma política e nenhum `GRANT` para `anon`; toda tabela com `tenant_id` tem a política restritiva `tenant_isolation_<tabela>`; as tabelas do grupo G13 têm zero política; só `visao_salva` e `preferencia_usuario` têm política de `DELETE`; `fornecedor_dado_bancario` não devolve linha a comprador, assistente e leitor.
-2. Funções `SECURITY DEFINER` (`seguranca_funcoes.test.sql`): todas têm `search_path` fixo; nenhuma tem `EXECUTE` para `anon` ou `public`; as que gravam recusam chamada sem sessão e chamada de papel errado; as visões têm `security_invoker = true`; `vw_processo_publico` não tem coluna de preço, custo, margem nem dado bancário.
+1. Políticas (`seguranca_politicas.test.sql`): toda tabela de `public` tem RLS ligada; nenhuma política e nenhum `GRANT` para `anon`; toda tabela com `tenant_id` tem a política restritiva `tenant_isolation_<tabela>`; as tabelas do grupo G13 têm zero política; só `visao_salva`, `preferencia_usuario` e `etiqueta_vinculo` têm política de `DELETE`; `fornecedor_dado_bancario` não devolve linha a comprador, assistente e leitor.
+2. Funções `SECURITY DEFINER` (`seguranca_funcoes.test.sql`): todas têm `search_path` fixo; nenhuma tem `EXECUTE` para `anon` ou `public`; as que gravam recusam chamada sem sessão e chamada de papel errado; as visões têm `security_invoker = true`, menos `vw_fonte_saude` e `vw_ncm_atributos`, que têm dono e só mostram o que o contrato lista; `vw_processo_publico` não tem coluna de preço, custo, margem nem dado bancário.
 3. Links públicos (`seguranca_publico.test.ts`), para `cotacao-publica`, `pedido-publico`, `processo-publico` e `despesa-publica`: token inventado, vencido, revogado e de outro tipo recebem a mesma resposta; o banco guarda só o hash; o token de um link não lê o recurso de outro; `processo-publico` só devolve anexo com `compartilhavel = true`; os links de processo e de despesa respondem como token inválido enquanto as chaves `link_publico_processo_ativo` e `link_publico_despesa_ativo` de `configuracao_sistema` (E281) estiverem em `false` (decisão D-08); erro nunca traz pilha de execução nem nome de tabela.
 4. Webhooks (`seguranca_webhooks.test.ts`), para `webhook-logcomex`, `webhook-rastreio`, `webhook-portal-unico` e `eventos-inbox`: sem assinatura devolve 401; assinatura errada devolve 401; em `eventos-inbox`, `x-timestamp` fora da janela de 5 minutos é recusado; entrega repetida devolve 200 sem gravar de novo; sem o segredo configurado a função recusa tudo.
 5. CORS (`seguranca_cors.test.ts`): origem fora de `ALLOWED_ORIGINS` não recebe cabeçalho de permissão; nunca `*`; `OPTIONS` responde certo; sem a variável, só `localhost` é aceito.
 6. CSP (`scripts/conferir-csp.mjs`): lê `vercel.json` e confere que existe `Content-Security-Policy` sem `unsafe-eval`, com `frame-ancestors 'none'`, e que `connect-src` lista só o Supabase do projeto e os serviços do contrato. Enquanto o arquivo não existir, o script avisa e sai com código 0; a E483 precisa fazê-lo passar.
-7. Pacote do front e histórico: rode a tarefa `chave-no-pacote` da E468 e confira à mão que `dist/` só traz variáveis `VITE_`; depois procure em todos os commits por padrão de chave e de token (texto `service_role`, chaves com prefixo de provedor, três blocos em base64 separados por ponto). Achado é incidente: avise o dono e não reescreva histórico.
-8. Dado sensível: `conta` cifrada no banco, sempre começada por `v1:`; `audit_logs` sem a coluna; `integracao_chamada_log.url_sem_segredo` sem chave em endereço; nenhum log com corpo de dado bancário.
+7. Pacote do front e histórico: rode a tarefa `chave-no-pacote` da E468 e confira à mão que `dist/` só traz variáveis `VITE_`; depois procure em todos os commits por padrão de chave e de token (texto `service_role`, chaves com prefixo de provedor, três blocos em base64 separados por ponto, `DADOS_BANCARIOS_CHAVE` ou `LINK_PUBLICO_PEPPER` seguidos de valor). Achado é incidente: avise o dono e não reescreva histórico.
+8. Dado sensível: `conta` cifrada no banco (o `CHECK` da E075 recusa texto em claro) e a chave só no cofre, fora de `supabase secrets`, de `.env` e das funções de borda; `cifrar_conta` e `decifrar_conta` sem `EXECUTE` para `authenticated` e `service_role`; `audit_logs` sem a coluna; `integracao_chamada_log.url_sem_segredo` sem chave em endereço; nenhum log com corpo de dado bancário.
 9. Rode de novo os assessores do Supabase (E206) e a auditoria de RLS (`npm run auditoria:rls`, E197).
 10. Escreva `docs/operacao/revisao_de_seguranca.md`: uma linha por item revisado, com resultado, evidência (arquivo de teste ou consulta), data e o que ficou pendente.
 
 **Detalhes que não podem faltar**
 - Lista de itens da revisão, todos com linha no documento: políticas; funções `SECURITY DEFINER`; links públicos; webhooks; CORS; CSP; ausência de chave de serviço no pacote do front; Storage (buckets privados e políticas da E204); exportação desligada; dado bancário; logs.
+- Pagamento ao exterior: `alcada_pagamento_usd` é 0 em toda empresa (decisão D-14), nenhum papel muda `status` de `pagamento_exterior` por `update`, e a segunda aprovação é recusada a quem deu a primeira e a quem não é diretor.
 - Exportação: `exportar-relatorio` devolve 403 sem exceção vigente e nenhuma tela mostra botão de exportar sem ela.
 - A forma de assinatura do webhook da Logcomex é NÃO VERIFICADA: o item fica no documento como "a conferir na contratação".
 - Achado pequeno e dentro do contrato é corrigido nesta PR, com teste. Achado que muda política, função ou infraestrutura vira PR própria, aberta para o dono.
@@ -597,11 +593,7 @@ Na máquina: `npm run verificar` termina sem falha. Na PR: a aba de verificaçõ
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- E462 a E466: a estrutura de pastas de `plano/00_VISAO_E_ARQUITETURA.md` (seção 6) não prevê a pasta dos testes de ponta a ponta nem os usuários de teste; a fase usa `e2e/` e `supabase/seeds/e2e/`.
-- E463: a tabela `transporte_interno` não aparece em "Dados" de nenhuma tela do contrato; falta dizer em que tela o transporte do porto ao armazém é cadastrado.
-- E466: o contrato diz que acima da alçada há um segundo aprovador (`liberar_pagamento`), mas `pagamento_exterior` só tem `liberado_por`; falta a coluna que guarda a primeira aprovação. O teste segue a convenção da E182: `a_liberar` com `liberado_por` preenchido.
-- E467: o contrato não fixa limites numéricos de acessibilidade e de desempenho; os desta fase foram definidos na E467 e ficam em `e2e/limites.ts`.
-- E470: o contrato não nomeia as chaves de `configuracao_sistema` que ligam os links públicos de processo e de despesa (decisão D-08); a revisão usa os nomes criados na E281.
-- E469: o contrato não descreve o script `verificar-contrato` além do título da E013; os modos `--estrito` e `--banco` são desta fase.
+- E462 a E466: a estrutura de pastas de `plano/00_VISAO_E_ARQUITETURA.md` (seção 6) não prevê `e2e/` nem `supabase/seeds/e2e/`.
+- E467: o contrato não fixa limites numéricos de acessibilidade e de desempenho; os desta fase ficam em `e2e/limites.ts` e o dono pode mudá-los.

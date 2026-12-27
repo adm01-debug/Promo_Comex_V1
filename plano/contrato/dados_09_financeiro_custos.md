@@ -58,7 +58,7 @@ condicao_cumprida  boolean NN DF=false -- ex.: cópia do BL recebida, inspeção
 condicao_evidencia_id uuid FK→processo_documento
 liberado_por       uuid
 liberado_em        timestamptz
-segundo_aprovador_id uuid              -- acima da alçada: segunda pessoa, diferente de quem liberou, com papel diretor
+segundo_aprovador_id uuid              -- em todo pagamento (D-14): segunda pessoa, diferente de quem liberou, com papel diretor
 segundo_aprovado_em timestamptz
 conta_conferida_no_envio_em timestamptz -- gravada por registrar_envio_pagamento
 contrato_cambio_id uuid FK→contrato_cambio
@@ -86,7 +86,7 @@ valor_moeda        numeric(18,2) NN
 taxa               numeric(14,6) NN
 valor_brl          numeric(18,2)       -- gerada
 ptax_do_dia        numeric(14,6)       -- copiada de cotacao_moeda na data
-spread_pct         numeric(8,4)        -- gerada: (taxa − ptax) / ptax
+spread_pct         numeric(8,4)        -- gerada: (taxa − ptax) / ptax × 100
 iof_brl            numeric(14,2)
 tarifas_brl        numeric(14,2)
 vet                numeric(14,6)       -- valor efetivo total por unidade de moeda

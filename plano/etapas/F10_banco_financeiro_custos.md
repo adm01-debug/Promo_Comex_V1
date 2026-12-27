@@ -17,7 +17,7 @@ Contrato desta fase: `plano/contrato/dados_09_financeiro_custos.md` (tabelas e d
 Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o que é próprio dela. São as mesmas regras da fase F07 (`plano/etapas/F07_banco_processo.md`), com os grupos G19 e G20.
 
 1. **Arquivos.** Migração `supabase/migrations/<carimbo>_<slug>.sql`, reversão `supabase/rollbacks/<carimbo>_revert_<slug>.sql` e teste `supabase/tests/<slug>.test.sql`, com o `<slug>` da linha "Arquivos". `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta do modelo de migração da E017 e siga a ordem de blocos de `plano/contrato/dados_00_convencoes.md`, seção 6.
-2. **Colunas.** Copie as colunas do bloco `### tabela:` do contrato, na ordem, e some as colunas padrão (`id`, `tenant_id`, `created_at`, `updated_at`, `created_by`, `updated_by`). `CK dom(x)` vira `CHECK` de nome `ck_<tabela>_<coluna>`, com os valores do bloco `### dominio: x`, copiados sem alterar. Quando o domínio está em outro arquivo do contrato, a etapa diz qual.
+2. **Colunas.** Copie as colunas do bloco `### tabela:` do contrato, na ordem, e some as colunas padrão (`id`, `tenant_id`, `created_at`, `updated_at`, `created_by`, `updated_by`). `CK dom(x)` vira `CHECK` de nome `ck_<tabela>_<coluna>`, com os valores do bloco `### dominio: x`, copiados sem alterar. Quando o domínio está em outro arquivo do contrato, a etapa diz qual. Coluna `codigo` marcada `UQ` no contrato é única por empresa: `uq_<tabela>_codigo` em `(tenant_id, codigo)` (`plano/contrato/regras_complementares.md`).
 3. **Cancelamento.** Salvo quando a etapa disser o contrário, a tabela recebe no fim `cancelado_em timestamptz`, `cancelado_por uuid` e `motivo_cancelamento text`, com a restrição `ck_<tabela>_cancelamento`: `cancelado_em IS NULL OR nullif(btrim(motivo_cancelamento), '') IS NOT NULL`. Nenhuma tabela recebe `GRANT DELETE` nem política de `DELETE`.
 4. **Chaves estrangeiras.** Nome `fk_<tabela>_<coluna>`, `ON DELETE RESTRICT`, salvo onde a etapa mandar `CASCADE`. Coluna listada em `plano/contrato/fks_tardias.md` nasce `uuid` sem `REFERENCES`, com o comentário "chave estrangeira criada na E167".
 5. **Índices.** Os do contrato, com nome `idx_<tabela>_<colunas>`, e um índice para cada coluna de chave estrangeira, inclusive tardia, que não seja a primeira coluna de outro índice ou de restrição única.
@@ -29,42 +29,38 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
 9. **Erros de gatilho.** `ERRCODE '42501'` para falta de permissão e `'22023'` para dado inválido, com mensagem em português, como no molde (`pesquisa/08_padroes_do_ecossistema.md`, seção 9.8).
 10. **Valores.** Todas as tabelas desta fase só são lidas por quem passa em `comex_ve_financeiro()`. No `COMMENT ON TABLE`, termine com a frase "Leitura restrita aos papéis de comex_ve_financeiro()."
 11. **Teste pgTAP.** Um arquivo por etapa, dentro de `begin` e `rollback`, criando os próprios dados com `testes.criar_empresa` e `testes.criar_usuario` e trocando de usuário com `testes.entrar_como` (`supabase/tests/00000_auxiliares.sql`, E010). Todo teste cobre: estrutura, RLS ligada, número de políticas, um caso feliz, as recusas da etapa, "leitor lê zero linhas" e "usuário de outro grupo lê zero linhas". Na recusa por RLS, `INSERT` levanta `42501`; `UPDATE` não levanta erro: confira que a linha não mudou.
-12. **Fecho.** Termine com `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local; a PR fica aberta para o dono, sem mesclar (regra 5 de `plano/README.md`).
+12. **Fecho.** Termine com `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
 
 ### E147 — Criar pagamento_exterior
 - **Fase:** F10 · **Tipo:** banco
-- **Depende de:** E017, E018, E025, E035, E042, E063, E071, E075, E112, E117, E121
+- **Depende de:** E017, E018, E025, E035, E042, E063, E071, E075, E112, E117, E121, E127
 - **Contrato:** tabela `pagamento_exterior` e domínios `tipo_pagamento_exterior`, `status_pagamento` e `modalidade_pagamento_cambio` (`plano/contrato/dados_09_financeiro_custos.md`); domínio `gatilho_pagamento` (`plano/contrato/dados_06_processo.md`); grupo G19 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_pagamento_exterior.sql`, `supabase/rollbacks/<carimbo>_revert_pagamento_exterior.sql`, `supabase/tests/pagamento_exterior.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Colunas novas: `embarque_id`, `valor_base_invoice`, `segundo_aprovador_id`, `segundo_aprovado_em` e `conta_conferida_no_envio_em`.
-- O domínio ganhou `aguardando_segunda_aprovacao`: é esse o estado depois da primeira aprovação, e não `a_liberar` com `liberado_por` preenchido.
-- `liberado` e `enviado` só entram pelas funções da E182.
-
 **O que fazer**
 1. Abra `### tabela: pagamento_exterior` no contrato e as "Regras comuns da fase".
-2. Crie a tabela com as 25 colunas do contrato, na ordem, as padrão e as três de cancelamento.
-3. Crie 8 das 9 chaves estrangeiras: `processo_id`, `pedido_id`, `fornecedor_id`, `parceiro_id`, `moeda_id`, `dado_bancario_id` (para `fornecedor_dado_bancario`), `condicao_evidencia_id` (para `processo_documento`) e `swift_anexo_id` (para `anexo`). `contrato_cambio_id` é tardia (E148): só `uuid`.
+2. Crie a tabela com as 30 colunas do contrato, na ordem, as padrão e as três de cancelamento.
+3. Crie 9 das 10 chaves estrangeiras: `processo_id`, `pedido_id`, `embarque_id`, `fornecedor_id`, `parceiro_id`, `moeda_id`, `dado_bancario_id` (para `fornecedor_dado_bancario`), `condicao_evidencia_id` (para `processo_documento`) e `swift_anexo_id` (para `anexo`). `contrato_cambio_id` é tardia (E148): só `uuid`.
 4. Crie as restrições de domínio de `tipo`, `modalidade` (padrão `antecipado`), `gatilho` e `status` (padrão `previsto`) e a única `uq_pagamento_exterior_codigo`.
 5. Crie as restrições de regra listadas em "Detalhes".
-6. Crie os índices do contrato, `(processo_id)` e `(status, vencimento_previsto)`, e um por chave estrangeira ainda sem índice (`pedido_id`, `fornecedor_id`, `parceiro_id`, `moeda_id`, `dado_bancario_id`, `condicao_evidencia_id`, `contrato_cambio_id`, `swift_anexo_id`).
+6. Crie os índices do contrato, `(processo_id)` e `(status, vencimento_previsto)`, e um por chave estrangeira ainda sem índice (`pedido_id`, `embarque_id`, `fornecedor_id`, `parceiro_id`, `moeda_id`, `dado_bancario_id`, `condicao_evidencia_id`, `contrato_cambio_id`, `swift_anexo_id`).
 7. Gatilhos padrão e `trg_fill_tenant_id_from_pagamento_exterior`; RLS, `GRANT` e as quatro políticas do grupo G19; prova, reversão e teste.
 
 **Detalhes que não podem faltar**
-- Restrições de regra: `ck_pagamento_exterior_favorecido` (`fornecedor_id IS NOT NULL OR parceiro_id IS NOT NULL`, do contrato); `ck_pagamento_exterior_codigo` (`codigo ~ '^PAG-[0-9]{4}-[0-9]{4,}$'`); `ck_pagamento_exterior_valor` (`valor > 0` e `percentual` nulo ou entre 0 e 100); `ck_pagamento_exterior_situacao` (`(status = 'cancelado') = (cancelado_em IS NOT NULL)`); `ck_pagamento_exterior_liberacao` (status em `liberado`, `cambio_fechado`, `enviado` ou `confirmado_pelo_fornecedor` exige `liberado_por` e `liberado_em`); `ck_pagamento_exterior_envio` (`enviado` e `confirmado_pelo_fornecedor` exigem `pago_em`; `confirmado_pelo_fornecedor` exige `confirmado_em`).
-- `status = 'a_liberar'` com `liberado_por` preenchido é estado válido: quer dizer "primeira aprovação dada, falta o segundo aprovador" (regra da alçada, E182). Não crie restrição que proíba.
+- Restrições de regra: `ck_pagamento_exterior_favorecido` (`fornecedor_id IS NOT NULL OR parceiro_id IS NOT NULL`, do contrato); `ck_pagamento_exterior_codigo` (`codigo ~ '^PAG-[0-9]{4}-[0-9]{4,}$'`); `ck_pagamento_exterior_valor` (`valor > 0` e `percentual` nulo ou entre 0 e 100); `ck_pagamento_exterior_situacao` (`(status = 'cancelado') = (cancelado_em IS NOT NULL)`); `ck_pagamento_exterior_liberacao` (status em `aguardando_segunda_aprovacao`, `liberado`, `cambio_fechado`, `enviado` ou `confirmado_pelo_fornecedor` exige `liberado_por` e `liberado_em`); `ck_pagamento_exterior_segunda_aprovacao` (`(segundo_aprovador_id IS NULL) = (segundo_aprovado_em IS NULL)` e `segundo_aprovador_id IS NULL OR segundo_aprovador_id <> liberado_por`); `ck_pagamento_exterior_envio` (`enviado` e `confirmado_pelo_fornecedor` exigem `pago_em` e `conta_conferida_no_envio_em`; `confirmado_pelo_fornecedor` exige `confirmado_em`).
+- **Duas aprovações.** `liberado_por` e `liberado_em` guardam a primeira pessoa; `segundo_aprovador_id` e `segundo_aprovado_em`, a segunda, sempre diferente e com papel diretor. Entre uma e outra o status é `aguardando_segunda_aprovacao`. Pelo padrão (`alcada_pagamento_usd = 0`, decisão D-14) todo pagamento passa por aí, de qualquer valor; alçada positiva pede a segunda aprovação só acima dela; vazia, nunca. A conta é da E182: a tabela só guarda, e por isso não exige o segundo aprovador em `liberado`.
+- `embarque_id` liga o saldo a um embarque, quando o pedido sai em mais de um; `valor_base_invoice` é a invoice que serviu de base ao saldo recalculado (E177). `conta_conferida_no_envio_em` é gravada por `registrar_envio_pagamento` (E182).
 - `evento_solicitacao_id` e `finance_conta_pagar_id` são chaves de outro sistema: sem chave estrangeira.
 - `codigo` é obrigatório e não tem padrão até a E168 ligar `gerar_codigo('PAG')`. No teste, informe o código.
-- Nesta etapa a tabela aceita qualquer mudança de `status` feita por financeiro. A trava que só deixa liberar pela função `liberar_pagamento` é o gatilho de guarda da E182.
-- Por modalidade: em conta e ordem a empresa paga o exterior; em encomenda quem paga é a trading (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.1). A tabela aceita as três; a recusa na encomenda é regra da E182.
+- Nesta etapa a tabela aceita qualquer mudança de `status` feita por financeiro. A trava que só deixa entrar em `aguardando_segunda_aprovacao`, `liberado` e `enviado` pelas funções é o gatilho de guarda da E182.
+- Por modalidade: em conta e ordem a empresa paga o exterior; em encomenda quem paga é a trading (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.1). A tabela aceita as três; na encomenda, `gerar_parcelas_pedido` (E177) não cria parcela.
 - Dado sensível: `observacao` não recebe dado bancário. Escreva isso no `COMMENT ON COLUMN`.
-- Casos do teste: financeiro insere sinal de 30% em dólar para fornecedor (feliz); linha sem fornecedor e sem parceiro (recusa `23514`); `valor = 0` (recusa `23514`); `status = 'liberado'` sem `liberado_por` (recusa `23514`); `status = 'cancelado'` sem `cancelado_em` (recusa `23514`); `codigo` repetido (recusa `23505`); comprador insere (recusa `42501`); comprador lê a linha; leitor e assistente leem zero linhas; o pagamento herda o `tenant_id` do processo.
+- Casos do teste: financeiro insere sinal de 30% em dólar para fornecedor (feliz); linha sem fornecedor e sem parceiro (recusa `23514`); `valor = 0` (recusa `23514`); `status = 'liberado'` sem `liberado_por` (recusa `23514`); `segundo_aprovador_id` igual a `liberado_por` (recusa `23514`); `status = 'cancelado'` sem `cancelado_em` (recusa `23514`); `codigo` repetido (recusa `23505`); comprador insere (recusa `42501`); comprador lê a linha; leitor e assistente leem zero linhas; o pagamento herda o `tenant_id` do processo.
 
 **Pronto quando**
-- [ ] A tabela tem as 25 colunas do contrato na ordem, as 6 padrão e as 3 de cancelamento.
-- [ ] Existem 8 chaves estrangeiras do contrato, mais a de `tenant_id`, e nenhuma em `contrato_cambio_id`.
-- [ ] As seis restrições de regra e as quatro de domínio existem com os nomes da etapa.
+- [ ] A tabela tem as 30 colunas do contrato na ordem, as 6 padrão e as 3 de cancelamento.
+- [ ] Existem 9 chaves estrangeiras do contrato, mais a de `tenant_id`, e nenhuma em `contrato_cambio_id`.
+- [ ] As sete restrições de regra e as quatro de domínio existem com os nomes da etapa.
 - [ ] As quatro políticas existem; leitor e assistente não leem.
 - [ ] O teste passa com o caso feliz e as recusas listadas.
 
@@ -72,7 +68,7 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
 `supabase db reset` e `npm run teste:banco`. No banco local (endereço em `supabase status`):
 ```sql
 select count(*) from pg_constraint
- where conrelid = 'public.pagamento_exterior'::regclass and contype = 'f';       -- 9 (8 do contrato + tenant_id)
+ where conrelid = 'public.pagamento_exterior'::regclass and contype = 'f';       -- 10 (9 do contrato + tenant_id)
 select policyname from pg_policies where tablename = 'pagamento_exterior' order by 1;
 -- pagamento_exterior_alteracao, pagamento_exterior_insercao, pagamento_exterior_leitura, tenant_isolation_pagamento_exterior
 ```
@@ -403,11 +399,8 @@ select count(*) from pg_constraint
 - **Contrato:** tabela `simulacao_custo` e domínio `status_simulacao` (`plano/contrato/dados_09_financeiro_custos.md`); domínios `modalidade_importacao` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`) e `modal` (`plano/contrato/dados_02_referencia.md`); `plano/contrato/motor_de_custo.md`, seções 2 e 4; grupo G20 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_simulacao_custo.sql`, `supabase/rollbacks/<carimbo>_revert_simulacao_custo.sql`, `supabase/tests/simulacao_custo.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Coluna nova `entradas`; o item de `despesas` traz também `entra_na_base_icms` e `recuperavel`.
-
 **O que fazer**
-1. Crie a tabela com as 35 colunas do contrato, as padrão e as de cancelamento.
+1. Crie a tabela com as 36 colunas do contrato, as padrão e as de cancelamento.
 2. Crie as 15 chaves estrangeiras do contrato: `comparacao_id`, `empresa_id`, `trading_contrato_id`, `fornecedor_id`, `cotacao_id` (para `cotacao_fornecedor`), `incoterm_id`, `origem_id` e `destino_id` (para `local_logistico`), `uf_desembaraco_id` e `uf_destino_id` (para `uf`), `beneficio_fiscal_id`, `tipo_conteiner_id`, `moeda_id`, `regime_tributario_id` e `processo_id`.
 3. Restrições de domínio de `modalidade`, `modal` e `status` (padrão `rascunho`); `uq_simulacao_custo_codigo`; restrições de regra de "Detalhes".
 4. Índices: um por chave estrangeira e `idx_simulacao_custo_status`.
@@ -416,8 +409,9 @@ select count(*) from pg_constraint
 
 **Detalhes que não podem faltar**
 - A simulação guarda as entradas do motor de custo (`motor_de_custo.md`, seção 2) e o que ele devolve (seção 4): `totais`, `memoria`, `custo_total_brl`, `fator_nacionalizacao`, `desembolso_caixa` e `avisos`. Quem grava o resultado é `gravar_resultado_simulacao` (E185), chamada pela função de borda `calcular-custo` (E234).
+- `entradas` guarda a entrada completa do motor, para reabrir e duplicar sem perder nada (moedas, calendário, opções, despesas no exterior, parceiros). Cada item de `despesas` é `{categoria, valor, moeda, base_rateio, entra_na_base_icms, recuperavel}`.
 - `data_referencia` escolhe o regime tributário: até 28/02/2027 vale `PRE_REFORMA`; a partir de 01/03/2027, `TRANSICAO_2027` (`motor_de_custo.md`, seção 1). `regime_tributario_id` é obrigatório.
-- Restrições de regra: `ck_simulacao_custo_codigo` (`codigo ~ '^SIM-[0-9]{4}-[0-9]{4,}$'`); `ck_simulacao_custo_valores` (`taxa_cambio > 0`; frete, seguro, `custo_total_brl` e `prazo_total_dias` nulos ou não negativos; `quantidade_conteineres` nula ou maior que zero); `ck_simulacao_custo_json` (`despesas`, `desembolso_caixa` e `avisos` são listas; `totais` é objeto; `memoria` é objeto ou lista); `ck_simulacao_custo_aprovada` (status `aprovada` ou `virou_processo` exige `custo_total_brl`); `ck_simulacao_custo_processo` (`status <> 'virou_processo' OR processo_id IS NOT NULL`); `ck_simulacao_custo_descarte` (`(status = 'descartada') = (cancelado_em IS NOT NULL)`).
+- Restrições de regra: `ck_simulacao_custo_codigo` (`codigo ~ '^SIM-[0-9]{4}-[0-9]{4,}$'`); `ck_simulacao_custo_valores` (`taxa_cambio > 0`; frete, seguro, `custo_total_brl` e `prazo_total_dias` nulos ou não negativos; `quantidade_conteineres` nula ou maior que zero); `ck_simulacao_custo_json` (`despesas`, `desembolso_caixa` e `avisos` são listas; `totais` e `entradas` são objetos; `memoria` é objeto ou lista); `ck_simulacao_custo_aprovada` (status `aprovada` ou `virou_processo` exige `custo_total_brl`); `ck_simulacao_custo_processo` (`status <> 'virou_processo' OR processo_id IS NOT NULL`); `ck_simulacao_custo_descarte` (`(status = 'descartada') = (cancelado_em IS NOT NULL)`).
 - Descartar é o cancelamento desta tabela: grava `status = 'descartada'` e as três colunas no mesmo `UPDATE`.
 - Por modalidade: `direta` não usa `trading_contrato_id`; em `conta_e_ordem` e `encomenda` o contrato da trading é opcional na simulação, porque se pode comparar antes de contratar.
 - `versao_motor` é obrigatória: é o que permite refazer a conta com a mesma fórmula.
@@ -425,7 +419,7 @@ select count(*) from pg_constraint
 - Casos do teste: comprador cria simulação em rascunho, modalidade `direta`, modal `maritimo_fcl` (feliz); `status = 'aprovada'` sem `custo_total_brl` (recusa `23514`); `status = 'virou_processo'` sem `processo_id` (recusa `23514`); `despesas = '{}'` (recusa `23514`); `taxa_cambio = 0` (recusa `23514`); descartar sem motivo (recusa `23514`); assistente insere (recusa `42501`); leitor lê zero linhas.
 
 **Pronto quando**
-- [ ] A tabela tem as 35 colunas do contrato na ordem, as padrão e as de cancelamento.
+- [ ] A tabela tem as 36 colunas do contrato na ordem, as padrão e as de cancelamento.
 - [ ] Existem as 15 chaves estrangeiras do contrato, mais a de `tenant_id`.
 - [ ] As seis restrições de regra existem.
 - [ ] `fill_tenant_id_from_simulacao_custo()` existe e não é executável por `anon` nem por `authenticated`.
@@ -449,27 +443,25 @@ select count(*) from pg_constraint
 - **Contrato:** tabela `simulacao_item` (`plano/contrato/dados_09_financeiro_custos.md`); `plano/contrato/motor_de_custo.md`, seção 4; grupo G20 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_simulacao_item.sql`, `supabase/rollbacks/<carimbo>_revert_simulacao_item.sql`, `supabase/tests/simulacao_item.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Coluna nova `peso_liquido_kg`.
-
 **O que fazer**
-1. Crie a tabela com as 26 colunas do contrato, as padrão e as de cancelamento.
+1. Crie a tabela com as 27 colunas do contrato, as padrão e as de cancelamento.
 2. Chaves: `simulacao_id` → `simulacao_custo` com `ON DELETE CASCADE` (tabela `*_item`); `produto_id` → `produto`; `ncm_id` → `ncm`.
-3. Restrições: `ck_simulacao_item_entradas` (`ordem > 0`, `quantidade > 0`, `preco_unitario >= 0`, `peso_bruto_kg` e `cbm` nulos ou não negativos); `ck_simulacao_item_resultados` (os valores de tributo, despesa e custo nulos ou não negativos).
+3. Restrições: `ck_simulacao_item_entradas` (`ordem > 0`, `quantidade > 0`, `preco_unitario >= 0`, `peso_bruto_kg`, `peso_liquido_kg` e `cbm` nulos ou não negativos); `ck_simulacao_item_resultados` (os valores de tributo, despesa e custo nulos ou não negativos).
 4. Índices: `(simulacao_id, ordem)`, `(produto_id)` e `(ncm_id)`.
 5. Gatilhos padrão e `trg_fill_tenant_id_from_simulacao_item`, com `fill_tenant_id_from_simulacao_custo()` (E156).
 6. RLS, `GRANT` e as quatro políticas do grupo G20; prova, reversão e teste.
 
 **Detalhes que não podem faltar**
-- As colunas se dividem em entradas, que a pessoa informa (`ordem`, `produto_id`, `descricao`, `ncm_id`, `quantidade`, `preco_unitario`, `peso_bruto_kg`, `cbm`, `preco_nacional_ref_brl`, `preco_venda_sugerido_brl`), e resultados, que só `gravar_resultado_simulacao` (E185) preenche (`valor_aduaneiro_brl`, os tributos, `despesas_rateadas_brl`, `custo_total_brl`, `custo_unitario_brl`, `custo_unitario_liquido_brl`, `economia_pct`, `margem_pct`). Escreva essa divisão no `COMMENT ON TABLE`.
+- As colunas se dividem em entradas, que a pessoa informa (`ordem`, `produto_id`, `descricao`, `ncm_id`, `quantidade`, `preco_unitario`, `peso_bruto_kg`, `peso_liquido_kg`, `cbm`, `preco_nacional_ref_brl`, `preco_venda_sugerido_brl`), e resultados, que só `gravar_resultado_simulacao` (E185) preenche (`valor_aduaneiro_brl`, os tributos, `despesas_rateadas_brl`, `custo_total_brl`, `custo_unitario_brl`, `custo_unitario_liquido_brl`, `economia_pct`, `margem_pct`). Escreva essa divisão no `COMMENT ON TABLE`.
 - `valor_pis` e `valor_cofins` só têm valor no regime `PRE_REFORMA`; `valor_cbs` e `valor_ibs`, no regime `TRANSICAO_2027` em diante. O que não se aplica fica nulo.
 - `custo_unitario_liquido_brl` é o custo sem os tributos recuperáveis (`motor_de_custo.md`, seção 3.7). `economia_pct` e `margem_pct` podem ser negativas.
 - Item retirado de uma simulação em rascunho é cancelado com motivo; o motor ignora item com `cancelado_em` preenchido.
+- `peso_liquido_kg` é obrigatório quando o NCM tem direito antidumping por quilo. Quem recusa é o motor (`motor_de_custo.md`, seção 3.8.1), não a tabela.
 - `ncm_id` é obrigatório: sem NCM não há alíquota.
 - Casos do teste: comprador inclui item de 1.000 unidades a 10,0000 (feliz); `quantidade = 0` (recusa `23514`); `preco_unitario` negativo (recusa `23514`); item sem `ncm_id` (recusa `23502`); assistente insere (recusa `42501`); o item herda o `tenant_id` da simulação; `DELETE` por comprador (recusa `42501`).
 
 **Pronto quando**
-- [ ] A tabela tem as 26 colunas do contrato na ordem, as padrão e as de cancelamento.
+- [ ] A tabela tem as 27 colunas do contrato na ordem, as padrão e as de cancelamento.
 - [ ] A chave de `simulacao_id` tem `ON DELETE CASCADE`.
 - [ ] As duas restrições de regra existem.
 - [ ] O `COMMENT ON TABLE` separa entradas e resultados.
@@ -488,31 +480,28 @@ select confdeltype from pg_constraint
 
 ### E158 — Criar plano_importacao
 - **Fase:** F10 · **Tipo:** banco
-- **Depende de:** E017, E018, E025, E061, E068, E112, E156, E157
+- **Depende de:** E017, E018, E025, E061, E068, E081, E112, E156, E157
 - **Contrato:** tabela `plano_importacao` (`plano/contrato/dados_09_financeiro_custos.md`); grupo G20 (`plano/contrato/permissoes.md`); tela `/planejamento` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_plano_importacao.sql`, `supabase/rollbacks/<carimbo>_revert_plano_importacao.sql`, `supabase/tests/plano_importacao.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Colunas novas `prazo_total_dias` e `rfq_id`; a data limite sai da necessidade menos `prazo_total_dias`.
-
 **O que fazer**
-1. Crie a tabela com as 12 colunas do contrato, as padrão e as de cancelamento.
-2. Chaves: `empresa_id` → `empresa`, `produto_id` → `produto`, `processo_id` → `processo_importacao`.
-3. Restrições: `ck_plano_importacao_mes` (`mes BETWEEN 1 AND 12`); `ck_plano_importacao_ano` (`ano BETWEEN 2020 AND 2100`); `ck_plano_importacao_status` com a lista do contrato (`planejado`, `em_cotacao`, `pedido_feito`, `cancelado`; padrão `planejado`); `ck_plano_importacao_valores` (quantidade, `valor_usd_estimado` e `verba_brl` nulos ou não negativos); `ck_plano_importacao_item` (`produto_id IS NOT NULL OR nullif(btrim(descricao), '') IS NOT NULL`); `ck_plano_importacao_situacao` (`(status = 'cancelado') = (cancelado_em IS NOT NULL)`).
-4. Crie a função de gatilho `plano_importacao_data_limite()` e o gatilho `trg_plano_importacao_data_limite` (`BEFORE INSERT OR UPDATE OF data_necessidade, produto_id`), com a regra de "Detalhes".
-5. Índice do contrato `(empresa_id, ano, mes)` e os das chaves `produto_id` e `processo_id`.
+1. Crie a tabela com as 14 colunas do contrato, as padrão e as de cancelamento.
+2. Chaves: `empresa_id` → `empresa`, `produto_id` → `produto`, `processo_id` → `processo_importacao`, `rfq_id` → `rfq`.
+3. Restrições: `ck_plano_importacao_mes` (`mes BETWEEN 1 AND 12`); `ck_plano_importacao_ano` (`ano BETWEEN 2020 AND 2100`); `ck_plano_importacao_status` com a lista do contrato (`planejado`, `em_cotacao`, `pedido_feito`, `cancelado`; padrão `planejado`); `ck_plano_importacao_valores` (quantidade, `valor_usd_estimado`, `verba_brl` e `prazo_total_dias` nulos ou não negativos); `ck_plano_importacao_item` (`produto_id IS NOT NULL OR nullif(btrim(descricao), '') IS NOT NULL`); `ck_plano_importacao_situacao` (`(status = 'cancelado') = (cancelado_em IS NOT NULL)`).
+4. Crie a função de gatilho `plano_importacao_data_limite()` e o gatilho `trg_plano_importacao_data_limite` (`BEFORE INSERT OR UPDATE OF data_necessidade, produto_id, prazo_total_dias`), com a regra de "Detalhes".
+5. Índice do contrato `(empresa_id, ano, mes)` e os das chaves `produto_id`, `processo_id` e `rfq_id`.
 6. Gatilhos padrão; RLS, `GRANT` e as quatro políticas do grupo G20; prova, reversão e teste.
 
 **Detalhes que não podem faltar**
-- O contrato marca `data_limite_pedido` como "gerada: necessidade − prazo total da rota", mas a tabela não tem rota nem prazo, e coluna gerada do Postgres só enxerga a própria linha. Por isso ela é coluna comum, mantida pelo gatilho. A tela não envia esse campo.
-- Regra do gatilho: com `data_necessidade` e `produto_id` preenchidos, busque o `prazo_total_dias` da `simulacao_custo` mais recente (por `created_at`) com status `calculada`, `aprovada` ou `virou_processo` que tenha `simulacao_item` desse produto sem cancelamento. Achou: `data_limite_pedido := data_necessidade - prazo_total_dias`. Não achou, ou falta algum dos dois campos: `data_limite_pedido := NULL`.
+- `data_limite_pedido` é a necessidade menos `prazo_total_dias`. É coluna comum, mantida pelo gatilho, porque o prazo pode vir de outra tabela. A tela não envia esse campo.
+- Regra do gatilho, em duas partes. Prazo: valor informado (planejador de prazos) é respeitado; quando `prazo_total_dias` vem nulo, ou quando `produto_id` muda e o prazo não, busque o `prazo_total_dias` da `simulacao_custo` mais recente (por `created_at`) com status `calculada`, `aprovada` ou `virou_processo` que tenha `simulacao_item` desse produto sem cancelamento. Não achou: fica nulo. Data: com `data_necessidade` e `prazo_total_dias` preenchidos, `data_limite_pedido := data_necessidade - prazo_total_dias`; faltando um dos dois, `NULL`.
 - Com a data nula, a tela mostra "—" e manda calcular no planejador de prazos (`/ferramentas/prazos`).
 - O alerta `DATA_LIMITE_PEDIDO` (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5) lê esta coluna na rotina da E191.
 - Cancelar é gravar `status = 'cancelado'` e as três colunas no mesmo `UPDATE`.
-- Casos do teste: comprador planeja 5.000 unidades de um produto para o mês 9 de 2027, com necessidade em 15/09/2027 e simulação calculada de 95 dias: `data_limite_pedido = 2027-06-12` (feliz); o mesmo produto sem simulação fica com a data nula; `mes = 13` (recusa `23514`); linha sem produto e sem descrição (recusa `23514`); `status = 'cancelado'` sem `cancelado_em` (recusa `23514`); assistente insere (recusa `42501`); leitor lê zero linhas.
+- Casos do teste: comprador planeja 5.000 unidades de um produto para o mês 9 de 2027, com necessidade em 15/09/2027 e simulação calculada de 95 dias: `data_limite_pedido = 2027-06-12` (feliz); a mesma linha com `prazo_total_dias = 100` informado dá 2027-06-07; o mesmo produto sem simulação fica com a data nula; `mes = 13` (recusa `23514`); linha sem produto e sem descrição (recusa `23514`); `status = 'cancelado'` sem `cancelado_em` (recusa `23514`); assistente insere (recusa `42501`); leitor lê zero linhas.
 
 **Pronto quando**
-- [ ] A tabela tem as 12 colunas do contrato, as padrão e as de cancelamento.
+- [ ] A tabela tem as 14 colunas do contrato, as padrão e as de cancelamento.
 - [ ] `data_limite_pedido` não é coluna gerada e é mantida pelo gatilho.
 - [ ] O caso de 15/09/2027 menos 95 dias devolve 12/06/2027.
 - [ ] As seis restrições existem.
@@ -527,19 +516,15 @@ select tgname from pg_trigger
 ```
 
 **Não fazer**
-- Não acrescentar coluna de rota ou de prazo: a lacuna está registrada no fim deste arquivo.
+- Não acrescentar coluna de rota.
 - Não criar a regra de alerta nem a rotina (E191 e E217).
-- Não ligar o plano a pedido de cotação: o contrato não tem essa coluna.
+- Não criar o pedido de cotação a partir do plano: `rfq_id` é preenchido pela tela.
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Só o que segue em aberto; o executor relata na PR.
 
-- E147 e E182: `pagamento_exterior` só tem `liberado_por` e `liberado_em`. Não há coluna para a primeira aprovação quando o valor passa da alçada. A E182 usa `status = 'a_liberar'` com `liberado_por` preenchido como "falta o segundo aprovador" e guarda o primeiro aprovador em `atividade`.
-- E147: o pagamento a parceiro no exterior (`parceiro_id` sem `fornecedor_id`) não tem tabela de dado bancário: `dado_bancario_id` aponta só para `fornecedor_dado_bancario`. Para esse pagamento a trava de conta verificada não se aplica.
 - E148: o contrato escreve a fórmula de `spread_pct` sem multiplicar por 100. A etapa grava percentual, como as outras colunas `_pct`.
 - E148 e E150: o contrato não diz se `vet` é digitado ou calculado. As etapas calculam quando vem nulo.
 - E151, E153 e E154: o grupo G19 dá escrita a financeiro e administrador em todas as tabelas, mas `exposicao_cambial`, `custo_rateio` e `fechamento_processo` são resultado de função. As etapas tiram a escrita do usuário (em `fechamento_processo`, sobra `licoes_md`).
 - E156: o contrato não diz quem aprova a simulação nem trava a edição depois de aprovada. A etapa só exige o custo calculado para aprovar.
-- E158: `plano_importacao.data_limite_pedido` é "gerada: necessidade − prazo total da rota", mas a tabela não tem rota nem prazo. A etapa usa o prazo da simulação mais recente do produto e deixa a data nula quando não há. Também não há coluna que ligue o item do plano ao pedido de cotação.
-- Toda a fase: os blocos `### tabela:` não trazem `cancelado_em`, `cancelado_por` e `motivo_cancelamento`. A fase aplicou as três colunas às tabelas em que alguém cancela (9 das 12) e deixou de fora as três gravadas só por função.

@@ -16,7 +16,7 @@ Contrato desta fase: `plano/contrato/dados_10_conhecimento_riscos.md` (tabelas e
 Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o que é próprio dela.
 
 1. **Arquivos.** Migração `supabase/migrations/<carimbo>_<slug>.sql`, reversão `supabase/rollbacks/<carimbo>_revert_<slug>.sql` e teste `supabase/tests/<slug>.test.sql`, com o `<slug>` da linha "Arquivos". Parta do modelo de migração da E017 e siga a ordem de blocos de `plano/contrato/dados_00_convencoes.md`, seção 6.
-2. **Colunas.** As do contrato, na ordem, mais as padrão. As quatro tabelas do grupo G21 (`risco_catalogo`, `conhecimento_artigo`, `glossario_termo`, `dica_contextual`) são `[PADRAO SEM TENANT]`: não têm `tenant_id`, nem `a_fill_tenant_id`, nem política de empresa (`dados_00_convencoes.md`, seção 3). As outras cinco têm `tenant_id`. `CK dom(x)` vira `CHECK` de nome `ck_<tabela>_<coluna>`, com os valores do bloco `### dominio: x`, copiados sem alterar.
+2. **Colunas.** As do contrato, na ordem, mais as padrão. As quatro tabelas do grupo G21 (`risco_catalogo`, `conhecimento_artigo`, `glossario_termo`, `dica_contextual`) são `[PADRAO SEM TENANT]`: não têm `tenant_id`, nem `a_fill_tenant_id`, nem política de empresa (`dados_00_convencoes.md`, seção 3). As outras cinco têm `tenant_id`. `CK dom(x)` vira `CHECK` de nome `ck_<tabela>_<coluna>`, com os valores do bloco `### dominio: x`, copiados sem alterar. Coluna `codigo` marcada `UQ`: nas tabelas com `tenant_id` (`regra_alerta`, `decisao_registro`) é única por empresa, `(tenant_id, codigo)`; em `risco_catalogo`, no banco inteiro.
 3. **Cancelamento.** Salvo quando a etapa disser o contrário, a tabela recebe no fim `cancelado_em timestamptz`, `cancelado_por uuid` e `motivo_cancelamento text`, com a restrição `ck_<tabela>_cancelamento`: `cancelado_em IS NULL OR nullif(btrim(motivo_cancelamento), '') IS NOT NULL`. Desativar (`ativo = false`) ou despublicar é alteração; cancelar é do administrador. Nenhuma tabela recebe `GRANT DELETE` nem política de `DELETE`.
 4. **Chaves estrangeiras.** Nome `fk_<tabela>_<coluna>`, `ON DELETE RESTRICT`. Coluna listada em `plano/contrato/fks_tardias.md` nasce `uuid` sem `REFERENCES`, com o comentário "chave estrangeira criada na E167".
 5. **Índices.** Os do contrato, com nome `idx_<tabela>_<colunas>`, e um para cada coluna de chave estrangeira, inclusive tardia, que não seja a primeira coluna de outro índice ou de restrição única.
@@ -28,7 +28,7 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
 8. **Busca textual.** Coluna `busca tsvector` mantida por gatilho, configuração `portuguese` com `unaccent`, índice GIN (`dados_00_convencoes.md`, seção 9). Siga o padrão da E050 (`ncm_preparar()`, em `plano/etapas/F03_banco_referencia.md`): `unaccent` não é imutável, por isso é gatilho e não coluna gerada; chame `unaccent` com o esquema em que a E016 instalou a extensão. Consulta padrão: `busca @@ plainto_tsquery('portuguese', unaccent(<termo>))`.
 9. **Erros de gatilho.** `ERRCODE '42501'` para falta de permissão e `'22023'` para dado inválido, com mensagem em português.
 10. **Teste pgTAP.** Um arquivo por etapa, dentro de `begin` e `rollback`, criando os próprios dados e trocando de usuário com `testes.entrar_como` (`supabase/tests/00000_auxiliares.sql`, E010). Cobre estrutura, RLS ligada, número de políticas, um caso feliz e as recusas da etapa. Na recusa por RLS, `INSERT` levanta `42501`; `UPDATE` não levanta erro: confira que a linha não mudou.
-11. **Fecho.** `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local; a PR fica aberta para o dono, sem mesclar (regra 5 de `plano/README.md`).
+11. **Fecho.** `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
 
 ### E159 — Criar risco_catalogo
 - **Fase:** F11 · **Tipo:** banco
@@ -42,22 +42,22 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
 3. Restrições: `uq_risco_catalogo_codigo`; domínio de `categoria`; `ck_risco_catalogo_codigo` (`codigo ~ '^RSC-[0-9]{3,}$'`); `ck_risco_catalogo_probabilidade` e `ck_risco_catalogo_impacto` (`BETWEEN 1 AND 5`); `ck_risco_catalogo_aplica_modais` (`aplica_modais <@ ARRAY[...]` com os valores do domínio `modal`); `ck_risco_catalogo_aplica_modalidades` (o mesmo com `modalidade_importacao`); `ck_risco_catalogo_aplica_quando` (`jsonb_typeof(aplica_quando) = 'object'`).
 4. Índices: `(categoria)`, `(etapa_codigo)` e `(regra_alerta_id)`.
 5. Gatilho padrão de `updated_at`; RLS, `GRANT` e as três políticas do grupo G21; prova, reversão e teste.
-6. Grave no `COMMENT ON COLUMN ... aplica_quando` as cinco chaves aceitas, listadas em "Detalhes".
+6. Grave no `COMMENT ON COLUMN ... aplica_quando` as oito chaves aceitas, listadas em "Detalhes".
 
 **Detalhes que não podem faltar**
 - É a biblioteca de riscos da importação: como acontece, o sinal de alerta, a mitigação e o controle que o sistema oferece. A carga (E217) vem do catálogo de `pesquisa/06_riscos_conformidade_glossario.md`, seção 1.
 - `aplica_modais` e `aplica_modalidades` vazios querem dizer "todos".
-- Chaves de `aplica_quando`, que `sugerir_riscos_processo` (E181) sabe avaliar: `primeira_compra_do_fornecedor` (booleano), `fornecedor_sem_auditoria` (booleano), `produto_com_bateria` (booleano), `valor_usd_acima_de` (número) e `rota_com_transbordo` (booleano). Objeto vazio quer dizer "sem condição". Todas as chaves presentes precisam ser verdadeiras para o risco entrar no processo; chave desconhecida conta como condição não atendida.
+- Chaves de `aplica_quando`, as mesmas que `sugerir_riscos_processo` (E181) avalia: `primeira_compra`, `sem_auditoria`, `tem_bateria`, `tem_transbordo`, `exige_licenca`, `tem_antidumping` e `marca_terceiro` (booleanos) e `valor_minimo_usd` (número). Objeto vazio quer dizer "sem condição". Todas as chaves presentes precisam valer para o risco entrar no processo; chave desconhecida conta como condição não atendida.
 - `etapa_codigo` guarda o código da etapa do Kanban como texto, sem chave estrangeira: as etapas são por empresa e os riscos são de todos.
 - `probabilidade_padrao` e `impacto_padrao` são copiados para `processo_risco` quando o risco entra em um processo.
-- `codigo` segue o formato `RSC-001`, sem ano. A carga informa o código; para risco criado pela tela, o gatilho da E168 gera.
+- `codigo` segue o formato `RSC-001`, sem ano. A carga informa o código; para risco criado pela tela, o gatilho da E168 gera no formato `RSC-000001`, que não colide com os da carga.
 - Casos do teste: coordenador insere `RSC-900` na categoria `pagamento_cambio` (feliz); leitor lê; `categoria` fora do domínio (recusa `23514`); `impacto_padrao = 6` (recusa `23514`); `aplica_modais = '{trem}'` (recusa `23514`); `aplica_quando = '[]'` (recusa `23514`); `codigo` repetido (recusa `23505`); comprador insere (recusa `42501`); coordenador preenche `cancelado_em` (linha não muda).
 
 **Pronto quando**
 - [ ] A tabela tem as 16 colunas do contrato, sem `tenant_id`, com as de cancelamento.
 - [ ] Não há chave estrangeira em `regra_alerta_id`.
 - [ ] As oito restrições da etapa existem.
-- [ ] O comentário de `aplica_quando` lista as cinco chaves.
+- [ ] O comentário de `aplica_quando` lista as oito chaves.
 - [ ] As três políticas existem e o teste passa.
 
 **Como verificar**
@@ -196,12 +196,9 @@ select count(*) from pg_constraint
 - **Contrato:** tabela `regra_alerta` e domínio `tipo_regra_alerta` (`plano/contrato/dados_10_conhecimento_riscos.md`); domínio `severidade` (`plano/contrato/dados_06_processo.md`); grupo G10 (`plano/contrato/permissoes.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5
 - **Arquivos:** `supabase/migrations/<carimbo>_regra_alerta.sql`, `supabase/rollbacks/<carimbo>_revert_regra_alerta.sql`, `supabase/tests/regra_alerta.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- São **49** regras de alerta (manual, seção 5), não 34. `codigo` é único por empresa.
-
 **O que fazer**
 1. Crie a tabela com as 15 colunas do contrato, as padrão (com `tenant_id`) e as de cancelamento.
-2. Restrições: `uq_regra_alerta_codigo`; domínio de `tipo` e de `severidade`; `ck_regra_alerta_codigo` (`codigo ~ '^[A-Z][A-Z0-9_]*$'`); `ck_regra_alerta_gatilho` (`gatilho IN ('agendado','evento')`); `ck_regra_alerta_evento` (`gatilho <> 'evento' OR nullif(btrim(evento_origem), '') IS NOT NULL`); `ck_regra_alerta_parametros` (`jsonb_typeof(parametros) = 'object'`); `ck_regra_alerta_canais` (`cardinality(canais) >= 1 AND canais <@ ARRAY['sistema','email','whatsapp','tarefa']`); `ck_regra_alerta_papeis` (`cardinality(papeis_destino) >= 1`).
+2. Restrições: `uq_regra_alerta_codigo` em `(tenant_id, codigo)`; domínio de `tipo` e de `severidade`; `ck_regra_alerta_codigo` (`codigo ~ '^[A-Z][A-Z0-9_]*$'`); `ck_regra_alerta_gatilho` (`gatilho IN ('agendado','evento')`); `ck_regra_alerta_evento` (`gatilho <> 'evento' OR nullif(btrim(evento_origem), '') IS NOT NULL`); `ck_regra_alerta_parametros` (`jsonb_typeof(parametros) = 'object'`); `ck_regra_alerta_canais` (`cardinality(canais) >= 1 AND canais <@ ARRAY['sistema','email','whatsapp','tarefa']`); `ck_regra_alerta_papeis` (`cardinality(papeis_destino) >= 1`).
 3. Índices: `(ativo, gatilho)` e `(evento_origem)`.
 4. Gatilhos padrão; RLS, `GRANT` e as quatro políticas do grupo G10 (leitura para todos da empresa; inserção e alteração com `comex_pode_configurar()`); prova, reversão e teste.
 5. Grave nos comentários de `parametros`, `evento_origem` e `papeis_destino` as convenções de "Detalhes": a E191, a E178 e a carga E217 leem dali.
@@ -210,11 +207,11 @@ select count(*) from pg_constraint
 - Cada regra do motor de alertas é uma linha, com parâmetros ajustáveis, e pode ser ligada ou desligada (`ativo`). As 49 regras iniciais estão em `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5, e entram na carga da E217.
 - `gatilho = 'agendado'`: a regra é avaliada por `rotina_avaliar_alertas` (E191). `gatilho = 'evento'`: o alerta é aberto na hora, pela função ou pelo conector que produz o fato.
 - Convenção de `evento_origem`: `<origem>.<evento>`, em minúsculas. Evento de rastreio usa `rastreio.<valor do domínio evento_rastreio>`, por exemplo `rastreio.eta_alterada` e `rastreio.rolagem`; aviso do Portal Único usa `portal_unico.<tipo do aviso>`.
-- Convenção de `parametros`, chaves lidas pela E191: `dias_antes` (lista de inteiros, como `[7,3,1]`), `dias` (inteiro: dias parados ou dias desde o fato), `pct` (número: percentual de limite ou de desvio), `execucoes` (inteiro: falhas seguidas) e `critica_ate_dias` (inteiro: do marco para baixo a severidade vira `critica`). Chave ausente usa o padrão da tabela do manual.
-- Convenção de `papeis_destino`: cada valor é um papel no processo (domínio `papel_no_processo`, como `responsavel`) ou um valor do enum `app_role` (como `finance`). O padrão `{responsavel}` é o do contrato.
+- Convenção de `parametros`, as únicas chaves que a E191 e as funções de evento leem: `dias_antes` (lista de inteiros: um alerta por limiar, contado para trás do prazo); `dias` (lista de inteiros: um alerta por limiar, contado desde o fato ou desde a última notícia); `multiplos_do_prazo` (lista: `[1,2]` do prazo da etapa); `limite_pct` (número: percentual de limite ou de desvio; a tela também lê esta chave); `execucoes` (inteiro: falhas seguidas); `repetir` (`diario`: uma linha só, renovada todo dia); `severidade_no_ultimo` (severidade do último limiar da lista). Chave ausente usa o padrão da tabela do manual.
+- Convenção de `papeis_destino`: cada valor é um papel no processo (domínio `papel_no_processo`, como `responsavel` e `financeiro`) ou, com o prefixo `papel:`, um valor do enum `app_role` (como `papel:finance` e `papel:admin`). O padrão `{responsavel}` é o do contrato.
 - `cria_tarefa` e o canal `tarefa` ficam guardados; a criação da tarefa é das regras do kit (E294).
-- `codigo` é único global, como está no contrato, mesmo havendo `tenant_id`. Não troque por unicidade por empresa (a lacuna está no fim do arquivo).
-- Casos do teste: coordenador insere `TESTE_PRAZO`, agendada, com `parametros = '{"dias_antes":[7,3,1]}'` (feliz); regra `evento` sem `evento_origem` (recusa `23514`); `canais = '{sms}'` (recusa `23514`); `canais = '{}'` (recusa `23514`); `codigo = 'free time'` (recusa `23514`); `codigo` repetido (recusa `23505`); `parametros = '[]'` (recusa `23514`); comprador insere (recusa `42501`); coordenador desliga a regra (aceita); coordenador preenche `cancelado_em` (linha não muda); usuário de outro grupo lê zero linhas.
+- `codigo` é único por empresa: cada empresa tem as suas 49 regras.
+- Casos do teste: coordenador insere `TESTE_PRAZO`, agendada, com `parametros = '{"dias_antes":[7,3,1]}'` (feliz); regra `evento` sem `evento_origem` (recusa `23514`); `canais = '{sms}'` (recusa `23514`); `canais = '{}'` (recusa `23514`); `codigo = 'free time'` (recusa `23514`); `codigo` repetido na empresa (recusa `23505`) e em outra empresa (aceita); `parametros = '[]'` (recusa `23514`); comprador insere (recusa `42501`); coordenador desliga a regra (aceita); coordenador preenche `cancelado_em` (linha não muda); usuário de outro grupo lê zero linhas.
 
 **Pronto quando**
 - [ ] A tabela tem as 15 colunas do contrato, as padrão e as de cancelamento.
@@ -241,13 +238,10 @@ select count(*) from pg_policies where tablename = 'regra_alerta';              
 - **Contrato:** tabela `alerta` e domínio `status_alerta` (`plano/contrato/dados_10_conhecimento_riscos.md`); domínio `severidade` (`plano/contrato/dados_06_processo.md`); seção 7 de `plano/contrato/dados_00_convencoes.md` (referência polimórfica); grupo G22 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_alerta.sql`, `supabase/rollbacks/<carimbo>_revert_alerta.sql`, `supabase/tests/alerta.test.sql`, `docs/banco/realtime.md`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Colunas novas: `renovado_em`, `adiado_ate` e `motivo_adiamento`.
-
 **O que fazer**
-1. Crie a tabela com as 17 colunas do contrato, as padrão e as de cancelamento.
+1. Crie a tabela com as 20 colunas do contrato, as padrão e as de cancelamento.
 2. Chaves: `regra_id` → `regra_alerta`, `processo_id` → `processo_importacao`, `ocorrencia_id` → `ocorrencia`.
-3. Restrições: `uq_alerta_chave_dedup`; domínio de `severidade` e de `status` (padrão `aberto`); `ck_alerta_entidade_tipo` com a lista de "Detalhes"; `ck_alerta_chave_dedup` (`chave_dedup ~ '^[A-Z][A-Z0-9_]*\|[^|]+\|.+$'`); `ck_alerta_reconhecido` (`status <> 'reconhecido' OR (reconhecido_por IS NOT NULL AND reconhecido_em IS NOT NULL)`); `ck_alerta_resolvido` (`status <> 'resolvido' OR (resolvido_em IS NOT NULL AND nullif(btrim(resolucao), '') IS NOT NULL)`); `ck_alerta_dados` (`jsonb_typeof(dados) = 'object'`).
+3. Restrições: `uq_alerta_chave_dedup`; domínio de `severidade` e de `status` (padrão `aberto`); `ck_alerta_entidade_tipo` com a lista de "Detalhes"; `ck_alerta_chave_dedup` (`chave_dedup ~ '^[A-Z][A-Z0-9_]*\|[^|]+\|.+$'`); `ck_alerta_reconhecido` (`status <> 'reconhecido' OR (reconhecido_por IS NOT NULL AND reconhecido_em IS NOT NULL)`); `ck_alerta_resolvido` (`status <> 'resolvido' OR (resolvido_em IS NOT NULL AND nullif(btrim(resolucao), '') IS NOT NULL)`); `ck_alerta_dados` (`jsonb_typeof(dados) = 'object'`); `ck_alerta_adiamento` (`adiado_ate IS NULL OR nullif(btrim(motivo_adiamento), '') IS NOT NULL`).
 4. Índices do contrato: `(status, severidade)`, `(processo_id)` e `(responsavel_id, status)`; mais `(regra_id)`, `(ocorrencia_id)` e `(entidade_tipo, entidade_id)`.
 5. Gatilhos padrão e `trg_fill_tenant_id_from_alerta`, com `fill_tenant_id_from_processo()` (E112), que só age quando `processo_id` não é nulo.
 6. RLS; `GRANT SELECT, UPDATE` para `authenticated` e `GRANT ALL` para `service_role`. Três políticas: `tenant_isolation_alerta`, `alerta_leitura` (`USING (true)`: todos da empresa) e `alerta_alteracao` (só `comex_papel_em(ARRAY['admin']::app_role[])`).
@@ -256,21 +250,22 @@ select count(*) from pg_policies where tablename = 'regra_alerta';              
 
 **Detalhes que não podem faltar**
 - **Chave de deduplicação.** Formato `<CODIGO DA REGRA>|<entidade>:<id>|<marco>`, como `FREE_TIME_VENCENDO|conteiner:<uuid>|D-3`. O marco é o que distingue dois avisos legítimos da mesma regra para a mesma entidade (o aviso de 7 dias e o de 3 dias, por exemplo). Como a chave é única, abrir o mesmo aviso duas vezes não cria segunda linha: toda inserção usa `ON CONFLICT (chave_dedup) DO NOTHING`.
-- **Só por função.** Não há política de inserção: o alerta nasce por função `SECURITY DEFINER` (E178, E179, E180, E182, E191) ou por conector com `service_role` (E245, E246, E249). Reconhecer e resolver são `reconhecer_alerta` e `resolver_alerta` (E191). A política de alteração é só do administrador, que é quem cancela no grupo G22.
-- **Tipos aceitos em `entidade_tipo`** (nomes de tabela): `processo_importacao`, `processo_item`, `pedido_exterior`, `embarque`, `conteiner`, `processo_documento`, `licenca`, `declaracao_importacao`, `exigencia_fiscal`, `numerario`, `despesa_parceiro`, `pagamento_exterior`, `inspecao`, `plano_importacao`, `fornecedor_exterior`, `fornecedor_dado_bancario`, `fornecedor_certificacao`, `produto_conformidade`, `empresa`, `empresa_habilitacao`, `importador_nacional`, `monitoramento_achado`, `parametro_fiscal`, `medida_defesa_comercial`, `fonte_dados`, `fonte_item_bruto`.
+- **Só por função.** Não há política de inserção: o alerta nasce por função `SECURITY DEFINER` (E169, usada pelas demais da F12, e E191) ou por conector com `service_role` (E245, E246, E249). Reconhecer, resolver, atribuir, adiar e converter em ocorrência são funções da E191. A política de alteração é só do administrador, que é quem cancela no grupo G22.
+- **Tipos aceitos em `entidade_tipo`** (nomes de tabela): `processo_importacao`, `processo_item`, `pedido_exterior`, `embarque`, `conteiner`, `processo_documento`, `licenca`, `seguro_carga`, `transporte_interno`, `recebimento`, `cotacao_frete`, `cotacao_fornecedor`, `cotacao_cambio_instituicao`, `rfq`, `produto`, `ocorrencia`, `declaracao_importacao`, `exigencia_fiscal`, `numerario`, `despesa_parceiro`, `pagamento_exterior`, `inspecao`, `plano_importacao`, `fornecedor_exterior`, `parceiro`, `fornecedor_dado_bancario`, `fornecedor_certificacao`, `produto_conformidade`, `empresa`, `empresa_habilitacao`, `importador_nacional`, `monitoramento_achado`, `parametro_fiscal`, `medida_defesa_comercial`, `fonte_dados`, `fonte_item_bruto`.
 - `titulo`, `mensagem` e `dados` nunca levam valor em dinheiro, taxa nem dado bancário: o alerta é lido por todos da empresa, inclusive leitor e assistente, e viaja por e-mail (E268). O detalhe financeiro fica na tela protegida.
 - `tenant_id`: o do processo, quando há; senão, quem insere informa (o da entidade ou, em entidade sem empresa, o da regra).
+- `adiado_ate` tira o alerta das listas até essa data, com `motivo_adiamento`. `renovado_em` é a última vez que a regra diária confirmou o alerta: em vez de criar outra linha, ela renova esta data e os `dados`.
 - `responsavel_id` guarda `auth.users.id`. `vence_em` é o prazo que o aviso anuncia.
 - Realtime: o painel e a tela `/excecoes` atualizam ao vivo. O aviso só chega a quem passa na política de leitura.
-- Casos do teste: dono do banco insere alerta da regra de teste para um contêiner (feliz); a mesma `chave_dedup` com `ON CONFLICT DO NOTHING` não cria linha; a mesma chave sem `ON CONFLICT` (recusa `23505`); `chave_dedup = 'sem formato'` (recusa `23514`); `entidade_tipo = 'tabela_inexistente'` (recusa `23514`); `status = 'resolvido'` sem `resolucao` (recusa `23514`); comprador insere (recusa `42501`); comprador altera `status` (linha não muda); leitor lê; usuário de outro grupo lê zero linhas; alerta com `processo_id` herda o `tenant_id` do processo.
+- Casos do teste: dono do banco insere alerta da regra de teste para um contêiner (feliz); a mesma `chave_dedup` com `ON CONFLICT DO NOTHING` não cria linha; a mesma chave sem `ON CONFLICT` (recusa `23505`); `chave_dedup = 'sem formato'` (recusa `23514`); `entidade_tipo = 'tabela_inexistente'` (recusa `23514`); `status = 'resolvido'` sem `resolucao` (recusa `23514`); adiar sem motivo (recusa `23514`); comprador insere (recusa `42501`); comprador altera `status` (linha não muda); leitor lê; usuário de outro grupo lê zero linhas; alerta com `processo_id` herda o `tenant_id` do processo.
 
 **Pronto quando**
-- [ ] A tabela tem as 17 colunas do contrato, as padrão e as de cancelamento.
+- [ ] A tabela tem as 20 colunas do contrato, as padrão e as de cancelamento.
 - [ ] `chave_dedup` é única e tem o formato conferido por `CHECK`.
 - [ ] `authenticated` não tem `INSERT`; existem três políticas e nenhuma de inserção.
 - [ ] `alerta` está em `pg_publication_tables` da publicação `supabase_realtime`.
 - [ ] `docs/banco/realtime.md` lista `alerta` com a etapa E164.
-- [ ] O teste passa com os onze casos.
+- [ ] O teste passa com os doze casos.
 
 **Como verificar**
 `supabase db reset` e `npm run teste:banco`. No banco local:
@@ -295,7 +290,7 @@ select has_table_privilege('authenticated', 'public.alerta', 'INSERT');         
 1. Crie `licao_aprendida` com as 9 colunas do contrato, as padrão e as de cancelamento. Chaves: `processo_id` → `processo_importacao`, `ocorrencia_id` → `ocorrencia`, `fornecedor_id` → `fornecedor_exterior`, `kanban_item_modelo_id` → `kanban_etapa_item_modelo`. `registrada_por` recebe `DEFAULT auth.uid()`.
 2. Restrições de `licao_aprendida`: domínio de `categoria`; `ck_licao_aprendida_checklist` (`NOT virou_item_de_checklist OR kanban_item_modelo_id IS NOT NULL`); `ck_licao_aprendida_textos` (os dois campos `_md` não vazios).
 3. Crie `decisao_registro` com as 14 colunas do contrato, as padrão e as de cancelamento. Chave `substitui_id` → a própria tabela.
-4. Restrições de `decisao_registro`: `uq_decisao_registro_codigo`; `ck_decisao_registro_codigo` (`codigo ~ '^DEC-[0-9]{4,}$'`); `ck_decisao_registro_tipo` (`negocio`, `operacao`, `fiscal`, `arquitetura`, `fornecedor`); `ck_decisao_registro_status` (`proposta`, `vigente`, `substituida`, `revogada`; padrão `vigente`); `ck_decisao_registro_substitui` (`substitui_id IS NULL OR substitui_id <> id`); `ck_decisao_registro_entidade` (`(entidade_tipo IS NULL) = (entidade_id IS NULL)`); `ck_decisao_registro_revisao` (`revisar_em IS NULL OR revisar_em >= decidida_em`).
+4. Restrições de `decisao_registro`: `uq_decisao_registro_codigo` em `(tenant_id, codigo)`; `ck_decisao_registro_codigo` (`codigo ~ '^DEC-[0-9]{4,}$'`); `ck_decisao_registro_tipo` (`negocio`, `operacao`, `fiscal`, `arquitetura`, `fornecedor`); `ck_decisao_registro_status` (`proposta`, `vigente`, `substituida`, `revogada`; padrão `vigente`); `ck_decisao_registro_substitui` (`substitui_id IS NULL OR substitui_id <> id`); `ck_decisao_registro_entidade` (`(entidade_tipo IS NULL) = (entidade_id IS NULL)`); `ck_decisao_registro_revisao` (`revisar_em IS NULL OR revisar_em >= decidida_em`).
 5. Índices: em `licao_aprendida`, um por chave estrangeira e `(categoria)`; em `decisao_registro`, `(substitui_id)`, `(status)` e `(entidade_tipo, entidade_id)`.
 6. Gatilhos padrão nas duas; em `licao_aprendida`, também `trg_fill_tenant_id_from_licao_aprendida`, com `fill_tenant_id_from_processo()`.
 7. RLS, `GRANT` e as quatro políticas de cada tabela, com os papéis de "Detalhes"; prova, reversão e teste.
@@ -303,8 +298,8 @@ select has_table_privilege('authenticated', 'public.alerta', 'INSERT');         
 **Detalhes que não podem faltar**
 - Políticas de `licao_aprendida` (G22): leitura para todos da empresa; inserção e alteração para todos menos leitor, com `comex_papel_em(ARRAY['admin','diretor','coordinator','buyer','finance','assistente']::app_role[])`; cancelar só administrador.
 - Políticas de `decisao_registro` (G22): leitura para todos da empresa; inserção e alteração para `comex_papel_em(ARRAY['coordinator','diretor','admin']::app_role[])`; cancelar só administrador.
-- A lição nasce no encerramento do processo ou ao fechar uma ocorrência (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 14). Quando vira regra, entra na lista de verificação da etapa: a tela `/conhecimento/licoes` cria o item em `kanban_etapa_item_modelo` e grava aqui `virou_item_de_checklist = true` com o `kanban_item_modelo_id`.
-- A decisão registra contexto, opções, o que foi decidido e as consequências, para não rediscutir. `decidida_por` é texto, com o nome de quem decidiu. Decisão que troca outra aponta a antiga em `substitui_id`; quem grava a nova muda a antiga para `status = 'substituida'` no mesmo ato, pela tela.
+- A lição nasce no encerramento do processo ou ao fechar uma ocorrência (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 14). Quando vira regra, entra na lista de verificação da etapa: a função `licao_virar_item` (E170), chamada pela tela `/conhecimento/licoes`, cria o item em `kanban_etapa_item_modelo` e grava aqui `virou_item_de_checklist = true` com o `kanban_item_modelo_id`.
+- A decisão registra contexto, opções, o que foi decidido e as consequências, para não rediscutir. `decidida_por` é texto, com o nome de quem decidiu. Decisão que troca outra aponta a antiga em `substitui_id`; quem grava a nova e muda a antiga para `status = 'substituida'`, no mesmo ato, é `registrar_decisao` (E185).
 - `codigo` de `decisao_registro` segue `DEC-0001`, sem ano, e é gerado pelo gatilho da E168. No teste, informe o código.
 - `entidade_tipo` e `entidade_id` ligam a decisão a um registro (processo, fornecedor, simulação), em par.
 - Casos do teste. Lição: assistente registra lição de um processo, categoria `documentos` (feliz); leitor insere (recusa `42501`); `virou_item_de_checklist = true` sem item (recusa `23514`); `categoria` fora do domínio (recusa `23514`); a lição herda o `tenant_id` do processo. Decisão: coordenador registra `DEC-9001` do tipo `fiscal` (feliz); comprador insere (recusa `42501`); `tipo = 'pessoal'` (recusa `23514`); `substitui_id` igual ao próprio `id` (recusa `23514`); `entidade_tipo` sem `entidade_id` (recusa `23514`); `codigo` repetido (recusa `23505`); coordenador preenche `cancelado_em` (linha não muda).
@@ -324,7 +319,7 @@ select tablename, count(*) from pg_policies
 ```
 
 **Não fazer**
-- Não criar gatilho que transforme lição em item de lista de verificação: é ação da tela (E438).
+- Não criar gatilho que transforme lição em item de lista de verificação: é `licao_virar_item` (E170), chamada pela E438.
 - Não ligar o gatilho de código de `decisao_registro` (E168).
 - Não carregar as decisões DEC-01 a DEC-13 de `plano/00_VISAO_E_ARQUITETURA.md`: não há etapa de carga para elas; registre em `PROGRESSO.md`, em "Achados".
 
@@ -370,13 +365,9 @@ select has_table_privilege('authenticated', 'public.assistente_consulta', 'INSER
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Só o que segue em aberto; o executor relata na PR.
 
-- E163: `regra_alerta` tem `tenant_id` (não está na lista de tabelas sem empresa de `dados_00_convencoes.md`), mas `codigo` é único global. Dois grupos econômicos no mesmo banco não poderiam ter a mesma regra. O mesmo vale para `decisao_registro.codigo` (E165).
-- E163: o contrato não define as chaves de `parametros`, o formato de `evento_origem` nem os valores aceitos em `papeis_destino`. A etapa fixou as convenções que a E191, a E178 e a carga E217 precisam seguir.
-- E164: o contrato manda `CHECK` nos tipos de `entidade_tipo`, mas não lista os tipos de `alerta`. A etapa adotou nomes de tabela e listou 26.
-- E164 e E191: a tela `/excecoes` pede "atribuir", "adiar com motivo" e "converter em ocorrência", mas o grupo G22 diz que `alerta` só muda por função e o contrato só tem `reconhecer_alerta` e `resolver_alerta`. Não há como o coordenador atribuir ou adiar.
-- E164: `alerta` é lido por todos da empresa. Alerta de pagamento ou de dado bancário não pode levar valor nem conta no texto; a regra está nas etapas, não no contrato.
+- E163: o contrato não define as chaves de `parametros` nem o formato de `evento_origem`. A etapa fixou as convenções que a F12 e a carga E217 seguem.
+- E164: o contrato manda `CHECK` nos tipos de `entidade_tipo`, mas não lista os tipos de `alerta`. A etapa adotou nomes de tabela.
 - E165: não há etapa de carga para `decisao_registro`, embora `plano/00_VISAO_E_ARQUITETURA.md` traga treze decisões (DEC-01 a DEC-13).
-- E166: a nota da resposta (`avaliacao`) precisa de caminho de gravação pelo usuário; o grupo G23 diz "só por função de borda". A etapa deixou a gravação da nota com `ia-assistente`.
-- Toda a fase: os blocos `### tabela:` não trazem as colunas de cancelamento. A fase aplicou as três colunas a 8 das 9 tabelas (todas menos `assistente_consulta`).
+- E166: a nota da resposta (`avaliacao`) é gravada pela função de borda `ia-assistente`, porque o grupo G23 diz "só por função de borda".

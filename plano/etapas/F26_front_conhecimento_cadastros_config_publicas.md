@@ -1,6 +1,6 @@
 # F26 — Front: conhecimento, cadastros, relatórios, configurações e telas públicas
 
-Objetivo da fase: entregar o que sustenta o resto do sistema: o manual, o glossário, a biblioteca de riscos e o assistente; os cadastros de produtos, NCM, parceiros, empresas, tradings, locais, tabelas de apoio e parâmetros fiscais; os relatórios com fórmula escrita; as telas de configuração; e as quatro telas públicas, abertas por token e sem login. Antes desta fase precisam estar prontos: o banco inteiro com as cargas de conhecimento e de referência (F02 a F13); as funções de borda `ia-assistente`, `ia-sugerir-ncm`, `admin-usuarios`, `exportar-relatorio`, `saude` e as quatro de link público (F14 e F17); a integração com o Gifts e o bloco de saúde das integrações (E289 e E294); a fundação do front (F19); e o verificador de NCM (E432). No fim da fase: um administrador mantém parâmetros fiscais sem apagar vigência; um coordenador ajusta etapas, alertas e listas de verificação; cada indicador do contrato tem um relatório com a fórmula e a visão de origem; e um fornecedor responde uma cotação em inglês ou chinês, por link. Como conferir a fase inteira: `supabase db reset && npm run verificar` verde; como administrador, alterar um parâmetro em `/cadastros/fiscal` e ver as duas linhas (a antiga fechada e a nova); em uma janela sem sessão, abrir `/publico/cotacao/<token>` criado por `criar_link_publico` e enviar uma resposta; abrir `/publico/processo/<token>` com a chave do link desligada e ver "indisponível".
+Objetivo da fase: entregar o que sustenta o resto do sistema: o manual, o glossário, a biblioteca de riscos e o assistente; os cadastros de produtos, NCM, parceiros, empresas, tradings, locais, tabelas de apoio e parâmetros fiscais; os relatórios com fórmula escrita; as telas de configuração; e as quatro telas públicas, abertas por token e sem login. Antes desta fase precisam estar prontos: o banco inteiro com as cargas de conhecimento e de referência (F02 a F13); as funções de borda `ia-assistente`, `ia-sugerir-ncm`, `admin-usuarios`, `exportar-relatorio`, `saude` e as quatro de link público (F14 e F17); a integração com o Gifts e o bloco de saúde das integrações (E289 e E294); a fundação do front (F19); e o verificador de NCM (E432). No fim da fase: um administrador mantém parâmetros fiscais sem apagar vigência; um coordenador ajusta etapas, alertas e listas de verificação; cada indicador do contrato tem um relatório com a fórmula e a visão de origem; e um fornecedor responde uma cotação em inglês ou chinês, por link. Como conferir a fase inteira: `supabase db reset && npm run verificar` verde; como administrador, alterar um parâmetro em `/cadastros/fiscal` e ver as duas linhas (a antiga fechada e a nova); em uma janela sem sessão, abrir `/publico/cotacao/<token>` criado por `criar_link_publico` e enviar uma resposta; abrir `/publico/processo/<token>` com a chave do link desligada e ver o mesmo estado de link inválido.
 
 Contrato desta fase: `plano/contrato/telas_3_financeiro_simuladores_cadastros.md` (seções Conhecimento, Cadastros, Relatórios e Configurações), `plano/contrato/telas_1_acesso_inicio_processos.md` (regras válidas para todas as telas e as quatro telas `/publico/...`), `plano/contrato/dados_10_conhecimento_riscos.md`, `plano/contrato/dados_02_referencia.md`, `plano/contrato/dados_03_empresas_parceiros_produtos.md`, `plano/contrato/dados_01_base_e_transversais.md`, `plano/contrato/dados_11_visoes_e_funcoes.md`, `plano/contrato/integracoes.md`, `plano/contrato/permissoes.md` e `plano/05_MANUAL_DA_IMPORTACAO.md`. Pesquisa: `pesquisa/04_plataformas_globais.md` (seção C, fórmulas dos indicadores) e `pesquisa/08_padroes_do_ecossistema.md` (seções 3.2 e 9.1).
 
@@ -13,9 +13,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 3. **Reutilize a fundação.** Estados (E303), `TabelaDados` (E304), formulário e campos (E305), seletores (E306), envio de arquivo e visualizadores (E307), comentário e atividades (E308), dicas e glossário (E312), idiomas (E313), gráficos (E314) e mapa (E315).
 4. **Componentes.** Componente com nome no contrato fica em `src/features/<domínio>/components/<Nome>.tsx`. Tela sem componente nomeado no contrato é montada, no arquivo da página, com as peças da fundação. Diálogo ou formulário sem nome no contrato fica no arquivo do componente que o abre, com o esquema zod em `schemas/`.
 5. **Papéis.** Valores do enum `app_role`: `admin` (administrador), `diretor`, `coordinator` (coordenador), `buyer` (comprador), `finance` (financeiro), `assistente`, `viewer` (leitor). O botão de edição aparece só para quem a política do grupo em `plano/contrato/permissoes.md` deixa gravar. Onde a tela e o grupo divergem, vale o grupo, e a divergência é relatada na PR.
-6. **Vigência nunca é apagada.** Em tabela com `vigencia_inicio`, mudar valor é fechar a linha atual (`vigencia_fim` = véspera do novo início) e inserir linha nova. A tela não faz `update` no valor de linha existente.
+6. **Vigência nunca é apagada.** Em tabela com `vigencia_inicio`, mudar valor é chamar `registrar_nova_vigencia(tabela, linha_atual_id, dados)` (E185), que fecha a linha atual na véspera do novo início e insere a nova em uma transação. Ela aceita `ncm_aliquota`, `ncm_exigencia`, `medida_defesa_comercial`, `parametro_fiscal`, `icms_uf`, `beneficio_fiscal_uf`, `tarifa_local` e `parceiro_tabela_preco`, e exige base legal nas fiscais (`CX096`). A tela não faz `update` no valor de linha existente. Primeira linha de uma chave, sem anterior para fechar, entra por `insert`.
 7. **Nada é apagado.** Nenhuma tela chama `delete`. "Excluir" é desativar (`ativo = false`) ou cancelar com motivo (`cancelado_em`, `cancelado_por` e `motivo_cancelamento`, colunas que as etapas de banco criaram).
-8. **Exportar.** Desligado por padrão. Botão de exportar só existe quando `usuario_pode_exportar('<escopo>')` devolve verdadeiro, e o arquivo sai pela função de borda `exportar-relatorio`.
+8. **Exportar.** Desligado por padrão. Botão de exportar só existe quando `usuario_pode_exportar('<escopo>')` devolve verdadeiro, e o arquivo sai pela função de borda `exportar-relatorio`. O componente é um só, `BotaoExportar` (E304); os outros nomes do contrato são configurações dele.
 9. **Sem conferência recente.** Linha com `conferido_em` vazio ou com mais de 90 dias aparece em amarelo, com a dica "sem conferência recente".
 10. **Textos, domínios e testes.** Textos em `src/locales/pt/<módulo>.json`; valores de domínio de `src/dominio/valores.ts`; testes em pastas `__tests__`, com o cliente Supabase simulado; cada tela testa o fluxo principal e o estado de erro.
 11. **Verificação manual.** `supabase db reset`, `npm run dev` e entrada com o usuário do papel indicado, das sementes da E031.
@@ -147,27 +147,24 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E438 — Criar as decisões registradas e as lições aprendidas
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E109, E110, E165, E168, E301, E303, E304, E305, E306, E435
-- **Contrato:** telas `/conhecimento/decisoes` e `/conhecimento/licoes` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `decisao_registro` e `licao_aprendida` (`plano/contrato/dados_10_conhecimento_riscos.md`); tabela `kanban_etapa_item_modelo` (`plano/contrato/dados_06_processo.md`); grupos G10 e G22 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
+- **Depende de:** E109, E110, E165, E168, E170, E185, E301, E303, E304, E305, E306, E435
+- **Contrato:** telas `/conhecimento/decisoes` e `/conhecimento/licoes` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `decisao_registro` e `licao_aprendida` (`plano/contrato/dados_10_conhecimento_riscos.md`); tabela `kanban_etapa_item_modelo` (`plano/contrato/dados_06_processo.md`); funções `licao_virar_item` e `registrar_decisao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G10 e G22 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/conhecimento/Decisoes.tsx`, `src/pages/conhecimento/Licoes.tsx`, `src/features/conhecimento/hooks/useDecisoes.ts`, `src/features/conhecimento/hooks/useLicoes.ts`, `src/features/conhecimento/hooks/useLicaoParaChecklist.ts`, `src/features/conhecimento/schemas/decisao.ts`, `src/features/conhecimento/schemas/licao.ts`, `src/features/conhecimento/__tests__/DecisoesELicoes.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Use `licao_virar_item` e `registrar_decisao`.
 
 **O que fazer**
 1. O contrato não nomeia componentes para estas duas telas: monte cada uma no arquivo da página, com a `TabelaDados` (E304) e o formulário da E305.
 2. Decisões, lista (`useDecisoes`, paginação no servidor): código, tipo, título, decidida por, decidida em, revisar em e status. Filtros na URL: `tipo`, `status`, período e `q`.
 3. Decisões, detalhe (gaveta; `?decisao=<código>`): contexto, opções, decisão e consequências pelo `LeitorMarkdown` da E435; a decisão que ela substitui; e a entidade ligada (`entidade_tipo = 'simulacao_comparacao'` leva a `/simulador/comparar/<entidade_id>`).
-4. Decisões, formulário (para `coordinator`, `diretor` e `admin`): `tipo`, `titulo`, `contexto_md`, `opcoes_md`, `decisao_md`, `consequencias_md`, `decidida_por` (padrão: nome do usuário), `decidida_em`, `revisar_em`, `substitui_id` e `status`.
+4. Decisões, formulário (para `coordinator`, `diretor` e `admin`): `tipo`, `titulo`, `contexto_md`, `opcoes_md`, `decisao_md`, `consequencias_md`, `decidida_por` (padrão: nome do usuário), `decidida_em`, `revisar_em` e `substitui_id`. Decisão nova é gravada por `supabase.rpc('registrar_decisao', { dados })`, com esses campos como chaves de `dados`.
 5. Lições, lista (`useLicoes`, paginação no servidor): categoria, processo, fornecedor, o que aconteceu, o que fazer diferente, se virou item de lista de verificação, e quem registrou. Filtros na URL: `categoria`, `processo`, `fornecedor` e `virou_item`.
 6. Lições, formulário (todos menos `viewer`): `processo_id`, `ocorrencia_id`, `fornecedor_id`, `categoria`, `o_que_aconteceu_md` e `o_que_fazer_diferente_md`. `registrada_por` é o usuário.
-7. "Transformar em item de lista de verificação" (`useLicaoParaChecklist`; só `coordinator` e `admin`): diálogo com etapa (`kanban_etapa` ativa), título (padrão: a primeira linha de `o_que_fazer_diferente_md`), ajuda, obrigatório (padrão desligado), papel responsável e modais e modalidades. Insere em `kanban_etapa_item_modelo` (`tipo = 'manual'`, `ordem` = última + 1) e depois grava na lição `virou_item_de_checklist = true` e `kanban_item_modelo_id`.
+7. "Transformar em item de lista de verificação" (`useLicaoParaChecklist`; só `coordinator` e `admin`): diálogo com etapa (`kanban_etapa` ativa), título (padrão: a primeira linha de `o_que_fazer_diferente_md`), ajuda, obrigatório (padrão desligado), papel responsável e código do item (sugerido a partir do título: minúsculas, números e sublinhado). Chama `supabase.rpc('licao_virar_item', { licao_id, etapa_id, dados })`, com `titulo`, `codigo`, `tipo = 'manual'`, `obrigatorio`, `ajuda_md` e `papel_responsavel` em `dados`. A função cria o item no fim da lista e marca a lição, em uma transação. Modal, modalidade e condição do item se ajustam depois, em `/config/kanban` (E450).
 8. Escreva o teste das duas telas.
 
 **Detalhes que não podem faltar**
-- Decisão não é apagada: sai de vigor por `status = 'revogada'` ou por outra decisão com `substitui_id`. Ao gravar decisão que substitui outra, passe a antiga para `status = 'substituida'`.
+- Decisão não é apagada: sai de vigor por `status = 'revogada'` ou por outra decisão com `substitui_id`. Ao gravar decisão com `substitui_id`, `registrar_decisao` liga as duas e passa a antiga para `substituida`; a tela não altera a antiga. Revogar é `update` em `status`, com confirmação.
 - Decisão com `revisar_em` vencida mostra o selo "revisar".
-- Se a segunda gravação da ação da lição falhar, mostre o erro e o botão "Concluir", que repete só a atualização da lição, com o `id` do item já criado.
+- Erro de qualquer das duas funções não grava nada pela metade: mostre a mensagem e mantenha o que foi digitado. Código de item repetido na etapa aparece no campo.
 - O item novo vale para os processos que entrarem na etapa dali em diante: diga isso no diálogo.
 - Lição que já virou item mostra a etapa e o título do item, sem o botão.
 - `viewer` lê as duas telas e não vê botão de gravação.
@@ -179,7 +176,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] `buyer` não vê o formulário de decisão e registra lição.
 - [ ] Transformar lição em item cria a linha em `kanban_etapa_item_modelo` e marca a lição.
 - [ ] Lição já transformada não mostra o botão de novo.
-- [ ] O teste cobre as duas listas, a substituição de decisão, a falha na segunda gravação e o estado de erro.
+- [ ] O teste cobre as duas listas, a substituição de decisão, o código de item repetido e o estado de erro.
 
 **Como verificar**
 `npm run test -- src/features/conhecimento/__tests__/DecisoesELicoes.test.tsx` verde. Roteiro, como coordenador: registrar uma lição e transformá-la em item da etapa `pedido`. Conferência: `select l.virou_item_de_checklist, m.titulo, e.codigo from licao_aprendida l join kanban_etapa_item_modelo m on m.id = l.kanban_item_modelo_id join kanban_etapa e on e.id = m.etapa_id order by l.created_at desc limit 1;` devolve `t`, o título e `pedido`.
@@ -187,6 +184,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não instanciar o item novo nos processos que já estão na etapa.
 - Não registrar decisão de comparação de cenários aqui: ela nasce na E429.
+- Não gravar em `kanban_etapa_item_modelo` por esta tela: só por `licao_virar_item`.
 - Não apagar decisão nem lição.
 
 ### E439 — Criar a lista de produtos e a importação do catálogo
@@ -232,27 +230,24 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E440 — Criar a ficha do produto
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E069, E070, E079, E084, E146, E180, E286, E301, E303, E305, E307, E406, E430, E432, E439
-- **Contrato:** tela `/cadastros/produtos/:id` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `produto`, `produto_conformidade`, `produto_catalogo_pu` e `produto_preco_historico` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); tabela `classificacao_fiscal_parecer` (`plano/contrato/dados_08_aduana_fiscal.md`); tabela `fornecedor_oferta` (`plano/contrato/dados_05_sourcing.md`); função `verificar_conformidade_produto` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G06 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
+- **Depende de:** E069, E070, E079, E084, E146, E180, E196, E286, E301, E303, E305, E307, E406, E430, E432, E439
+- **Contrato:** tela `/cadastros/produtos/:id` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `produto`, `produto_conformidade`, `produto_catalogo_pu` e `produto_preco_historico` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); tabela `classificacao_fiscal_parecer` (`plano/contrato/dados_08_aduana_fiscal.md`); tabela `fornecedor_oferta` (`plano/contrato/dados_05_sourcing.md`); função `verificar_conformidade_produto` e visão `vw_ncm_atributos` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G06 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/cadastros/produtos/ProdutoFicha.tsx`, `src/features/cadastros/components/produto/AbaDados.tsx`, `AbaEspecificacao.tsx`, `AbaEmbalagem.tsx`, `AbaNcmETributos.tsx`, `AbaConformidade.tsx`, `AbaCatalogoPortalUnico.tsx`, `AbaPrecos.tsx`, `AbaFornecedores.tsx` e `AbaArquivos.tsx` (na mesma pasta), `src/features/cadastros/hooks/useProduto.ts`, `src/features/cadastros/hooks/useVerificarConformidade.ts`, `src/features/cadastros/schemas/produtoFicha.ts`, `src/features/cadastros/__tests__/ProdutoFicha.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Leia os atributos por `vw_ncm_atributos`.
-
 **O que fazer**
-1. Cabeçalho: foto, código, nome, status, selo "catálogo" e as três ações do contrato: "Verificar conformidade", "Simular custo" (`/simulador/nova?produto=<id>`) e "Abrir cotação" (`/cotacoes/nova`, com o parâmetro que a E406 definiu). A aba aberta fica na URL (`?aba=`).
+1. Cabeçalho: foto, código, nome, status, selo "catálogo" e as três ações do contrato: "Verificar conformidade", "Simular custo" (`/simulador/nova?produto=<id>`) e "Abrir cotação" (`/cotacoes/nova?produtos=<id>`, E406). A aba aberta fica na URL (`?aba=`).
 2. Aba Dados: `nome`, `nome_en`, `nome_zh`, `sku_promo`, `descricao`, `categoria`, `unidade_id`, `material`, `status`, as cinco marcações, `fornecedor_nacional_id`, `preco_nacional_brl` com `preco_nacional_em`, `preco_alvo_usd`, `volume_anual_estimado` e `observacao`. Aba Especificação: `descricao_tecnica_md` (campo markdown) e `especificacoes` (pares de chave e valor).
 3. Aba Embalagem: peso e medidas da unidade, `unidades_por_caixa`, medidas e peso da caixa e `caixa_cbm` (só leitura, gerada pelo banco). Abaixo, quantas unidades cabem em cada tipo de contêiner, pelas funções `cubagem.ts` e `ocupacao.ts` (E425 e E430), com ligação para `/ferramentas/cubagem`.
 4. Aba NCM e tributos: `ncm_id` e `ncm_confianca`; a `FichaNCM` (E432) em modo `leitura`; a `SugestaoDeNCM` (E432); e a lista de `classificacao_fiscal_parecer` (o vigente primeiro), com o formulário "Novo parecer": `ncm_id`, `ncm_alternativas`, `fundamento_md`, `consulta_formal_numero`, `validado_por_parceiro_id`, `validado_em`, `risco` e anexo.
 5. Aba Conformidade: lista de `produto_conformidade` (órgão, tipo, descrição, status, certificado, titular, validade, parceiro, custo e anexo), editável linha a linha. "Verificar conformidade" (`useVerificarConformidade`) chama `verificar_conformidade_produto(produto_id)` e mostra o resumo devolvido: exigências, medidas de defesa comercial e alíquotas.
-6. Aba Catálogo do Portal Único: uma ficha de `produto_catalogo_pu` por empresa: `denominacao`, `descricao_detalhada`, `ncm_id`, `atributos` (pares de chave e valor), `fabricante_fornecedor_id`, `codigo_operador_estrangeiro`, `codigo_catalogo`, `versao`, `situacao` e `transmitido_em`.
+6. Aba Catálogo do Portal Único: uma ficha de `produto_catalogo_pu` por empresa: `denominacao`, `descricao_detalhada`, `ncm_id`, `atributos`, `fabricante_fornecedor_id`, `codigo_operador_estrangeiro`, `codigo_catalogo`, `versao`, `situacao` e `transmitido_em`. O formulário de `atributos` é montado pela visão `vw_ncm_atributos`, filtrada pelo NCM da ficha: um campo por atributo exigido, com os obrigatórios marcados. Se a visão não tiver linha para o NCM, mostre "Atributos deste NCM ainda não carregados" e deixe os pares de chave e valor livres.
 7. Aba Preços: tabela e gráfico de `produto_preco_historico` por origem (nacional, cotação no exterior, importação realizada e simulação). Aba Fornecedores: `fornecedor_oferta` do produto e os itens de cotação recebidos (`cotacao_fornecedor_item` pelo `rfq_item` do produto), com ligação para o fornecedor. Aba Arquivos: anexos de `entidade_tipo = 'produto'`, pelo envio da E307.
 8. Escreva o teste.
 
 **Detalhes que não podem faltar**
 - Em produto do catálogo, os campos espelhados ficam só leitura, com a dica "vem do Gestão de Produtos".
 - Decisão D-06: o NCM de produto de catálogo é do Gifts. Parecer com NCM diferente do espelhado mostra o aviso "O parecer vira proposta de revisão para o Gestão de Produtos"; a proposta sai por evento do banco (E286), não pela tela.
-- Novo parecer vigente: grave primeiro `vigente = false` no anterior e depois insira o novo. Parecer não é apagado.
+- Novo parecer: só insira a linha nova; o gatilho do banco (F09) tira o `vigente` do anterior. Parecer não é apagado.
 - O sistema não transmite nada ao Portal Único: `codigo_catalogo`, `situacao` e `transmitido_em` são digitados depois que o despachante cadastra. Diga isso na aba.
 - Conformidade com `valido_ate` em 30 dias ou menos fica em âmbar; vencida, em vermelho.
 - Marcar bateria, radiofrequência, contato com alimento, uso infantil ou marca de terceiro mostra a dica "rode Verificar conformidade".
@@ -264,6 +259,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] A aba Embalagem mostra a cubagem gerada e a ocupação por contêiner.
 - [ ] "Verificar conformidade" cria ou atualiza as linhas de `produto_conformidade` e mostra o resumo.
 - [ ] Novo parecer deixa só um parecer vigente por produto.
+- [ ] A ficha do Portal Único pede os atributos que `vw_ncm_atributos` devolve para o NCM (teste).
 - [ ] Produto do catálogo não deixa editar os campos espelhados.
 - [ ] "Simular custo" abre a nova simulação com o produto preenchido.
 - [ ] O teste cobre a troca de aba, o parecer novo, a verificação de conformidade e o estado de erro.
@@ -278,21 +274,18 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E441 — Criar o cadastro de NCM
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E050, E051, E052, E056, E057, E301, E303, E305, E387, E432
-- **Contrato:** tela `/cadastros/ncm` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `ncm`, `ncm_aliquota`, `ncm_exigencia` e `medida_defesa_comercial` (`plano/contrato/dados_02_referencia.md`); grupos G01 e G02 (`plano/contrato/permissoes.md`); função de borda `fonte-defesa-comercial` (`plano/contrato/integracoes.md`); regras comuns no topo deste arquivo
+- **Depende de:** E050, E051, E052, E056, E057, E185, E301, E303, E305, E387, E432
+- **Contrato:** tela `/cadastros/ncm` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `ncm`, `ncm_aliquota`, `ncm_exigencia` e `medida_defesa_comercial` (`plano/contrato/dados_02_referencia.md`); função `registrar_nova_vigencia` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G01 e G02 (`plano/contrato/permissoes.md`); função de borda `fonte-defesa-comercial` (`plano/contrato/integracoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/cadastros/ncm/Ncm.tsx`, `src/features/cadastros/components/ncm/ArvoreNCM.tsx`, `src/features/cadastros/components/ncm/EditorAliquota.tsx`, `src/features/cadastros/components/ncm/FichaNCM.tsx` (E432), `src/features/cadastros/hooks/useArvoreNcm.ts`, `src/features/cadastros/hooks/useSalvarAliquota.ts`, `src/features/cadastros/schemas/aliquota.ts`, `src/features/cadastros/__tests__/CadastroNCM.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Troca de vigência é `registrar_nova_vigencia`, em uma transação.
-
 **O que fazer**
-1. Rota aberta a todos os papéis. Edição só para `admin`.
+1. Rota aberta a todos os papéis. Edição de alíquota só para `admin`; de exigência e medida, para `admin` e `finance`.
 2. `ArvoreNCM` (`useArvoreNcm`): os capítulos de 01 a 97 como nós. Ao abrir um capítulo, busque as linhas de `ncm` daquele `capitulo` e monte posição e subposição pelas colunas `posicao` e `subposicao`. O código escolhido fica na URL (`?codigo=`). Acima da árvore, a `BuscaNCM` (`src/components/BuscaNCM.tsx`, E387).
-3. À direita, a `FichaNCM` (E432). Para `admin`, em modo `edicao`: cada seção ganha os botões desta etapa.
+3. À direita, a `FichaNCM` (E432). Em modo `edicao`, cada seção ganha os botões desta etapa, para quem pode gravar nela.
 4. `EditorAliquota` (`useSalvarAliquota`): formulário de nova alíquota do NCM para um tributo: `tributo_id`, `tipo`, `aliquota_pct` ou `valor_especifico` com `unidade_especifica`, `ex_codigo`, `vigencia_inicio`, `fonte_url` e a base da mudança em texto. Grava `fonte = 'manual'` e `conferido_em` de hoje.
-5. Ao salvar, feche a linha aberta do mesmo NCM, tributo e `ex_codigo` (`vigencia_fim` = véspera do novo início) e insira a nova. Mostre antes a confirmação com os dois valores, o antigo e o novo.
+5. Ao salvar, ache a linha aberta do mesmo NCM, tributo e `ex_codigo` e chame `supabase.rpc('registrar_nova_vigencia', { tabela: 'ncm_aliquota', linha_atual_id, dados })` (regra 6 do topo), com a base da mudança em `dados`. Mostre antes a confirmação com os dois valores, o antigo e o novo. Sem linha aberta, insira a primeira.
 6. Botão "Conferi hoje" em cada alíquota vigente: grava só `conferido_em`.
-7. Exigências e medidas de defesa comercial: formulário de nova linha (campos das tabelas `ncm_exigencia` e `medida_defesa_comercial`), com `base_legal` ou `ato_normativo` obrigatório, e o botão "Encerrar vigência", que grava `vigencia_fim`.
+7. Exigências e medidas de defesa comercial: formulário de linha nova, por `insert`, e de mudança de linha que já existe, por `registrar_nova_vigencia` (campos das tabelas `ncm_exigencia` e `medida_defesa_comercial`), com `base_legal` ou `ato_normativo` obrigatório, e o botão "Encerrar vigência", que grava `vigencia_fim`.
 8. Medida de defesa comercial com `ativo = false` aparece no filtro "aguardando revisão", com o botão "Ativar", que grava `ativo = true` e `conferido_em`. Escreva o teste.
 
 **Detalhes que não podem faltar**
@@ -300,9 +293,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Novo início de vigência tem de ser posterior ao início da linha que será fechada; senão, erro no campo.
 - A mudança detectada pela rotina `fonte-defesa-comercial` abre alerta e só vale no cálculo depois da revisão de uma pessoa: por isso o filtro "aguardando revisão".
 - Linha com `fonte` diferente de `manual` veio de conector (E236 a E238 e E245): mostre a fonte e não deixe editar o texto; só encerrar vigência ou inserir linha nova.
-- O G02 também deixa o financeiro gravar exigência e medida, mas a tela dá a edição só ao administrador: mantenha os botões para `admin` e relate a divergência na PR.
+- Alíquota é do G01: só `admin` grava. Exigência e medida são do G02: gravam `admin` e `finance`.
 - Capítulo sem código mostra "sem códigos carregados". A árvore não carrega todos os NCMs de uma vez.
-- As duas gravações do passo 5 não são atômicas: se a segunda falhar, reabra a linha fechada (`vigencia_fim` nulo) e mostre o erro.
+- A troca de vigência é uma transação só: em erro, nada muda; mostre a mensagem (`CX096` no campo da base legal).
 
 **Pronto quando**
 - [ ] A árvore abre capítulo, posição e subposição e leva o código para a URL.
@@ -310,8 +303,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] Vigência anterior à da linha atual é recusada.
 - [ ] "Conferi hoje" muda só `conferido_em`.
 - [ ] Medida aguardando revisão é ativada pelo botão.
-- [ ] `coordinator` e `finance` não veem botão de edição.
-- [ ] O teste cobre a árvore, a troca de alíquota, a recusa de vigência e a falha na segunda gravação.
+- [ ] `coordinator` não vê botão de edição; `finance` só vê os de exigência e medida.
+- [ ] O teste cobre a árvore, a troca de alíquota, a recusa de vigência e o erro da função.
 
 **Como verificar**
 `npm run test -- src/features/cadastros/__tests__/CadastroNCM.test.tsx` verde. Roteiro, como administrador: abrir um NCM, trocar a alíquota do II com vigência a partir de amanhã. Conferência: `select aliquota_pct, vigencia_inicio, vigencia_fim, fonte from ncm_aliquota a join tributo t on t.id = a.tributo_id join ncm n on n.id = a.ncm_id where n.codigo = '<código>' and t.codigo = 'II' order by vigencia_inicio;` devolve a linha antiga com `vigencia_fim` de hoje e a nova com `fonte = 'manual'`.
@@ -323,23 +316,22 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E442 — Criar o cadastro de parceiros
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E063, E064, E065, E066, E112, E241, E301, E303, E304, E305, E306, E307
+- **Depende de:** E063, E064, E065, E066, E112, E185, E241, E301, E303, E304, E305, E306, E307
 - **Contrato:** tela `/cadastros/parceiros` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `parceiro`, `parceiro_contato`, `parceiro_tabela_preco` e `parceiro_avaliacao` e domínio `tipo_parceiro` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); função de borda `fonte-cnpj` (`plano/contrato/integracoes.md`); grupos G04 e G05 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/cadastros/parceiros/Parceiros.tsx`, `src/features/cadastros/components/TabelaParceiros.tsx`, `src/features/cadastros/components/FichaParceiro.tsx`, `src/features/cadastros/hooks/useParceiros.ts`, `src/features/cadastros/hooks/useParceiro.ts`, `src/features/cadastros/hooks/useConsultarCnpj.ts`, `src/features/cadastros/schemas/parceiro.ts`, `src/features/cadastros/__tests__/Parceiros.test.tsx`
 
 **O que fazer**
-1. Rota aberta a todos os papéis. Edição para `coordinator` e `admin`, como diz a tela.
+1. Rota aberta a todos os papéis. Edição de parceiro e contato para `buyer`, `coordinator` e `admin` (G04).
 2. `TabelaParceiros` (`useParceiros`, paginação no servidor): abas por `tipo` (os valores de `tipo_parceiro`), com razão social, nome fantasia, documento, país, estado, cidade, nota e ativo. Para armador, mostre `scac`; para companhia aérea, `iata`. Filtros na URL: `tipo`, `uf`, `ativo` e `q`.
 3. "Novo parceiro": `tipo`, `razao_social`, `nome_fantasia`, `documento`, `pais_id`, `uf_id`, `cidade`, `endereco`, `site`, `scac` e `prefixos_conteiner` (armador), `iata` (companhia aérea), `atende_locais`, `condicoes_md` e `observacao`.
-4. Botão "Buscar CNPJ" (`useConsultarCnpj`), quando o país é o Brasil: chama `fonte-cnpj` com `{ cnpj, destino: 'parceiro' }` e preenche o formulário com o `dados` devolvido. A gravação é a do formulário.
+4. Botão "Buscar CNPJ" (`useConsultarCnpj`), quando o país é o Brasil: chama `fonte-cnpj` com `{ cnpj, destino: 'parceiro' }`, sem `destino_id`, para a função só consultar, e preenche o formulário com o `dados` devolvido. A gravação é a do formulário.
 5. `FichaParceiro` (gaveta; `?parceiro=<id>`), com quatro seções. Contatos (`parceiro_contato`): nome, cargo, e-mail, telefone, WhatsApp, idioma, principal, se recebe alertas e quais.
 6. Seção Tabela de preço (`parceiro_tabela_preco`): serviço, categoria de custo, base, valor, moeda, mínimo, máximo, condição, vigência e anexo. Nova linha pela regra 6 do topo; "Encerrar vigência" grava `vigencia_fim`.
 7. Seção Processos: os processos em que o parceiro é despachante, agente de carga, seguradora, transportadora ou importador de registro (`processo_importacao`, pelas cinco colunas). Seção Avaliações (`parceiro_avaliacao`): as quatro notas, o comentário, o processo e o formulário "Avaliar parceiro".
 8. Escreva o teste.
 
 **Detalhes que não podem faltar**
-- A tabela de preço segue o G05: `viewer`, `assistente` não veem a seção; gravam `coordinator`, `finance` e `admin`.
-- O G04 também deixa o comprador gravar parceiro e contato; a tela limita a coordenador e administrador. Mantenha a tela e relate a divergência na PR.
+- A tabela de preço segue o G05: `viewer` e `assistente` não veem a seção; `buyer` e `diretor` só leem; gravam `coordinator`, `finance` e `admin`.
 - CNPJ validado pelo campo da E305 quando o país é o Brasil; parceiro estrangeiro aceita qualquer texto em `documento`.
 - Erros de `fonte-cnpj`: 404 `CNPJ_NAO_ENCONTRADO` ("CNPJ não encontrado nas bases públicas"), 503 `PROVEDORES_INDISPONIVEIS` ("Consulta indisponível agora; preencha à mão") e 422 no campo.
 - `singu_fornecedor_id` e `singu_transportadora_id` são só leitura, com a dica "vem da integração com o Singu".
@@ -352,7 +344,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] "Buscar CNPJ" preenche razão social e endereço.
 - [ ] A ficha mostra contatos, tabela de preço, processos e avaliações.
 - [ ] Nova linha de preço fecha a vigência anterior do mesmo serviço.
-- [ ] `viewer` não vê a tabela de preço; `buyer` não vê botão de edição.
+- [ ] `viewer` não vê a tabela de preço; `buyer` edita parceiro e contato e não vê botão de gravar na tabela de preço.
 - [ ] O teste cobre a lista, a ficha, o CNPJ não encontrado e o estado de erro.
 
 **Como verificar**
@@ -370,9 +362,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Arquivos:** `src/pages/cadastros/empresas/Empresas.tsx`, `src/pages/cadastros/tradings/Tradings.tsx`, `src/features/cadastros/components/ListaEmpresas.tsx`, `src/features/cadastros/components/FichaEmpresa.tsx`, `src/features/cadastros/components/TabelaHabilitacoes.tsx`, `src/features/cadastros/components/TabelaContratosTrading.tsx`, `src/features/cadastros/components/ComparativoTradings.tsx`, `src/features/cadastros/hooks/useEmpresas.ts`, `src/features/cadastros/hooks/useTradingContratos.ts`, `src/features/cadastros/schemas/empresa.ts`, `src/features/cadastros/schemas/tradingContrato.ts`, `src/routes/papeisPorRota.ts`, `src/features/cadastros/__tests__/EmpresasETradings.test.tsx`
 
 **O que fazer**
-1. Papéis das rotas: `/cadastros/empresas`, `admin` e `diretor`; `/cadastros/tradings`, `coordinator`, `diretor`, `finance` e `admin`.
+1. Papéis das rotas: `/cadastros/empresas`, `admin` e `diretor`; `/cadastros/tradings`, `coordinator`, `diretor`, `finance`, `admin` e `buyer` (só leitura).
 2. `ListaEmpresas` (`useEmpresas`): razão social, CNPJ, estado, regime, modalidade do Radar, limite, validade do Radar e ativo.
-3. `FichaEmpresa`: `empresa_tenant_id` (uma das empresas do grupo em `tenants` ainda sem linha em `empresa`), `razao_social`, `nome_fantasia`, `cnpj`, `inscricao_estadual`, `regime`, `uf_id`, `cidade`, `endereco`, `cep`, `cnae_principal`, `matriz_id`, `radar_modalidade`, `radar_limite_usd`, `radar_valido_ate`, `contribuinte_icms` e `ativo`. Botão "Buscar CNPJ": `fonte-cnpj` com `{ cnpj, destino: 'empresa' }`, preenchendo o formulário com o `dados` devolvido.
+3. `FichaEmpresa`: `empresa_tenant_id` (uma das empresas do grupo em `tenants` ainda sem linha em `empresa`), `razao_social`, `nome_fantasia`, `cnpj`, `inscricao_estadual`, `regime`, `uf_id`, `cidade`, `endereco`, `cep`, `cnae_principal`, `matriz_id`, `radar_modalidade`, `radar_limite_usd`, `radar_valido_ate`, `contribuinte_icms` e `ativo`. Botão "Buscar CNPJ": `fonte-cnpj` com `{ cnpj, destino: 'empresa' }`, sem `destino_id`, para a função só consultar, preenchendo o formulário com o `dados` devolvido.
 4. `TabelaHabilitacoes`, dentro da ficha: `tipo`, `numero`, órgão, parceiro vinculado, `emitido_em`, `valido_ate`, `situacao` e anexo, com formulário de nova habilitação e de edição.
 5. `TabelaContratosTrading` (`useTradingContratos`, paginação no servidor): trading, empresa, modalidade, estado de desembaraço, benefício fiscal, taxa de administração, taxa mínima, base da taxa, repasse do benefício, data do vínculo no Portal Único, vigência e ativo.
 6. Formulário do contrato: `parceiro_id` (parceiro de tipo `trading`), `empresa_id`, `modalidade`, `uf_desembaraco_id`, `beneficio_fiscal_id`, `taxa_administracao_pct`, `taxa_minima_brl`, `base_taxa`, `custos_inclusos_md`, `repasse_beneficio_pct`, `prazo_pagamento_md`, `vinculo_portal_unico_em`, `vigencia_inicio`, `vigencia_fim` e anexo.
@@ -386,7 +378,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - O contrato de trading só aceita `conta_e_ordem` ou `encomenda`: esconda `direta` no formulário.
 - Em `conta_e_ordem` com benefício escolhido, mostre: "Na conta e ordem o ICMS é do estado do adquirente: o incentivo do estado da trading não vale para a empresa."
 - Sem `vinculo_portal_unico_em`: aviso "Sem vínculo no Portal Único a declaração não pode ser registrada."
-- No G05, `diretor` lê os contratos e não grava; gravam `coordinator`, `finance` e `admin`.
+- No G05, `diretor` e `buyer` leem os contratos e não gravam; gravam `coordinator`, `finance` e `admin`.
 - Nada é apagado: empresa e contrato saem de uso por `ativo = false`; contrato vencido fica com `vigencia_fim`.
 
 **Pronto quando**
@@ -407,12 +399,12 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E444 — Criar portos, terminais e rotas
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E045, E047, E048, E136, E210, E244, E301, E303, E304, E305, E306, E315
+- **Depende de:** E045, E047, E048, E136, E185, E210, E244, E301, E303, E304, E305, E306, E315
 - **Contrato:** tela `/cadastros/locais` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `local_logistico`, `rota_logistica` e `tarifa_local` (`plano/contrato/dados_02_referencia.md`); tabela `escala_navio` (`plano/contrato/dados_07_logistica.md`); função de borda `fonte-unlocode` (`plano/contrato/integracoes.md`); grupos G01 e G16 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/cadastros/locais/Locais.tsx`, `src/features/cadastros/components/MapaLocais.tsx`, `src/features/cadastros/components/FichaLocal.tsx`, `src/features/cadastros/components/TabelaRotas.tsx`, `src/features/cadastros/hooks/useLocais.ts`, `src/features/cadastros/hooks/useRotas.ts`, `src/features/cadastros/hooks/useTarifasLocal.ts`, `src/features/cadastros/schemas/local.ts`, `src/features/cadastros/__tests__/Locais.test.tsx`
 
 **O que fazer**
-1. Rota aberta a todos os papéis. `local_logistico`, `rota_logistica` e `tarifa_local` são do G01: só `admin` grava. Mostre os botões de edição só para `admin` e relate na PR a divergência com a tela, que cita também o coordenador.
+1. Rota aberta a todos os papéis. `local_logistico`, `rota_logistica` e `tarifa_local` são do G01: só `admin` grava. Mostre os botões de edição só para `admin`.
 2. `MapaLocais` (`useLocais`): o componente de mapa da E315, com um marcador por `local_logistico` que tem latitude e longitude, ícone por `tipo`, e filtros por país e por tipo na URL. Ao lado, a mesma lista em tabela, com paginação no servidor.
 3. `FichaLocal` (gaveta; `?local=<id>`), seção Dados: `tipo`, `unlocode`, `nome`, `nome_alternativos`, `cidade`, `uf_id`, `pais_id`, `pai_id`, `operador`, `codigo_urf`, `codigo_recinto`, `latitude`, `longitude`, `site`, `url_programacao_navios`, `recebe_asia_direto`, `observacao` e `ativo`.
 4. Seção Terminais: os locais com `pai_id` igual ao local aberto. Seção Tarifas (`useTarifasLocal`): `servico`, `base`, `valor`, moeda, `periodo_dias`, `ordem_periodo`, `minimo`, tipo de contêiner, vigência, fonte e conferência; nova tarifa pela regra 6 do topo.
@@ -491,18 +483,15 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E446 — Criar os parâmetros fiscais
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E051, E053, E054, E055, E056, E058, E211, E212, E301, E303, E304, E305, E314, E445
-- **Contrato:** tela `/cadastros/fiscal` e suas regras (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `tributo`, `parametro_fiscal`, `regime_tributario`, `icms_uf`, `beneficio_fiscal_uf` e `orgao_anuente` (`plano/contrato/dados_02_referencia.md`); `plano/contrato/motor_de_custo.md`, seções 1, 3.7 e 6; grupos G01 e G02 (`plano/contrato/permissoes.md`); `pesquisa/05_portos_estados_incentivos.md`, seção 4; regras comuns no topo deste arquivo
+- **Depende de:** E051, E053, E054, E055, E056, E058, E185, E211, E212, E301, E303, E304, E305, E314, E445
+- **Contrato:** tela `/cadastros/fiscal` e suas regras (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `tributo`, `parametro_fiscal`, `regime_tributario`, `icms_uf`, `beneficio_fiscal_uf` e `orgao_anuente` (`plano/contrato/dados_02_referencia.md`); `plano/contrato/motor_de_custo.md`, seções 1, 3.7 e 6; função `registrar_nova_vigencia` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G01 e G02 (`plano/contrato/permissoes.md`); `pesquisa/05_portos_estados_incentivos.md`, seção 4; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/cadastros/fiscal/Fiscal.tsx`, `src/features/cadastros/components/fiscal/LinhaDoTempoRegimes.tsx`, `src/features/cadastros/components/fiscal/TabelaParametros.tsx`, `src/features/cadastros/components/fiscal/TabelaICMSporUF.tsx`, `src/features/cadastros/components/fiscal/TabelaBeneficios.tsx`, `src/features/cadastros/hooks/useParametrosFiscais.ts`, `src/features/cadastros/hooks/useAlterarComVigencia.ts`, `src/features/cadastros/schemas/parametroFiscal.ts`, `src/features/cadastros/config/tabelasFiscais.ts`, `src/routes/papeisPorRota.ts`, `src/features/cadastros/__tests__/ParametrosFiscais.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Troca de vigência é `registrar_nova_vigencia`, em uma transação.
 
 **O que fazer**
 1. Papéis da rota: `admin` e `finance`. Abas na URL (`?aba=regimes|parametros|icms|beneficios|tributos|orgaos`).
 2. `LinhaDoTempoRegimes`: uma faixa por linha de `regime_tributario`, em ordem de `vigencia_inicio`, com código, nome, início e fim da vigência, os tributos de `tributos_aplicaveis` (com o nome de `tributo`), `versao_formula`, `base_legal` e `descricao_md`. Um marcador mostra o dia de hoje.
 3. `TabelaParametros` (`useParametrosFiscais`): uma linha por `chave`, com o valor vigente (`valor_numero` com a `unidade`, ou `valor_json` em tabela, como as faixas da Taxa Siscomex), a vigência, a base legal, a fonte, `conferido_em` e quem conferiu. A linha abre o histórico de todas as vigências da chave.
-4. "Alterar valor" (`useAlterarComVigencia`): diálogo com novo valor, início da vigência, base legal (obrigatória, de 10 caracteres ou mais), endereço da fonte e observação. Fecha a linha atual (`vigencia_fim` = véspera do novo início) e insere a nova, com `conferido_em` de hoje e `conferido_por`.
+4. "Alterar valor" (`useAlterarComVigencia`): diálogo com novo valor, início da vigência, base legal (obrigatória, de 10 caracteres ou mais), endereço da fonte e observação. Chama `supabase.rpc('registrar_nova_vigencia', { tabela: 'parametro_fiscal', linha_atual_id, dados })` (regra 6 do topo), com `conferido_em` de hoje e `conferido_por` em `dados`.
 5. "Conferi hoje": grava só `conferido_em` e `conferido_por` na linha vigente, sem tocar no valor.
 6. `TabelaICMSporUF`: por estado, alíquota interna, FCP, alíquota interestadual de importado, vigência e base legal, com histórico e "Alterar valor" pela mesma regra.
 7. `TabelaBeneficios`: estado, código, nome, tipo, público, carga efetiva interna e interestadual, antecipação, fundo, garantia, vigência, conferência e ativo; a linha abre requisitos, riscos e base legal. Alteração de percentual pela mesma regra de vigência; `ativo` é ligado e desligado direto.
@@ -525,7 +514,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] Depois de alterar, a chave tem a linha antiga fechada e a nova aberta.
 - [ ] "Conferi hoje" tira o amarelo sem criar linha.
 - [ ] `finance` altera parâmetro e não edita tributo.
-- [ ] O teste cobre a regra dos 90 dias, a alteração com e sem base legal, a falha na inserção e o estado de erro.
+- [ ] O teste cobre a regra dos 90 dias, a alteração com e sem base legal, a recusa `CX096` e o estado de erro.
 
 **Como verificar**
 `npm run test -- src/features/cadastros/__tests__/ParametrosFiscais.test.tsx` verde. Roteiro, como administrador: alterar `AFRMM_PCT_LONGO_CURSO` com vigência a partir de amanhã e base legal de teste. Conferência: `select valor_numero, vigencia_inicio, vigencia_fim, base_legal from parametro_fiscal where chave = 'AFRMM_PCT_LONGO_CURSO' order by vigencia_inicio;` devolve duas linhas, a primeira com `vigencia_fim` de hoje. `select (parametro_fiscal_vigente('AFRMM_PCT_LONGO_CURSO', current_date)).valor_numero;` ainda devolve o valor antigo.
@@ -539,10 +528,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - **Fase:** F26 · **Tipo:** tela
 - **Depende de:** E192, E193, E196, E282, E301, E303, E304, E314
 - **Contrato:** telas `/relatorios` e `/relatorios/:codigo` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); função `painel_indicadores` e visões `vw_lead_time_etapa`, `vw_fornecedor_placar`, `vw_custo_previsto_realizado` e `vw_economia_importacao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função `usuario_pode_exportar` e função de borda `exportar-relatorio` (`plano/contrato/integracoes.md`); `pesquisa/04_plataformas_globais.md`, seção C; regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/relatorios/Relatorios.tsx`, `src/pages/relatorios/Relatorio.tsx`, `src/features/inicio/relatorios/components/CatalogoRelatorios.tsx`, `src/features/inicio/relatorios/components/FiltrosRelatorio.tsx`, `src/features/inicio/relatorios/components/GraficoRelatorio.tsx`, `src/features/inicio/relatorios/components/TabelaRelatorio.tsx`, `src/features/inicio/relatorios/components/ExportarRelatorio.tsx`, `src/features/inicio/relatorios/components/AgendarEnvio.tsx`, `src/features/inicio/relatorios/definicoes/tipos.ts`, `src/features/inicio/relatorios/definicoes/index.ts`, `src/features/inicio/relatorios/hooks/useRelatorio.ts`, `src/locales/pt/relatorios.json`, `src/features/inicio/relatorios/__tests__/EstruturaRelatorio.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Não crie `AgendarEnvio` nesta versão.
+- **Arquivos:** `src/pages/relatorios/Relatorios.tsx`, `src/pages/relatorios/Relatorio.tsx`, `src/features/inicio/relatorios/components/CatalogoRelatorios.tsx`, `src/features/inicio/relatorios/components/FiltrosRelatorio.tsx`, `src/features/inicio/relatorios/components/GraficoRelatorio.tsx`, `src/features/inicio/relatorios/components/TabelaRelatorio.tsx`, `src/features/inicio/relatorios/components/ExportarRelatorio.tsx`, `src/features/inicio/relatorios/definicoes/tipos.ts`, `src/features/inicio/relatorios/definicoes/index.ts`, `src/features/inicio/relatorios/hooks/useRelatorio.ts`, `src/locales/pt/relatorios.json`, `src/features/inicio/relatorios/__tests__/EstruturaRelatorio.test.tsx`
 
 **O que fazer**
 1. `definicoes/tipos.ts`: o tipo `DefinicaoRelatorio`, com `codigo`, `nome`, `grupo` (`prazo`, `fornecedor`, `operacao`, `custo`, `cambio` ou `fontes`), `descricao`, `formula` (texto), `origem` (`{ tipo: 'visao' | 'funcao', nome, chave? }`), `papeis`, `filtros`, `colunas`, `grafico` e `pronto`.
@@ -551,12 +537,12 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 4. `useRelatorio(definicao, filtros)`: com `origem.tipo = 'visao'`, lê a visão com os filtros e a paginação no servidor; com `origem.tipo = 'funcao'`, chama `painel_indicadores(inicio, fim)` e pega a `chave` do indicador.
 5. `FiltrosRelatorio`: período (padrão, os últimos 12 meses) e os filtros que a definição pedir (fornecedor, modal, etapa, parceiro, categoria ou empresa), todos na URL.
 6. `Relatorio.tsx`: lê a definição pelo `:codigo` e monta, nesta ordem: título, a caixa "Como é calculado" (fórmula e origem do dado), `FiltrosRelatorio`, `GraficoRelatorio` (com as peças da E314) e `TabelaRelatorio` (sobre a `TabelaDados`).
-7. `ExportarRelatorio`: só é desenhado quando `usuario_pode_exportar('<código do relatório>')` devolve verdadeiro e a definição tem `origem.tipo = 'visao'`. Chama `exportar-relatorio` com `{ escopo: '<código>', formato: 'csv' | 'xlsx', filtros, colunas }` e abre o endereço devolvido.
-8. `AgendarEnvio`: crie o componente só com o estado "Envio agendado indisponível", desenhado para quem pode exportar. O contrato não tem onde guardar a agenda nem rotina que envie (lacuna no fim do arquivo). Registre em `PROGRESSO.md`, em "Decisões pendentes do dono". Escreva o teste.
+7. `ExportarRelatorio`: configuração do `BotaoExportar` (E304) para relatório, sem lógica própria de permissão ou de download. Só é desenhado quando `usuario_pode_exportar('<código do relatório>')` devolve verdadeiro e a definição tem `origem.tipo = 'visao'`. Chama `exportar-relatorio` com `{ escopo: '<código>', formato: 'csv' | 'xlsx', filtros, colunas }` e abre o endereço devolvido.
+8. Não há agendamento de envio nesta versão: `AgendarEnvio` não é criado. Escreva o teste.
 
 **Detalhes que não podem faltar**
-- Exportação desligada por padrão: sem exceção vigente em `excecao_exportacao`, nenhum botão de exportar ou de agendar aparece, para nenhum papel.
-- O PDF de relatório não tem função no contrato: `ExportarRelatorio` oferece só `csv` e `xlsx`, os formatos de `exportar-relatorio`.
+- Exportação desligada por padrão: sem exceção vigente em `excecao_exportacao`, nenhum botão de exportar aparece, para nenhum papel.
+- O PDF de relatório não existe nesta versão: `ExportarRelatorio` oferece só `csv` e `xlsx`, os formatos de `exportar-relatorio`.
 - Respostas de `exportar-relatorio`: 403 `EXPORTACAO_DESLIGADA` e 422 `LIMITE_DE_LINHAS` viram mensagem na tela ("Reduza o período: o relatório passa do limite de linhas").
 - Código inexistente em `:codigo`: "Relatório não encontrado", com ligação para o catálogo. Relatório com `pronto: false`: não aparece no catálogo.
 - Papel fora de `papeis` da definição: estado sem permissão, mesmo com o endereço digitado.
@@ -568,7 +554,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] As 17 definições estão registradas, com código, nome, grupo e papéis.
 - [ ] A página do relatório mostra a fórmula e a origem do dado antes do gráfico.
 - [ ] Os filtros ficam na URL e mudam gráfico e tabela.
-- [ ] Sem exceção de exportação, `ExportarRelatorio` e `AgendarEnvio` não são desenhados.
+- [ ] Sem exceção de exportação, `ExportarRelatorio` não é desenhado.
 - [ ] Com exceção vigente para o código do relatório, o botão aparece e chama `exportar-relatorio`.
 - [ ] Código inexistente e papel sem acesso têm estado próprio.
 - [ ] O teste cobre uma definição de visão e uma de função, com dados simulados, e o estado de erro.
@@ -578,7 +564,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não montar arquivo de dados no navegador.
-- Não criar tabela para agenda de envio nem rotina de envio.
+- Não criar `AgendarEnvio`, tabela para agenda de envio nem rotina de envio.
 - Não preencher as fórmulas e as colunas de cada relatório: são da E448 e da E449.
 
 ### E448 — Criar os relatórios de prazo, fornecedor e operação
@@ -600,7 +586,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Detalhes que não podem faltar**
 - Relatório que lê `painel_indicadores` não tem entrada de exportação: a função `exportar-relatorio` lê visão ou tabela. Nesses, `ExportarRelatorio` não aparece.
 - A tolerância do desvio de ETA é a chave `tolerancia_eta_dias` de `configuracao_sistema`: mostre o valor na caixa "Como é calculado".
-- "Desempenho de parceiros" não tem fórmula na seção C da pesquisa: a etapa usa a média simples das notas (lacuna no fim do arquivo).
+- "Desempenho de parceiros" não tem fórmula na seção C da pesquisa: a etapa usa a média simples das notas (ponto aberto no fim do arquivo).
 - `tempo-desembaraco` mostra também a quebra por canal (verde, amarelo, vermelho e cinza), se o indicador a trouxer.
 - Se `painel_indicadores` não devolver a chave de um indicador desta etapa, deixe o relatório com `pronto: false`, registre em `PROGRESSO.md` e não calcule na tela.
 - Vazio: "Ainda não há dados no período para este relatório.", com a sugestão de ampliar o período.
@@ -636,7 +622,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 5. `cambio-contra-ptax`, de `painel_indicadores`. Fórmula (`contrato_cambio.spread_pct`, em `plano/contrato/dados_09_financeiro_custos.md`): (taxa contratada − PTAX do dia) ÷ PTAX do dia × 100, por contrato e por instituição, com o custo efetivo ao lado.
 6. `economia-importacao`, de `vw_economia_importacao`. Fórmula (`plano/contrato/motor_de_custo.md`, seção 3.8): (preço nacional de referência − custo líquido por unidade) ÷ preço nacional de referência, por produto e por processo fechado, em reais e em percentual.
 7. `consumo-fontes`, de `vw_fonte_saude`: gasto do mês ÷ teto mensal da fonte × 100, por fonte paga, com o histórico por mês de `painel_indicadores`, se o indicador existir.
-8. Papéis: `custo-sobreestadia`, `custo-por-unidade`, `previsto-realizado` e `economia-importacao` para `buyer`, `coordinator`, `finance`, `diretor` e `admin`; `cambio-contra-ptax` para `finance`, `diretor` e `admin`; `consumo-fontes` para `coordinator` e `admin` (G12). Acrescente em `fontes_exportaveis.ts` as entradas dos relatórios que leem visão (`custo-por-unidade`, `previsto-realizado`, `economia-importacao` e `consumo-fontes`). Escreva o teste.
+8. Papéis: `custo-sobreestadia`, `custo-por-unidade`, `previsto-realizado` e `economia-importacao` para `buyer`, `coordinator`, `finance`, `diretor` e `admin`; `cambio-contra-ptax` para os mesmos cinco papéis, que são os que leem câmbio (G19); `consumo-fontes` para `coordinator` e `admin` (G12). Acrescente em `fontes_exportaveis.ts` as entradas dos relatórios que leem visão (`custo-por-unidade`, `previsto-realizado`, `economia-importacao` e `consumo-fontes`). Escreva o teste.
 
 **Detalhes que não podem faltar**
 - Nenhum destes relatórios aparece no catálogo de `assistente` e de `viewer`: eles não leem valores (G19).
@@ -667,19 +653,16 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 ### E450 — Criar a configuração do Kanban
 - **Fase:** F26 · **Tipo:** tela
 - **Depende de:** E109, E110, E111, E112, E160, E172, E216, E301, E303, E305
-- **Contrato:** tela `/config/kanban` e suas regras (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `kanban_etapa`, `kanban_etapa_item_modelo` e `marco_tipo` e domínios `macrofase`, `tipo_item_checklist` e `papel_no_processo` (`plano/contrato/dados_06_processo.md`); função `mover_processo_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G01 e G10 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
+- **Contrato:** tela `/config/kanban` e suas regras (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `kanban_etapa`, `kanban_etapa_item_modelo` e `marco_tipo` e domínios `macrofase`, `tipo_item_checklist`, `condicao_item_checklist` e `papel_no_processo` (`plano/contrato/dados_06_processo.md`); função `mover_processo_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G01 e G10 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/config/kanban/ConfigKanban.tsx`, `src/features/config/components/OrdenadorDeEtapas.tsx`, `src/features/config/components/EditorEtapa.tsx`, `src/features/config/components/EditorChecklistModelo.tsx`, `src/features/config/hooks/useEtapasConfig.ts`, `src/features/config/hooks/useReordenarEtapas.ts`, `src/features/config/hooks/useDesativarEtapa.ts`, `src/features/config/schemas/etapa.ts`, `src/locales/pt/config.json`, `src/routes/papeisPorRota.ts`, `src/features/config/__tests__/ConfigKanban.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- As 14 etapas do manual não são apagadas, desativadas nem reordenadas; só as criadas pela empresa. Ao desativar, mova com `mover_processo_etapa(processo_id, de_etapa_id, para_etapa_id, true, justificativa)`. O editor do item pede código, condição, modal e modalidade.
 
 **O que fazer**
 1. Papéis da rota: `admin` e `coordinator`.
-2. `OrdenadorDeEtapas` (`useEtapasConfig`): as etapas por `ordem`, agrupadas por `macrofase`, cada uma com a cor, o nome, o prazo e a quantidade de processos dentro (contagem em `processo_importacao` por `etapa_id`, com status diferente de `concluido` e de `cancelado`). Reordena por arrastar (`@dnd-kit`) e pelos botões "subir" e "descer".
-3. `useReordenarEtapas`: grava a nova ordem em duas passagens, para não bater no índice único de `ordem` das etapas ativas: primeiro cada etapa movida recebe uma ordem provisória acima de 1.000; depois, a ordem final.
-4. `EditorEtapa`: `nome`, `nome_curto`, `cor`, `macrofase`, `sla_dias` (prazo), `sla_critico_dias`, `limite_wip` (limite), `orientacao_md` (campo markdown), `artigo_id`, `aplica_modais`, `aplica_modalidades`, `marco_entrada_codigo` e `marco_saida_codigo` (lista de `marco_tipo`), `terminal` e `ativo`. Em etapa nova, também `codigo`.
-5. `EditorChecklistModelo`: os itens de `kanban_etapa_item_modelo` da etapa, com reordenação e formulário: `titulo`, `ajuda_md`, `tipo`, `obrigatorio`, `documento_tipo_id` (quando o tipo é `documento`), `campo_referencia` (quando é `campo_preenchido`, no formato `tabela.coluna`), `verificacao_modelo_id` (quando é `verificacao`), `papel_responsavel`, `prazo_dias_na_etapa`, modais, modalidades, `risco_catalogo_id` e `ativo`.
-6. Desativar etapa (`useDesativarEtapa`): com processos dentro, o diálogo pergunta "Para qual etapa mover os N processos?" e lista as etapas ativas. Chama `mover_processo_etapa(processo_id, para_etapa_id, true, 'Etapa <nome> desativada')` para cada processo, com o andamento na tela, e só então grava `ativo = false`.
+2. `OrdenadorDeEtapas` (`useEtapasConfig`): as etapas por `ordem`, agrupadas por `macrofase`, cada uma com a cor, o nome, o prazo e a quantidade de processos dentro (contagem em `processo_importacao` por `etapa_id`, com status diferente de `concluido` e de `cancelado`). As 14 etapas do manual (`sistema = true`) mostram um cadeado e não se movem. Etapa criada pela empresa se move por arrastar (`@dnd-kit`) e pelos botões "subir" e "descer", e fica sempre entre duas etapas do manual.
+3. `useReordenarEtapas`: `ordem` é número inteiro e as etapas do manual não mudam de `ordem` (`CX134`). A carga da E216 põe as do manual de 10 em 10 (10 a 140): a etapa da empresa usa um número livre do intervalo. Ao trocar duas etapas da empresa de lugar, grave antes uma ordem provisória acima de 1.000, para não bater no índice único. Com os nove números do intervalo ocupados, a tela avisa que não cabe outra etapa ali.
+4. `EditorEtapa`: `nome`, `nome_curto`, `cor`, `macrofase`, `sla_dias` (prazo), `sla_critico_dias`, `limite_wip` (limite), `orientacao_md` (campo markdown), `artigo_id`, `aplica_modais`, `aplica_modalidades`, `marco_entrada_codigo` e `marco_saida_codigo` (lista de `marco_tipo`), `terminal` e `ativo`. Em etapa do manual, só `nome`, `nome_curto`, `cor`, `sla_dias`, `sla_critico_dias`, `limite_wip`, `orientacao_md` e `artigo_id` são editáveis; o resto aparece só leitura. Em etapa nova, também `codigo`.
+5. `EditorChecklistModelo`: os itens de `kanban_etapa_item_modelo` da etapa, com reordenação e formulário: `codigo` (obrigatório, único na etapa, fixo depois de criado), `titulo`, `ajuda_md`, `tipo`, `obrigatorio`, `documento_tipo_id` (quando o tipo é `documento`), `campo_referencia` (quando é `campo_preenchido`, no formato `tabela.coluna`), `verificacao_modelo_id` (quando é `verificacao`), `papel_responsavel`, `prazo_dias_na_etapa`, `aplica_modais`, `aplica_modalidades` (vazios valem para todos), `condicao` (lista do domínio `condicao_item_checklist`; vazia vale sempre), `risco_catalogo_id` e `ativo`. O item entra na lista do processo só quando modal, modalidade e condição valem juntos: escreva isso no formulário.
+6. Desativar etapa (`useDesativarEtapa`), só em etapa criada pela empresa: com processos dentro, o diálogo pergunta "Para qual etapa mover os N processos?" e lista as etapas ativas. Chama `mover_processo_etapa(processo_id, de_etapa_id, para_etapa_id, true, 'Etapa <nome> desativada')` para cada processo, com o andamento na tela, e só então grava `ativo = false`.
 7. Seção de marcos: tabela de `marco_tipo` por etapa (código, nome, nome em inglês, ordem, obrigatório, se vem do rastreio), só leitura.
 8. Escreva o teste.
 
@@ -687,7 +670,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não existe botão de apagar etapa. Etapa com processo dentro só sai de uso pelo fluxo do passo 6; se algum movimento falhar, pare, mostre quais processos ficaram e não desative.
 - `codigo` não muda depois de criado: regras de alerta, tipos de documento, riscos e marcos apontam para ele. Formato: minúsculas, números e sublinhado, começando por letra.
 - `sla_critico_dias` maior ou igual a `sla_dias`; os dois e `limite_wip` maiores que zero.
-- A última etapa ativa e a única etapa com `terminal = true` não podem ser desativadas: o botão fica travado, com o motivo.
+- Etapa do manual não tem botão de desativar nem alça de arrastar: "Esta etapa é do manual: marcos, alertas e funções dependem dela." O banco recusa com `CX134`; mostre a mensagem dele se vier.
+- `mover_processo_etapa` devolve conflito quando outra pessoa moveu o processo antes (`de_etapa_id` diferente da atual): recarregue e mostre quais ficaram.
 - Mudança no modelo de lista de verificação vale para os processos que entrarem na etapa dali em diante: diga isso no editor.
 - Desativar é ato de `coordinator` e `admin`; forçar etapa exige `comex_pode_forcar_etapa()`, que os dois têm.
 - Depois de gravar, invalide a consulta de etapas usada pelo Kanban (E329), para o quadro mostrar a mudança.
@@ -695,15 +679,16 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Pronto quando**
 - [ ] As 14 etapas da carga E216 aparecem na ordem, com a contagem de processos.
-- [ ] Reordenar duas etapas grava a nova ordem e o Kanban mostra as colunas na ordem nova.
+- [ ] Etapa do manual não se move nem se desativa pela tela; a tentativa direta no banco devolve `CX134`.
+- [ ] Com número livre entre duas etapas do manual, a etapa da empresa entra ali e o Kanban a mostra; sem número livre, a ação fica desabilitada com o motivo.
 - [ ] Editar prazo, cor e orientação grava e aparece no Kanban.
-- [ ] Desativar etapa com processos pede a etapa de destino e move todos antes de desativar.
+- [ ] Desativar etapa da empresa com processos pede a etapa de destino e move todos antes de desativar.
 - [ ] Não há botão de apagar etapa.
-- [ ] Item de lista de verificação do tipo `documento` exige o tipo de documento.
-- [ ] O teste cobre a reordenação, a desativação com processos, a falha em um movimento e o estado de erro.
+- [ ] Item de lista de verificação exige código, e o do tipo `documento` exige o tipo de documento.
+- [ ] O teste cobre a etapa do manual travada, a reordenação com e sem número livre, a desativação com processos, a falha em um movimento e o estado de erro.
 
 **Como verificar**
-`npm run test -- src/features/config/__tests__/ConfigKanban.test.tsx` verde. Roteiro, como coordenador: trocar a ordem de duas etapas e voltar; desativar uma etapa que tem um processo de demonstração, escolhendo a etapa seguinte. Conferência: `select count(*) from processo_importacao where etapa_id = '<etapa desativada>' and status not in ('concluido','cancelado');` devolve `0`, e `select forcado, justificativa from processo_etapa_historico order by movido_em desc limit 1;` devolve `t` e o texto da desativação.
+`npm run test -- src/features/config/__tests__/ConfigKanban.test.tsx` verde. Roteiro, como coordenador: mudar a cor e o prazo de uma etapa do manual e ver que ela não tem botão de desativar. No banco local, inserir por SQL uma etapa da empresa com `ordem` 15, entre a primeira e a segunda do manual, e `sistema = false`, mover para ela um processo de demonstração e desativá-la pela tela, escolhendo a etapa de origem como destino. Conferência: `select count(*) from processo_importacao where etapa_id = '<etapa desativada>' and status not in ('concluido','cancelado');` devolve `0`, e `select forcado, justificativa from processo_etapa_historico order by movido_em desc limit 1;` devolve `t` e o texto da desativação.
 
 **Não fazer**
 - Não mover processo por `update` em `processo_importacao`: só pela função.
@@ -713,24 +698,21 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 ### E451 — Criar a configuração de alertas
 - **Fase:** F26 · **Tipo:** tela
 - **Depende de:** E163, E164, E191, E217, E267, E301, E303, E304, E305
-- **Contrato:** tela `/config/alertas` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `regra_alerta` e `alerta` e domínio `tipo_regra_alerta` (`plano/contrato/dados_10_conhecimento_riscos.md`); domínio `severidade` (`plano/contrato/dados_06_processo.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5; grupo G10 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
+- **Contrato:** tela `/config/alertas` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `regra_alerta` e `alerta` e domínio `tipo_regra_alerta` (`plano/contrato/dados_10_conhecimento_riscos.md`); domínio `severidade` (`plano/contrato/dados_06_processo.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5; função `testar_regra_alerta` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G10 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/config/alertas/ConfigAlertas.tsx`, `src/features/config/components/TabelaRegras.tsx`, `src/features/config/components/EditorRegra.tsx`, `src/features/config/components/TestarRegra.tsx`, `src/features/config/hooks/useRegrasAlerta.ts`, `src/features/config/schemas/regraAlerta.ts`, `src/routes/papeisPorRota.ts`, `src/features/config/__tests__/ConfigAlertas.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- São **49** regras de alerta (manual, seção 5), não 34. `codigo` é único por empresa.
-- `TestarRegra` chama `testar_regra_alerta`, que não grava.
 
 **O que fazer**
 1. Papéis da rota: `admin` e `coordinator`.
-2. `TabelaRegras` (`useRegrasAlerta`, paginação no servidor): código, nome, tipo, gatilho (agendado ou evento), severidade, canais, ativo (chave de ligar e desligar na linha) e quantos alertas da regra estão abertos (contagem em `alerta` por `regra_id` com `status = 'aberto'`). Filtros na URL: `tipo`, `severidade`, `ativo` e `q`.
+2. `TabelaRegras` (`useRegrasAlerta`, paginação no servidor): código, nome, tipo, gatilho (agendado ou evento), severidade, canais, ativo (chave de ligar e desligar na linha) e quantos alertas da regra estão abertos (contagem em `alerta` por `regra_id` com `status` em `aberto`, `reconhecido` ou `em_tratamento`). Filtros na URL: `tipo`, `severidade`, `ativo` e `q`.
 3. `EditorRegra` (gaveta): `nome`, `descricao_md`, `severidade`, `parametros`, `canais` (sistema, e-mail, WhatsApp e tarefa), `papeis_destino`, `avisa_externos`, `cria_ocorrencia`, `cria_tarefa`, `orientacao_md` e `ativo`.
 4. `parametros` é JSON: desenhe um campo por chave que a regra já tem, conforme o tipo do valor (número, lista de números, texto ou booleano). Por exemplo, `dias_antes` vira lista de números.
 5. `codigo`, `tipo`, `gatilho` e `evento_origem` ficam só leitura: a lógica de cada regra está presa ao código, na rotina do banco.
-6. `TestarRegra`: mostra o que a regra tem hoje: os alertas abertos dela (título, processo e data), lidos de `alerta`. O teste a seco ("o que dispararia hoje", sem gravar) fica no estado "Teste a seco indisponível": o contrato só tem `rotina_avaliar_alertas`, que grava (lacuna no fim do arquivo). Registre em `PROGRESSO.md`, em "Decisões pendentes do dono".
+6. `TestarRegra`: chama `supabase.rpc('testar_regra_alerta', { regra_id })`, que avalia a regra e devolve o que dispararia hoje, sem gravar. Mostre a lista devolvida e, ao lado, os alertas da regra que já estão em aberto. O teste usa os parâmetros gravados: com alteração não salva, peça para salvar antes.
 7. Desligar regra de severidade `critica` pede confirmação com o nome da regra digitado.
 8. Escreva o teste.
 
 **Detalhes que não podem faltar**
+- São 49 regras (manual, seção 5). `codigo` é único por empresa.
 - Não há botão de nova regra: código sem lógica na rotina não dispara nada. Regra nova entra por carga, junto com a mudança na função.
 - Não há botão de apagar: regra sai de uso por `ativo = false`.
 - Não acrescente nem remova chave de `parametros` pela tela; só o valor muda.
@@ -740,11 +722,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Depois de gravar, mostre "A mudança vale a partir da próxima rodada (a cada 30 minutos)."
 
 **Pronto quando**
-- [ ] As regras da carga E217 aparecem com tipo, severidade e contagem de alertas abertos.
+- [ ] As 49 regras da carga E217 aparecem com tipo, severidade e contagem de alertas abertos.
 - [ ] Mudar `dias_antes` de uma regra grava a nova lista em `parametros`.
 - [ ] Ligar e desligar regra pela linha grava `ativo`.
 - [ ] Desligar regra crítica exige a confirmação digitada.
-- [ ] `TestarRegra` lista os alertas abertos da regra e mostra o estado do teste a seco.
+- [ ] `TestarRegra` mostra o que dispararia hoje, e `select count(*) from alerta;` não muda depois do teste.
 - [ ] `buyer` e `finance` caem em sem permissão.
 - [ ] O teste cobre a tabela, a edição de parâmetro, a regra crítica e o estado de erro.
 
@@ -753,41 +735,41 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não chamar `rotina_avaliar_alertas` pela tela.
-- Não criar função de teste a seco nem avaliar regra no navegador.
+- Não avaliar regra no navegador.
 - Não reconhecer nem resolver alerta aqui: é de `/excecoes` (E324).
 
 ### E452 — Criar as configurações de documentos, custos e listas de verificação
 - **Fase:** F26 · **Tipo:** tela
 - **Depende de:** E059, E060, E076, E109, E159, E301, E303, E305, E445
-- **Contrato:** telas `/config/documentos`, `/config/custos` e `/config/verificacoes` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `documento_tipo` e `custo_categoria` (`plano/contrato/dados_02_referencia.md`); tabelas `verificacao_modelo` e `verificacao_modelo_item` (`plano/contrato/dados_05_sourcing.md`); grupo G10 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
+- **Contrato:** telas `/config/documentos`, `/config/custos` e `/config/verificacoes` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `documento_tipo` e `custo_categoria` (`plano/contrato/dados_02_referencia.md`); tabelas `verificacao_modelo` e `verificacao_modelo_item` (`plano/contrato/dados_05_sourcing.md`); grupos G02 (`custo_categoria`) e G10 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/config/documentos/ConfigDocumentos.tsx`, `src/pages/config/custos/ConfigCustos.tsx`, `src/pages/config/verificacoes/ConfigVerificacoes.tsx`, `src/features/config/config/tabelasDeConfiguracao.ts`, `src/features/config/hooks/useModelosVerificacao.ts`, `src/features/config/schemas/modeloVerificacao.ts`, `src/routes/papeisPorRota.ts`, `src/features/config/__tests__/ConfigDocumentosCustosVerificacoes.test.tsx`
 
 **O que fazer**
 1. O contrato não nomeia componentes para estas três telas. As duas primeiras usam o `EditorTabelaGenerico` da E445; a terceira é montada no arquivo da página.
-2. Papéis das rotas: `/config/documentos` e `/config/verificacoes`, `admin` e `coordinator`; `/config/custos`, `admin` e `finance`.
+2. Papéis das rotas: `/config/documentos` e `/config/verificacoes`, `admin` e `coordinator`; `/config/custos`, `admin` e `finance`, os dois com gravação.
 3. `tabelasDeConfiguracao.ts`, configuração de `documento_tipo`: `codigo` (só leitura depois de criado), `nome`, `nome_en`, `descricao_md`, `emissor`, `etapa_exigida_codigo` (lista de `kanban_etapa`), `aplica_modais`, `aplica_modalidades`, `campos_conferencia` (lista de itens, cada um com o texto e a dica), `original_fisico`, `ordem` e `ativo`.
-4. Configuração de `custo_categoria`: `codigo` (só leitura depois de criado), `nome`, `grupo`, `compoe_valor_aduaneiro`, `tributo_id`, `base_rateio_padrao`, `recuperavel`, `ordem`, `ajuda_md` e `ativo`.
+4. Configuração de `custo_categoria`: `codigo` (só leitura depois de criado), `nome`, `grupo`, `compoe_valor_aduaneiro`, `tributo_id`, `base_rateio_padrao`, `entra_na_base_icms`, `recuperavel`, `ordem`, `ajuda_md` e `ativo`.
 5. `/config/verificacoes` (`useModelosVerificacao`): lista de `verificacao_modelo` (código, nome, finalidade, pontuação mínima, versão e ativo) e formulário de novo modelo e de edição.
 6. Ao abrir um modelo, a lista de `verificacao_modelo_item`, com reordenação e formulário: `grupo`, `pergunta`, `ajuda_md`, `peso`, `critico`, `exige_evidencia` e `risco_catalogo_id`.
 7. Toda gravação em item de modelo soma 1 em `verificacao_modelo.versao`.
 8. Escreva o teste das três telas.
 
 **Detalhes que não podem faltar**
-- `custo_categoria` é do G10: gravam `coordinator` e `admin`. A tela cita administrador e financeiro. Mostre os botões de edição só para `admin`; `finance` lê. Relate a divergência na PR.
-- Mudar `compoe_valor_aduaneiro` ou `recuperavel` muda o cálculo de custo: peça confirmação, com o texto "Esta marca muda o custo de todos os processos e simulações novos."
+- `custo_categoria` é do G02: gravam `admin` e `finance`; só `admin` cancela. `coordinator` não abre `/config/custos`.
+- Mudar `compoe_valor_aduaneiro`, `entra_na_base_icms` ou `recuperavel` muda o cálculo de custo: peça confirmação, com o texto "Esta marca muda o custo de todos os processos e simulações novos."
 - `codigo` de documento e de categoria não muda depois de criado: cargas, o motor de custo e a leitura de documentos apontam para ele.
-- `verificacao_modelo_item` não tem `ativo` nem colunas de cancelamento no contrato: a tela acrescenta e edita item, e não tem botão de remover (lacuna no fim do arquivo).
+- Retirar item de modelo é cancelar com motivo (`cancelado_em`, `cancelado_por` e `motivo_cancelamento`, criadas na E076), só para `admin`. O item cancelado some da lista; as execuções antigas continuam apontando para ele.
 - Item com `critico = true` reprova o conjunto quando reprovado: mostre a dica no campo.
 - Modelo e tipo de documento saem de uso por `ativo = false`; nada é apagado.
 - `finalidade` do modelo vem da lista da tabela; `pontuacao_minima` entre zero e a soma dos pesos.
 
 **Pronto quando**
 - [ ] Os tipos de documento da carga E214 abrem no editor, com os campos de conferência em lista.
-- [ ] As categorias de custo da carga E215 abrem no editor; `finance` só lê.
+- [ ] As categorias de custo da carga E215 abrem no editor; `finance` edita e não cancela.
 - [ ] Mudar a marca de recuperável pede confirmação.
 - [ ] Os modelos da carga E219 abrem com os itens na ordem.
 - [ ] Incluir item em um modelo aumenta a versão do modelo.
-- [ ] Não há botão de remover item de modelo.
+- [ ] `admin` retira item com motivo; `coordinator` não vê o botão; nenhuma linha é apagada.
 - [ ] O teste cobre as três telas, a confirmação da marca e o estado de erro.
 
 **Como verificar**
@@ -800,21 +782,18 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ### E453 — Criar usuários e parâmetros do sistema
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E019, E033, E041, E042, E281, E284, E301, E303, E304, E305
-- **Contrato:** telas `/config/usuarios` e `/config/sistema` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); função de borda `admin-usuarios` (`plano/contrato/integracoes.md`); tabela `configuracao_sistema` (`plano/contrato/dados_01_base_e_transversais.md`); enum `app_role` (`plano/contrato/dados_00_convencoes.md`, seção 5); grupo G10 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/config/usuarios/ConfigUsuarios.tsx`, `src/pages/config/sistema/ConfigSistema.tsx`, `src/features/config/components/FormularioParametros.tsx`, `src/features/config/hooks/useAdminUsuarios.ts`, `src/features/config/hooks/useConfiguracaoSistema.ts`, `src/features/config/schemas/usuario.ts`, `src/routes/papeisPorRota.ts`, `src/features/config/__tests__/UsuariosESistema.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- A alçada vazia está desligada; só liga com duas pessoas habilitadas, uma delas diretor. Esta tela também concede e revoga `excecao_exportacao`.
+- **Depende de:** E019, E033, E035, E041, E042, E169, E192, E281, E284, E301, E303, E304, E305, E307
+- **Contrato:** telas `/config/usuarios` e `/config/sistema` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); função de borda `admin-usuarios` (`plano/contrato/integracoes.md`); tabelas `configuracao_sistema` e `excecao_exportacao` (`plano/contrato/dados_01_base_e_transversais.md`); parâmetros (`plano/contrato/regras_complementares.md`); enum `app_role` (`plano/contrato/dados_00_convencoes.md`, seção 5); grupos G10 e G26 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
+- **Arquivos:** `src/pages/config/usuarios/ConfigUsuarios.tsx`, `src/pages/config/sistema/ConfigSistema.tsx`, `src/features/config/components/FormularioParametros.tsx`, `src/features/config/hooks/useAdminUsuarios.ts`, `src/features/config/hooks/useConfiguracaoSistema.ts`, `src/features/config/hooks/useExcecoesExportacao.ts`, `src/features/config/schemas/usuario.ts`, `src/routes/papeisPorRota.ts`, `src/features/config/__tests__/UsuariosESistema.test.tsx`
 
 **O que fazer**
 1. Papel das duas rotas: só `admin`.
 2. `useAdminUsuarios`: chama `admin-usuarios` com o campo `acao` (formato da E284): `listar`, `convidar` (`{ email, nome, papeis, tenant_id }`), `alterar_papeis` (`{ user_id, papeis }`), `desativar` (`{ user_id, motivo }`) e `reativar`.
 3. `/config/usuarios`, montada no arquivo da página com a `TabelaDados`: nome, e-mail, papéis, empresa padrão, situação e último acesso, vindos de `listar`.
 4. "Convidar": diálogo com e-mail, nome, empresa e os papéis. Cada papel aparece com o nome do plano e a frase do que pode, da tabela da seção 5 de `plano/contrato/dados_00_convencoes.md`.
-5. "Definir papel": diálogo com os sete papéis marcáveis. "Desativar": pede o motivo. "Reativar": confirmação simples.
+5. "Definir papel": diálogo com os sete papéis marcáveis. "Desativar": pede o motivo. "Reativar": confirmação simples. Na mesma página, a seção "Exceções de exportação" (`useExcecoesExportacao`) lista `excecao_exportacao` (usuário, escopo, motivo, quem autorizou, prazo e situação) e tem duas ações: "Conceder", com usuário, escopo (rota da tela, código do relatório ou `*`), motivo, `autorizada_por` (o nome do dono que autorizou), a autorização escrita anexada (`evidencia_anexo_id`) e `valida_ate`; e "Revogar", com confirmação, que grava `revogada_em` (o banco preenche `revogada_por`).
 6. `FormularioParametros` (`useConfiguracaoSistema`): lê todas as linhas de `configuracao_sistema` da empresa e desenha um campo por chave, conforme `tipo_valor` (texto, número, booleano, lista ou objeto), com a `descricao` como ajuda.
-7. As nove chaves da carga E033 têm campo próprio: `estado_sede` (lista de `uf`), `moeda_padrao` (lista de `moeda`), `alcada_pagamento_usd`, `tolerancia_conferencia_peso_pct`, `tolerancia_conferencia_valor_pct`, `tolerancia_eta_dias`, `teto_ia_usd_mes`, `remetente_email` e `recebimento_modo`. As demais usam o campo do `tipo_valor`.
+7. As 14 chaves da carga E033 aparecem todas. Têm campo próprio: `estado_sede` (lista de `uf`), `moeda_padrao` (lista de `moeda`), `empresa_padrao_rotinas` (lista de empresas do grupo), `recebimento_modo` (`comex` ou `estoki`) e `alcada_pagamento_usd` (ver detalhes). As demais usam o campo do `tipo_valor`, entre elas `tolerancia_conferencia_peso_pct`, `tolerancia_conferencia_valor_pct`, `tolerancia_eta_dias`, `radar_margem_seguranca_pct`, `margem_erro_cenarios_pct`, `teto_ia_usd_mes` e `remetente_email`.
 8. Cada chave é gravada sozinha, por `update` em `valor`. Escreva o teste das duas telas.
 
 **Detalhes que não podem faltar**
@@ -822,8 +801,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - A tela não deixa o administrador desativar a si mesmo nem tirar o próprio papel `admin`: os dois botões ficam travados, com o motivo.
 - Usuário não é apagado. Nenhum link de convite, token ou senha aparece na tela.
 - Chave com `editavel_por` acima do papel do usuário fica só leitura.
-- As chaves que ligam os links públicos de parceiro (`link_publico_processo_ativo` e `link_publico_despesa_ativo`, ou os nomes que a E033 gravou; ver a E281) pedem confirmação com o texto: "Ligar este link é decisão do dono (D-08). Confirma?".
-- `teto_ia_usd_mes` igual a zero desliga as funções de IA, e `alcada_pagamento_usd` igual a zero faz todo pagamento pedir o segundo aprovador (valores de partida da E033): mostre a dica nos dois campos.
+- As chaves que ligam os links públicos de parceiro (`link_publico_processo_ativo` e `link_publico_despesa_ativo`) nascem desligadas e pedem confirmação com o texto: "Ligar este link é decisão do dono (D-08). Confirma?".
+- `alcada_pagamento_usd` nasce 0 (decisão D-14): todo pagamento ao exterior pede a segunda aprovação, de um diretor. Valor positivo pede só acima dele; vazio desliga a segunda aprovação. Escreva os três casos ao lado do campo. Mudar pede motivo (10 caracteres ou mais) e mostra na confirmação o que passa a valer; ao gravar, chame também `registrar_atividade('configuracao_sistema', <id da linha>, 'alterado', 'Alçada de pagamento alterada', { de, para, motivo })`, além da auditoria automática.
+- Ao lado da alçada, liste quem está habilitado a aprovar, por `listar` da `admin-usuarios`: primeira aprovação, `finance`, `diretor` ou `admin` ativos; segunda, `diretor` ativo. Sem duas pessoas diferentes, uma delas diretor, mostre em destaque: "Nenhum pagamento ao exterior pode sair: faltam duas pessoas habilitadas, uma delas com papel de diretor.", com ligação para `/config/usuarios`.
+- Exceção de exportação é decisão do dono (nenhuma existe hoje, D-09): a tela mostra "Só com autorização escrita do dono", exige a autorização anexada e prazo futuro, e nunca sugere `*`. Conceder grava em `excecao_exportacao`; para anexar, gere antes o `id` da linha e use-o como `entidade_id` do anexo.
+- `teto_ia_usd_mes` igual a zero desliga as funções de IA: mostre a dica no campo. Não confunda com a alçada, em que zero é o mais rígido.
 - A tela não cria nem remove chave. Campo de lista e de objeto é validado como JSON antes de gravar.
 - Toda mudança fica na trilha de auditoria: mostre, em cada chave, quem alterou por último e quando (`updated_by` e `updated_at`).
 
@@ -833,6 +815,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] Desativar sem motivo é recusado no campo.
 - [ ] O administrador não consegue desativar a si mesmo pela tela.
 - [ ] Cada chave de `configuracao_sistema` aparece com o campo do seu tipo e grava sozinha.
+- [ ] Mudar a alçada sem motivo é recusado no campo, e a tela mostra quem aprova em cada passo.
+- [ ] Com um só usuário habilitado, ou sem diretor, o aviso de pagamento travado aparece (teste).
+- [ ] Conceder exceção exige motivo, quem autorizou, anexo e prazo; `usuario_pode_exportar` passa a verdadeiro para aquele usuário e escopo, e volta a falso depois de revogar.
 - [ ] Ligar um link público de parceiro pede a confirmação da decisão do dono.
 - [ ] O teste cobre o convite, o último administrador, a chave só leitura e o estado de erro.
 
@@ -841,17 +826,14 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não gravar em `user_roles`, `profiles` ou `user_tenants` pela tela: só pela função.
-- Não criar tela para `excecao_exportacao`: o contrato não tem (lacuna no fim do arquivo).
+- Não conceder exceção de exportação em semente nem em carga.
 - Não mostrar nem pedir variável de ambiente aqui: isso é da E454.
 
 ### E454 — Criar integrações e auditoria
 - **Fase:** F26 · **Tipo:** tela
-- **Depende de:** E022, E026, E028, E039, E205, E227, E294, E301, E303, E304, E393
-- **Contrato:** telas `/config/integracoes` e `/config/auditoria` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); função de borda `saude` e seções 5.1 e 6 de `plano/contrato/integracoes.md`; tabelas `audit_logs`, `vinculo_externo`, `webhook_events` e `integracao_chamada_log` (`plano/contrato/dados_01_base_e_transversais.md`); grupos G13 e G26 (`plano/contrato/permissoes.md`); `pesquisa/08_padroes_do_ecossistema.md`, seção 3.2; regras comuns no topo deste arquivo
+- **Depende de:** E022, E026, E028, E039, E192, E205, E227, E294, E301, E303, E304, E393
+- **Contrato:** telas `/config/integracoes` e `/config/auditoria` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); função de borda `saude` e seções 5.1 e 6 de `plano/contrato/integracoes.md`; função `reenviar_evento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `audit_logs`, `vinculo_externo`, `webhook_events` e `integracao_chamada_log` (`plano/contrato/dados_01_base_e_transversais.md`); grupos G13 e G26 (`plano/contrato/permissoes.md`); `pesquisa/08_padroes_do_ecossistema.md`, seção 3.2; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/config/integracoes/ConfigIntegracoes.tsx`, `src/pages/config/auditoria/ConfigAuditoria.tsx`, `src/features/config/components/PainelSaudeIntegracoes.tsx`, `src/features/config/components/FilaDeEventos.tsx`, `src/features/config/components/TabelaWebhooksRecebidos.tsx`, `src/features/config/components/ListaVariaveisDeAmbiente.tsx`, `src/features/config/components/TabelaAuditoria.tsx`, `src/features/config/components/FiltrosAuditoria.tsx`, `src/features/config/hooks/useSaudeIntegracoes.ts`, `src/features/config/hooks/useAuditoria.ts`, `src/features/config/lib/mascararAuditoria.ts`, `src/routes/papeisPorRota.ts`, `src/features/config/__tests__/IntegracoesEAuditoria.test.tsx`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Reenviar é `reenviar_evento`.
 
 **O que fazer**
 1. Papéis das rotas: `/config/integracoes`, só `admin`; `/config/auditoria`, `admin` e `diretor`.
@@ -866,7 +848,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Detalhes que não podem faltar**
 - `ListaVariaveisDeAmbiente` nunca mostra valor. O componente só aceita `{ nome, configurada }`: mesmo que a resposta traga outro campo, ele não é desenhado. O teste passa uma resposta com um campo `valor` e confere que o texto não aparece na tela.
 - Variável obrigatória não configurada fica em vermelho; opcional não configurada, em cinza, com "o sistema funciona sem ela".
-- "Reenviar" da `FilaDeEventos`: o contrato não dá ao administrador função para reenfileirar evento (`eventos_reenfileirar` é só de serviço). O botão aparece desabilitado, com o texto "Reenvio indisponível: falta função no contrato". Registre em `PROGRESSO.md`.
+- "Reenviar" da `FilaDeEventos`, em evento que esgotou as tentativas: confirmação e `supabase.rpc('reenviar_evento', { outbox_id })`, que recoloca o evento na fila; depois, nova leitura do painel. `CX121` mostra "Só o administrador reenvia eventos." O botão precisa do `outbox_id` de cada evento morto: se o bloco `integracoes` só trouxer contagem, deixe o botão desabilitado com "Identificador do evento não disponível" e registre em `PROGRESSO.md`.
 - A resposta de `saude` não traz corpo de evento, cabeçalho nem endereço com credencial; a tela também não mostra nada disso.
 - Auditoria é só leitura e não tem exportação. As colunas de `audit_logs` são as do molde (E026): use os nomes de `types.ts`.
 - Se a política herdada de `audit_logs` não der leitura ao `diretor`, não altere a política: mostre o estado sem permissão e relate na PR.
@@ -875,7 +857,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Pronto quando**
 - [ ] O painel mostra a situação de cada rota e o nível de integração.
-- [ ] A fila mostra pendentes e com erro por destino, e o botão de reenviar desabilitado com o motivo.
+- [ ] A fila mostra pendentes e com erro por destino, e "Reenviar" chama `reenviar_evento` com o `outbox_id` do evento (teste com o bloco simulado).
 - [ ] A lista de variáveis mostra nome e situação, e nenhum valor.
 - [ ] A auditoria exige período e pagina no servidor.
 - [ ] Linha de auditoria com chave `conta` mostra "•••" no antes e no depois.
@@ -889,7 +871,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não criar política em tabela de infraestrutura nem visão nova para ler o barramento.
 - Não mostrar, registrar em log nem copiar valor de variável de ambiente.
 - Não exportar a trilha de auditoria.
-- Não chamar `eventos_reenfileirar` nem outra função do kit pela tela.
+- Não chamar `eventos_reenfileirar` nem outra função do kit pela tela: o reenvio é só por `reenviar_evento`.
 
 ### E455 — Criar a tela pública de resposta de cotação
 - **Fase:** F26 · **Tipo:** tela
@@ -904,14 +886,14 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 4. `useCotacaoPublica(token)`: `GET` em `cotacao-publica`. Devolve o pedido de cotação, os itens, a resposta atual do fornecedor, se houver, e `pode_responder`.
 5. `TabelaItensCotacao`: ordem, descrição, especificação, quantidades pedidas, personalização, embalagem, norma exigida e foto de referência.
 6. `FormularioRespostaCotacao`: dados gerais (`valida_ate`, moeda, incoterm, porto de embarque, `prazo_producao_dias`, `prazo_amostra_dias`, `condicao_pagamento`, `pct_sinal`, `custo_molde`, `custo_amostra`, `amostra_reembolsavel`, garantia e observação) e, para cada item e cada quantidade pedida: `preco_unitario`, `moq`, `material_ofertado`, `unidades_por_caixa`, comprimento, largura e altura da caixa (cm), `caixa_peso_bruto_kg` e `desvio_especificacao_md`. Envia por `POST` em JSON.
-7. `EnvioAnexo`: envia a proforma por `POST` com `?acao=anexo`, em `multipart/form-data`, com barra de andamento. Aceita PDF, JPEG, PNG e XLSX de até 10 MB, até cinco arquivos (limites da E279).
+7. `EnvioAnexo`: envia arquivos em dois passos, sem o arquivo passar pela função. Primeiro, `POST` com `?acao=anexo_preparar` e a lista com nome, tipo e tamanho; a função devolve um endereço assinado por arquivo. O navegador envia cada arquivo a esse endereço, com barra de andamento. Depois, `POST` com `?acao=anexo_confirmar` e os caminhos. Aceita PDF, JPG, PNG, WEBP, XLSX e DOCX de até 20 MB, até cinco arquivos (E279). As ações, a lista de tipos e o limite chegam por propriedade: a E456 usa o mesmo componente. O anexo da cotação só pode ser enviado depois que a resposta existe: envie a resposta primeiro e os arquivos em seguida, no mesmo clique.
 8. Depois do envio: tela de confirmação com o resumo da resposta e o botão "Edit my quotation", que reabre o formulário enquanto `pode_responder` for verdadeiro. Escreva o teste.
 
 **Detalhes que não podem faltar**
 - Textos em inglês (`src/locales/en/publico.json`) e em chinês simplificado (`src/locales/zh/publico.json`). A tradução para o chinês parte do inglês: marque na PR que precisa de revisão por quem lê chinês.
 - Token inválido, vencido ou revogado: a função devolve 404 `LINK_INVALIDO`. A tela mostra um estado só, com a mesma mensagem para todos os casos: "This link is invalid or has expired. Please contact your buyer."
 - Já respondida: mostra a resposta dada e permite corrigir até o prazo. Resposta 409 `PRAZO_ENCERRADO`: a resposta fica em leitura, com "The deadline has passed."
-- Resposta 429: "Too many requests. Please try again in a few minutes." Resposta 413 ou 415 no anexo: mensagem com o limite e os tipos aceitos.
+- Resposta 429: "Too many requests. Please try again in a few minutes." Arquivo recusado em qualquer dos dois passos (413, 415 ou 422): mensagem com o limite e os tipos aceitos.
 - A tela não mostra preço alvo, custo, margem, dado bancário nem dado de outro fornecedor. O único preço na tela é o que o próprio fornecedor digita. Texto fixo: "We never ask for bank details on this page."
 - O token não vai para `console`, para a telemetria (E316) nem para `localStorage`. O rascunho do formulário fica em `sessionStorage`, com chave que não contém o token.
 - A página leva `<meta name="robots" content="noindex">` e não carrega recurso de terceiros.
@@ -946,14 +928,14 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 1. As três rotas ficam fora da guarda de sessão e do layout autenticado, como a da E455, e usam `apiPublica.ts`, `CabecalhoPublico` e `EnvioAnexo` da E455.
 2. Pedido (fornecedor; inglês com alternância para chinês), `usePedidoPublico`: `GET` em `pedido-publico`. Mostra código e data do pedido, número da proforma, data de carga pronta prometida e atual, embalagem, marcação das caixas e os itens (descrição em inglês, referência do fornecedor, quantidade, unidade, especificação e personalização).
 3. `LinhaProducao`: use o componente da E347, em modo leitura, com os dados e os rótulos dos marcos em inglês e em chinês passados por propriedade; mostra o histórico e as fotos já enviadas. `FormularioAndamento`: marco de produção, percentual concluído, descrição e nova data de carga pronta. Envia por `POST` com `acao = "andamento"`.
-4. `EnvioFotos`: até 10 fotos por envio (JPEG, PNG ou WEBP, até 10 MB cada), por `POST` com `acao = "foto"`. `ListaDocumentosPedidos`: os documentos pedidos (rascunho do BL, invoice e packing list, conforme a função devolver), com a situação e o botão de enviar de cada um, por `POST` com `acao = "documento"` e `documento_tipo_codigo`.
+4. `EnvioFotos`: até 10 fotos por envio (JPG, PNG ou WEBP, até 20 MB cada), pelo `EnvioAnexo`, com `acao = "foto_preparar"` e `acao = "foto_confirmar"`. Mande a lista inteira em uma chamada só de cada passo: cada chamada conta no limite de 6 gravações por minuto. `ListaDocumentosPedidos`: os documentos pedidos (rascunho do BL, invoice e packing list, conforme a função devolver), com a situação e o botão de enviar de cada um, com `acao = "documento_preparar"` e `acao = "documento_confirmar"`, mais `documento_tipo_codigo` e, quando a função listar mais de um processo, o `processo_id` escolhido.
 5. Processo (despachante, agente de carga ou cliente interno; português), `useProcessoPublico`: `GET` em `processo-publico`. Só leitura: código, título e etapa; `LinhaDoTempoMarcos` (o componente da E354, com `modo = 'leitura'` e o `idioma` do link); `ResumoEmbarque` (navio, viagem, conhecimento, origem e destino, datas de partida e de chegada, contêineres e situação); `ListaDocumentos` (só os compartilháveis, cada um com o endereço assinado devolvido).
-6. Despesa (prestador; português), `useDespesaPublica`: `GET` em `despesa-publica` devolve o processo, as categorias, as moedas e as despesas já lançadas por este parceiro. `FormularioDespesa`: categoria, descrição, valor, moeda, data, número do documento e o comprovante (obrigatório; PDF, JPEG ou PNG de até 10 MB). Envia por `POST` em `multipart/form-data`.
+6. Despesa (prestador; português), `useDespesaPublica`: `GET` em `despesa-publica` devolve o processo, as categorias, as moedas e as despesas já lançadas por este parceiro. `FormularioDespesa`: categoria, descrição, valor, moeda, data, número do documento e o comprovante (obrigatório; PDF, JPG, PNG, WEBP, XLSX ou DOCX de até 20 MB). Ao enviar: `acao = "anexo_preparar"` devolve `despesa_id`; depois do envio do arquivo, `acao = "anexo_confirmar"` devolve o `anexo_id`; por fim, `POST` em JSON com `custo_categoria_id`, `descricao`, `valor`, `moeda_id`, `data`, `documento_numero`, `despesa_id` e `anexo_id`. Na nova tentativa, reaproveite o mesmo `despesa_id`.
 7. `ListaDespesasEnviadas`: as despesas deste parceiro neste processo, com valor, data, situação e, quando glosada, o motivo.
 8. Os três estados comuns: link inválido (404 `LINK_INVALIDO`), limite de requisições (429) e erro de rede com "Tentar de novo". Escreva o teste das três telas.
 
 **Detalhes que não podem faltar**
-- Telas de processo e de despesa respeitam o parâmetro do dono (D-08): com a chave desligada a função devolve 403 `LINK_DESLIGADO`, e a tela mostra "Este acompanhamento não está disponível. Fale com o seu contato na Promo Brindes.", sem dizer o motivo. A tela não lê `configuracao_sistema`.
+- Telas de processo e de despesa respeitam o parâmetro do dono (D-08): com a chave desligada a função devolve o mesmo 404 `LINK_INVALIDO` de um token inexistente, e a tela mostra o mesmo estado: "Este link não é válido ou venceu. Fale com o seu contato na Promo Brindes." A tela não tem como saber o motivo, e não deve tentar. Ela não lê `configuracao_sistema`.
 - Nenhuma das três mostra preço, custo, margem, valor do pedido, condição de pagamento nem dado bancário. Na tela de pedido os itens não têm preço. Na de despesa aparecem só os valores que o próprio parceiro lançou; nunca o valor da tabela combinada nem despesa de outro parceiro.
 - Pedido: nova data de carga pronta depois da prometida exige a descrição com o motivo (a função devolve 422 sem ela). Resposta 409 `PEDIDO_FECHADO`: formulários em leitura, com "This order is closed."
 - Despesa: valor maior que zero e data até hoje. Resposta 409 `DESPESA_EM_ANALISE`: "Esta despesa já está em análise e não pode ser alterada." O botão de enviar fica desabilitado durante o envio, para não lançar duas vezes.
@@ -965,15 +947,15 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Pronto quando**
 - [ ] A tela de pedido abre em inglês, registra andamento, envia foto e envia documento.
 - [ ] Nova data depois da prometida sem motivo mostra o erro no campo.
-- [ ] Com a chave do link desligada, as telas de processo e de despesa mostram "não está disponível".
+- [ ] Com a chave do link desligada, as telas de processo e de despesa mostram exatamente o estado de link inválido.
 - [ ] A tela de processo mostra marcos, embarque e só documentos compartilháveis.
 - [ ] A tela de despesa exige comprovante e lista as despesas enviadas com a situação.
 - [ ] Nenhuma das três telas desenha chave com `valor`, `custo`, `preco`, `margem`, `banco`, `swift` ou `conta` vinda de `pedido-publico` ou de `processo-publico` (teste).
 - [ ] As três telas abrem sem sessão e sem menu.
-- [ ] O teste cobre link inválido, link desligado, pedido fechado, despesa em análise e limite de requisições.
+- [ ] O teste cobre link inválido, os dois passos do anexo, dez fotos em uma chamada, pedido fechado, despesa em análise e limite de requisições.
 
 **Como verificar**
-`npm run test -- src/features/publico/__tests__/TelasPublicas.test.tsx` verde. Roteiro, no banco local: `select criar_link_publico('processo', '<id do processo>', 30);` e abrir `/publico/processo/<token>` em janela anônima: aparece "não está disponível". Como administrador, ligar a chave do link em `/config/sistema` e recarregar: aparecem marcos e embarque, sem nenhum valor. Para o pedido: `select criar_link_publico('pedido', '<id do pedido>', 60);`, abrir o link e enviar um andamento. Conferência: `select marco, pct_concluido, fonte from producao_acompanhamento where pedido_id = '<id>' order by informado_em desc limit 1;` devolve a linha, com `fonte = 'plataforma'`.
+`npm run test -- src/features/publico/__tests__/TelasPublicas.test.tsx` verde. Roteiro, no banco local: como administrador, ligar `link_publico_processo_ativo` em `/config/sistema` (com a chave desligada, `criar_link_publico` recusa com `CX120`); `select criar_link_publico('processo', '<id do processo>', 30);`; abrir `/publico/processo/<token>` em janela anônima: aparecem marcos e embarque, sem nenhum valor. Desligar a chave e recarregar: aparece o estado de link inválido. Para o pedido: `select criar_link_publico('pedido', '<id do pedido>', 60);`, abrir o link e enviar um andamento. Conferência: `select marco, pct_concluido, fonte from producao_acompanhamento where pedido_id = '<id>' order by informado_em desc limit 1;` devolve a linha, com `fonte = 'plataforma'`.
 
 **Não fazer**
 - Não ligar as chaves dos links de parceiro em semente, teste ou migração: é decisão do dono.
@@ -983,26 +965,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- F26 inteira: a lista de pastas de `src/features/` em `plano/00_VISAO_E_ARQUITETURA.md`, seção 6, não tem pasta para relatórios. As etapas E447 a E449 usam `src/features/inicio/relatorios/`.
-- E435: o contrato não diz a que entidade a `TrilhaPrimeiraImportacao` se liga. `verificacao_execucao` só aceita fornecedor, pedido, embarque ou processo: a etapa usa o processo mais antigo da empresa.
-- E436: a tela do glossário não tem componente de edição, embora o G21 dê gravação a coordenador e administrador. O contrato também não diz quem gera `risco_catalogo.codigo` (`RSC-001` não segue o formato de `gerar_codigo`).
-- E438, E452 e E453: as telas `/conhecimento/decisoes`, `/conhecimento/licoes`, `/config/documentos`, `/config/custos`, `/config/verificacoes` e `/config/usuarios` não têm componente nomeado no contrato.
-- E438: não há função para transformar lição em item de lista de verificação (grava em `kanban_etapa_item_modelo` e em `licao_aprendida`) nem para substituir decisão (grava em duas linhas de `decisao_registro`).
-- E439: o contrato lista `DialogoImportarDoCatalogo` ("traz do Gestão de Produtos"), mas `sincronizar-produtos-gifts` é só rotina. A etapa trata "importar" como escolher, entre os produtos já espelhados, os que entram no estudo de importação.
-- E440: as abas da ficha do produto não têm rota própria no contrato (a etapa usa `?aba=`). O dicionário de atributos por NCM, que a aba Catálogo do Portal Único precisa, é gravado por `fonte-siscomex-atributos` em `fonte_item_bruto` (infraestrutura, sem leitura pela tela): falta visão ou função de leitura. Não há função para trocar o parecer vigente de `classificacao_fiscal_parecer`.
-- E441 e E446: não há função para "fechar a vigência e inserir a nova linha" em uma operação só (`ncm_aliquota`, `ncm_exigencia`, `medida_defesa_comercial`, `parametro_fiscal`, `icms_uf`, `beneficio_fiscal_uf`, `tarifa_local` e `parceiro_tabela_preco`). As telas fazem as duas gravações em sequência.
-- E441, E442, E444 e E452: papéis da tela e do grupo de permissão divergem: `/cadastros/ncm` (tela: administrador; G02 também dá gravação ao financeiro em exigência e medida), `/cadastros/parceiros` (tela: coordenador e administrador; G04 inclui o comprador), `/cadastros/locais` (tela: coordenador e administrador; G01: só administrador) e `/config/custos` (tela: administrador e financeiro; G10: coordenador e administrador).
-- E446: os exemplos de chave no comentário de `parametro_fiscal` em `dados_02_referencia.md` (`TUS_DI_BASE`, `PIS_IMP_GERAL_PCT`) diferem dos nomes da seção 6 de `motor_de_custo.md` (`TUS_BASE`, `PIS_IMP_PCT`).
-- E447: o contrato não lista as chaves do JSON de `painel_indicadores` nem as colunas das visões dos relatórios. A linha "Dados" da tela `/relatorios` não traz origem para "consumo das fontes pagas" (a etapa usa `vw_fonte_saude`).
-- E447: `AgendarEnvio` não tem tabela nem rotina no contrato (onde guardar a agenda e quem envia). `ExportarRelatorio` cita planilha e PDF, mas `exportar-relatorio` gera CSV e planilha e `gerar-pdf` não tem tipo de relatório.
-- E448 e E449: `exportar-relatorio` lê visão ou tabela; relatório que vem de `painel_indicadores` fica sem exportação.
-- E448: "desempenho de parceiros" não tem fórmula em `pesquisa/04_plataformas_globais.md`, seção C, nem visão no contrato. A etapa usa a média das notas de `parceiro_avaliacao`.
-- E450: não há função para reordenar etapas respeitando o índice único de `ordem` das etapas ativas; a tela grava em duas passagens.
-- E451: `TestarRegra` ("mostra o que dispararia hoje") precisa de avaliação a seco de uma regra; o contrato só tem `rotina_avaliar_alertas`, que grava.
-- E452: `verificacao_modelo_item` não tem `ativo` nem colunas de cancelamento: não há como retirar item de um modelo sem `delete`.
-- E453: nenhuma tela do contrato administra `excecao_exportacao` (conceder e revogar exceção). O contrato não nomeia as chaves de `configuracao_sistema` que ligam os links públicos de processo e de despesa nem as de numeração.
-- E454: as tabelas do barramento, `webhook_events` e `integracao_chamada_log` são de infraestrutura (G13) e a tela só as alcança pelo bloco `integracoes` da função `saude` (E294). Não há função para o administrador reenviar evento, que o componente `FilaDeEventos` prevê. O contrato não diz se o diretor lê `audit_logs` (política herdada do molde).
-- E455 e E456: o contrato não define o formato de entrada e de saída das quatro funções de link público, nem os códigos de erro; as etapas seguem os que a E279, a E280 e a E281 fixaram. `CabecalhoPublico` está listado só na tela de cotação e é usado nas quatro.
-- E456: o contrato não diz o idioma das telas de processo e de despesa; as etapas usam português, como a E281.
+- E435: o contrato não diz a que entidade a `TrilhaPrimeiraImportacao` se liga; a etapa usa o processo mais antigo da empresa.
+- E436: a tela do glossário não tem componente de edição, embora o G21 dê gravação a coordenador e administrador. O contrato não diz quem gera `risco_catalogo.codigo` (`RSC-001`).
+- E447 a E449: o contrato não lista as chaves do JSON de `painel_indicadores`. Relatório que vem dessa função fica sem exportação, porque `exportar-relatorio` lê visão ou tabela.
+- E448: "desempenho de parceiros" não tem fórmula na pesquisa nem visão no contrato; a etapa usa a média das notas de `parceiro_avaliacao`.
+- E453: não há função que grave a mudança de `configuracao_sistema` e o motivo na mesma transação; a etapa grava o motivo por `registrar_atividade`.
+- E454: o contrato não diz se o diretor lê `audit_logs` (política herdada do molde).

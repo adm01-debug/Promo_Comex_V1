@@ -201,7 +201,8 @@ preco_nacional_em  date
 preco_alvo_usd     numeric(12,4)
 volume_anual_estimado integer
 observacao         text
-IDX (ncm_id) · IDX (status) · IDX gin (to_tsvector nome, descricao)
+busca              tsvector            -- mantida por gatilho, com unaccent
+IDX (ncm_id) · IDX (status) · IDX gin (busca)
 ```
 
 ### tabela: produto_conformidade

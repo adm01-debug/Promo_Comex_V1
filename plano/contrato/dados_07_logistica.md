@@ -134,7 +134,7 @@ viagem             text
 ocorrido_em        timestamptz NN
 e_previsao         boolean NN DF=false -- evento futuro estimado pela fonte
 fonte_id           uuid FK→fonte_dados
-item_bruto_id      uuid FK→fonte_item_bruto
+item_bruto_id      uuid FK→fonte_item_bruto ON DELETE SET NULL
 id_externo         text
 hash_evento        text NN UQ          -- sha256(fonte|embarque|conteiner|codigo|ocorrido_em|local); evento digitado usa a fonte 'manual'
 digitado_por       uuid

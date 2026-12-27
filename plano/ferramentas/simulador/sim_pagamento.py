@@ -116,8 +116,7 @@ def rodar(spec):
         aprovadores = [u for u, p in equipe.items() if p & {"financeiro", "administrador", "diretor"}]
         for acima_pedida in (False, True):
             for sp in leituras:
-                # com a regra definida, a tela de configuração recusa ligar a alçada sem duas pessoas habilitadas
-                acima = acima_pedida and not (sp.get("alcada_so_com_dois") and len(aprovadores) < 2)
+                acima = acima_pedida
                 s.cenarios += 1
                 v = explorar(equipe, sp, acima)
                 total_estados += len(v)

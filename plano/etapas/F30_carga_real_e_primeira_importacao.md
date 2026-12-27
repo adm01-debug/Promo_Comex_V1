@@ -11,7 +11,7 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - **Arquivos:** `scripts/gerar-carga-real.ts`, `supabase/seeds/reais/empresa.modelo.json`, `supabase/seeds/reais/empresa.json`, `supabase/seeds/reais/01_empresa.sql`, `supabase/tests/carga_real_empresa.test.sql`
 
 **O que fazer**
-1. Crie `supabase/seeds/reais/empresa.modelo.json`, sem dados, com as chaves: `grupo`; `empresas` (colunas de `empresa`); `habilitacoes` (colunas de `empresa_habilitacao`); `parceiros` (colunas de `parceiro`); `tabelas_preco`; `contratos_trading`; `parametros` (`estado_sede`, `moeda_padrao`, `alcada_pagamento_usd`, `recebimento_modo`); e `esperado`, com a contagem de cada lista.
+1. Crie `supabase/seeds/reais/empresa.modelo.json`, sem dados, com as chaves: `grupo`; `empresas` (colunas de `empresa`); `habilitacoes` (colunas de `empresa_habilitacao`); `parceiros` (colunas de `parceiro`); `tabelas_preco`; `contratos_trading`; `parametros` (`estado_sede`, `moeda_padrao`, `alcada_pagamento_usd`, `recebimento_modo`, `empresa_padrao_rotinas`); e `esperado`, com a contagem de cada lista.
 2. Peça ao dono os dados e preencha `empresa.json`. De onde sai cada linha: empresa (razão social, CNPJ, inscrição estadual, regime tributário, endereço) do cartão do CNPJ e do contador; `finance_empresa_id` do cadastro de empresas do Finance, informado pelo dono; habilitações, do que a empresa tem hoje; parceiros, dos prestadores já contratados ou escolhidos.
 3. Para cada CNPJ (empresa e parceiros nacionais), rode `fonte-cnpj` (E241) e compare razão social, situação e endereço com o que foi informado. Divergência vai para o dono antes da carga.
 4. Habilitações: uma linha por tipo que importa para a operação: `radar`, `certificado_digital`, `procuracao_despachante`, `vinculo_adquirente` (se houver trading) e os cadastros em órgãos (`anatel_cadastro`, `inmetro_registro`, `ibama_ctf`, `anvisa_afe`). O que a empresa não tem entra com `situacao = 'nao_possui'`, para o guia e os alertas saberem.
@@ -28,6 +28,8 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - Trading: só entra `trading_contrato` com contrato de verdade. Taxa, base, mínimo e repasse do benefício vêm do contrato; sem contrato, nada é gravado.
 - Idempotência: empresa pela coluna `cnpj`; parceiro pelo `documento`; habilitação por empresa, tipo e número; parâmetro pela chave.
 - A habilitação limitada tem faixas de US$ 50 mil e de US$ 150 mil por período de seis meses (`plano/00_VISAO_E_ARQUITETURA.md`, seção 9): o limite gravado é o que consta no deferimento, não o da faixa presumida.
+- `alcada_pagamento_usd` entra como 0: segunda aprovação de diretor em todo pagamento ao exterior (decisão D-14). Vazio desligaria a segunda aprovação: o gerador recusa vazio. `recebimento_modo` entra como `comex` (D-07). `empresa_padrao_rotinas` é o `id` da matriz importadora, confirmada pelo dono: é em nome dela que as rotinas gravam.
+- Dado bancário de fornecedor ou de parceiro nunca entra em arquivo de carga: só por `propor_dado_bancario`, na tela, com verificação por outra pessoa.
 - `estado_sede` governa o cenário de referência do comparador (E497): confirme com o dono.
 
 **Pronto quando**
@@ -39,7 +41,7 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - [ ] As telas `/cadastros/empresas` e `/cadastros/parceiros` mostram os dados
 
 **Como verificar**
-`npm run teste:banco` mostra `carga_real_empresa.test.sql` verde. Em produção, por leitura: `select (select count(*) from empresa) as empresas, (select count(*) from empresa_habilitacao) as habilitacoes, (select count(*) from parceiro) as parceiros;` devolve os números de `esperado`. `select valor from configuracao_sistema where chave = 'estado_sede';` devolve a sigla confirmada pelo dono.
+`npm run teste:banco` mostra `carga_real_empresa.test.sql` verde. Em produção, por leitura: `select (select count(*) from empresa) as empresas, (select count(*) from empresa_habilitacao) as habilitacoes, (select count(*) from parceiro) as parceiros;` devolve os números de `esperado`. `select valor from configuracao_sistema where chave = 'estado_sede';` devolve a sigla confirmada pelo dono, e a mesma consulta com `alcada_pagamento_usd` devolve `0`.
 
 **Não fazer**
 - Não convidar usuários aqui (E499).
@@ -206,7 +208,7 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - A base da Anatel tem cerca de 160 mil linhas: rode fora do horário de uso e acompanhe o tempo. No estudo, Asia Import, Stricker, 88 Brindes, Artfacas e HWJ não tinham homologação: resultado diferente não é erro, é dado novo, e vai para o documento.
 - Fontes de consulta manual com link (habilitação no comércio exterior, simuladores com captcha, Inmetro) aparecem na tela como manuais. Não tente automatizar.
 - Divergência entre a resposta real e a pesquisa: vale a resposta real; anote no documento e, se mudar regra fiscal, avise o dono antes de usar no cálculo.
-- Depois das primeiras execuções, confira o primeiro batimento agendado de cada rotina em `cron_heartbeats` e a situação em `vw_fonte_saude`.
+- Depois das primeiras execuções, confira em `cron_heartbeats` o primeiro batimento agendado de cada rotina diária (as semanais e mensais batem na data delas) e a situação em `vw_fonte_saude`.
 - Parâmetro fiscal carregado na E211 continua exigindo a conferência do administrador: a data em `conferido_em` é de quem conferiu, não do conector.
 
 **Pronto quando**
@@ -273,43 +275,40 @@ Em produção, por leitura: `select f.nome_en, r.qtd_embarques, r.participacao_e
 ### E497 — Rodar a simulação real de mochila escolar em três cenários de porto, estado e modalidade
 - **Fase:** F30 · **Tipo:** dados
 - **Depende de:** E210, E211, E212, E213, E234, E424, E425, E426, E427, E428, E429, E491, E493, E494, E495
-- **Contrato:** `plano/contrato/motor_de_custo.md` (seções 2 a 4 e 6); funções de borda `calcular-custo` e `comparar-cenarios`; tabelas `simulacao_custo`, `simulacao_item` e `simulacao_comparacao` (`plano/contrato/dados_09_financeiro_custos.md`); telas `/simulador/nova`, `/simulador/:id` e `/simulador/comparar/:id`; decisão D-12; `pesquisa/05_portos_estados_incentivos.md` (seções 1, 3, 4, 6 e 7)
+- **Contrato:** `plano/contrato/motor_de_custo.md` (seções 2 a 4 e 6); funções de borda `calcular-custo` e `comparar-cenarios`; tabelas `simulacao_custo`, `simulacao_item` e `simulacao_comparacao` (`plano/contrato/dados_09_financeiro_custos.md`); telas `/simulador/nova`, `/simulador/:id` e `/simulador/comparar/:id`; decisão D-12 (fechada como "simular as três modalidades e decidir depois": a modalidade sai aqui); `pesquisa/05_portos_estados_incentivos.md` (seções 1, 3, 4, 6 e 7)
 - **Arquivos:** `dados/simulacao_mochila_escolar.json`, `docs/operacao/simulacao_mochila_escolar.md`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- CBS de 2027: 10,4% (referência de 10,5% menos o 0,1 cobrado como IBS).
 
 **O que fazer**
 1. Crie `dados/simulacao_mochila_escolar.json` com as premissas, cada uma com valor, unidade, fonte (arquivo e seção, ou "informado pelo dono") e a marca `a_conferir` quando for o caso.
 2. Premissas do produto: a mochila escolar da E494; NCM `42029200`; quantidade definida com o dono; preço unitário de US$ 2,74, teto da faixa da Quanzhou Xinwang Bags (posição 27 da lista da E493, faixa de 1,82 a 2,74, pedido mínimo de 1.000); peso e cubagem da ficha do produto; preço nacional de referência da E494.
-3. Premissas comuns: incoterm FOB; modal `maritimo_fcl`; câmbio do dia em `cotacao_moeda`; frete da cotação de um agente de carga, se houver, ou a referência de US$ 4.000 por contêiner de 40 pés de dezembro de 2026; seguro pelo parâmetro `seguro_padrao_pct`; despesas de destino pelas tarifas carregadas na E210; data de referência igual à data prevista do registro, informada pelo dono.
+3. Premissas comuns: incoterm FOB; modal `maritimo_fcl`; câmbio do dia em `cotacao_moeda`; frete real, sempre informado, da cotação de um agente de carga, se houver, ou a referência de US$ 4.000 por contêiner de 40 pés de dezembro de 2026; seguro pelo parâmetro `seguro_padrao_pct`; despesas de destino pelas tarifas carregadas na E210; data de referência igual à data prevista do registro, informada pelo dono.
 4. Cenário 1, referência: importação `direta`, desembaraço no estado da sede (`configuracao_sistema.estado_sede`), pelo porto com serviço direto da Ásia que atende a sede.
 5. Cenário 2: importação `direta`, mesma empresa, por outro porto com serviço direto e capatazia menor, entre Itapoá, Navegantes, Itajaí, Paranaguá, Rio de Janeiro e Santos, somando o transporte até a sede.
-6. Cenário 3: via trading por `encomenda`, em estado com benefício. Use o `trading_contrato` real da E491; sem contrato, use a trading e as taxas que o dono informar, marcadas como premissa.
-7. Como comprador, crie a simulação do cenário 1 em `/simulador/nova`, abra `/simulador/comparar/:id`, gere os cenários 2 e 3 no `GeradorDeCenarios` e rode. Dê à comparação o nome "Mochila escolar — três cenários — <data>" e o tipo `porto_e_estado`; antes de criar, confira que não existe outra com o mesmo nome.
+6. Cenário 3: via trading por `encomenda`, em estado com benefício. Use o `trading_contrato` real da E491; sem contrato, use a trading e as taxas que o dono informar, marcadas como premissa. Informe o preço de venda, para o ganho fiscal sair do valor de saída real; sem ele, o motor estima e avisa.
+7. Como comprador, crie a simulação do cenário 1 em `/simulador/nova`, abra `/simulador/comparar/:id`, gere os cenários 2 e 3 e a conta e ordem no `GeradorDeCenarios` e rode. Dê à comparação o nome "Mochila escolar — três cenários — <data>" e o tipo `porto_e_estado`; antes de criar, confira que não existe outra com o mesmo nome.
 8. Confira o resultado com as regras de "Detalhes" e refaça à mão, em planilha fora do sistema, os tributos do cenário 1: os valores têm de bater centavo a centavo com a memória de cálculo.
 9. Se a data de referência for anterior a 01/03/2027, repita a comparação com a data de 01/03/2027, para mostrar o efeito da troca de regime.
 10. Escreva `docs/operacao/simulacao_mochila_escolar.md`: premissas com fonte, os três custos por unidade, o fator de nacionalização, a economia contra o preço nacional, o calendário de desembolso, os avisos e os riscos. Apresente ao dono, que registra a decisão no `RegistrarDecisao`.
 
 **Detalhes que não podem faltar**
-- Alíquotas esperadas da NCM 4202.92.00, a conferir em `ncm_aliquota` no dia: imposto de importação de 35% e IPI de 6,5% (`pesquisa/07_fontes_gratuitas_e_apis.md`, fichas A6 e A7); PIS de 2,1% e COFINS de 9,65% até 28/02/2027; adicional da COFINS zero, porque a posição 42.02 não apareceu na lista lida (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 1.3), a conferir; AFRMM de 8% do frete; Taxa Siscomex de R$ 154,23 com uma adição.
-- Conferências do resultado: o ICMS dos cenários 1 e 2 é igual, porque o porto não muda o estado do imposto; a capatazia e as despesas de destino ficam fora do valor aduaneiro; o cenário 3 mostra em linhas separadas a taxa da trading, o ganho fiscal repassado e o frete interno adicional, com o texto de risco do benefício e o aviso "validar com o contador antes de decidir"; toda linha da memória tem parâmetro, vigência e base legal; parâmetro sem conferência há mais de 90 dias aparece em amarelo.
-- Referências para conferir o que o sistema carregou (`pesquisa/05_portos_estados_incentivos.md`, seções 1 e 3). Capatazia por porto: Santos R$ 1.498, Paranaguá R$ 1.310, Navegantes R$ 1.076, Itapoá R$ 840, Itajaí R$ 811 e Rio de Janeiro R$ 755. Benefício de Santa Catarina, se for o do cenário 3: carga efetiva de 2,6% nos 36 primeiros meses e de 1% depois, na saída a 4%, mais 0,4% de fundos. A pesquisa não leu o texto oficial: entra como "a conferir".
-- A alíquota de referência da CBS aparece como 10,4% no contrato do motor e como 10,5% na pesquisa 05: confira no ato do Senado antes de rodar com data a partir de 01/03/2027 e relate.
+- Alíquotas esperadas da NCM 4202.92.00, a conferir em `ncm_aliquota` no dia: imposto de importação de 35% e IPI de 6,5% (`pesquisa/07_fontes_gratuitas_e_apis.md`, fichas A6 e A7); PIS de 2,1% e COFINS de 9,65% até 28/02/2027; CBS de 10,4% e IBS de 0,1% a partir de 01/03/2027 (a referência de 10,5% menos o 0,1 cobrado como IBS); adicional da COFINS zero, porque a posição 42.02 não apareceu na lista lida (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 1.3), a conferir; AFRMM de 8% do frete; Taxa Siscomex de R$ 154,23 com uma adição.
+- Conferências do resultado: com o mesmo frete, seguro, câmbio e data, o ICMS dos cenários 1 e 2 é igual, porque o porto não muda o estado do imposto (se o frete real dos dois portos for diferente, muda a base, e o que tem de ser igual é a alíquota e o estado: rode os dois com o mesmo frete e anote a diferença de frete à parte); a capatazia e as despesas de destino ficam fora do valor aduaneiro; o cenário 3 mostra em linhas separadas a taxa da trading, o ganho fiscal repassado e o frete interno adicional; o ganho diminui o custo líquido e nunca entra como despesa (`plano/contrato/motor_de_custo.md`, seções 3.4 e 3.5 e caso H); diferença de custo líquido menor que `margem_erro_cenarios_pct` (3%) é empate, e a decisão vai por prazo, caixa e risco; com o texto de risco do benefício e o aviso "validar com o contador antes de decidir"; toda linha da memória tem parâmetro, vigência e base legal; parâmetro sem conferência há mais de 90 dias aparece em amarelo.
+- Referências para conferir o que o sistema carregou (`pesquisa/05_portos_estados_incentivos.md`, seções 1 e 3). Capatazia por porto: Santos R$ 1.498, Paranaguá R$ 1.310, Navegantes R$ 1.076, Itapoá R$ 840, Itajaí R$ 811 e Rio de Janeiro R$ 755. Se a empresa tiver ou for abrir estabelecimento no estado do benefício, a importação direta por essa filial é outro cenário possível: só rode se o dono pedir. Benefício de Santa Catarina, se for o do cenário 3: carga efetiva de 2,6% nos 36 primeiros meses e de 1% depois, na saída a 4%, mais 0,4% de fundos. A pesquisa não leu o texto oficial: entra como "a conferir".
+- A CBS de 2027 no sistema é 10,4% (`plano/contrato/motor_de_custo.md`, seção 6). A pesquisa 05 cita 10,5%, que é a referência antes de descontar o 0,1 do IBS: não é divergência. O ato oficial continua a conferir pelo contador antes de decidir com data a partir de 01/03/2027.
 - Preço de vitrine não é cotação: o documento diz isso na primeira linha. Outras fábricas de mochila escolar da lista, para repetir a conta quando houver cotação: Xiamen Wellgold (1,90 a 7,50; mínimo de 30), Jiangsu Hongtai Luggage (2,50 a 8,00; mínimo de 400) e Dongguan Yaosheng Industrial (2,75 a 5,25; mínimo de 300 a 500).
-- Variações: se o volume ficar abaixo de 8 a 10 metros cúbicos, o motor avisa para comparar carga fracionada e aéreo, e o aviso é mostrado ao dono; se houver contrato de trading por conta e ordem, rode também essa variação, como quarto cenário: nela o ICMS é do estado da empresa e o benefício da trading não vale.
-- A decisão é do dono (D-12): o sistema e o executor não escolhem a modalidade. Contagem esperada: 1 linha em `simulacao_comparacao` e 3 em `simulacao_custo` (6 se o passo 9 rodar; 1 a mais com o quarto cenário).
+- Variações: se o volume ficar abaixo de 8 a 10 metros cúbicos, o motor avisa para comparar carga fracionada e aéreo, e o aviso é mostrado ao dono; rode também a conta e ordem, como quarto cenário, porque a decisão D-12 pede as três modalidades simuladas (sem contrato, com as taxas que o dono informar, marcadas como premissa): nela o ICMS é do estado da empresa e o benefício da trading não vale.
+- A decisão é do dono (D-12): o sistema e o executor não escolhem a modalidade. Contagem esperada: 1 linha em `simulacao_comparacao` e 4 em `simulacao_custo` (os três cenários e a conta e ordem); com o passo 9, o dobro.
 
 **Pronto quando**
 - [ ] `dados/simulacao_mochila_escolar.json` tem todas as premissas com fonte
-- [ ] A comparação tem os três cenários calculados, com memória e avisos
-- [ ] O ICMS dos cenários 1 e 2 é igual
+- [ ] A comparação tem os três cenários e o quarto, de conta e ordem, calculados, com memória e avisos: direta, conta e ordem e encomenda
+- [ ] Com o mesmo frete, o ICMS dos cenários 1 e 2 é igual
 - [ ] A conta à mão do cenário 1 bate com a memória, centavo a centavo
 - [ ] Cada cenário mostra a economia contra o preço nacional da E494
 - [ ] O documento foi apresentado e a decisão do dono está registrada, ou a pendência está anotada
 
 **Como verificar**
-Em produção, por leitura: `select s.nome, s.modalidade, s.custo_total_brl, s.fator_nacionalizacao, s.totais->>'icms' as icms from simulacao_custo s join simulacao_comparacao c on c.id = s.comparacao_id where c.nome like 'Mochila escolar — três cenários%' order by s.created_at;` devolve três linhas, as duas primeiras com o mesmo ICMS. Na tela `/simulador/comparar/:id`, a `TabelaCenariosLadoALado` mostra custo, prazo, caixa e riscos, e o `TextoRecomendacao` traz os riscos de decidir só pelo benefício.
+Em produção, por leitura: `select s.nome, s.modalidade, s.custo_total_brl, s.fator_nacionalizacao, s.totais->>'icms' as icms from simulacao_custo s join simulacao_comparacao c on c.id = s.comparacao_id where c.nome like 'Mochila escolar — três cenários%' order by s.created_at;` devolve quatro linhas por comparação; a da importação direta por outro porto tem o mesmo ICMS da referência. Na tela `/simulador/comparar/:id`, a `TabelaCenariosLadoALado` mostra custo, prazo, caixa e riscos, e o `TextoRecomendacao` traz os riscos de decidir só pelo benefício.
 
 **Não fazer**
 - Não fixar alíquota no arquivo de premissas para o cálculo usar: o motor lê do banco.
@@ -326,9 +325,9 @@ Em produção, por leitura: `select s.nome, s.modalidade, s.custo_total_brl, s.f
 1. O piloto roda em homologação. Antes, o dono dispara lá as cargas reais da E491 à E494, e o administrador liga as fontes abertas.
 2. Escreva `docs/operacao/piloto_roteiro.md`: o roteiro das 14 etapas, na mesma ordem da E463, para ser conduzido por pessoas. Para cada etapa: quem atua (comprador, financeiro, diretor), o que fazer na tela, o que o sistema deve travar e o que observar.
 3. Prepare o material fictício: proforma, invoice, packing list, rascunho de BL, relatório de inspeção, comprovante de remessa e nota de entrada (os PDFs da E463 servem), todos com a palavra "FICTÍCIO".
-4. Convide em homologação o dono (diretor) e ao menos um comprador e dois financeiros.
-5. Sessão 1, do planejamento ao sinal: abrir o processo "PILOTO — Mochila escolar — fictício" a partir da simulação da E497; cotação com resposta por link público, aberta em outro aparelho; pedido e proforma; verificação da conta bancária por pessoa diferente; liberação do sinal.
-6. Sessão 2, da produção ao encerramento: andamento pelo link do fornecedor; inspeção reprovada e depois aprovada; embarque com contêiner e conferência cruzada; saldo contra cópia do BL; eventos de rastreio lançados à mão; free time com alerta (ponha o fim do free time para daqui a 3 dias e espere a rotina); DUIMP fictícia; nota; devolução do vazio; recebimento pelo celular; custos, rateio e fechamento.
+4. Convide em homologação o dono (diretor) e ao menos um comprador e dois financeiros: um financeiro propõe a conta, o outro verifica, e o diretor dá a segunda aprovação de cada pagamento.
+5. Sessão 1, do planejamento ao sinal: abrir o processo "PILOTO — Mochila escolar — fictício" a partir da simulação da E497; cotação com resposta por link público, aberta em outro aparelho; pedido e proforma; verificação da conta bancária por pessoa diferente; sinal com a primeira aprovação do financeiro e a segunda do diretor.
+6. Sessão 2, da produção ao encerramento: andamento pelo link do fornecedor; inspeção reprovada e depois aprovada; embarque com contêiner e conferência cruzada; saldo contra cópia do BL, com as duas aprovações; eventos de rastreio lançados à mão; free time com alerta (ponha o fim do free time para daqui a 3 dias e espere a rotina); DUIMP fictícia; nota; devolução do vazio; recebimento pelo celular; custos, rateio e fechamento.
 7. Em cada etapa, pergunte ao dono e anote em `docs/operacao/piloto_revisao.md`: o que confundiu, o que faltou, o que sobrou, o ajuste pedido e a prioridade.
 8. Classifique cada ajuste: configuração (etapas, listas de verificação, alertas, textos), que vai para a E499; defeito (o sistema não fez o que o contrato manda), que vira PR de correção com teste; ideia nova, que vai para o plano de evolução da E500.
 9. Feche a revisão com o dono e registre em `PROGRESSO.md` a data e a frase dele dando o piloto por revisado.
@@ -336,7 +335,7 @@ Em produção, por leitura: `select s.nome, s.modalidade, s.custo_total_brl, s.f
 **Detalhes que não podem faltar**
 - Nada fictício entra em produção. Se o dono não aprovou o projeto de homologação (E482), o piloto roda na máquina, com o banco local, e isso fica escrito.
 - Nenhum dinheiro e nenhum aviso de verdade: integração no nível 0, destinos de eventos inativos, e-mails só para os participantes, fornecedor e parceiros fictícios.
-- As travas a mostrar ao dono, uma a uma: saída de etapa com item obrigatório pendente; forçar etapa só com papel e justificativa; pagamento com conta não verificada; saldo sem cópia do BL; saldo com inspeção reprovada; troca de conta travando pagamento; fechamento com custo previsto sem realizado.
+- As travas a mostrar ao dono, uma a uma: saída de etapa com item obrigatório pendente; forçar etapa só com papel e justificativa; pagamento com conta não verificada; pagamento de qualquer valor sem a segunda aprovação, de um diretor; saldo sem cópia do BL; saldo com inspeção reprovada; troca de conta travando pagamento; fechamento com custo previsto sem realizado.
 - O dono usa o guia da primeira importação (E479) como apoio; anote onde o guia não ajudou.
 - Mostre também o que muda por modalidade: abra um segundo processo, por `encomenda`, só até a etapa `pedido`, para o dono ver as etapas que passam à trading.
 - No fim, registre as lições pela tela `/conhecimento/licoes` e transforme ao menos uma em item de lista de verificação, para provar o caminho.
@@ -345,7 +344,7 @@ Em produção, por leitura: `select s.nome, s.modalidade, s.custo_total_brl, s.f
 **Pronto quando**
 - [ ] O roteiro das 14 etapas existe e foi seguido nas duas sessões
 - [ ] O processo piloto chegou ao encerramento em homologação, sem etapa forçada fora do roteiro
-- [ ] As sete travas foram mostradas e funcionaram
+- [ ] As oito travas foram mostradas e funcionaram
 - [ ] `docs/operacao/piloto_revisao.md` tem uma linha por ajuste, com tipo e prioridade
 - [ ] Cada defeito tem PR aberta, com teste
 - [ ] O dono deu o piloto por revisado, por escrito
@@ -368,7 +367,7 @@ Em homologação: `select p.codigo, p.status, (select count(*) from processo_eta
 1. Com o dono, defina quem usa o sistema e o papel de cada pessoa, pelos grupos de `permissoes.md`. O administrador convida os usuários em produção pela tela `/config/usuarios`.
 2. Escreva `docs/operacao/treinamento.md` com seis encontros, cada um com objetivo, telas, exercício e quem participa: (1) painel, pendências, exceções e Kanban; (2) inteligência: importadores, embarques, fila de nomes e fontes; (3) fornecedores, listas, cotação por link e comparador; (4) processo: pedido, produção, inspeção, embarque, documentos e conferência cruzada; (5) financeiro: conta bancária e verificação, pagamentos e travas, câmbio, numerário, custos e fechamento; (6) administrador: usuários, parâmetros fiscais com base legal, parâmetros do sistema, alertas e auditoria.
 3. Os exercícios são feitos em homologação, com os manuais por papel (E478) e o guia (E479). Cada pessoa cumpre a lista de tarefas do seu papel sem ajuda; anote onde travou.
-4. Aplique os ajustes de configuração pedidos no piloto (E498), em homologação primeiro: prazos e limites das etapas e textos de orientação em `/config/kanban`; itens das listas de cada etapa; parâmetros, severidade, canais e destinatários em `/config/alertas`; modelos em `/config/verificacoes`; alçada e tolerâncias em `/config/sistema`.
+4. Aplique os ajustes de configuração pedidos no piloto (E498), em homologação primeiro: prazos e limites das etapas e textos de orientação em `/config/kanban`; itens das listas de cada etapa; parâmetros, severidade, canais e destinatários em `/config/alertas`; modelos em `/config/verificacoes`; tolerâncias em `/config/sistema`. A alçada fica em 0; mudar é decisão do dono, com motivo.
 5. Para cada regra de alerta alterada, use o `TestarRegra` e confira o que dispararia hoje.
 6. Replique cada ajuste no arquivo de carga correspondente (`supabase/seeds/e216_*.sql`, `e217_*.sql` ou `e219_*.sql`), na mesma PR, para o banco local e os próximos ambientes nascerem iguais à produção.
 7. Escreva `docs/operacao/ajustes_pos_piloto.md`: o que mudou, valor anterior, valor novo, quem pediu e a data.
@@ -376,24 +375,24 @@ Em homologação: `select p.codigo, p.status, (select count(*) from processo_eta
 9. Transforme as dúvidas repetidas do treinamento em artigos de categoria `perguntas_frequentes`, pela tela `/conhecimento`.
 
 **Detalhes que não podem faltar**
-- São precisos ao menos dois usuários que possam verificar conta bancária (papel financeiro ou administrador): quem cadastra a conta não pode verificá-la. Se a empresa só tiver uma pessoa no financeiro, leve o caso ao dono antes do primeiro pagamento.
-- Ajuste de configuração não remove trava de segurança: verificação da conta, condição do saldo e inspeção reprovada são regras das funções do banco, não itens de lista. Pedido para afrouxar uma delas não é atendido aqui: vira decisão do dono, registrada.
+- São precisos ao menos dois usuários que possam verificar conta bancária (papel financeiro ou administrador): quem cadastra a conta não pode verificá-la. É preciso também um diretor para a segunda aprovação de todo pagamento ao exterior, diferente de quem deu a primeira (decisão D-14). Sem essas pessoas nenhum pagamento sai: a tela `/config/sistema` avisa. Se faltar alguém, leve o caso ao dono antes do primeiro pagamento.
+- Ajuste de configuração não remove trava de segurança: verificação da conta, segunda aprovação, condição do saldo e inspeção reprovada são regras das funções do banco, não itens de lista. Pedido para afrouxar uma delas não é atendido aqui: vira decisão do dono, registrada.
 - Tornar opcional um item obrigatório do manual exige a concordância do dono e fica em `ajustes_pos_piloto.md`, com o motivo.
 - Cada pessoa configura as próprias preferências de aviso em `/perfil`; o resumo diário sai nos dias úteis.
-- O leitor não vê valores financeiros; o assistente lança e não aprova. Confirme com cada pessoa o que ela vê.
-- Nada é apagado: etapa ou item que saiu de uso é desativado, não excluído.
+- O leitor não vê pagamentos, câmbio, custos nem simulações, mas lê preço e valor do processo e do pedido (decisão D-13): quem não pode ver preço de compra não recebe acesso; o assistente lança e não aprova. Confirme com cada pessoa o que ela vê.
+- Nada é apagado: item que saiu de uso é desativado, não excluído. As 14 etapas do manual não são desativadas nem reordenadas; mudam só de nome, cor, prazo, limite e orientação.
 - Ajuste em produção é feito pelo administrador, pela tela, e fica na trilha de auditoria. A PR com os arquivos de carga fica aberta para o dono.
 
 **Pronto quando**
 - [ ] Todos os usuários definidos pelo dono foram convidados e entraram, cada um com o papel certo
-- [ ] Há ao menos duas pessoas aptas a verificar conta bancária, ou o caso está com o dono
+- [ ] Há ao menos duas pessoas aptas a verificar conta bancária e um diretor que não dá a primeira aprovação, ou o caso está com o dono
 - [ ] Os seis encontros aconteceram e cada pessoa cumpriu o exercício do seu papel
 - [ ] Todos os ajustes de configuração do piloto foram aplicados ou recusados com motivo
 - [ ] Os arquivos de carga refletem os ajustes e `supabase db reset` reproduz a configuração nova
 - [ ] As perguntas repetidas viraram artigos
 
 **Como verificar**
-Em produção, por leitura: `select r.role, count(*) from user_roles r group by 1 order by 1;` mostra os papéis combinados com o dono, com dois ou mais entre `finance` e `admin`. No banco local: `supabase db reset` e a consulta `select codigo, sla_dias, sla_critico_dias from kanban_etapa order by ordem;` devolve os prazos ajustados. `docs/operacao/ajustes_pos_piloto.md` tem uma linha por ajuste.
+Em produção, por leitura: `select r.role, count(*) from user_roles r group by 1 order by 1;` mostra os papéis combinados com o dono, com dois ou mais entre `finance` e `admin` e ao menos um `diretor`. No banco local: `supabase db reset` e a consulta `select codigo, sla_dias, sla_critico_dias from kanban_etapa order by ordem;` devolve os prazos ajustados. `docs/operacao/ajustes_pos_piloto.md` tem uma linha por ajuste.
 
 **Não fazer**
 - Não treinar em produção com dado fictício.
@@ -408,17 +407,17 @@ Em produção, por leitura: `select r.role, count(*) from user_roles r group by 
 
 **O que fazer**
 1. Escreva `docs/operacao/aceite.md` com os critérios de "Detalhes". Cada critério tem: como foi conferido, a evidência (comando com saída, consulta ou endereço da tela) e a situação (cumprido, cumprido com ressalva, não cumprido).
-2. Rode as conferências automáticas na `main` atual e cole a saída: `npm run verificar`, `npm run e2e`, `node scripts/verificar-contrato --estrito`, `npm run docs:ci` e `python3 plano/ferramentas/validar_plano.py`.
+2. Rode as conferências automáticas na `main` atual e cole a saída: `npm run verificar`, `npm run e2e`, `node scripts/verificar-contrato --estrito`, `npm run docs:ci` e `python3 plano/ferramentas/validar_plano.py`, mais `python3 plano/ferramentas/simulador/rodar.py --rodada 99`.
 3. Confira as quatro perguntas do sistema com dado real, em produção: de quem a XBZ compra (perfil do importador, E496); quem é fábrica (os 14 fornecedores com evidências e a lista de 100 fábricas); quanto custa trazer e por onde (a comparação da E497); em que pé está cada importação (o Kanban pronto e o piloto da E498 em homologação).
 4. Confira `plano/CHECKLIST.md` e `PROGRESSO.md`: as 500 etapas marcadas, cada uma com PR e evidência. Liste as que ficaram com ressalva.
-5. Liste as decisões D-01 a D-12 com a situação final e as PRs que continuam abertas para o dono, em outros repositórios inclusive (kit, manual do ecossistema).
+5. Liste as decisões D-01 a D-14 com a situação final (fechadas em 27/12/2026; a modalidade, D-12, pela E497) e as PRs que continuam abertas para o dono, em outros repositórios inclusive (kit, manual do ecossistema).
 6. Escreva `docs/arquitetura/plano_de_evolucao.md` com o que ficou para depois. Para cada item: o que é, por que ficou fora, o que precisa existir antes (decisão, contrato, chave, PR em outro repositório) e o tamanho (pequeno, médio ou grande). Sem data.
 7. Registre cada item do plano de evolução em `decisao_registro`, pela tela `/conhecimento/decisoes`, com `tipo = 'arquitetura'` e `status = 'proposta'`.
 8. Abra a PR final com os dois documentos e peça o aceite ao dono. O aceite é a aprovação dele, por escrito, na PR.
 9. Depois do aceite, marque a E500 em `plano/CHECKLIST.md` e registre a data em `PROGRESSO.md`.
 
 **Detalhes que não podem faltar**
-- Critérios de aceite: (1) contrato inteiro no código: 187 tabelas, 99 domínios, 26 visões, 52 funções de banco, 57 funções de borda e 115 telas, com zero pendência no modo estrito; (2) integração contínua verde em `main`, com as cinco jornadas de ponta a ponta; (3) os casos de referência do motor batendo centavo a centavo; (4) revisão de segurança sem achado crítico aberto, RLS em todas as tabelas, exportação desligada e nenhuma política de exclusão fora do contrato; (5) produção publicada, com os cabeçalhos do front e `saude` respondendo; (6) as 21 rotinas com batimento por 7 dias seguidos, sem alerta de rotina parada; (7) cópia de segurança ligada e restauração provada depois da carga real; (8) fontes abertas rodando e a fonte paga no estado decidido pelo dono; (9) os seis importadores, os 14 fornecedores, a lista de 100 fábricas e os produtos piloto carregados e conferidos por contagem; (10) a comparação de mochila escolar feita e a decisão do dono registrada ou pendente por escrito; (11) piloto revisado pelo dono; (12) time treinado, com dois aptos a verificar conta bancária; (13) documentação completa e gerada sem diferença; (14) dossiê no manual do ecossistema em PR; (15) limitações conhecidas escritas.
+- Critérios de aceite: (1) contrato inteiro no código: os seis totais de `scripts/verificar-contrato.mjs` iguais aos que `python3 plano/ferramentas/validar_plano.py` imprime, com zero pendência no modo estrito; (2) integração contínua verde em `main`, com as cinco jornadas de ponta a ponta; (3) os casos de referência do motor batendo centavo a centavo; (4) revisão de segurança sem achado crítico aberto, RLS em todas as tabelas, exportação desligada e nenhuma política de exclusão fora do contrato; (5) produção publicada, com os cabeçalhos do front e `saude` respondendo; (6) as rotinas da seção 3 de `integracoes.md` sem alerta de rotina parada por 7 dias seguidos: as diárias com batimento todo dia, as semanais com um batimento e as mensais com uma execução concluída; (7) cópia de segurança ligada e restauração provada depois da carga real; (8) fontes abertas rodando e a fonte paga no estado decidido pelo dono; (9) os seis importadores, os 14 fornecedores, a lista de 100 fábricas e os produtos piloto carregados e conferidos por contagem; (10) a comparação de mochila escolar feita e a decisão do dono registrada ou pendente por escrito; (11) piloto revisado pelo dono; (12) time treinado, com dois aptos a verificar conta bancária e um diretor para a segunda aprovação; (13) documentação completa e gerada sem diferença; (14) dossiê no manual do ecossistema em PR; (15) limitações conhecidas escritas.
 - Limitações conhecidas que o aceite declara: os pontos em aberto do motor (referendo do plenário do STF, lista final de produtos com IPI, CBS e IBS na base do ICMS, crédito no Simples Nacional, alíquotas do Imposto Seletivo); o que a pesquisa deixou como NÃO VERIFICADO e ainda não foi conferido; a cobertura dos dados de embarque; o nível de integração em que o sistema está.
 - Plano de evolução, itens obrigatórios: (a) transmissão ao Portal Único (declaração, Catálogo de Produtos e licenças por API), hoje só leitura pelo `fonte-portal-unico`, dependente de chave de acesso da empresa ou da trading; (b) e-mail que cria ou atualiza processo pelos anexos, dependente do sistema que é dono da leitura de e-mail no ecossistema; (c) integração de nível 2: pagamento em moeda estrangeira no Finance, chegada prevista no Estoki, cadastro de fornecedor estrangeiro no Singu, revisão de NCM e custo importado no Gifts, cada uma com decisão do dono e PR no repositório do sistema.
 - Plano de evolução, demais itens a listar: os regimes tributários de 2029 a 2032 e de 2033; os outros cinco importadores na fonte paga; listas de fábricas de outros produtos; a Central de Acessos como fonte dos papéis; links públicos para despachante e agente (D-08); exceções de exportação (D-09); provedor de IA (D-10); rastreio por agregador contratado; as fontes classificadas como "incorporar depois" na pesquisa 07; a política de retenção (E488); as lacunas do contrato apontadas nos arquivos de `plano/etapas/`.
@@ -427,7 +426,7 @@ Em produção, por leitura: `select r.role, count(*) from user_roles r group by 
 
 **Pronto quando**
 - [ ] `docs/operacao/aceite.md` tem os quinze critérios, cada um com evidência e situação
-- [ ] As cinco conferências automáticas rodaram na `main` atual e a saída está no documento
+- [ ] As seis conferências automáticas rodaram na `main` atual e a saída está no documento
 - [ ] As quatro perguntas do sistema foram respondidas com dado real, com o endereço de cada tela
 - [ ] `docs/arquitetura/plano_de_evolucao.md` tem os três itens obrigatórios e os demais, cada um com o que precisa antes
 - [ ] Cada item do plano de evolução está em `decisao_registro` como proposta
@@ -435,22 +434,20 @@ Em produção, por leitura: `select r.role, count(*) from user_roles r group by 
 - [ ] As 500 caixas de `plano/CHECKLIST.md` estão marcadas
 
 **Como verificar**
-`grep -c "^- \[x\]" plano/CHECKLIST.md` devolve 500. `node scripts/verificar-contrato --estrito` imprime 187, 99, 26, 52, 57 e 115 e "0 pendências". Em produção, por leitura: `select count(*) from decisao_registro where tipo = 'arquitetura' and status = 'proposta';` devolve o número de itens do plano de evolução; `select count(*) from cron_heartbeats where last_run_at > now() - interval '1 day';` devolve 21 ou mais. A PR final tem a aprovação do dono.
+`grep -c "^- \[x\]" plano/CHECKLIST.md` devolve 500. `node scripts/verificar-contrato --estrito` imprime os seis totais, iguais aos de `validar_plano.py`, e nenhuma linha `PENDENTE`. Em produção, por leitura: `select count(*) from decisao_registro where tipo = 'arquitetura' and status = 'proposta';` devolve o número de itens do plano de evolução; `select job_name, last_run_at from cron_heartbeats order by last_run_at;` não mostra rotina fora do próprio intervalo. A PR final tem a aprovação do dono.
 
 **Não fazer**
 - Não implementar item do plano de evolução.
 - Não marcar critério como cumprido sem evidência colada.
-- Não fechar pendência do dono por conta própria.
+- Não fechar pendência do dono nem mudar decisão fechada por conta própria.
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- E492: não há lugar no contrato para o par importador e exportador conhecido só por contagem agregada de uma fonte (exemplo: 52wmb, 1.242 transações da Yiwu Higift para a Liu Jiapei); `relacao_comercial` só nasce de `embarque_registro`. A etapa guardou esses pares em `monitoramento_achado`.
-- E492: o domínio `tipo_evidencia_classe` não tem valor para "quantidade de compradores", regra citada em `gerar_evidencias_automaticas`, nem para "listado como agente de carga em diretório".
+- E492: não há lugar no contrato para o par importador e exportador conhecido só por contagem agregada (exemplo: 52wmb, 1.242 transações da Yiwu Higift para a Liu Jiapei); a etapa guarda em `monitoramento_achado`.
+- E492: o domínio `tipo_evidencia_classe` não tem valor para "quantidade de compradores" nem para "listado como agente de carga em diretório".
 - E492: `importador_cnpj.tipo` é obrigatório e o estudo não diz o tipo de todos os CNPJs; falta um valor "a conferir".
-- E493: `lista_sourcing_item.selos` é lista de nomes e o CSV traz só a quantidade de selos verificados; o exemplo em `exemplos` não prevê a unidade do pedido mínimo.
-- E494: o contrato não prevê de onde o sistema lê o preço pago hoje ao fornecedor nacional (só há credencial de leitura do Gifts); o valor é informado pelo dono.
-- E497: `CBS_PCT` está 10,4 em `plano/contrato/motor_de_custo.md` (seção 6) e a alíquota de referência aparece como 10,5% em `pesquisa/05_portos_estados_incentivos.md` (seção 4).
-- E497: `simulacao_comparacao.tipo` aceita um valor só, e a comparação pedida varia porto, estado e modalidade ao mesmo tempo; foi usado `porto_e_estado`.
-- E491: o contrato não descreve como nascem, em produção, o grupo (`organizations`), a empresa (`tenants`) e o primeiro administrador reais; a E490 cria os três antes das cargas de referência e a E491 completa a tabela `empresa`.
+- E493: `lista_sourcing_item.selos` é lista de nomes e o CSV traz só a quantidade.
+- E494: o contrato não prevê de onde o sistema lê o preço pago hoje ao fornecedor nacional; o valor é informado pelo dono.
+- E497: `simulacao_comparacao.tipo` aceita um valor só, e a comparação varia porto, estado e modalidade ao mesmo tempo; foi usado `porto_e_estado`.
