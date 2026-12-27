@@ -4,9 +4,7 @@ Feita em 27/12/2026 por cinco leitores que não escreveram as etapas. Revisão d
 
 ## Em aberto
 
-- `processo_item.economia_pct` usa o custo com todos os tributos; o fechamento e o motor usam o custo líquido. Vale o líquido como número oficial até a coluna ser ajustada na E112.
-- `tipo_beneficio_fiscal` e `publico_beneficio` não têm valor para financiamento (FUNDAP), precatório (Alagoas) nem "filial ou trading"; a E212 explica como carregar.
-- A conferir com o contador: benefício estadual (motor, 3.4, 3.5 e caso H), ICMS e fundo por estado, despesas na base do ICMS.
+- A conferir com o contador (`PERGUNTAS_AO_CONTADOR.md`): benefício estadual (motor, 3.4, 3.5 e caso H), ICMS e fundo por estado, despesas na base do ICMS.
 - A conferir na construção: feriados da Índia, tabela de amostragem AQL, tabelas do molde e do kit.
 
 ## O que foi corrigido nas etapas

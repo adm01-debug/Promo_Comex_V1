@@ -81,6 +81,7 @@ O motor recebe o antidumping já escolhido. Quem o escolhe é `calcular-custo`, 
 - Custo líquido com benefício = custo líquido do mesmo cenário sem benefício − ganho fiscal. Ganho negativo é possível e aparece como perda.
 - Valor de saída = preço de venda informado × quantidade; sem preço, custo líquido sem benefício ÷ (1 − alíquota destacada), com aviso de que é estimado.
 - Empresa do Simples Nacional não usa estes benefícios na importação direta: o motor recusa a combinação. Na encomenda o benefício é da trading e pode existir.
+- Tipos `financiamento` (FUNDAP) e `quitacao_com_precatorio` (Alagoas) não reduzem a alíquota: o ganho vem do prazo ou do deságio, que o motor não calcula. O cenário sai com ganho zero e aviso.
 - Venda a consumidor final de outro estado, comum em brinde, tem diferencial de alíquota: o motor avisa que o ganho pode sumir.
 
 ### 3.5 Modalidades com trading

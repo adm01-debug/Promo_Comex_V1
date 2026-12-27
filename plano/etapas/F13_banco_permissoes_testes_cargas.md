@@ -663,8 +663,8 @@ SELECT chave, valor_numero, vigencia_inicio, vigencia_fim, conferido_em IS NULL 
 - Linha tirada do texto legal recebe `conferido_em` com a data do dia. Tirada de outra fonte oficial do estado, fica com `conferido_em` nulo e `base_legal` começando por `A CONFERIR — `: o simulador avisa.
 - Códigos e números de `beneficio_fiscal_uf`: `SC_TTD_409` (interestadual 2,6; antecipação 2,6; fundo 0,4), `SC_TTD_410` (2,6; antecipação 0; fundo 0,4), `SC_TTD_411` (2,6; antecipação 0; fundo 0,4; `exige_garantia = true`), `ES_FUNDAP`, `ES_COMPETE_ATACADISTA` (interestadual 1,1; interna 7), `ES_INVEST_IMPORTACAO` (interestadual 1,2), `PR_LEI_14985`, `AL_LEI_6410`, `RO_LEI_1473` (interestadual 0,6; fundo 0,2; `exige_garantia = true`), `TO_LEI_1201` (fundo 0,3), `GO_COMEXPRODUZIR` (interestadual 1,4), `MG_CORREDOR_IMPORTACAO`, `PE_PRODEPE_IMPORTACAO` (interestadual 2,1), `RJ_LEI_9025`, `MS_ATACADISTA`.
 - Em Santa Catarina, 2,6% é a carga dos 36 primeiros meses na saída a 4%; o 1% posterior e os 3,6% das saídas a 7% ou 12% vão em `requisitos_md`.
-- `tipo`: `diferimento_com_credito` para os três TTD, `ES_INVEST_IMPORTACAO`, `MG_CORREDOR_IMPORTACAO` e `PE_PRODEPE_IMPORTACAO`; `credito_presumido` para os demais. FUNDAP (financiamento) e Alagoas (quitação com precatório) não cabem no domínio: use `credito_presumido` e explique o mecanismo em `requisitos_md`.
-- `publico`: `filial_propria_no_estado` em todos, com a frase "trading estabelecida no estado também usa" em `requisitos_md`.
+- `tipo`: `diferimento_com_credito` para os três TTD, `ES_INVEST_IMPORTACAO`, `MG_CORREDOR_IMPORTACAO` e `PE_PRODEPE_IMPORTACAO`; `financiamento` para `ES_FUNDAP`; `quitacao_com_precatorio` para `AL_LEI_6410`; `credito_presumido` para os demais. Explique o mecanismo dos dois primeiros em `requisitos_md`.
+- `publico`: `filial_ou_trading_no_estado` em todos.
 - `ativo = false` e `requisitos_md` começando por `A CONFERIR:` em `ES_FUNDAP`, `PR_LEI_14985`, `AL_LEI_6410`, `TO_LEI_1201`, `MG_CORREDOR_IMPORTACAO`, `RJ_LEI_9025` (a pesquisa não diz se 1,10% é carga interna ou interestadual) e `MS_ATACADISTA` (prazo até 31/12/2026). Os outros oito entram com `ativo = true` e `conferido_em` nulo, porque os números vêm de fonte secundária ou de cálculo próprio.
 - `vigencia_fim = 2032-12-31` nos regimes convalidados (LC 160/2017, art. 3º), menos em `MS_ATACADISTA`, que termina em 2026-12-31; `base_legal` é a lei citada na tabela. Idempotência por `WHERE NOT EXISTS` em `codigo`.
 - Em `riscos_md` de todos: o benefício cai para 90%, 80%, 70% e 60% de 2029 a 2032 e acaba em 2033; na conta e ordem o ICMS é do estado do adquirente.
@@ -1287,7 +1287,6 @@ Só o que segue em aberto; o executor relata na PR.
 - E205: a lista de tabelas auditadas é decisão da etapa; o contrato fala em "tabelas sensíveis" sem enumerar.
 - E210: `tarifa_local` não tem coluna para dizer se o percentual de armazenagem é do período inteiro ou por dia; a carga usa dois valores de `servico` (`armazenagem` e `armazenagem_dia`).
 - E212: nenhuma pesquisa traz a alíquota interna de ICMS nem o fundo de combate à pobreza por estado: a carga depende de abrir a legislação de cada um.
-- E212: `tipo_beneficio_fiscal` não tem valor para financiamento (FUNDAP) nem para quitação com precatório (Alagoas), e `publico_beneficio` não junta "filial ou trading no estado".
 - E213: `medida_defesa_comercial` não tem campo para NCM excluído de uma faixa (calçados): a exclusão fica em `excecoes`. Exigência de transporte (UN 38.3) não tem órgão e por isso não entra em `ncm_exigencia`.
 - E215: quais despesas entram na base do ICMS, por estado: a conferir com o contador.
 - E217: a pesquisa 06 não traz probabilidade nem impacto dos riscos; os da carga são valores iniciais.
