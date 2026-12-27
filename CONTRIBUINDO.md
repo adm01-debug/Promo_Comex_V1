@@ -56,3 +56,20 @@ Na mesma PR da etapa:
 2. Colar na PR a saída dos comandos de "Como verificar".
 3. Acrescentar a linha da etapa em `PROGRESSO.md`.
 4. Marcar a caixa em `plano/CHECKLIST.md`.
+
+## Como marcar uma etapa
+
+Na mesma PR que conclui a etapa:
+
+1. Confira, uma a uma, as caixas de "Pronto quando" da etapa em `plano/etapas/`.
+2. Cole no corpo da PR a saída dos comandos de "Como verificar". Saída de comando, não "testado".
+3. Acrescente a linha da etapa em `PROGRESSO.md`, com a situação real: `concluída` (PR mesclada), `aguardando dono` (PR aberta por regra) ou `travada` (o erro exato vai na coluna Evidência).
+4. Troque `- [ ]` por `- [x]` na linha da etapa em `plano/CHECKLIST.md`.
+
+Regras que acompanham essa rotina:
+
+- Uma etapa só começa quando todas as de "Depende de" estão `concluída`. Dependência `aguardando dono` trava a etapa, salvo quando o texto da etapa dependente disser que pode seguir.
+- A coluna Evidência é o comando e o resultado (`npm run verificar: código 0`), nunca "testado".
+- O que for visto e não for da etapa vai para "Achados" e não é consertado no mesmo trabalho.
+- Etapa travada: registre o erro exato, avise o dono e pare. Não contorne regra.
+- Nada de segredo, dado pessoal ou valor de variável em `PROGRESSO.md`.
