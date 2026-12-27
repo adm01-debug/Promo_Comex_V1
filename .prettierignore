@@ -10,3 +10,5 @@ supabase
 src/vendor
 src/integrations/supabase/types.ts
 src/dominio/valores.ts
+# modelo de variáveis: não é código
+.env.example
