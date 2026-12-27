@@ -42,21 +42,22 @@ Regra de precedência: se uma etapa e o contrato divergirem, **vale o contrato**
 | F14 | Funções de borda: base comum e motor de cálculo | E221–E234 | 14 |
 | F15 | Conectores de fontes abertas e oficiais | E235–E250 | 16 |
 | F16 | Conectores de fontes pagas, rastreio e arquivos | E251–E266 | 16 |
-| F17 | Funções de negócio, avisos, IA e links públicos | E267–E284 | 18 |
-| F18 | Integração com o ecossistema | E285–E294 | 10 |
-| F19 | Front: fundação | E295–E316 | 22 |
-| F20 | Front: acesso, início e painel | E317–E328 | 12 |
-| F21 | Front: Kanban e visões de processos | E329–E350 | 22 |
-| F22 | Front: detalhe do processo | E351–E374 | 24 |
-| F23 | Front: inteligência de mercado | E375–E394 | 20 |
-| F24 | Front: fornecedores e compra | E395–E414 | 20 |
-| F25 | Front: financeiro, simuladores e ferramentas | E415–E434 | 20 |
-| F26 | Front: conhecimento, cadastros, relatórios, configurações e telas públicas | E435–E456 | 22 |
-| F27 | Testes e qualidade | E457–E470 | 14 |
-| F28 | Documentação | E471–E480 | 10 |
-| F29 | Segurança, publicação e operação | E481–E490 | 10 |
-| F30 | Carga real e primeira importação assistida | E491–E500 | 10 |
-| | **Total** | | **500** |
+| F16B | Busca de fornecedores nas plataformas de venda da China | E267–E273 | 7 |
+| F17 | Funções de negócio, avisos, IA e links públicos | E274–E291 | 18 |
+| F18 | Integração com o ecossistema | E292–E301 | 10 |
+| F19 | Front: fundação | E302–E323 | 22 |
+| F20 | Front: acesso, início e painel | E324–E335 | 12 |
+| F21 | Front: Kanban e visões de processos | E336–E357 | 22 |
+| F22 | Front: detalhe do processo | E358–E381 | 24 |
+| F23 | Front: inteligência de mercado | E382–E401 | 20 |
+| F24 | Front: fornecedores e compra | E402–E421 | 20 |
+| F25 | Front: financeiro, simuladores e ferramentas | E422–E441 | 20 |
+| F26 | Front: conhecimento, cadastros, relatórios, configurações e telas públicas | E442–E463 | 22 |
+| F27 | Testes e qualidade | E464–E477 | 14 |
+| F28 | Documentação | E478–E487 | 10 |
+| F29 | Segurança, publicação e operação | E488–E497 | 10 |
+| F30 | Carga real e primeira importação assistida | E498–E507 | 10 |
+| | **Total** | | **507** |
 
 Entregas intermediárias que já servem ao dono, antes do fim:
 - Fim da F13: banco completo, com o conhecimento do setor carregado.

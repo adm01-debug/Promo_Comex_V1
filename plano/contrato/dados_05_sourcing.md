@@ -14,7 +14,9 @@ prospecto | em_avaliacao | aprovado | homologado | em_observacao | bloqueado | i
 inteligencia_embarques | anatel | marketplace | feira | indicacao | busca_web | contato_recebido
 
 ### dominio: plataforma_fornecedor
-alibaba | made_in_china | global_sources | c1688 | indiamart | tradeindia | site_proprio | linkedin | outro
+alibaba | made_in_china | global_sources | dhgate | hktdc | sourcing_hktdc | c1688 | chinagoods | indiamart | tradeindia | site_proprio | linkedin | outro
+
+-- os seis primeiros e o chinagoods sao plataformas chinesas de busca de fornecedor; hktdc e sourcing_hktdc sao duas portas do mesmo conselho de Hong Kong e por isso aparecem separadas
 
 ### dominio: canal_contato
 email | whatsapp | wechat | alibaba_chat | telefone | video_chamada | presencial | plataforma
@@ -316,6 +318,68 @@ motivo             text
 IDX (lista_id, posicao)
 ```
 
+### tabela: busca_plataforma
+Cada busca de fornecedor feita pelo sistema em uma plataforma de venda, com o resultado de cada passo. É o que permite responder "o que já buscamos, quando, em qual plataforma e o que achamos".
+```
+codigo             text NN UQ          -- BSP-000123
+plataforma         text NN CK dom(plataforma_fornecedor)
+termo              text NN             -- o termo como foi digitado
+termo_normalizado  text NN             -- sem acento, minúsculo; é a chave da reutilização descrita em 2.1
+filtros            jsonb NN DF='{}'    -- categoria, auditoria, faixa de preço, pedido mínimo
+url_busca          text                -- endereço aberto para a pessoa completar o que não foi possível ler
+estado             text NN CK in ('enfileirada','buscando','lendo','concluida','concluida_com_avisos','falhou','bloqueada_por_termos','cancelada') DF='enfileirada'
+execucao_id        uuid FK→fonte_execucao
+buscado_por_id     uuid                -- nulo quando veio de rotina
+lista_id           uuid FK→lista_sourcing   -- lista gerada por esta busca
+itens_encontrados  integer NN DF=0
+itens_lidos        integer NN DF=0
+duracao_ms        integer
+motivo_falha_md   text
+termos_uso_md      text                -- o que os termos da plataforma permitem, copiado de fonte_dados
+executada_em       timestamptz NN DF=now()
+concluida_em       timestamptz
+IDX (plataforma, termo_normalizado), IDX (executada_em)
+```
+
+### tabela: busca_plataforma_passo
+Um passo da busca: abrir a página, ler a lista, abrir o perfil. Guarda o que deu errado em cada um.
+```
+busca_id           uuid NN FK→busca_plataforma
+ordem              smallint NN
+etapa              text NN CK in ('abrir','buscar','listar','paginar','ler_perfil','encerrar')
+url                text
+situacao           text NN CK in ('ok','nao_encontrado','bloqueio_do_site','fora_do_padrao','erro') DF='ok'
+http_status        smallint
+itens_vistos       integer NN DF=0
+duracao_ms        integer
+detalhe_md        text                -- o que a leitura viu: seletor quebrado, captcha, página vazia
+IDX (busca_id, ordem)
+```
+
+### tabela: marketplace_catalogo
+O catálogo de leitura de cada plataforma: endereço, como o site se organiza e quando a leitura foi conferida. É a configuração que permite ler sem código novo quando o site muda.
+```
+plataforma         text NN UQ CK dom(plataforma_fornecedor)
+nome               text NN
+pais               text NN DF='CN'
+url_base           text NN
+idiomas            text[] NN DF='{en}'
+url_busca_padrao   text                -- com {termo}, {pagina} e {filtros}
+parametros         jsonb NN DF='{}'    -- categoria, auditoria, ordenação, itens por página
+seletores          jsonb NN DF='{}'    -- {lista, item, nome, url_perfil, preco, moq, ...}
+paginas_por_busca  smallint NN DF=5    -- limite por busca, para não parecer varredura do site
+intervalo_ms       integer NN DF=3000  -- espera entre requisições
+respeita_robots    boolean NN DF=true
+termos_uso_md      text
+modo               text NN CK in ('manual','leitura_publica','api_parceiro','nao_liberado') DF='manual'
+api_url            text                -- quando existir API de parceiro
+api_variavel_segredo text
+liberado_por_id    uuid                -- quem liberou o modo, decisão do dono registrada
+liberado_em        timestamptz
+nota_liberacao_md  text                -- motivo e base da decisão
+conferido_em       date                -- último teste de leitura
+conferido_estado   text CK in ('ok','seletor_quebrado','bloqueio','nao_verificado')
+```
 ### tabela: rfq
 Pedido de cotação enviado a vários fornecedores para os mesmos itens.
 ```

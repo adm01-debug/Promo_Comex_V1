@@ -29,7 +29,7 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
 9. **Erros de gatilho.** `ERRCODE '42501'` para falta de permissão e `'22023'` para dado inválido, com mensagem em português, como no molde (`pesquisa/08_padroes_do_ecossistema.md`, seção 9.8).
 10. **Valores.** Todas as tabelas desta fase só são lidas por quem passa em `comex_ve_financeiro()`. No `COMMENT ON TABLE`, termine com a frase "Leitura restrita aos papéis de comex_ve_financeiro()."
 11. **Teste pgTAP.** Um arquivo por etapa, dentro de `begin` e `rollback`, criando os próprios dados com `testes.criar_empresa` e `testes.criar_usuario` e trocando de usuário com `testes.entrar_como` (`supabase/tests/00000_auxiliares.sql`, E010). Todo teste cobre: estrutura, RLS ligada, número de políticas, um caso feliz, as recusas da etapa, "leitor lê zero linhas" e "usuário de outro grupo lê zero linhas". Na recusa por RLS, `INSERT` levanta `42501`; `UPDATE` não levanta erro: confira que a linha não mudou.
-12. **Fecho.** Termine com `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
+12. **Fecho.** Termine com `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E491), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E491, PR com migração fica aberta para o dono.
 
 ### E147 — Criar pagamento_exterior
 - **Fase:** F10 · **Tipo:** banco
@@ -76,7 +76,7 @@ select policyname from pg_policies where tablename = 'pagamento_exterior' order 
 **Não fazer**
 - Não criar `liberar_pagamento` nem o gatilho de guarda da liberação: são da E182.
 - Não criar a chave de `contrato_cambio_id` (E167) nem o gatilho de código (E168).
-- Não publicar evento para o Finance: é a E286.
+- Não publicar evento para o Finance: é a E293.
 
 ### E148 — Criar contrato_cambio, com as colunas calculadas
 - **Fase:** F10 · **Tipo:** banco
@@ -196,7 +196,7 @@ select taxa_ofertada, vet from cotacao_cambio_instituicao order by vet;   -- 5.5
 ```
 
 **Não fazer**
-- Não criar o contrato de câmbio a partir da cotação escolhida: isso é ação da tela `/financeiro/cambio` (E417).
+- Não criar o contrato de câmbio a partir da cotação escolhida: isso é ação da tela `/financeiro/cambio` (E424).
 - Não consultar instituição por API: as cotações são digitadas.
 
 ### E151 — Criar exposicao_cambial
@@ -335,7 +335,7 @@ select has_table_privilege('authenticated', 'public.custo_rateio', 'UPDATE');   
 - Só `fechar_processo` (E184) insere. Depois de fechado, os números não mudam: por isso `authenticated` só pode alterar a coluna `licoes_md`, por privilégio de coluna. Anote na matriz de permissões "inserida só por função; só licoes_md é editável".
 - Um fechamento por processo: a restrição única impede fechar duas vezes.
 - `fator_nacionalizacao` é custo final dividido pelo valor da mercadoria em reais; `economia_vs_nacional_pct` pode ser negativa.
-- O evento `importacao.encerrada` é publicado por gatilho desta tabela, criado na E286.
+- O evento `importacao.encerrada` é publicado por gatilho desta tabela, criado na E293.
 - Casos do teste: dono do banco insere o fechamento de um processo (feliz); segundo fechamento do mesmo processo (recusa `23505`); `memoria = '[]'` (recusa `23514`); financeiro altera `licoes_md` (aceita); financeiro altera `custo_realizado_brl` (recusa `42501`); financeiro insere (recusa `42501`); comprador lê; assistente lê zero linhas.
 
 **Pronto quando**
@@ -352,7 +352,7 @@ select column_name from information_schema.column_privileges
 ```
 
 **Não fazer**
-- Não criar `fechar_processo` (E184) nem o gatilho que publica o evento (E286).
+- Não criar `fechar_processo` (E184) nem o gatilho que publica o evento (E293).
 - Não criar a visão `vw_economia_importacao`: é a E196.
 
 ### E155 — Criar simulacao_comparacao
