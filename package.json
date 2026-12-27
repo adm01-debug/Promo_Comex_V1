@@ -8,6 +8,19 @@
     "npm": ">=11.17.0"
   },
   "packageManager": "npm@11.17.0",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react-swc": "4.3.3",
+    "supabase": "3.8.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -20,8 +33,5 @@
     "gerar:dominios": "node scripts/gerar-dominios.mjs",
     "verificar:contrato": "node scripts/verificar-contrato.mjs",
     "verificar": "npm run lint && npm run typecheck && npm run test && deno task verificar && npm run teste:banco && npm run verificar:contrato"
-  },
-  "devDependencies": {
-    "supabase": "3.8.0"
   }
 }
