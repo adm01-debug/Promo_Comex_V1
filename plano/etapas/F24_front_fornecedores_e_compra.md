@@ -1,0 +1,982 @@
+# F24 — Front: fornecedores e compra
+
+Objetivo: construir as telas da segunda pergunta do sistema: quem é fábrica de verdade e vale a pena. Cadastro de fornecedores no exterior com as evidências de fábrica ou trading, diligência, listas de busca, pedido de cotação comparado pelo custo nacionalizado, amostra, inspeção, mensagens e contratos. Antes desta fase precisam estar prontos: as tabelas de fornecedores e compra (E071–E090) e de evidências (E102); as funções de dados bancários, classe, lista, cotação e amostragem (E182, E189, E190); os links públicos e a exportação (E192, E282); as visões (E196); as funções de borda de custo, sanções, registro de empresa, marketplace e IA (E234, E246, E247, E265, E276, E277, E279); a fundação do front (E295–E316); e, do processo, as etapas E345, E356, E360 e E371. No fim, as 14 rotas de `/fornecedores`, `/cotacoes`, `/amostras`, `/inspecoes`, `/mensagens` e `/contratos` funcionam. Para conferir a fase inteira: importe a lista de 100 fábricas de mochila, promova três, registre evidências, rode a diligência, abra uma cotação com três convidados, digite as três respostas, simule o custo e veja o comparador ordenar pelo custo nacionalizado por unidade; depois registre uma inspeção reprovada e confira que o saldo e o embarque ficam travados. Por fim, rode `npm run verificar`.
+
+Contrato desta fase: `plano/contrato/telas_2_inteligencia_fornecedores.md` (seção Fornecedores e compra), `plano/contrato/telas_1_acesso_inicio_processos.md` (regras válidas para todas as telas, no início), `plano/contrato/dados_05_sourcing.md`, `plano/contrato/dados_04_inteligencia.md` (evidências de classe), `plano/contrato/dados_11_visoes_e_funcoes.md`, `plano/contrato/integracoes.md` e `plano/contrato/permissoes.md`.
+
+Regras que valem para todas as etapas desta fase:
+
+- **Página da rota.** A E301 já registrou todas as rotas com uma página provisória. Edite a página que existe (confira o caminho em `src/routes/AppRoutes.tsx`). Os caminhos `src/pages/...` citados seguem o padrão `src/pages/<rota>/<Nome>.tsx` e valem só se a E301 não tiver usado outro.
+- **Colunas das visões e parâmetros das funções.** Os nomes exatos são os de `src/integrations/supabase/types.ts` (gerado). Não adivinhe nome: abra o arquivo.
+- **Papéis.** Nome no plano e valor do enum `app_role`: administrador `admin`, diretor `diretor`, coordenador `coordinator`, comprador `buyer`, financeiro `finance`, assistente `assistente`, leitor `viewer`. Grupos de `permissoes.md` usados aqui: G07 (fornecedores), G08 (dados bancários) e G09 (compra). A tela esconde o que o papel não pode; quem recusa é o banco.
+- **Nada é apagado.** Nenhuma tela tem botão de excluir. Onde o usuário "tira" algo, a tela cancela com motivo, desativa ou muda a situação.
+- **Exportar.** Desligado por padrão: o botão só existe quando `usuario_pode_exportar('<rota>')` devolve verdadeiro, e a exportação sai por `exportar-relatorio` (E282). Mensagem e pedido destinados ao fornecedor não são exportação.
+- **Dado de vitrine.** O que vem de marketplace é declarado pelo próprio fornecedor. Toda tela que mostra esse dado diz isso.
+- **IA é opcional.** Sem a chave configurada, as funções de IA respondem "não configurado": o botão fica desabilitado, com esse texto, e a tela funciona sem ele. Tudo o que a IA propõe passa por revisão de uma pessoa antes de gravar.
+- **O sistema não envia mensagem a fornecedor estrangeiro.** Ele entrega o texto pronto para copiar e registra a conversa (`plano/contrato/integracoes.md`, função `notificacoes-enviar`).
+- **Gravação sem função.** Onde o contrato não tem função para um fluxo, a etapa diz a ordem das gravações diretas, que as políticas permitem. Não crie função nova; relate na PR.
+- **Nomes.** Componentes usam os nomes do contrato. Dois componentes internos não têm nome no contrato e recebem nome aqui: `ExecutorListaVerificacao` (E395) e `FormularioConversa` (E414).
+
+### E395 — Criar o executor de listas de verificação, usado na diligência, na proforma e no BL
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E076, E077, E219, E303, E305, E307, E356, E360
+- **Contrato:** tabelas `verificacao_modelo`, `verificacao_modelo_item`, `verificacao_execucao` e `verificacao_execucao_item` (`plano/contrato/dados_05_sourcing.md`); componentes `ConferenciaProforma` e `ConferenciaRascunhoBL` (`plano/contrato/telas_1_acesso_inicio_processos.md`); aba `Diligencia` da tela `/fornecedores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`)
+- **Arquivos:** `src/components/verificacao/ExecutorListaVerificacao.tsx`, `src/components/verificacao/useVerificacao.ts`, `src/components/verificacao/pontuacao.ts`, `src/components/verificacao/__tests__/ExecutorListaVerificacao.test.tsx`, `src/components/verificacao/__tests__/pontuacao.test.ts`, `src/locales/pt/verificacao.json`; alterar os arquivos de `ConferenciaProforma` (E356) e de `ConferenciaRascunhoBL` (E360)
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Use `aplicar_verificacao` e `concluir_verificacao` (E190), não gravação direta.
+
+**O que fazer**
+1. Crie `useVerificacao({ finalidade, entidadeTipo, entidadeId })`: lê os modelos ativos de `verificacao_modelo` com a `finalidade`; as execuções de `verificacao_execucao` da entidade, da mais nova para a mais antiga; e, da execução aberta, os itens de `verificacao_execucao_item` com o `verificacao_modelo_item` de cada um.
+2. Crie `ExecutorListaVerificacao` com as props `finalidade`, `entidadeTipo`, `entidadeId`, `somenteLeitura?` e `aoConcluir?(execucao)`. Sem execução em andamento, mostre o botão "Aplicar lista" (com escolha do modelo, se houver mais de um ativo).
+3. "Aplicar lista" grava nesta ordem: uma linha em `verificacao_execucao` (`modelo_id`, `entidade_tipo`, `entidade_id`, `status = 'em_andamento'`, `responsavel_id` com o usuário) e, depois, uma linha em `verificacao_execucao_item` para cada item do modelo, com `resposta = 'pendente'`. Se a segunda gravação falhar, marque a execução como `cancelada` e mostre o erro.
+4. Mostre os itens agrupados por `grupo`, na `ordem`: a pergunta, a ajuda (`ajuda_md`, recolhida), o peso, o selo "crítico", o selo "exige evidência" e, quando há `risco_catalogo_id`, o título do risco com link para `/conhecimento/riscos`.
+5. Em cada item: as cinco respostas do domínio `resposta_checklist`, a observação e o anexo (envio da E307). Grave a cada mudança `resposta`, `observacao`, `anexo_id`, `respondido_por` e `respondido_em`.
+6. Crie `pontuacao.ts`, função pura: `pontuacao` é a soma dos pesos dos itens com resposta `ok`; `pontuacao_maxima` é a soma dos pesos dos itens com resposta diferente de `nao_se_aplica`; o resultado é `reprovada` quando algum item `critico` está `reprovado`, ou quando o modelo tem `pontuacao_minima` e a pontuação fica abaixo dela; nos demais casos, `concluida`.
+7. "Concluir" só habilita sem item `pendente`. Pede o parecer (`parecer_md`, obrigatório quando o resultado é `reprovada`), grava `status`, `pontuacao`, `pontuacao_maxima`, `parecer_md` e `concluida_em`, e chama `aoConcluir`.
+8. Abaixo da execução aberta, liste as anteriores (modelo e versão, situação, pontuação, responsável e data). Clicar abre a execução em leitura.
+9. Ligue o executor nos dois componentes que já existem: `ConferenciaProforma` (E356), com `finalidade = 'conferencia_proforma'` e o pedido; e `ConferenciaRascunhoBL` (E360), com `finalidade = 'conferencia_bl'` e o embarque. Troque só a lista de itens pelo executor e mantenha o que essas etapas gravam ao concluir, usando `aoConcluir`.
+10. Escreva os testes do executor e de `pontuacao.ts`.
+
+**Detalhes que não podem faltar**
+- Permissão (G09): comprador, coordenador e administrador aplicam e respondem. Assistente, financeiro, diretor e leitor só leem: calcule `somenteLeitura` pelo papel. Cancelar uma execução (`status = 'cancelada'`) é de coordenador e administrador.
+- Item com `exige_evidencia` não aceita `ok` sem anexo: "Anexe a evidência para marcar como ok."
+- A resposta `alerta` não soma ponto e aparece em um contador próprio ("3 alertas").
+- Os valores de `entidade_tipo` são os aceitos pelo `CHECK` da E077; leia a migração. Esta fase usa fornecedor, pedido e embarque.
+- Execução concluída não reabre. Para refazer, aplica-se a lista de novo; a anterior fica no histórico.
+- O contrato não tem função de banco para aplicar nem para concluir lista. Por isso a gravação é direta, na ordem dos itens 3 e 7. Relate na PR.
+- Modelo de exemplo para o teste, da carga da E219: a diligência de fornecedor do manual (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 6), com dez perguntas: registro e código empresarial conferidos; escopo com fabricação; endereço de fábrica diferente de sala comercial; fotos ou vídeo ao vivo da linha; auditoria por terceiro; certificados conferidos no emissor; referências de clientes; exportador próprio; nome fora das listas de sanções; conta bancária em nome da mesma empresa.
+- Estados: carregando; vazio ("Nenhuma lista aplicada. Aplique a lista para começar."); erro; sem modelo ativo para a finalidade ("Não há modelo ativo. Coordenador e administrador cadastram em Configurações.").
+
+**Pronto quando**
+- [ ] Aplicar a lista de diligência cria uma execução e um item pendente para cada pergunta do modelo.
+- [ ] Item que exige evidência não aceita `ok` sem anexo.
+- [ ] Com um item crítico reprovado, `pontuacao.ts` devolve `reprovada` mesmo com todos os outros `ok` (teste).
+- [ ] Com item `nao_se_aplica`, o peso dele sai da pontuação máxima (teste).
+- [ ] Com item pendente, "Concluir" fica desabilitado.
+- [ ] `ConferenciaProforma` e `ConferenciaRascunhoBL` mostram o executor no lugar da lista antiga.
+- [ ] Assistente e leitor veem a lista sem campos editáveis.
+
+**Como verificar**
+`npm run test -- src/components/verificacao` verde; `npm run typecheck`; `npm run lint`. Roteiro: como comprador, abra a aba Pedidos e produção de um processo da demonstração, aplique a conferência de proforma, responda tudo e conclua. Conferência: `select status, pontuacao, pontuacao_maxima, concluida_em from verificacao_execucao order by created_at desc limit 1;` mostra `concluida` ou `reprovada`, com os dois números; `select count(*) from verificacao_execucao_item where resposta = 'pendente' and execucao_id = '<id>';` devolve 0.
+
+**Não fazer**
+- Não editar modelos de lista aqui: é da tela `/config/verificacoes` (E452).
+- Não usar o executor para a lista de verificação da etapa do Kanban (`processo_checklist_item`, E373): são tabelas diferentes.
+- Não criar função de banco nova para aplicar ou concluir.
+
+### E396 — Criar o diretório de fornecedores
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E071, E097, E098, E192, E196, E282, E301, E303, E304, E305, E306
+- **Contrato:** tela `/fornecedores`, componentes `TabelaFornecedores`, `FiltrosFornecedor` e `AlternarCartoesOuTabela` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); visão `vw_fornecedor_resumo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `fornecedor_exterior` (`plano/contrato/dados_05_sourcing.md`)
+- **Arquivos:** `src/pages/fornecedores/Fornecedores.tsx`, `src/features/fornecedores/components/TabelaFornecedores.tsx`, `src/features/fornecedores/components/FiltrosFornecedor.tsx`, `src/features/fornecedores/components/AlternarCartoesOuTabela.tsx`, `src/features/fornecedores/components/DialogoNovoFornecedor.tsx`, `src/features/fornecedores/hooks/useFornecedores.ts`, `src/features/fornecedores/hooks/useCriarFornecedor.ts`, `src/features/fornecedores/schemas/fornecedor.ts`, `src/locales/pt/fornecedores.json`, `src/features/fornecedores/__tests__/Fornecedores.test.tsx`
+
+**O que fazer**
+1. Crie `useFornecedores(filtros)`: lê `vw_fornecedor_resumo` com paginação no servidor (25 por página).
+2. Crie `TabelaFornecedores` sobre a `TabelaDados` (E304). Colunas: código, nome (`nome_en`; abaixo, `nome_local`), país, cidade, classe (selo do domínio `classe_fornecedor` com a pontuação), situação (domínio `status_fornecedor`), categorias, auditado (sim ou não, com a auditora), importadores que atende, cotações, pedidos, processos, nota e origem. O nome é link para `/fornecedores/:id`. A primeira coluna tem a caixa de seleção.
+3. Crie `FiltrosFornecedor`, com os sete filtros do contrato na URL: `pais`, `cidade`, `classe` (vários), `status` (vários), `categoria`, `auditado` (`sim` ou `nao`) e `origem` (vários, do domínio `origem_fornecedor`). Acrescente `busca` (nome ou código). Sem filtro de situação, esconda os `inativo`.
+4. Crie `AlternarCartoesOuTabela`: troca entre tabela e cartões (nome, país e cidade, classe, situação, nota, auditora), guardada em `preferencia_usuario`. Em 360 px de largura, abra em cartões.
+5. Crie o esquema `fornecedor.ts` e o `DialogoNovoFornecedor`, para comprador, coordenador e administrador: `nome_en` (obrigatório), `nome_local`, `nome_curto`, `tipo_declarado`, `pais_id` (obrigatório), `provincia`, `cidade`, `site`, `email_geral`, `telefone`, `origem` (obrigatória), `origem_detalhe`, `categorias` e `observacao_md`. O `codigo` é gerado pelo gatilho da E168.
+6. Antes de gravar, procure repetição: cadastros com `nome_en` parecido (`ilike` com as duas primeiras palavras) e apelidos em `fornecedor_alias` com o `nome_normalizado` devolvido por `supabase.rpc('normalizar_nome_empresa', { nome })`. Havendo, mostre "Parece já existir:" com os links e o botão "Criar mesmo assim".
+7. Ações do topo: "Novo fornecedor"; "Importar de lista" (link para `/fornecedores/listas`); "Comparar selecionados" (habilita com 2 a 4 marcados e leva a `/fornecedores/comparar?ids=<ids>`); e "Exportar", conforme a regra de exportação da fase, com o escopo `/fornecedores`.
+8. Fornecedor `bloqueado` aparece com o selo "bloqueado" e o `motivo_bloqueio` na dica.
+9. Escreva o teste: filtros na URL, cadastro feliz, aviso de repetição e seleção para comparar.
+
+**Detalhes que não podem faltar**
+- Papéis: todos leem; cadastram comprador, coordenador e administrador (G07).
+- A tela não mostra dado bancário nem a situação da conta: isso é da aba Banco (E402), para quem pode.
+- "Auditado" vem dos perfis em plataformas resumidos na visão. É auditoria de marketplace, declarada na vitrine; a dica da coluna diz isso.
+- `origem` separa quem veio da inteligência de embarques, da Anatel, de marketplace, de feira, de indicação, de busca na web e de contato recebido. A lista de 100 fábricas de mochila entra como `marketplace` (E404).
+- Estados: carregando; vazio ("Nenhum fornecedor. Cadastre o primeiro ou importe uma lista de busca."), com os dois botões para quem edita; erro com "Tentar de novo".
+- Mensagens de erro do formulário em português, por campo; `nome_en` e `pais_id` vazios não gravam.
+- O botão "Comparar selecionados" com 1 ou com mais de 4 marcados fica desabilitado, com a dica "marque de 2 a 4".
+
+**Pronto quando**
+- [ ] A tabela lista os fornecedores com classe, situação, auditado e nota, e pagina no servidor.
+- [ ] Os sete filtros do contrato ficam na URL e sobrevivem a recarregar.
+- [ ] "Novo fornecedor" grava a linha e o código aparece gerado.
+- [ ] Digitar um nome já cadastrado mostra "Parece já existir:" antes de gravar.
+- [ ] Marcar três fornecedores e clicar "Comparar selecionados" leva a `/fornecedores/comparar` com os três ids.
+- [ ] Como leitor, não aparecem "Novo fornecedor" nem "Exportar".
+- [ ] Em 360 px, a lista abre em cartões.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/Fornecedores.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: como comprador, crie "Quanzhou Xinwang Bags Co., Ltd.", país China, origem marketplace. Conferência: `select codigo, nome_en, status, classe, origem from fornecedor_exterior order by created_at desc limit 1;` mostra o código gerado, `prospecto`, `indefinido` e `marketplace`. Tente criar de novo com o mesmo nome: o aviso de repetição aparece.
+
+**Não fazer**
+- Não criar o perfil do fornecedor (E397 a E402) nem a comparação (E403).
+- Não importar lista aqui: é da E404.
+- Não mesclar duplicados nesta tela: a mescla é da E381.
+
+### E397 — Criar o perfil do fornecedor: estrutura, dados e contatos
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E071, E072, E169, E247, E301, E305, E306, E396
+- **Contrato:** tela `/fornecedores/:id`, componente `CabecalhoFornecedor` e abas `Dados` e `Contatos` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `fornecedor_exterior` e `fornecedor_contato` (`plano/contrato/dados_05_sourcing.md`); função `registrar_atividade` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `fonte-registro-empresa` (`plano/contrato/integracoes.md`)
+- **Arquivos:** `src/pages/fornecedores/FornecedorPerfil.tsx`, `src/features/fornecedores/components/CabecalhoFornecedor.tsx`, `src/features/fornecedores/components/abas/Dados.tsx`, `src/features/fornecedores/components/abas/Contatos.tsx`, `src/features/fornecedores/components/DialogoMudarSituacao.tsx`, `src/features/fornecedores/hooks/useFornecedor.ts`, `src/features/fornecedores/hooks/useContatos.ts`, `src/features/fornecedores/schemas/contato.ts`, `src/features/fornecedores/__tests__/FornecedorPerfil.test.tsx`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Aba Banco: o comprador vê só o selo e o botão "propor conta" (`propor_dado_bancario`). Verificar é `verificar_dado_bancario`, desligado para quem incluiu ou alterou. Titular diferente pede exceção de diretor. O cabeçalho mostra a triagem de sanções e o crédito em aberto.
+
+**O que fazer**
+1. Monte a página: `CabecalhoFornecedor` e as 14 abas do contrato, guardadas na URL em `?aba=`: `dados` (padrão), `contatos`, `fabrica-ou-trading`, `plataformas`, `diligencia`, `clientes`, `ofertas`, `cotacoes`, `pedidos-e-processos`, `qualidade`, `conversas`, `banco`, `avaliacoes` e `arquivos`. Nesta etapa, só `dados` e `contatos` têm conteúdo; as outras mostram "em construção" (E398 a E402 e E414).
+2. `CabecalhoFornecedor`: código, `nome_en`, `nome_local`, país e cidade, classe com a pontuação (`classe_pontuacao`), situação, nota (`nota_geral`), tipo declarado e origem.
+3. Ações do cabeçalho, do contrato: "Mudar situação", "Bloquear", "Iniciar diligência" (leva a `?aba=diligencia`), "Registrar conversa" (leva a `?aba=conversas&nova=1`), "Gerar mensagem" (`/mensagens?fornecedor=<id>`) e "Convidar para cotação" (`/cotacoes/nova?fornecedor=<id>`). As quatro últimas são links: o destino é construído nas etapas E399, E414, E412 e E406.
+4. `DialogoMudarSituacao`: escolhe a nova situação (domínio `status_fornecedor`) e exige o motivo. Grava `fornecedor_exterior.status` e, em seguida, registra o motivo com `supabase.rpc('registrar_atividade', { entidade_tipo: 'fornecedor_exterior', entidade_id, tipo: 'alterado', titulo: 'Situação: <antes> → <depois>', detalhe: { motivo } })`. "Bloquear" é o mesmo diálogo com a situação `bloqueado`, e grava também `motivo_bloqueio`.
+5. Aba `Dados`, em blocos com edição para comprador, coordenador e administrador: Registro (`codigo_registro`, `data_fundacao`, `capital_registrado`, `escopo_registrado`, `tipo_declarado`); Endereço (`pais_id`, `provincia`, `cidade`, `endereco`, `endereco_fabrica`); Porte (`funcionarios`, `area_m2`, `faturamento_declarado`); Comercial (`mercados`, `produtos_principais`, `categorias`, `certificacoes`, `porto_embarque_id`, `incoterm_usual`, `moq_usual`, `prazo_producao_dias`, `condicao_pagamento_usual`, `exporta_direto`, `aceita_inspecao_terceiro`, `aceita_trade_assurance`); Contato geral (`site`, `email_geral`, `telefone`); Grupo (`grupo_id`, pelo seletor de fornecedor da E306); e Observação (`observacao_md`, campo de markdown da E305).
+6. No bloco Registro, ponha a ação "Conferir registro": chama `fonte-registro-empresa` (corpo do `schema.ts` da E247), que consulta o registro de empresas de Hong Kong e o identificador LEI e grava o resultado e a evidência. Para empresa da China continental, mostre o link "Abrir o registro oficial da China" (`https://www.gsxt.gov.cn`), que é consulta manual.
+7. Aba `Contatos`: lista de `fornecedor_contato` com nome, cargo, e-mail, telefone, WhatsApp, WeChat, usuário na plataforma, idioma, fuso horário, principal, ativo e observação. Ao lado do fuso, mostre a hora de agora naquele fuso ("agora são 22:15 em Asia/Shanghai").
+8. Formulário de contato com o esquema `contato.ts`: `nome` obrigatório; `idioma` padrão `en`; `fuso_horario` padrão `Asia/Shanghai`. Ao marcar um contato como principal, desmarque o principal anterior. Contato não é apagado: é desativado (`ativo = false`).
+9. Escreva o teste: abas na URL, mudança de situação com motivo, bloqueio e cadastro de contato.
+
+**Detalhes que não podem faltar**
+- Papéis: todos leem. Editam os dados comprador, coordenador e administrador; o assistente também cria e edita contato (G07).
+- Mudar para `aprovado` ou `homologado` sem diligência concluída (nenhuma `verificacao_execucao` do fornecedor com `status = 'concluida'`) mostra o aviso "Este fornecedor não tem diligência concluída." O aviso não impede.
+- Ajuda do campo `escopo_registrado`, da pesquisa (`pesquisa/03_plataformas_de_dados_de_comercio.md`, seção C): termos de produção (生产), fabricação (制造) ou processamento (加工) indicam fábrica; só vendas (销售), atacado (批发) ou importação e exportação (进出口) indicam trading. Ajuda do campo `capital_registrado`: "capital social não serve de sinal de fábrica".
+- Ajuda de `codigo_registro`: código de crédito social unificado, de 18 caracteres, na China; IEC ou GSTIN, na Índia (`pesquisa/06_riscos_conformidade_glossario.md`, seção 2).
+- O registro oficial da China não tem API e bloqueia acesso automático (`pesquisa/07_fontes_gratuitas_e_apis.md`, seção 4, item B1): por isso é só link.
+- Exemplo real para o teste: Yiwu Higift Import and Export Co Ltd, nome local 义乌市概顺进出口有限公司, fundada em 10/12/2018 em Yiwu, capital de 1 milhão de yuans, código 91330782MA2E5RDD3G, escopo registrado de atacado (`HISTORICO.md`). Exemplo de Hong Kong para "Conferir registro": Fengnian Lixin Industrial Co Ltd, registrada desde 2014.
+- Regra do dono: como contato do exportador, basta o link do site (`HISTORICO.md`, "Decisões e regras de trabalho"). O `site` aparece no cabeçalho e nenhum contato é obrigatório.
+- Fornecedor inexistente: "Fornecedor não encontrado", com link para a lista. `singu_fornecedor_id` aparece só em leitura.
+
+**Pronto quando**
+- [ ] A página abre com o cabeçalho e as 14 abas, e a aba fica na URL.
+- [ ] "Mudar situação" sem motivo é recusado; com motivo, grava a situação e uma atividade.
+- [ ] "Bloquear" grava `status = 'bloqueado'` e `motivo_bloqueio`.
+- [ ] A aba Dados salva cada bloco e mostra erro por campo.
+- [ ] Marcar um contato como principal desmarca o anterior.
+- [ ] O assistente consegue criar contato e não consegue editar a aba Dados.
+- [ ] "Conferir registro" chama a função e mostra o resultado ou o erro dela.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/FornecedorPerfil.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: abra o fornecedor criado na E396, mude a situação para "em avaliação" com o motivo "veio da lista de mochilas" e crie um contato principal. Conferência: `select status from fornecedor_exterior where id = '<id>';` devolve `em_avaliacao`; `select titulo, detalhe from atividade where entidade_id = '<id>' order by ocorrido_em desc limit 1;` mostra a mudança com o motivo; `select count(*) from fornecedor_contato where fornecedor_id = '<id>' and principal;` devolve 1.
+
+**Não fazer**
+- Não construir as abas de evidências, plataformas, diligência, clientes, ofertas, qualidade, conversas, banco, avaliações e arquivos (E398 a E402 e E414).
+- Não mudar a classe à mão: a classe sai das evidências (E398).
+- Não mostrar nem pedir dado bancário fora da aba Banco.
+
+### E398 — Completar o perfil: fábrica ou trading, com as evidências
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E102, E189, E276, E307, E397
+- **Contrato:** aba `FabricaOuTrading` da tela `/fornecedores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `fornecedor_classe_evidencia` e domínios `classe_fornecedor` e `tipo_evidencia_classe` (`plano/contrato/dados_04_inteligencia.md`); funções `recalcular_classe_fornecedor` e `gerar_evidencias_automaticas` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `ia-classificar-fornecedor` (`plano/contrato/integracoes.md`)
+- **Arquivos:** `src/features/fornecedores/components/abas/FabricaOuTrading.tsx`, `src/features/fornecedores/components/FormularioEvidencia.tsx`, `src/features/fornecedores/hooks/useEvidenciasClasse.ts`, `src/features/fornecedores/schemas/evidencia.ts`, `src/features/fornecedores/__tests__/FabricaOuTrading.test.tsx`
+
+**O que fazer**
+1. Crie `useEvidenciasClasse(fornecedorId)`: lê `fornecedor_classe_evidencia` do fornecedor, da mais recente para a mais antiga em `observado_em`.
+2. No topo da aba, mostre a classe atual (selo do domínio `classe_fornecedor`), a pontuação (`classe_pontuacao`) em uma régua que vai de trading a fábrica, e as frases: "A classe é a soma dos pesos das evidências. Nenhum sinal isolado decide." e "Classe confirmada só com evidência forte: auditoria presencial, Anatel, visita ou registro com escopo de fabricação."
+3. Liste as evidências em quatro grupos, pelo `aponta_para`: fábrica, trading, agente de carga e neutro. Em cada linha: tipo (rótulo do domínio `tipo_evidencia_classe`), peso (barra e número), descrição, fonte (link de `fonte_url` ou nome da fonte), anexo, data observada, quem registrou e o selo "por regra" quando `automatica` é verdadeiro.
+4. Crie `FormularioEvidencia` e o esquema `evidencia.ts`: `tipo` (um dos 14 valores), `aponta_para` (`fabrica`, `trading`, `agente_de_carga` ou `neutro`), força de 1 a 5, `descricao` (obrigatória), `fonte_url`, anexo (envio da E307) e `observado_em` (obrigatória, padrão hoje). Grava `registrado_por` com o usuário e `automatica = false`.
+5. Converta a força no `peso` (de -5 a 5) com o sinal que a função `recalcular_classe_fornecedor` espera para cada `aponta_para`: leia o comentário da coluna `peso` na migração da E102 e o teste pgTAP da E189 antes de escrever a conversão. `neutro` grava 0.
+6. Depois de gravar ou alterar uma evidência, chame `supabase.rpc('recalcular_classe_fornecedor', { fornecedor_id })` e recarregue o cabeçalho e a aba.
+7. Botão "Gerar evidências por regra": chama `supabase.rpc('gerar_evidencias_automaticas', { fornecedor_id })`, mostra quantas foram criadas e recalcula a classe.
+8. Botão "Sugerir com IA": chama `ia-classificar-fornecedor` e mostra as evidências propostas, cada uma com "Aceitar" e "Descartar". Só as aceitas são gravadas, pelo mesmo formulário, já preenchido, para a pessoa revisar.
+9. Botão "Marcar classe como revisada": grava `classe_revisada_por` e `classe_revisada_em`, sem mudar a classe.
+10. Escreva o teste: inclusão de evidência com recálculo, evidência automática só em leitura e IA não configurada.
+
+**Detalhes que não podem faltar**
+- Papéis: todos leem. Criam e alteram evidência comprador, coordenador e administrador; o assistente cria (G07). Evidência com `automatica` verdadeiro é só leitura. Não há exclusão: evidência errada é corrigida editando a descrição e a força, por quem a registrou ou por coordenador e administrador.
+- Ajuda ao lado do campo tipo, com os sinais da pesquisa (`pesquisa/03_plataformas_de_dados_de_comercio.md`, seção C): escopo do registro com fabricação aponta fábrica; auditoria presencial de marketplace aponta fábrica; catálogo com produtos sem relação e muitos compradores apontam trading; sala em prédio comercial e 1 a 10 funcionários apontam trading; zona industrial e 30 ou mais apontam fábrica; nome com "Trading", "Import & Export" ou "Supply Chain" é sinal fraco, de força baixa; capital social não se usa.
+- A classe `indefinido` é resultado aceito. Texto: "Sem evidência suficiente. O exportador do registro pode não ser quem fabrica."
+- Exemplos reais para o teste, de `HISTORICO.md`: Dongguan Chuangyizhe, tipo `anatel_fabricante`, aponta fábrica ("fabricante em 6 homologações da Liu Jiapei, dezembro de 2026"); Yiwu Higift, tipo `registro_empresarial`, aponta trading ("ramo registrado: atacado"); Fengnian Lixin, tipo `fabricante_declarado_no_embarque`, aponta trading ("fabricante declarado: Shenzhen Harvest Kang Technology"); Zhejiang Paiqile, aponta agente de carga ("um diretório a lista como agente de carga").
+- Sem a chave de IA, "Sugerir com IA" fica desabilitado, com o texto "IA não configurada".
+- A tela nunca grava `fornecedor_exterior.classe` nem `classe_pontuacao`: quem grava é a função.
+- Estados: sem evidência = "Nenhuma evidência. Acrescente a primeira ou gere por regra."
+
+**Pronto quando**
+- [ ] A aba mostra a classe, a pontuação e as evidências nos quatro grupos.
+- [ ] Acrescentar uma evidência chama `recalcular_classe_fornecedor` e a classe do cabeçalho muda quando a soma muda.
+- [ ] `descricao` e `observado_em` vazios não gravam.
+- [ ] Evidência automática não tem botão de editar.
+- [ ] "Gerar evidências por regra" mostra o número devolvido pela função.
+- [ ] Proposta da IA só é gravada depois de "Aceitar" e de salvar o formulário.
+- [ ] Nenhuma chamada da aba faz `update` em `classe` (teste confere as chamadas).
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/FabricaOuTrading.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: no fornecedor de teste, acrescente a evidência "auditoria presencial de marketplace", aponta fábrica, força 4, e depois "nome com Trading", aponta trading, força 1. Conferência: `select tipo, aponta_para, peso, automatica from fornecedor_classe_evidencia where fornecedor_id = '<id>';` mostra as duas linhas; `select classe, classe_pontuacao from fornecedor_exterior where id = '<id>';` mostra a classe e a soma calculadas pela função.
+
+**Não fazer**
+- Não calcular a classe no navegador.
+- Não gravar proposta da IA sem revisão de uma pessoa.
+- Não criar evidência a partir das plataformas nesta etapa: o atalho da auditoria é da E399.
+
+### E399 — Completar o perfil: plataformas, certificações e diligência
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E073, E074, E246, E307, E395, E397, E398
+- **Contrato:** abas `Plataformas` e `Diligencia` e as certificações da aba `Dados` da tela `/fornecedores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `fornecedor_perfil_plataforma` e `fornecedor_certificacao` (`plano/contrato/dados_05_sourcing.md`); função de borda `fonte-sancoes` (`plano/contrato/integracoes.md`)
+- **Arquivos:** `src/features/fornecedores/components/abas/Plataformas.tsx`, `src/features/fornecedores/components/abas/Diligencia.tsx`, `src/features/fornecedores/components/TabelaCertificacoes.tsx`, `src/features/fornecedores/components/abas/Dados.tsx` (alterar), `src/features/fornecedores/hooks/usePerfisPlataforma.ts`, `src/features/fornecedores/hooks/useCertificacoes.ts`, `src/features/fornecedores/schemas/perfilPlataforma.ts`, `src/features/fornecedores/schemas/certificacao.ts`, `src/features/fornecedores/__tests__/PlataformasDiligencia.test.tsx`
+
+**O que fazer**
+1. Aba `Plataformas`: um cartão por linha de `fornecedor_perfil_plataforma` com plataforma (domínio `plataforma_fornecedor`), endereço (link), tipo de empresa declarado, auditada, auditora, selos, anos na plataforma, tempo de resposta em horas, nota, funcionários, área, data da coleta e o relatório de auditoria (anexo).
+2. Formulário de perfil com o esquema `perfilPlataforma.ts`: `plataforma` e `url` obrigatórios; `coletado_em` obrigatória, padrão hoje; `auditora` com as sugestões SGS, Bureau Veritas, TÜV Rheinland e CTI; relatório pelo envio da E307. Há um perfil por plataforma: escolher plataforma que já tem perfil abre o existente para edição.
+3. No cartão com `auditada` verdadeiro e relatório anexado, ponha o botão "Criar evidência de auditoria", que abre o `FormularioEvidencia` (E398) preenchido com o tipo `auditoria_presencial_marketplace`, `aponta_para = 'fabrica'`, o anexo do relatório e a descrição "<auditora>, perfil em <plataforma>, coletado em <data>".
+4. Crie `TabelaCertificacoes` e inclua na aba `Dados`, abaixo dos blocos: linhas de `fornecedor_certificacao` com tipo, número, emissor, emissão, validade, verificado, como foi verificado e anexo.
+5. Formulário de certificação com o esquema `certificacao.ts`: `tipo` com as sugestões do contrato (`licenca_comercial`, `registro_exportador`, `BSCI`, `SEDEX_SMETA`, `ISO_9001`, `ISO_14001`, `FSC`, `relatorio_auditoria`, `laudo_produto`); `verificado` só pode ser verdadeiro com `verificado_como` preenchido.
+6. Certificação com `valido_ate` no passado aparece com o selo "vencida"; com validade nos próximos 30 dias, "vence em <n> dias".
+7. Aba `Diligencia`: o `ExecutorListaVerificacao` (E395) com `finalidade = 'due_diligence_fornecedor'`, `entidadeTipo` de fornecedor e o id do fornecedor.
+8. Ao lado do executor, o bloco "Conferências de apoio": "Triar em listas de sanções" (chama `fonte-sancoes` para este fornecedor, com o corpo do `schema.ts` da E246, e mostra "nenhum achado" ou o achado), "Conferir registro" (leva ao bloco Registro da aba Dados) e "Ver evidências" (leva à aba `fabrica-ou-trading`).
+9. Em `aoConcluir`: com resultado `concluida`, ofereça o botão "Mudar situação para aprovado"; com `reprovada`, os botões "Pôr em observação" e "Bloquear". Os três abrem o `DialogoMudarSituacao` (E397) já preenchido. Nada muda sozinho.
+10. Escreva o teste: perfil único por plataforma, regra do `verificado`, atalho de evidência e conclusão da diligência.
+
+**Detalhes que não podem faltar**
+- Texto fixo no topo da aba Plataformas: "Dado de vitrine, declarado pelo próprio fornecedor. O rótulo de fabricante não prova nada; o que pesa é a auditoria presencial." (`HISTORICO.md`, "Como achar fábrica auditada no Made-in-China").
+- Os marketplaces não têm API de busca para comprador e os termos restringem coleta por robô (`pesquisa/07_fontes_gratuitas_e_apis.md`, seção 7). O perfil é digitado, ou nasce da promoção de um item de lista (E404). Não existe botão "buscar na plataforma".
+- Ajuda das certificações, da pesquisa (`pesquisa/06_riscos_conformidade_glossario.md`, seção 2): BSCI se confere na plataforma da amfori, não em PDF solto; o relatório SMETA vale 12 meses; ISO 9001 se confirma no organismo certificador. Risco coberto: certificado falso ou vencido.
+- A triagem de sanções que encontra o nome abre alerta crítico pela regra `FORNECEDOR_EM_SANCAO`; quem abre é a função. A tela mostra o resultado e o link para `/excecoes`.
+- A diligência aprovada do fornecedor escolhido é item obrigatório da etapa de cotação do Kanban (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2, etapa 2). Esta aba é onde ela é feita.
+- Papéis: perfis e certificações, comprador, coordenador e administrador (G07); a diligência segue o executor (G09). Os demais leem.
+- Estados em cada aba: carregando, vazio e erro. Vazio de Plataformas: "Nenhum perfil. Acrescente o endereço da loja do fornecedor."
+
+**Pronto quando**
+- [ ] A aba Plataformas mostra um cartão por plataforma e não deixa criar o segundo perfil da mesma plataforma.
+- [ ] "Criar evidência de auditoria" abre o formulário com o tipo, o lado e o anexo preenchidos.
+- [ ] A certificação não grava `verificado` verdadeiro sem `verificado_como`.
+- [ ] Certificação vencida mostra o selo "vencida".
+- [ ] A aba Diligência aplica, responde e conclui a lista de diligência.
+- [ ] "Triar em listas de sanções" mostra o resultado devolvido pela função.
+- [ ] Concluir a diligência não muda a situação do fornecedor sem a ação da pessoa.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/PlataformasDiligencia.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: no fornecedor de teste, crie o perfil Made-in-China com a auditora SGS e um PDF de relatório, crie a evidência pelo atalho, aplique a diligência e conclua. Conferência: `select plataforma, auditada, auditora from fornecedor_perfil_plataforma where fornecedor_id = '<id>';` e `select status, pontuacao from verificacao_execucao where entidade_id = '<id>';` mostram as linhas gravadas.
+
+**Não fazer**
+- Não coletar dado de marketplace por robô nem por chamada do navegador.
+- Não mudar a situação do fornecedor automaticamente ao concluir a diligência.
+- Não reescrever o executor: use o da E395.
+
+### E400 — Completar o perfil: clientes, ofertas, cotações, pedidos e processos
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E079, E082, E083, E101, E103, E194, E195, E375, E397
+- **Contrato:** abas `Clientes`, `Ofertas`, `Cotacoes` e `Pedidos e processos` da tela `/fornecedores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `relacao_comercial` e `homologacao_anatel` (`plano/contrato/dados_04_inteligencia.md`); tabelas `fornecedor_oferta`, `rfq_convite` e `cotacao_fornecedor` (`plano/contrato/dados_05_sourcing.md`); visões `vw_pedido_saldo` e `vw_kanban_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
+- **Arquivos:** `src/features/fornecedores/components/abas/Clientes.tsx`, `src/features/fornecedores/components/abas/Ofertas.tsx`, `src/features/fornecedores/components/abas/Cotacoes.tsx`, `src/features/fornecedores/components/abas/PedidosEProcessos.tsx`, `src/features/fornecedores/hooks/useClientesDoFornecedor.ts`, `src/features/fornecedores/hooks/useOfertas.ts`, `src/features/fornecedores/schemas/oferta.ts`, `src/features/fornecedores/__tests__/AbasComerciais.test.tsx`
+
+**O que fazer**
+1. Aba `Clientes`, parte 1: lê `relacao_comercial` do fornecedor com o importador embutido (`importador_nacional(nome_comercial, papel)`), com paginação no servidor. Colunas: importador (link para o perfil), papel, embarques, participação do fornecedor nas compras daquele importador (`participacao_embarques_pct`), primeiro e último embarque, ativo nos últimos 12 meses, NCMs principais e contagem por fonte lado a lado (`listarContagens`, E375).
+2. Aba `Clientes`, parte 2: "Homologações da Anatel em que é fabricante". Lê `homologacao_anatel` pelo `fornecedor_id` e mostra, por solicitante, o nome, o CNPJ e a quantidade, com link para `/inteligencia/anatel?tipo=fabricante&q=<nome>`.
+3. No topo da aba `Clientes`, ponha o `AvisoDeCobertura` (E375) na variante `compacto`, com os limites `nome`, `corte` e `contagem`.
+4. Aba `Ofertas`: tabela de `fornecedor_oferta` com descrição, produto (link), referência do fornecedor, tipo de produto, preço mínimo e máximo com a moeda, pedido mínimo, unidade, prazo de produção, origem (`vitrine`, `cotacao`, `catalogo` ou `feira`), data da coleta e o endereço da oferta (link). Texto fixo: "Preço de vitrine não é preço firme. Preço firme só com cotação."
+5. Formulário de oferta com o esquema `oferta.ts`: `descricao`, `origem` e `coletado_em` obrigatórios; `preco_min` menor ou igual a `preco_max`; preço exige moeda. Criam e editam comprador, coordenador, administrador e assistente.
+6. Aba `Cotacoes`: duas tabelas. Convites (`rfq_convite` do fornecedor): código e título do pedido de cotação, situação do convite, data de envio e lembretes. Respostas (`cotacao_fornecedor` do fornecedor): data de recebimento, validade, situação, pontuação e origem da resposta. As duas levam a `/cotacoes/:id`.
+7. Aba `Pedidos e processos`: pedidos do fornecedor, de `vw_pedido_saldo` (código, data, situação, saldo a embarcar e próxima data), com link para `/pedidos/:id`; e processos, de `vw_kanban_processo` filtrada pelo fornecedor (código, título, etapa, saúde e ETA), com link para `/processos/:id`.
+8. Nas duas tabelas do item 7, as colunas de valor só aparecem para comprador, coordenador, financeiro, diretor e administrador.
+9. Cada aba carrega só quando é aberta e tem os três estados.
+10. Escreva o teste das quatro abas.
+
+**Detalhes que não podem faltar**
+- A aba Clientes responde "quem mais compra dele", copiada do dossiê do exportador da Logcomex (`plano/01_ANALISE_DOS_SISTEMAS.md`, seção 1). Só entram os importadores acompanhados no sistema.
+- Exemplo real da parte 2: a Dongguan Chuangyizhe é fabricante em 6 homologações da Liu Jiapei e em 7 da Brilhantina Comércio Importação e Exportação Ltda (`HISTORICO.md`).
+- `relacao_comercial` é só leitura: ninguém edita pela tela.
+- Foto da oferta (`foto_url`): mostre só o link "ver foto". Não incorpore imagem de site de terceiro, que a política de conteúdo do `vercel.json` pode barrar.
+- Exemplo real de preço que não é preço: a oferta de US$ 0,01 da Qingdao Kunpeng Plastic, na lista de mochilas, não é preço real (`HISTORICO.md`). A tela não julga o número; o texto fixo avisa.
+- Leitor e assistente não recebem colunas de valor de pedido e de processo (G14): por isso a aba lê as visões, e não as tabelas.
+- Vazios: Clientes, "Nenhum importador acompanhado compra deste fornecedor nos dados atuais."; Ofertas, "Nenhuma oferta registrada."; Cotações, "Ainda não foi convidado para cotação.", com o link "Convidar para cotação"; Pedidos e processos, "Nenhum pedido nem processo."
+
+**Pronto quando**
+- [ ] A aba Clientes lista os importadores com a participação e a contagem por fonte lado a lado.
+- [ ] A parte de homologações mostra os solicitantes com a quantidade.
+- [ ] O `AvisoDeCobertura` aparece na aba Clientes.
+- [ ] A oferta com `preco_min` maior que `preco_max` é recusada no campo.
+- [ ] O assistente consegue criar oferta.
+- [ ] Como leitor, a aba Pedidos e processos não mostra coluna de valor.
+- [ ] As quatro abas têm carregando, vazio e erro.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/AbasComerciais.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: abra o perfil de um fornecedor com relações importadas e percorra as quatro abas; crie uma oferta como assistente. Conferência: `select descricao, preco_min, preco_max, origem from fornecedor_oferta where fornecedor_id = '<id>';` mostra a oferta.
+
+**Não fazer**
+- Não criar pedido, cotação nem processo nestas abas: são só listas com link.
+- Não recalcular participação.
+- Não ler `pedido_exterior` e `processo_importacao` direto para mostrar valor a quem não pode.
+
+### E401 — Completar o perfil: qualidade, conversas, avaliações e arquivos
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E035, E078, E085, E086, E088, E125, E196, E307, E397
+- **Contrato:** abas `Qualidade`, `Conversas`, `Avaliacoes` e `Arquivos` da tela `/fornecedores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `amostra`, `inspecao`, `interacao_fornecedor` e `fornecedor_avaliacao` (`plano/contrato/dados_05_sourcing.md`); tabela `reclamacao_fornecedor` (`plano/contrato/dados_06_processo.md`); tabela `anexo` (`plano/contrato/dados_01_base_e_transversais.md`); visão `vw_fornecedor_placar`
+- **Arquivos:** `src/features/fornecedores/components/abas/Qualidade.tsx`, `src/features/fornecedores/components/abas/Conversas.tsx`, `src/features/fornecedores/components/abas/Avaliacoes.tsx`, `src/features/fornecedores/components/abas/Arquivos.tsx`, `src/features/fornecedores/hooks/useInteracoes.ts`, `src/features/fornecedores/hooks/useAvaliacoes.ts`, `src/features/fornecedores/hooks/usePlacarFornecedor.ts`, `src/features/fornecedores/schemas/avaliacao.ts`, `src/features/fornecedores/__tests__/AbasQualidadeConversas.test.tsx`
+
+**O que fazer**
+1. Crie `usePlacarFornecedor(fornecedorId)`: lê a linha do fornecedor em `vw_fornecedor_placar` (pontualidade de carga pronta, atraso médio, tempo de confirmação, taxa de reprovação em inspeção, reclamações, tempo de resposta, nota média e volume comprado).
+2. Aba `Qualidade`: no topo, a taxa de reprovação em inspeção e o número de reclamações, do placar. Abaixo, três tabelas: amostras (`amostra`: código, tipo, situação, resultado e datas; link para `/amostras/:id`), inspeções (`inspecao`: código, tipo, data, situação, defeitos críticos, maiores e menores, e se liberou o embarque; link para `/inspecoes/:id`) e reclamações (`reclamacao_fornecedor`: código, motivo, situação, valor pleiteado, valor acordado e se o acordo foi cumprido; link para `/processos/<processo_id>/qualidade`).
+3. Aba `Conversas`: lista de `interacao_fornecedor` do fornecedor, da mais nova para a mais antiga em `ocorrida_em`, com paginação no servidor. Em cada linha: data, canal (domínio `canal_contato`), direção (enviada, recebida ou interna), assunto, resumo, contato, o que está ligado (`entidade_tipo` e link), compromisso assumido e próxima ação com a data. O texto completo abre ao clicar.
+4. Filtros da aba Conversas na URL: `canal`, `direcao` e `entidade`.
+5. Aba `Avaliacoes`: no topo, os indicadores do placar e a média de cada uma das seis notas; abaixo, a tabela de `fornecedor_avaliacao` (processo, as seis notas, compraria de novo, comentário, quem avaliou e quando).
+6. Formulário "Nova avaliação" com o esquema `avaliacao.ts`: processo (opcional, entre os processos do fornecedor), `nota_qualidade`, `nota_prazo`, `nota_comunicacao`, `nota_preco`, `nota_documentos` e `nota_flexibilidade` (de 1 a 5), `compraria_de_novo` e `comentario`. Grava `avaliado_por` com o usuário.
+7. Aba `Arquivos`: os anexos do fornecedor (`anexo` com `entidade_tipo` de fornecedor e o id), pelos componentes de envio, lista e visualização da E307, com categoria e descrição.
+8. Em Arquivos, "tirar" um arquivo é cancelar: grava `cancelado_em`. Pode o autor, o coordenador e o administrador (G24).
+9. Cada aba carrega só quando aberta e tem os três estados.
+10. Escreva o teste das quatro abas.
+
+**Detalhes que não podem faltar**
+- A aba Conversas desta etapa só lista. O formulário de registrar conversa e o lembrete de próxima ação são da E414.
+- `nota_geral` do fornecedor não é calculada no navegador: a tela mostra o que o banco tem e o que a visão devolve.
+- As fórmulas do placar vêm da pesquisa (`pesquisa/04_plataformas_globais.md`, seção C, itens 3, 4, 5 e 8): pontualidade, atraso médio, tempo de confirmação e taxa de reprovação. A tela não refaz a conta.
+- A avaliação do fornecedor é item obrigatório do encerramento do processo (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2, etapa 14). O formulário aceita `?aba=avaliacoes&nova=1&processo=<id>` para abrir preenchido.
+- Anexo de dado bancário não aparece em Arquivos: segue o grupo G08 e fica na aba Banco (E402).
+- Papéis: avaliação, comprador, coordenador e administrador (G07); arquivos, todos menos leitor (G24); leitura, todos.
+- Vazios: Qualidade, "Nenhuma amostra, inspeção ou reclamação."; Conversas, "Nenhuma conversa registrada."; Avaliações, "Ainda não foi avaliado."; Arquivos, "Nenhum arquivo."
+
+**Pronto quando**
+- [ ] A aba Qualidade mostra as três tabelas com os links certos.
+- [ ] A aba Conversas lista as interações, pagina no servidor e guarda os filtros na URL.
+- [ ] Nota fora de 1 a 5 é recusada no campo.
+- [ ] "Nova avaliação" grava a linha com `avaliado_por`.
+- [ ] O leitor não vê o botão de enviar arquivo.
+- [ ] Cancelar um arquivo grava `cancelado_em` e ele some da lista.
+- [ ] `?aba=avaliacoes&nova=1&processo=<id>` abre o formulário com o processo escolhido.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/AbasQualidadeConversas.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: avalie o fornecedor de teste com as seis notas e envie um PDF em Arquivos. Conferência: `select nota_qualidade, nota_prazo, compraria_de_novo from fornecedor_avaliacao where fornecedor_id = '<id>';` e `select nome_arquivo, cancelado_em from anexo where entidade_id = '<id>';` mostram as linhas.
+
+**Não fazer**
+- Não criar amostra, inspeção nem reclamação aqui: são das telas E409, E410, E411 e E371.
+- Não criar o formulário de conversa (E414).
+- Não apagar anexo nem linha de avaliação.
+
+### E402 — Completar o perfil: dados bancários com acesso restrito
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E029, E075, E182, E300, E307, E397
+- **Contrato:** aba `Banco` da tela `/fornecedores/:id` e a regra "a aba Banco mostra histórico de alterações e exige nova verificação a cada mudança" (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `fornecedor_dado_bancario` (`plano/contrato/dados_05_sourcing.md`); funções `fornecedor_dado_bancario_ler` e `registrar_alteracao_dado_bancario` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G08 (`plano/contrato/permissoes.md`); seção 10 de `plano/contrato/dados_00_convencoes.md`
+- **Arquivos:** `src/features/fornecedores/components/abas/Banco.tsx`, `src/features/fornecedores/components/FormularioDadoBancario.tsx`, `src/features/fornecedores/components/DialogoVerificarConta.tsx`, `src/features/fornecedores/hooks/useDadosBancarios.ts`, `src/features/fornecedores/hooks/useLerContaBancaria.ts`, `src/features/fornecedores/schemas/dadoBancario.ts`, `src/features/fornecedores/__tests__/Banco.test.tsx`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Aba Banco: o comprador vê só o selo e o botão "propor conta" (`propor_dado_bancario`). Verificar é `verificar_dado_bancario`, desligado para quem incluiu ou alterou. Titular diferente pede exceção de diretor. O cabeçalho mostra a triagem de sanções e o crédito em aberto.
+
+**O que fazer**
+1. Mostre a aba `banco` só para financeiro, diretor e administrador (`finance`, `diretor` e `admin`). Para os outros papéis a aba não aparece, e `?aba=banco` digitado na URL mostra "sem permissão".
+2. Crie `useDadosBancarios(fornecedorId)`: lista as contas do fornecedor pelo caminho que a E075 abriu para os três papéis (leia a migração da E075 e o teste da E199). A lista traz o que não é o número da conta: beneficiário, banco, SWIFT, país do banco, moeda, `verificado`, `verificado_por`, `verificado_em`, `metodo_verificacao`, `ativo`, `substitui_id`, quem criou e quando.
+3. Crie `useLerContaBancaria`: uma mutação (não uma consulta em cache) que chama `supabase.rpc('fornecedor_dado_bancario_ler', { dado_bancario_id })`. O botão "Mostrar conta" de cada linha usa essa mutação; o número aparece na tela e some ao trocar de aba, ao sair da página ou depois de 60 segundos.
+4. Mostre a conta ativa em destaque, com o selo "verificada" ou "não verificada", e abaixo o histórico: todas as contas do fornecedor, da mais nova para a mais antiga, cada uma com quem cadastrou, quando, quem verificou, quando, por qual método e qual conta ela substituiu.
+5. Crie `FormularioDadoBancario` com o esquema `dadoBancario.ts`, para financeiro e administrador: `beneficiario`, `beneficiario_confere_razao_social`, `banco`, `swift`, `pais_banco_id`, `conta` e `moeda_id` obrigatórios; `endereco_banco` e o anexo (carta bancária ou proforma carimbada, envio da E307) opcionais.
+6. Mudar conta nunca edita a linha: cria uma linha nova com `substitui_id` apontando para a atual. Grave pelo caminho de escrita que a E075 e a E029 definiram para cifrar a conta (leia as duas migrações): a tela envia o número em texto e quem cifra é o servidor.
+7. Depois de gravar, mostre: "Conta nova, ainda não verificada. Os pagamentos pendentes deste fornecedor ficam travados até a verificação por outro canal." O gatilho `registrar_alteracao_dado_bancario` (E182) já marca como não verificada, desativa a anterior, abre o alerta crítico e trava os pagamentos; a tela só recarrega.
+8. Crie `DialogoVerificarConta`: escolhe o método (`video_chamada`, `documento_carimbado` ou `ligacao_numero_conhecido`), exige marcar a caixa "Confirmei com um contato já conhecido, e não pelo e-mail que pediu a mudança" e grava `verificado`, `verificado_por`, `verificado_em` e `metodo_verificacao`.
+9. O botão "Verificar conta" só habilita para financeiro ou administrador que não seja quem cadastrou a linha. Para quem cadastrou, fica desabilitado com "Outra pessoa do financeiro precisa verificar."
+10. Escreva o teste: quem vê a aba, leitura pela função sem cache, conta nova como linha nova e verificação barrada para quem cadastrou.
+
+**Detalhes que não podem faltar**
+- O único caminho de leitura do número da conta é `fornecedor_dado_bancario_ler`, que grava a leitura em `audit_logs`. O número não entra no cache do TanStack Query, não é persistido (a E299 liga a persistência: esta chamada fica fora), não vai para log, para telemetria nem para mensagem de erro.
+- Avisos do formulário, da pesquisa (`pesquisa/06_riscos_conformidade_glossario.md`, seções 1 e 2): com `beneficiario_confere_razao_social` falso, "Titular diferente da razão social do contrato: risco de fraude. Pague só à empresa contratada."; com país do banco diferente do país do fornecedor, "Conta em outro país: confirme por telefone já conhecido."
+- Texto fixo da aba: "Mudança de conta pedida por e-mail é o golpe mais comum. Só vale com confirmação por telefone já conhecido e verificação por uma segunda pessoa."
+- A aba não tem botão de copiar tudo, de exportar nem de imprimir. O diretor lê e não altera.
+- Desativar conta (`ativo = false`) é só do administrador, com confirmação.
+- A tela não mostra ao comprador nem "conta verificada: sim ou não": o contrato não dá a ele um caminho de leitura. Ele vê a trava do pagamento nas telas financeiras.
+- A chave `DADOS_BANCARIOS_CHAVE` é de servidor e nunca chega ao navegador; esta aba não lê variável de ambiente.
+- Estados: sem conta = "Nenhuma conta cadastrada. O pagamento ao fornecedor só é liberado com conta verificada."
+
+**Pronto quando**
+- [ ] Comprador, coordenador, assistente e leitor não veem a aba, e `?aba=banco` mostra "sem permissão".
+- [ ] O número da conta só aparece depois de "Mostrar conta", e cada clique chama `fornecedor_dado_bancario_ler` uma vez.
+- [ ] Depois de ler, o número não está no cache nem no armazenamento do navegador (teste).
+- [ ] Alterar a conta cria linha nova com `substitui_id`, e a tela mostra "não verificada".
+- [ ] Quem cadastrou a linha não consegue verificá-la.
+- [ ] A verificação exige método e a caixa de confirmação.
+- [ ] O histórico mostra todas as contas, com quem cadastrou e quem verificou.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/Banco.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: como financeiro A, cadastre a conta de um fornecedor com pagamento pendente; o botão "Verificar conta" fica desabilitado para A. Como financeiro B (ou administrador), verifique por vídeo chamada. Como A, altere a conta: a nova aparece "não verificada". Conferência: `select verificado, ativo, substitui_id is not null as substitui from fornecedor_dado_bancario where fornecedor_id = '<id>' order by created_at;` mostra a primeira linha inativa e a segunda ativa e não verificada; em `/excecoes` há um alerta crítico de conta alterada. Como comprador, a aba não existe.
+
+**Não fazer**
+- Não ler a coluna `conta` por `select`: só pela função.
+- Não cifrar nem decifrar no navegador, e não criar função de borda nova para isso.
+- Não liberar pagamento aqui: é da função `liberar_pagamento`, nas telas financeiras (E367 e E416).
+- Não editar a linha existente para trocar a conta.
+
+### E403 — Criar a comparação de fornecedores
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E079, E196, E306, E396, E397
+- **Contrato:** tela `/fornecedores/comparar` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); visões `vw_fornecedor_placar` e `vw_fornecedor_resumo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `fornecedor_oferta` (`plano/contrato/dados_05_sourcing.md`)
+- **Arquivos:** `src/pages/fornecedores/comparar/CompararFornecedores.tsx`, `src/features/fornecedores/hooks/useCompararFornecedores.ts`, `src/features/fornecedores/lib/compararFornecedores.ts`, `src/features/fornecedores/__tests__/CompararFornecedores.test.tsx`, `src/features/fornecedores/__tests__/compararFornecedores.test.ts`
+
+**O que fazer**
+1. Leia os ids de `?ids=<a>,<b>,...`. Com menos de 2, mostre o estado vazio com o seletor de fornecedor (E306) para acrescentar. Com mais de 4, fique com os 4 primeiros e avise "A comparação aceita até 4 fornecedores."
+2. Crie `useCompararFornecedores(ids, produto)`: para os ids, lê `vw_fornecedor_resumo` (dados principais, classe, situação, perfis em plataformas e nota), `vw_fornecedor_placar` (indicadores) e `fornecedor_oferta` (preços e pedido mínimo).
+3. Monte a tabela com um fornecedor por coluna e as linhas do contrato, nesta ordem: classe (selo e pontuação); porte (funcionários, área e ano de fundação); auditoria (auditada, auditora e plataforma); preço; pedido mínimo; prazo de produção; nota (a nota geral e, do placar, pontualidade, atraso médio, taxa de reprovação em inspeção, reclamações e tempo de resposta); e riscos.
+4. Linha de preço: acima da tabela, um seletor "produto ou tipo" que filtra as ofertas por `produto_id` ou por `tipo_produto`. A célula mostra a faixa de `preco_min` a `preco_max` da oferta mais barata do filtro, com a moeda, a origem e a data da coleta. Sem filtro, mostra a oferta mais barata de cada fornecedor, com a nota "produtos diferentes".
+5. Linha de pedido mínimo: o menor `moq` das ofertas do filtro; sem oferta, `moq_usual`.
+6. Crie `compararFornecedores.ts`, com duas funções puras. `sinaisDeRisco(fornecedor)` devolve a lista de textos: "classe trading" ou "classe indefinida"; "sem auditoria presencial"; "nenhuma compra anterior"; "em observação"; "bloqueado". `melhorDaLinha(valores, criterio)` devolve o índice do melhor valor: menor preço, menor pedido mínimo, menor prazo e maior nota.
+7. Marque o melhor valor de cada linha com um ícone e o texto "melhor". Dado ausente mostra "não informado" e nunca conta como melhor.
+8. Ações: tirar um fornecedor da comparação (atualiza `ids` na URL); acrescentar outro; abrir o perfil; e "Convidar para cotação", que leva a `/cotacoes/nova?fornecedores=<ids>`.
+9. Escreva os testes da página e de `compararFornecedores.ts`.
+
+**Detalhes que não podem faltar**
+- Papéis: todos leem. "Convidar para cotação" só aparece para comprador, coordenador e administrador.
+- A linha de riscos é leitura dos dados já mostrados, para a pessoa não deixar passar; não é nota nem classificação nova. Os dois primeiros sinais correspondem às condições de risco do contrato "fornecedor sem auditoria" e "primeira compra do fornecedor" (função `sugerir_riscos_processo`).
+- Preço de vitrine: escreva abaixo da tabela "Preços de vitrine, sem frete nem imposto. Para decidir, peça cotação e compare pelo custo nacionalizado."
+- Exemplo real para o teste, da lista de mochilas (`HISTORICO.md`, "Menores preços por tipo"), mochila escolar: Quanzhou Xinwang Bags, US$ 1,82 a 2,74, pedido mínimo de 1.000, 2.156 m², SGS; Xiamen Wellgold, US$ 1,90 a 7,50, pedido mínimo de 30, 19 funcionários, 840 m², SGS; Dongguan Yaosheng Industrial, US$ 2,75 a 5,25, pedido mínimo de 300, 100 funcionários, 7.000 m², CTI. O menor preço é o da Quanzhou Xinwang e o menor pedido mínimo é o da Xiamen Wellgold.
+- Moedas diferentes na linha de preço: não converta; mostre cada uma na sua moeda, sem marcar "melhor", com a nota "moedas diferentes".
+- Em 360 px, cada fornecedor vira um cartão, com as mesmas linhas.
+- A tela não tem exportação.
+
+**Pronto quando**
+- [ ] `?ids=` com três ids mostra três colunas, com as oito linhas do contrato.
+- [ ] Com o fixture das três fábricas, o "melhor" de preço fica na Quanzhou Xinwang e o de pedido mínimo na Xiamen Wellgold (teste).
+- [ ] Dado ausente mostra "não informado" e não recebe "melhor".
+- [ ] Tirar um fornecedor atualiza a URL.
+- [ ] Com cinco ids, a tela mostra quatro e o aviso.
+- [ ] "Convidar para cotação" leva a `/cotacoes/nova` com os ids.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/CompararFornecedores.test.tsx src/features/fornecedores/__tests__/compararFornecedores.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: em `/fornecedores`, marque três fornecedores com ofertas e clique "Comparar selecionados"; filtre por tipo de produto e confira que o "melhor" muda de coluna conforme os preços.
+
+**Não fazer**
+- Não comparar pelo custo nacionalizado aqui: isso é do comparador de cotações (E408).
+- Não converter moeda.
+- Não gravar nada nesta tela.
+
+### E404 — Criar as listas de busca e a importação de lista por arquivo
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E080, E190, E265, E304, E307, E396
+- **Contrato:** telas `/fornecedores/listas` e `/fornecedores/listas/:id`, componentes `TabelaItensLista`, `FiltrosLista` e `SeloTradingNoNome` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `lista_sourcing` e `lista_sourcing_item` (`plano/contrato/dados_05_sourcing.md`); função `promover_item_lista` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `fonte-marketplace` (`plano/contrato/integracoes.md`)
+- **Arquivos:** `src/pages/fornecedores/listas/Listas.tsx`, `src/pages/fornecedores/listas/ListaItens.tsx`, `src/features/fornecedores/components/TabelaItensLista.tsx`, `src/features/fornecedores/components/FiltrosLista.tsx`, `src/features/fornecedores/components/SeloTradingNoNome.tsx`, `src/features/fornecedores/components/DialogoNovaListaPorArquivo.tsx`, `src/features/fornecedores/hooks/useListasSourcing.ts`, `src/features/fornecedores/hooks/useItensLista.ts`, `src/features/fornecedores/lib/lerListaCsv.ts`, `src/features/fornecedores/__tests__/lerListaCsv.test.ts`, `src/features/fornecedores/__tests__/Listas.test.tsx`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Grave por `importar_lista_sourcing`.
+
+**O que fazer**
+1. Página `/fornecedores/listas`: tabela de `lista_sourcing` com paginação no servidor (nome, produto buscado, plataforma, data da coleta, total na fonte, total coletado e responsável), com link para a lista. Botões, para comprador, coordenador e administrador: "Nova lista por arquivo" e "Coletar pela fonte automática".
+2. Crie `lerListaCsv.ts`, função pura que recebe o texto do CSV e devolve os itens prontos para `lista_sourcing_item`. O formato de referência é o de `dados/fabricas_mochila_made_in_china.csv`: UTF-8, separado por vírgula, aspas duplas nos campos com vírgula, quebra de linha `\r\n`, uma linha de cabeçalho e 18 colunas. O mapeamento, coluna a coluna:
+
+   | Coluna do arquivo | Destino em `lista_sourcing_item` | Conversão |
+   | --- | --- | --- |
+   | `Ordem no site` | `posicao` | inteiro |
+   | `Fábrica` | `nome_bruto` | texto sem espaços nas pontas |
+   | `Menor preço visto (US$)` | `menor_preco_usd` | decimal com ponto |
+   | `Tipo do exemplo mais barato` | `exemplos[].tipo` do exemplo mais barato | texto; o outro exemplo fica com `tipo` nulo |
+   | `Menor pedido mínimo` | `menor_moq` | inteiro |
+   | `Funcionários` | `funcionarios` | inteiro; vazio vira nulo |
+   | `Área da fábrica (m²)` | `area_m2` | inteiro; vazio vira nulo |
+   | `Anos no site` | `anos_plataforma` | inteiro; vazio vira nulo |
+   | `Auditoria feita por` | `auditora` | `BV` vira `Bureau Veritas`; `SGS`, `TÜV Rheinland` e `CTI` ficam como estão; vazio vira nulo |
+   | `Selos verificados` | nenhum | é uma contagem; `selos` fica `{}` |
+   | `Resposta média (h)` | `tempo_resposta_h` | decimal, arredondado a uma casa; vazio vira nulo |
+   | `Exemplo 1: produto` | `exemplos[0].produto` | texto |
+   | `Exemplo 1: preço (US$)` | `exemplos[0].preco_min` e `preco_max` | `7.89-8.92` vira 7,89 e 8,92; `3.00` vira mínimo e máximo iguais; `Negotiable` vira nulo nos dois |
+   | `Exemplo 1: pedido mínimo` | `exemplos[0].moq` | `200 Pieces` vira 200; a unidade (`Pieces`, `Piece`, `PCS`, `Bags`, `Pairs`, `Sets`, `Set`) é descartada |
+   | `Exemplo 2: produto` | `exemplos[1].produto` | texto |
+   | `Exemplo 2: preço (US$)` | `exemplos[1].preco_min` e `preco_max` | como no exemplo 1 |
+   | `Exemplo 2: pedido mínimo` | `exemplos[1].moq` | como no exemplo 1 |
+   | `Loja no Made-in-China` | `url_perfil` | texto |
+
+3. Em `lerListaCsv.ts`, calcule `tem_trading_no_nome`: verdadeiro quando o nome, sem diferenciar maiúsculas, contém `trading`, `trade`, `import and export`, `import & export` ou `imp&exp` (com ou sem espaços em volta do `&`). Os demais campos nascem com o padrão da tabela: `status = 'novo'`, `fornecedor_id` e `motivo` nulos.
+4. Crie `DialogoNovaListaPorArquivo`: envia o arquivo (E307, bucket `importacoes`), mostra a prévia das 10 primeiras linhas já convertidas e pede os dados da lista: `nome`, `produto_buscado`, `plataforma`, `coletada_em` (obrigatórios), `criterios_md`, `url_busca`, `total_na_fonte` e `limites_md`. Se o cabeçalho do arquivo for diferente do de referência, mostre uma tela de mapeamento em que a pessoa escolhe, para cada coluna, um dos destinos da tabela acima ou "ignorar".
+5. Ao confirmar, grave nesta ordem: `lista_sourcing` (com `anexo_id`, `total_coletado` igual ao número de linhas e `responsavel_id` com o usuário) e depois os itens, em lotes de 50. Se um lote falhar, pare, mostre quantos entraram e ofereça "Tentar de novo com os que faltam"; a segunda tentativa não repete as posições já gravadas.
+6. "Coletar pela fonte automática": aparece só quando `vw_fonte_saude` mostra a fonte de marketplace ativa. Abre um formulário (produto buscado, plataforma e limite de resultados), mostra o custo estimado devolvido pela função e chama `fonte-marketplace` com o corpo do `schema.ts` da E265. Com a fonte desligada, o botão fica desabilitado: "Desligada por decisão do dono. A entrada padrão é por arquivo."
+7. Página `/fornecedores/listas/:id`: cabeçalho da lista (nome, critérios, limites, total coletado de total na fonte e o arquivo de origem) e a `TabelaItensLista`, com paginação no servidor, na ordem de `posicao`. Colunas do contrato: posição, nome (com o `SeloTradingNoNome` quando `tem_trading_no_nome`), funcionários, área, auditora, menor preço, menor pedido mínimo e exemplos; mais situação, fornecedor (link, quando promovido) e a loja (link externo).
+8. Crie `FiltrosLista`, na URL: `auditora`, `trading` (`sim` ou `nao`), `funcionarios_min`, `area_min`, `preco_max`, `moq_max`, `tipo` (procura em `exemplos` pelo `tipo`), `status` e `busca`.
+9. Ações de item, para comprador, coordenador e administrador: "Promover a fornecedor" (`supabase.rpc('promover_item_lista', { item_id })`; o item passa a mostrar o link do fornecedor); "Descartar" (pede o motivo e grava `status = 'descartado'` e `motivo`); "Comparar" (2 a 4 marcados, lado a lado em um diálogo, com as colunas da lista); e "Convidar selecionados para cotação" (promove os que ainda não foram promovidos, depois de confirmação, e leva a `/cotacoes/nova?fornecedores=<ids>`).
+10. Escreva os testes de `lerListaCsv.ts`, lendo o arquivo real do repositório, e das duas páginas.
+
+**Detalhes que não podem faltar**
+- Conferências do arquivo real que o teste de `lerListaCsv.ts` faz: 100 itens; posições de 1 a 100; 10 itens com `tem_trading_no_nome` (posições 5, 13, 16, 21, 22, 33, 41, 46, 79 e 90); `auditora` com 45 SGS, 21 Bureau Veritas, 16 TÜV Rheinland, 5 CTI e 13 nulos; 15 itens com 100 funcionários ou mais; 22 com 5.000 m² ou mais; 30 com pedido mínimo de até 50; o item 79 tem o segundo exemplo sem preço (`Negotiable`); o item 78 tem preço com três casas (7,652).
+- A coluna `Selos verificados` do arquivo traz um número, e `selos` é lista de nomes. O número não entra em `selos`. Escreva em `limites_md` da lista: "O arquivo traz só a contagem de selos, não os nomes."
+- Dados da lista de mochilas para preencher o diálogo, de `HISTORICO.md` ("Lista de 100 fábricas auditadas de mochila"): plataforma `made_in_china`; produto buscado "backpack"; coletada em 27/12/2026; total na fonte 252; critérios "aba Audited Factory, categoria Bags, Cases & Boxes, na ordem de relevância do site"; limites "dado de vitrine; a ordem não é nota de qualidade; preço e pedido mínimo de dois produtos de exemplo, sem frete nem imposto; nenhum perfil aberto; o preço de US$ 0,01 da posição 56 não é preço real".
+- A carga dessa lista em produção é da E493. Aqui o arquivo é o caso de teste da tela.
+- Se a E080 criou `tem_trading_no_nome` como coluna gerada, não envie o campo na gravação: use a função do item 3 só na prévia.
+- Texto fixo na página da lista: "Dado de vitrine, declarado pelo próprio fornecedor. O selo 'trading no nome' é só um sinal: dez das 100 fábricas auditadas de mochila têm Trading ou Import and Export no nome."
+- Coleta por robô contraria os termos de pelo menos dois marketplaces (`pesquisa/07_fontes_gratuitas_e_apis.md`, seção 7): por isso a fonte automática nasce desligada e só o dono liga.
+- Papéis: todos leem as duas telas; criam lista e agem sobre item comprador, coordenador e administrador (G07). Descartar não apaga a linha.
+
+**Pronto quando**
+- [ ] `lerListaCsv.ts` passa em todas as conferências do arquivo real listadas acima.
+- [ ] Importar o arquivo pela tela cria uma lista com 100 itens.
+- [ ] O `SeloTradingNoNome` aparece nos 10 itens esperados.
+- [ ] Arquivo com cabeçalho diferente abre a tela de mapeamento.
+- [ ] "Promover a fornecedor" chama a função e o item mostra o link do fornecedor.
+- [ ] "Descartar" sem motivo é recusado.
+- [ ] O botão da fonte automática fica desabilitado com a fonte desligada.
+- [ ] Os filtros da lista ficam na URL.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/lerListaCsv.test.ts src/features/fornecedores/__tests__/Listas.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: como comprador, em `/fornecedores/listas`, clique "Nova lista por arquivo" e envie `dados/fabricas_mochila_made_in_china.csv`. Conferências no banco local: `select count(*), sum(posicao) from lista_sourcing_item where lista_id = '<id>';` devolve 100 e 5050; `select count(*) from lista_sourcing_item where lista_id = '<id>' and tem_trading_no_nome;` devolve 10; `select auditora, count(*) from lista_sourcing_item where lista_id = '<id>' group by 1;` devolve SGS 45, Bureau Veritas 21, TÜV Rheinland 16, CTI 5 e nulo 13. Promova a posição 27 e confira `select status, fornecedor_id is not null from lista_sourcing_item where lista_id = '<id>' and posicao = 27;` (`promovido` e verdadeiro).
+
+**Não fazer**
+- Não criar fornecedor pela tela ao promover: quem cria ou liga é `promover_item_lista`.
+- Não coletar marketplace pelo navegador.
+- Não gravar a contagem de selos em `selos`.
+- Não carregar a lista em produção: é da E493.
+
+### E405 — Criar a lista de pedidos de cotação
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E081, E082, E083, E301, E303, E304
+- **Contrato:** tela `/cotacoes`, componentes `TabelaCotacoes` e `QuadroPorSituacao` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `rfq`, `rfq_item`, `rfq_convite` e `cotacao_fornecedor` e domínio `status_rfq` (`plano/contrato/dados_05_sourcing.md`)
+- **Arquivos:** `src/pages/cotacoes/Cotacoes.tsx`, `src/features/cotacoes/components/TabelaCotacoes.tsx`, `src/features/cotacoes/components/QuadroPorSituacao.tsx`, `src/features/cotacoes/hooks/useCotacoes.ts`, `src/locales/pt/cotacoes.json`, `src/features/cotacoes/__tests__/Cotacoes.test.tsx`
+
+**O que fazer**
+1. Crie `useCotacoes(filtros)`: lê `rfq` com as contagens embutidas de itens (`rfq_item(count)`), de convites (`rfq_convite(count)`) e de respostas (`cotacao_fornecedor(count)`), com paginação no servidor, da mais nova para a mais antiga.
+2. Crie `TabelaCotacoes` sobre a `TabelaDados` (E304). Colunas: código, título, situação (domínio `status_rfq`), itens, respostas sobre convites ("3 de 5"), prazo de resposta, prazo de entrega desejado, incoterm, responsável, cotação vencedora (nome do fornecedor) e processo (link, quando `processo_id` está preenchido). O código é link para `/cotacoes/:id`.
+3. Na coluna prazo de resposta, mostre a data e os dias que faltam; prazo passado mostra "vencido há <n> dias".
+4. Crie `QuadroPorSituacao`: uma coluna para cada situação (`rascunho`, `enviado`, `em_resposta`, `em_comparacao` e `concluido`), com a contagem no cabeçalho e um cartão por pedido de cotação (código, título, respostas sobre convites e prazo). O quadro não tem arrastar: a situação muda pelas ações do detalhe (E406 a E408).
+5. Ponha a alternância entre tabela e quadro, guardada na URL em `visao`.
+6. Filtros na URL: `status` (vários), `responsavel`, `prazo` (`vencido` ou `todos`) e `busca` (código ou título). Sem filtro de situação, esconda os `cancelado`.
+7. Botão "Nova cotação" (`/cotacoes/nova`), para comprador, coordenador e administrador. Na linha em `rascunho`, a ação "Continuar" leva a `/cotacoes/nova?rfq=<id>`.
+8. Ação "Cancelar", para coordenador e administrador: pede o motivo e grava `status = 'cancelado'` com as colunas de cancelamento que a E081 criou em `rfq`.
+9. Escreva o teste: contagens, alternância de visão, filtros na URL e cancelamento com motivo.
+
+**Detalhes que não podem faltar**
+- Papéis: todos leem (G09). Criam e continuam cotação comprador, coordenador e administrador; cancelam coordenador e administrador.
+- Pedido de cotação enviado com menos de três convites mostra o selo "menos de 3 convidados". O manual pede ao menos três fornecedores por cotação (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2, etapa 2).
+- A contagem de respostas conta linhas de `cotacao_fornecedor`. Se um fornecedor mandou duas versões, as duas contam; o detalhe mostra qual é a atual.
+- Estados: carregando; vazio ("Nenhum pedido de cotação. Peça preço a pelo menos três fornecedores."), com o botão "Nova cotação" para quem edita; erro com "Tentar de novo".
+- Em 360 px, o quadro vira lista agrupada por situação.
+- A tela não tem exportação.
+
+**Pronto quando**
+- [ ] A tabela mostra código, situação, respostas sobre convites e prazo, e pagina no servidor.
+- [ ] O quadro mostra as cinco colunas com a contagem.
+- [ ] `visao=quadro` e os filtros ficam na URL.
+- [ ] Prazo passado mostra "vencido há <n> dias".
+- [ ] "Cancelar" sem motivo é recusado, e só aparece para coordenador e administrador.
+- [ ] Como leitor, não aparece "Nova cotação".
+
+**Como verificar**
+`npm run test -- src/features/cotacoes/__tests__/Cotacoes.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: com as cotações da demonstração (E220) ou depois da E406, abra `/cotacoes`, troque para o quadro e filtre por `em_resposta`. Conferência: `select status, count(*) from rfq group by 1;` bate com as contagens das colunas do quadro.
+
+**Não fazer**
+- Não criar nem editar cotação nesta tela (E406).
+- Não arrastar cartão entre situações.
+- Não apagar pedido de cotação.
+
+### E406 — Criar o assistente de nova cotação
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E049, E081, E082, E086, E087, E180, E192, E219, E277, E305, E306, E307, E405
+- **Contrato:** tela `/cotacoes/nova`, componente `AssistenteCotacao` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `rfq`, `rfq_item`, `rfq_convite`, `modelo_mensagem` e `interacao_fornecedor` (`plano/contrato/dados_05_sourcing.md`); funções `verificar_conformidade_produto` e `criar_link_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `ia-redigir-mensagem` (`plano/contrato/integracoes.md`)
+- **Arquivos:** `src/pages/cotacoes/nova/NovaCotacao.tsx`, `src/features/cotacoes/components/AssistenteCotacao.tsx`, `src/features/cotacoes/components/assistente/PassoItens.tsx`, `src/features/cotacoes/components/assistente/PassoQuantidades.tsx`, `src/features/cotacoes/components/assistente/PassoCondicoes.tsx`, `src/features/cotacoes/components/assistente/PassoFornecedores.tsx`, `src/features/cotacoes/components/assistente/PassoMensagem.tsx`, `src/features/cotacoes/components/assistente/PassoRevisao.tsx`, `src/features/cotacoes/hooks/useRascunhoCotacao.ts`, `src/features/cotacoes/hooks/useEnviarCotacao.ts`, `src/features/cotacoes/schemas/rfq.ts`, `src/features/cotacoes/lib/preencherModelo.ts`, `src/features/cotacoes/__tests__/AssistenteCotacao.test.tsx`, `src/features/cotacoes/__tests__/preencherModelo.test.ts`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Envie por `enviar_rfq`, que cria os links e muda as situações.
+
+**O que fazer**
+1. Confira em `src/routes/papeisPorRota.ts` que a rota só aceita `buyer`, `coordinator` e `admin`. Crie `useRascunhoCotacao`: no primeiro "Salvar e continuar", insere `rfq` em `rascunho`; depois grava a cada passo. O pedido e o passo ficam na URL (`?rfq=<id>&passo=<n>`), para continuar depois.
+2. Monte `AssistenteCotacao` com os seis passos do contrato: itens e especificação; quantidades e preço alvo; condições; fornecedores convidados; mensagem; revisão.
+3. `PassoItens`: uma linha de `rfq_item` por item, com `produto_id` (seletor da E306, opcional), `descricao`, `especificacao_md` (obrigatória), `personalizacao_md`, `embalagem_md`, `norma_exigida` e a foto de referência (envio da E307). Ao escolher um produto com NCM, chame `supabase.rpc('verificar_conformidade_produto', { produto_id })` e mostre, no item, os avisos de licença (órgão e momento) e de antidumping que a função devolver.
+4. `PassoQuantidades`: por item, as faixas de `quantidades` (ao menos uma, inteiras, crescentes e sem repetição) e o `preco_alvo`. Quando o item tem produto, mostre ao lado o `preco_nacional_brl` ("quanto pagamos hoje") e o `preco_alvo_usd` do cadastro.
+5. `PassoCondicoes`: `titulo`, `descricao_md`, `empresa_id`, `incoterm_id`, `porto_embarque_id`, `destino_id`, `moeda_id`, `prazo_resposta`, `prazo_entrega_desejado`, `exige_amostra`, `exige_inspecao`, `condicao_pagamento_desejada` e `responsavel_id`. Consulte `feriado` entre hoje e o prazo de entrega, nos países dos portos escolhidos, e liste as paradas de fábrica do período.
+6. `PassoFornecedores`: uma linha de `rfq_convite` por fornecedor, com `contato_id` (o principal, por padrão) e `canal`. Sugira fornecedores cujas `categorias` contenham a categoria do produto, na ordem de classe (fábrica confirmada, fábrica provável, indefinido, trading), sem os `bloqueado` e os `inativo`. `?fornecedor=<id>` e `?fornecedores=<ids>` na URL já entram marcados.
+7. `PassoMensagem`: escolha um `modelo_mensagem` ativo com `finalidade = 'pedido_cotacao'`; chame `ia-redigir-mensagem` para preencher o modelo com os dados do pedido e redigir em inglês e em chinês; mostre os dois textos em campos editáveis. Sem IA, `preencherModelo.ts` troca cada `{{variavel}}` do modelo pelo valor do pedido, só no idioma do modelo.
+8. `PassoRevisao`: o resumo de tudo e a lista do que falta. Sem `prazo_resposta`, sem item, sem faixa de quantidade ou sem convidado, o botão "Enviar" fica desabilitado, dizendo o motivo.
+9. `useEnviarCotacao`, ao clicar "Enviar": para cada convite, chame `supabase.rpc('criar_link_publico', { tipo: 'cotacao', entidade_id: <id do convite>, validade_dias })`, com `validade_dias` igual aos dias até o `prazo_resposta` mais um, e monte o endereço `<origem do site>/publico/cotacao/<token>`. Mostre, por fornecedor, a mensagem com o endereço e o botão "Copiar".
+10. Quando a pessoa clicar "Marquei como enviado" em um fornecedor, grave nesta ordem: `rfq_convite.status = 'enviado'` e `enviado_em`; uma linha em `interacao_fornecedor` (`direcao = 'enviada'`, `canal`, `assunto`, `resumo`, `texto`, `entidade_tipo` de pedido de cotação e o id); e, no primeiro convite enviado, `rfq.status = 'enviado'`. Escreva os testes do assistente e de `preencherModelo.ts`.
+
+**Detalhes que não podem faltar**
+- Regras do contrato: ao escolher o item, rodar o verificador e avisar de licença e antidumping; sugerir fornecedores pela categoria e pela classe; gerar a mensagem em inglês e chinês a partir do modelo.
+- Especificação vaga é risco catalogado ("pedido por foto; a fábrica escolhe o mais barato"). Ajuda do campo `especificacao_md`: material, medidas, peso, cor (Pantone), acabamento e gravação (`pesquisa/06_riscos_conformidade_glossario.md`, seções 1 e 3).
+- Padrões do passo de condições: incoterm marcado como `recomendado` em `incoterm` (FOB); moeda USD; `exige_amostra` e `exige_inspecao` verdadeiros; sugestão de pagamento "30% de sinal e 70% contra cópia do BL" (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 7).
+- Com menos de três convidados, avise "O manual pede ao menos três fornecedores." O aviso não impede o envio. Convidado com classe trading ou sem diligência concluída leva um aviso na linha.
+- O token do link é devolvido uma única vez e o banco guarda só o hash. Se a pessoa fechar a tela antes de copiar, o detalhe da cotação (E407) gera um link novo. O preenchimento de `rfq_convite.link_publico_id` é da função; não grave pela tela.
+- O sistema não envia a mensagem: a pessoa copia e manda pelo canal dela. Mensagem a fornecedor não é exportação.
+- O contrato não tem função para enviar o pedido de cotação. A gravação segue a ordem do item 10 e pode ser repetida sem duplicar: convite já `enviado` não é regravado. Relate na PR.
+- Item sem produto não tem NCM e não passa pelo verificador: mostre "Cadastre o produto para verificar licença e antidumping."
+
+**Pronto quando**
+- [ ] O assistente tem os seis passos do contrato, salva rascunho e continua pela URL.
+- [ ] Escolher um produto com NCM mostra os avisos de licença e de antidumping devolvidos pela função.
+- [ ] Faixas de quantidade repetidas ou fora de ordem são recusadas.
+- [ ] As sugestões de fornecedor não trazem bloqueados nem inativos.
+- [ ] Sem IA, a mensagem sai com as variáveis preenchidas no idioma do modelo.
+- [ ] "Enviar" gera um link por convite e mostra a mensagem com o endereço.
+- [ ] "Marquei como enviado" grava o convite, a interação e a situação do pedido de cotação.
+- [ ] Leitor, assistente e financeiro veem "sem permissão".
+
+**Como verificar**
+`npm run test -- src/features/cotacoes/__tests__/AssistenteCotacao.test.tsx src/features/cotacoes/__tests__/preencherModelo.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: como comprador, crie a cotação "Mochila escolar", um item com faixas 500, 1000 e 3000, três fornecedores, e envie. Conferência: `select status from rfq where id = '<id>';` devolve `enviado`; `select status, enviado_em is not null from rfq_convite where rfq_id = '<id>';` mostra três linhas `enviado`; `select count(*) from interacao_fornecedor where entidade_id = '<id>';` devolve 3. Abra um dos endereços em janela anônima: a tela pública da E455 (ou a resposta da função `cotacao-publica`) reconhece o token.
+
+**Não fazer**
+- Não enviar e-mail nem WhatsApp ao fornecedor pelo sistema.
+- Não guardar o token do link em tabela, em `localStorage` nem em log.
+- Não construir o acompanhamento de convites nem o comparador (E407 e E408).
+- Não criar a tela pública de resposta (E455).
+
+### E407 — Criar o detalhe da cotação: convites e respostas
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E082, E083, E084, E086, E192, E272, E277, E279, E307, E405, E406
+- **Contrato:** tela `/cotacoes/:id`, componentes `ResumoCotacao`, `TabelaConvites`, `DigitarResposta` e `LerRespostaComIA` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `rfq`, `rfq_item`, `rfq_convite`, `cotacao_fornecedor` e `cotacao_fornecedor_item` (`plano/contrato/dados_05_sourcing.md`); funções de borda `ia-redigir-mensagem`, `documento-extrair` e `cotacao-publica` (`plano/contrato/integracoes.md`)
+- **Arquivos:** `src/pages/cotacoes/CotacaoDetalhe.tsx`, `src/features/cotacoes/components/ResumoCotacao.tsx`, `src/features/cotacoes/components/TabelaConvites.tsx`, `src/features/cotacoes/components/DigitarResposta.tsx`, `src/features/cotacoes/components/LerRespostaComIA.tsx`, `src/features/cotacoes/hooks/useCotacao.ts`, `src/features/cotacoes/hooks/useConvites.ts`, `src/features/cotacoes/hooks/useRespostas.ts`, `src/features/cotacoes/hooks/useGravarResposta.ts`, `src/features/cotacoes/schemas/respostaCotacao.ts`, `src/features/cotacoes/lib/colarItensResposta.ts`, `src/features/cotacoes/__tests__/CotacaoDetalhe.test.tsx`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Grave por `registrar_resposta_cotacao`.
+
+**O que fazer**
+1. Monte a página: `ResumoCotacao` no topo e três abas na URL (`?aba=`): `convites` (padrão), `respostas` e `comparador` (esta mostra "em construção" até a E408).
+2. `ResumoCotacao`: código, título, situação, prazo de resposta com os dias que faltam, responsável, condições (incoterm, porto, moeda, amostra, inspeção e pagamento desejado), as contagens de convites e respostas e os itens (descrição, especificação, faixas de quantidade e preço alvo).
+3. `TabelaConvites`: fornecedor (link, com o selo da classe), contato, canal, situação (domínio `status_convite`), data de envio, lembretes enviados, último lembrete e motivo da recusa.
+4. Ações do convite, para comprador, coordenador e administrador: "Copiar mensagem e link" (gera um link novo com `criar_link_publico`, como na E406); "Enviar lembrete"; "Registrar recusa" (grava `status = 'recusou'` e `motivo_recusa`, obrigatório); "Marcar sem resposta" (só depois do prazo); e "Acrescentar fornecedor" (cria outro `rfq_convite`).
+5. "Enviar lembrete": escolhe um `modelo_mensagem` com `finalidade = 'cobranca_resposta'`, redige com `ia-redigir-mensagem` (ou com `preencherModelo.ts` da E406, sem IA) e mostra o texto para copiar. Ao confirmar "enviei", soma 1 em `lembretes_enviados`, grava `ultimo_lembrete_em` e registra a `interacao_fornecedor`.
+6. `DigitarResposta`, com o esquema `respostaCotacao.ts`. Cabeçalho da proposta: fornecedor (entre os convidados), `recebida_em`, `valida_ate`, `moeda_id`, `incoterm_id`, `porto_embarque_id`, `prazo_producao_dias`, `prazo_amostra_dias`, `condicao_pagamento`, `pct_sinal`, `custo_molde`, `custo_amostra`, `amostra_reembolsavel`, `garantia_md`, `observacao_md` e o anexo da proposta.
+7. Itens da proposta: uma linha para cada item do pedido e cada faixa de quantidade, com `preco_unitario` (obrigatório), `moq`, `material_ofertado`, `unidades_por_caixa`, as três medidas da caixa, `caixa_peso_bruto_kg` e `desvio_especificacao_md`. O atalho "Colar itens" usa `colarItensResposta.ts` para ler linhas coladas de uma planilha, na ordem: quantidade, preço, pedido mínimo, unidades por caixa, comprimento, largura, altura e peso.
+8. `useGravarResposta` grava nesta ordem: `cotacao_fornecedor` (com `origem_resposta` igual a `digitada`, `importada` quando veio do atalho de colar, ou `lida_por_ia`); os `cotacao_fornecedor_item`; `rfq_convite.status = 'respondido'`; e, na primeira resposta do pedido, `rfq.status = 'em_resposta'`.
+9. `LerRespostaComIA`: envia o PDF da proposta e chama `documento-extrair` com o tipo proforma, se o `schema.ts` da função (E272) aceitar um anexo sem processo e devolver os campos na resposta. Os campos lidos preenchem o `DigitarResposta`, com a confiança ao lado de cada um, para a pessoa revisar e salvar. Se a função não aceitar esse uso, o botão fica desabilitado com "Leitura por IA indisponível para cotação".
+10. Aba `respostas`: uma linha por proposta, com fornecedor, recebida em, validade (com o selo "vencida"), situação (domínio `status_cotacao`), origem da resposta e anexo. Do mesmo fornecedor, a mais recente leva o selo "atual". Recarregue a lista a cada 60 segundos, para aparecerem as respostas que chegam pelo link público. Escreva o teste da página.
+
+**Detalhes que não podem faltar**
+- Resposta que chega pelo link público é gravada pela função `cotacao-publica` (E279), com `origem_resposta = 'link_publico'`. Ela aparece só em leitura; para corrigir, digita-se uma versão nova.
+- Um fornecedor pode ter mais de uma proposta no mesmo pedido (a unicidade inclui `recebida_em`). Nada é sobrescrito: a nova é a atual e as anteriores ficam na lista.
+- `desvio_especificacao_md` é o campo que pega "preço bom com especificação trocada", risco da etapa de cotação do manual. A linha com desvio aparece destacada.
+- O prazo com lembrete é ideia copiada de plataformas de pedido (`plano/01_ANALISE_DOS_SISTEMAS.md`, seção 5, SourceDay e Anvyl).
+- O contrato não tem função para gravar a resposta digitada. A ordem é a do item 8; se a gravação dos itens falhar, a proposta fica com a situação `recebida` e sem itens, e a tela mostra "Proposta salva sem os itens. Abra e complete."
+- Papéis: todos leem (G09). Agem comprador, coordenador e administrador.
+- A IA nunca grava direto: o que ela lê vira formulário preenchido, e só a pessoa salva (decisão DEC-13).
+- Estados por aba: sem convite, "Nenhum fornecedor convidado."; sem resposta, "Nenhuma resposta ainda.", com os botões "Digitar resposta" e "Ler resposta com IA".
+
+**Pronto quando**
+- [ ] A página mostra o resumo e as três abas, com a aba na URL.
+- [ ] "Enviar lembrete" soma 1 em `lembretes_enviados` e registra a interação.
+- [ ] "Registrar recusa" sem motivo é recusado.
+- [ ] Digitar uma resposta grava a proposta, os itens e muda o convite para `respondido`.
+- [ ] A segunda proposta do mesmo fornecedor vira a "atual" e a primeira continua na lista.
+- [ ] "Colar itens" lê três linhas coladas e preenche três faixas.
+- [ ] Sem IA, ou sem suporte da função, `LerRespostaComIA` fica desabilitado com o texto certo.
+
+**Como verificar**
+`npm run test -- src/features/cotacoes/__tests__/CotacaoDetalhe.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: na cotação da E406, digite as respostas de três fornecedores, cada uma com preço nas três faixas, e uma delas com desvio de especificação. Conferência: `select count(*) from cotacao_fornecedor where rfq_id = '<id>';` devolve 3; `select count(*) from cotacao_fornecedor_item i join cotacao_fornecedor c on c.id = i.cotacao_id where c.rfq_id = '<id>';` devolve 9; `select status from rfq where id = '<id>';` devolve `em_resposta`.
+
+**Não fazer**
+- Não construir o comparador nem a escolha da vencedora (E408).
+- Não editar resposta que chegou pelo link público.
+- Não gravar o que a IA leu sem a revisão da pessoa.
+
+### E408 — Completar o detalhe da cotação: comparador e decisão
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E033, E042, E084, E190, E196, E234, E345, E407
+- **Contrato:** componente `ComparadorCotacoes` e as ações "simular custo de cada proposta", "marcar finalistas", "escolher vencedora com justificativa" e "abrir processo" da tela `/cotacoes/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); visão `vw_cotacao_comparativo` e função `pontuar_cotacoes` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `calcular-custo` (`plano/contrato/integracoes.md`); entradas e saída do motor (`plano/contrato/motor_de_custo.md`, seções 2 e 4)
+- **Arquivos:** `src/features/cotacoes/components/ComparadorCotacoes.tsx`, `src/features/cotacoes/components/comparador/Premissas.tsx`, `src/features/cotacoes/components/comparador/DialogoEscolherVencedora.tsx`, `src/features/cotacoes/hooks/useComparativo.ts`, `src/features/cotacoes/hooks/useSimularPropostas.ts`, `src/features/cotacoes/lib/montarCenarioDaProposta.ts`, `src/features/cotacoes/lib/ordenarPropostas.ts`, `src/features/cotacoes/schemas/premissas.ts`, `src/features/cotacoes/__tests__/ComparadorCotacoes.test.tsx`, `src/features/cotacoes/__tests__/montarCenarioDaProposta.test.ts`, `src/features/cotacoes/__tests__/ordenarPropostas.test.ts`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Decida por `escolher_cotacao`, com justificativa.
+
+**O que fazer**
+1. Crie `useComparativo(rfqId)`: lê `vw_cotacao_comparativo` (uma linha por fornecedor e item, com preço por faixa, pedido mínimo, prazo, embalagem, custo nacionalizado por unidade, classe e auditoria). Use a proposta atual de cada fornecedor.
+2. Crie `Premissas` e o esquema `premissas.ts`: as premissas valem para todas as propostas e ficam na URL. São: `modalidade` (padrão `direta`), `uf_desembaraco` e `uf_destino` (padrão: a chave `estado_sede` de `configuracao_sistema`), `modal` (padrão `maritimo_fcl`), `data_referencia` (padrão hoje), a taxa de câmbio de cada moeda cotada (padrão: `taxa_venda` mais recente de `cotacao_moeda`), `frete` (total, em dólar), `seguro` (opcional) e `despesas_destino_brl` (opcional).
+3. Crie `montarCenarioDaProposta.ts`, função pura que devolve o corpo de `calcular-custo` para uma proposta e uma faixa de quantidade, no formato de `supabase/functions/calcular-custo/schema.ts` (E234). Item: NCM do produto do item, quantidade da faixa, `preco_unitario` da proposta, caixas = quantidade ÷ `unidades_por_caixa`, arredondado para cima, `cbm` = caixas × comprimento × largura × altura ÷ 1.000.000, peso bruto = caixas × `caixa_peso_bruto_kg` e, quando houver, `preco_nacional_ref_brl` com o `preco_nacional_brl` do produto. Frete: zero quando o incoterm da proposta tem `frete_por_conta = 'vendedor'`; senão, o da premissa. Despesas: `custo_molde` e `custo_amostra` (esta, só quando não for reembolsável), na moeda da proposta, rateadas por quantidade, mais `despesas_destino_brl`.
+4. Crie `useSimularPropostas`: para cada proposta e cada faixa, chama `supabase.functions.invoke('calcular-custo', { body })`, uma de cada vez, com barra de progresso. De cada resposta, guarda na memória da tela `itens[].custo_unitario`, `itens[].custo_unitario_liquido`, `totais.fator_nacionalizacao`, `itens[].economia_pct` e `avisos`, e grava `itens[].custo_unitario` em `cotacao_fornecedor_item.custo_nacionalizado_unit_brl` da linha da proposta, do item e da faixa.
+5. Crie `ordenarPropostas.ts`, função pura: ordena as propostas pelo custo nacionalizado por unidade da faixa escolhida, do menor para o maior; proposta sem custo vai para o fim, na ordem do preço, com a marca "simule o custo".
+6. Monte `ComparadorCotacoes` na aba `comparador`: seletor de item e de faixa de quantidade; uma coluna por fornecedor, na ordem de `ordenarPropostas`; e as linhas do contrato: preço por faixa, pedido mínimo, prazo (produção e amostra), pagamento (condição e sinal), molde, amostra (custo e se é reembolsável), embalagem (unidades por caixa, medidas, peso e volume da caixa), classe, auditoria, custo nacionalizado por unidade (com o custo líquido, o fator de nacionalização e a economia contra o preço nacional) e desvios de especificação.
+7. Em cada coluna, mostre os avisos: proposta vencida (`valida_ate` no passado); classe trading ou indefinida; sem auditoria; desvio de especificação; incoterm diferente do pedido; item sem NCM ("defina o produto do item para simular"); e os `avisos` devolvidos pelo cálculo (licença, antidumping, regime tributário diferente do atual).
+8. "Pontuar": cinco controles de peso (custo, prazo, pedido mínimo, classe e desvios) e a chamada `supabase.rpc('pontuar_cotacoes', { rfq_id, pesos })`; mostre a `pontuacao` de cada proposta em uma linha própria. "Marcar finalista" alterna `cotacao_fornecedor.status` entre `finalista` e `em_analise`. Ao abrir o comparador pela primeira vez com proposta, grave `rfq.status = 'em_comparacao'`.
+9. `DialogoEscolherVencedora`: escolhe a proposta e exige a justificativa (`decisao_md`, com 20 caracteres ou mais). Grava nesta ordem: a vencedora com `status = 'aprovada'`; as demais com `rejeitada`; e, em `rfq`, `cotacao_vencedora_id`, `decisao_md` e `status = 'concluido'`.
+10. Depois da escolha, mostre o botão "Abrir processo", que leva a `/processos/novo?cotacao=<id da cotação vencedora>` (caminho por cotação, E345), e "Pedir amostra", que leva a `/amostras?nova=1&cotacao=<id>`. Escreva os três testes.
+
+**Detalhes que não podem faltar**
+- Objetivo do contrato: comparar as respostas pelo custo final, não só pelo preço. A ordem das colunas é sempre a do custo nacionalizado por unidade; não existe opção de ordenar por preço.
+- Caso de teste de `ordenarPropostas` e de `montarCenarioDaProposta`, com valores de teste: fornecedor A cota US$ 1,82 por unidade com molde de US$ 500; fornecedor B cota US$ 1,90 sem molde; faixa de 1.000 unidades. O molde rateado soma US$ 0,50 por unidade ao fornecedor A: o cenário de A leva a despesa de US$ 500, e, com custos de 14,20 e 11,70 devolvidos pelo cálculo simulado, B fica em primeiro, embora A tenha o menor preço.
+- As premissas iguais para todos são o que torna a comparação justa. Mudou premissa ou chegou proposta nova: mostre "Custos calculados com outras premissas. Recalcule." e o botão "Recalcular".
+- O cálculo é estimativa para decidir a compra; o valor devido é o da declaração registrada pelo despachante. Mostre o aviso do motor abaixo do comparador (`plano/contrato/motor_de_custo.md`, início). Ao lado do molde, escreva: "Confirme com o despachante se o molde compõe o valor aduaneiro."
+- Sem embalagem na proposta, use a do cadastro do produto; sem nenhuma das duas, envie peso e volume zerados e mostre "sem embalagem informada".
+- Vencedora que não é a de menor custo nacionalizado: mostre "Não é a de menor custo nacionalizado. Explique o motivo na justificativa." Vencedora de fornecedor sem diligência concluída ou sem amostra aprovada: aviso na mesma tela. Os avisos não impedem; quem trava a saída da etapa de cotação é a lista de verificação do Kanban.
+- O contrato não tem função para escolher a vencedora. A ordem é a do item 9 e pode ser repetida. Relate na PR.
+- Papéis: todos leem o comparador (G09). Simulam, pontuam, marcam finalista e escolhem vencedora comprador, coordenador e administrador.
+
+**Pronto quando**
+- [ ] "Simular custo" chama `calcular-custo` uma vez para cada proposta e faixa e grava `custo_nacionalizado_unit_brl`.
+- [ ] As colunas ficam na ordem do custo nacionalizado por unidade; no caso de teste, B vem antes de A.
+- [ ] Proposta sem custo fica no fim, com "simule o custo".
+- [ ] As onze linhas do contrato aparecem no comparador.
+- [ ] Proposta com incoterm de frete por conta do vendedor leva frete zero no cenário (teste).
+- [ ] O molde entra no cenário como despesa rateada por quantidade (teste).
+- [ ] "Escolher vencedora" sem justificativa é recusado; com justificativa, grava a vencedora, as rejeitadas e o pedido de cotação concluído.
+- [ ] Depois da escolha, "Abrir processo" leva a `/processos/novo` com a cotação.
+
+**Como verificar**
+`npm run test -- src/features/cotacoes/__tests__/ComparadorCotacoes.test.tsx src/features/cotacoes/__tests__/montarCenarioDaProposta.test.ts src/features/cotacoes/__tests__/ordenarPropostas.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: com `supabase functions serve` no ar, abra a cotação da E407, aba Comparador, preencha frete e câmbio, clique "Simular custo" e veja as colunas mudarem de ordem. Conferência: `select c.fornecedor_id, i.quantidade, i.preco_unitario, i.custo_nacionalizado_unit_brl from cotacao_fornecedor_item i join cotacao_fornecedor c on c.id = i.cotacao_id where c.rfq_id = '<id>' order by i.quantidade, i.custo_nacionalizado_unit_brl;` mostra o custo preenchido nas nove linhas, e a primeira de cada faixa é a primeira coluna da tela. Escolha a vencedora e confira `select status, cotacao_vencedora_id is not null, decisao_md from rfq where id = '<id>';` (`concluido`, verdadeiro e o texto).
+
+**Não fazer**
+- Não calcular tributo nem custo no navegador com regra própria: o número vem de `calcular-custo`.
+- Não ordenar por preço.
+- Não abrir o processo por função daqui: o botão leva ao assistente da E345.
+- Não construir o simulador completo nem o comparador de cenários de porto e estado (E424 a E429).
+
+### E409 — Criar a lista e o detalhe de amostras
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E063, E085, E117, E301, E304, E305, E306, E307, E308
+- **Contrato:** telas `/amostras` e `/amostras/:id`, componentes `QuadroAmostras`, `TabelaAmostras`, `DadosAmostra`, `RastreioCourier`, `AvaliacaoPorCriterio`, `ParecerAmostra` e `LocalDeGuarda` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `amostra` e domínios `tipo_amostra`, `status_amostra` e `resultado_avaliacao` (`plano/contrato/dados_05_sourcing.md`); coluna `pedido_exterior.amostra_de_ouro_id` (`plano/contrato/dados_06_processo.md`)
+- **Arquivos:** `src/pages/amostras/Amostras.tsx`, `src/pages/amostras/AmostraDetalhe.tsx`, `src/features/amostras/components/QuadroAmostras.tsx`, `src/features/amostras/components/TabelaAmostras.tsx`, `src/features/amostras/components/DadosAmostra.tsx`, `src/features/amostras/components/RastreioCourier.tsx`, `src/features/amostras/components/AvaliacaoPorCriterio.tsx`, `src/features/amostras/components/ParecerAmostra.tsx`, `src/features/amostras/components/LocalDeGuarda.tsx`, `src/features/amostras/hooks/useAmostras.ts`, `src/features/amostras/hooks/useAmostra.ts`, `src/features/amostras/schemas/amostra.ts`, `src/locales/pt/amostras.json`, `src/features/amostras/__tests__/Amostras.test.tsx`, `src/features/amostras/__tests__/AmostraDetalhe.test.tsx`
+
+**O que fazer**
+1. `/amostras`: crie `useAmostras(filtros)` (paginação no servidor) e `TabelaAmostras`, com código, fornecedor, produto, tipo, quantidade, custo e frete com a moeda, courier, rastreio, datas (solicitada, enviada e recebida), situação e resultado. Filtros na URL: `status`, `tipo`, `fornecedor`, `resultado` e `busca`.
+2. Crie `QuadroAmostras`: uma coluna para cada situação do domínio `status_amostra`, menos `cancelada`, com cartões (código, fornecedor, produto, tipo e dias na situação). O cartão tem o menu "Mover para", com as outras situações; a alternância entre quadro e tabela fica na URL em `visao`.
+3. Diálogo "Nova amostra", com o esquema `amostra.ts`: `fornecedor_id` e `tipo` obrigatórios; `produto_id`, `rfq_id`, `cotacao_id`, `processo_id`, `quantidade` (padrão 1), `custo`, `custo_frete`, `moeda_id`, `reembolsavel`, `courier_parceiro_id` (parceiros do tipo `courier`) e `solicitada_em` (padrão hoje). Com `?nova=1&cotacao=<id>`, abre preenchido com o fornecedor, a cotação e o pedido de cotação.
+4. `/amostras/:id`, `DadosAmostra`: todos os campos acima, mais `valor_declarado_usd` e `tributos_pagos_brl`, com edição, e os links para o fornecedor, a cotação e o processo.
+5. `RastreioCourier`: courier, `codigo_rastreio`, `enviada_em`, `recebida_em` e o link "Abrir o site do courier" (o `site` do parceiro). Os botões de situação seguem a ordem: enviada, em trânsito, retida na alfândega e recebida; "Marcar recebida" grava `recebida_em`.
+6. `AvaliacaoPorCriterio`: lista de critérios com nota de 1 a 5, observação e fotos. Grava em `avaliacao` no formato `{ "<critério>": { "nota": 4, "observacao": "..." } }`. As fotos são anexos no bucket `fotos`, ligados à amostra, com o critério na descrição (envio da E307). A lista começa com material, medidas, peso, cor, acabamento, gravação, funcionamento e embalagem, e a pessoa pode tirar e acrescentar critério.
+7. `ParecerAmostra`: escolhe o `resultado` (`aprovada`, `aprovada_com_ressalva` ou `reprovada`) e escreve `avaliacao_md`. Grava também `avaliada_por`, `avaliada_em` e `status = 'avaliada'`. Com `reprovada`, o texto é obrigatório e a tela oferece "Solicitar nova amostra", que abre o diálogo do item 3 com o mesmo fornecedor, produto e tipo.
+8. `LocalDeGuarda`: `guardada_em` e `lacrada_e_assinada`. Quando o tipo é `amostra_de_ouro` e o resultado é `aprovada`, mostre o botão "Ligar ao pedido": escolhe um `pedido_exterior` do mesmo fornecedor e grava `pedido_exterior.amostra_de_ouro_id`.
+9. No fim do detalhe, ponha os comentários e a linha de atividades da amostra (componentes da E308). "Cancelar amostra", para coordenador e administrador, grava `status = 'cancelada'` com o motivo, nas colunas de cancelamento da E085.
+10. Escreva os dois testes.
+
+**Detalhes que não podem faltar**
+- Regras do contrato: amostra de ouro aprovada pode ser ligada ao pedido; reprovação pede o motivo e sugere nova amostra.
+- Papéis (G09): todos leem; criam e editam comprador, coordenador, administrador e assistente; ligar ao pedido é de comprador, coordenador e administrador (o pedido é do grupo G14).
+- "Ligar ao pedido" com `guardada_em` vazio mostra "Informe onde a amostra de ouro está guardada." e não grava. A amostra aprovada e guardada é item obrigatório da etapa de cotação (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2, etapa 2).
+- Ajuda de `lacrada_e_assinada`, da pesquisa (`pesquisa/06_riscos_conformidade_glossario.md`, seção 2, fraudes): contra "amostra perfeita, lote ruim", a amostra de referência fica lacrada e assinada, e uma cópia vai com o inspetor.
+- Os oito critérios iniciais saem da ficha técnica que a pesquisa pede no pedido (`pesquisa/06_riscos_conformidade_glossario.md`, seção 3). São ponto de partida, não lista fechada.
+- Não há integração de rastreio de courier no contrato: a situação é mudada pela pessoa. Não monte endereço de rastreio a partir do código.
+- A tela não registra marco do processo: os marcos `amostra_aprovada` e `amostra_pre_producao_aprovada` não são gravados daqui.
+- Estados: vazio da lista = "Nenhuma amostra. Peça a primeira a partir de uma cotação."; amostra inexistente = "Amostra não encontrada."
+
+**Pronto quando**
+- [ ] A lista mostra tabela e quadro por situação, com os filtros na URL.
+- [ ] "Nova amostra" sem fornecedor ou sem tipo é recusada; com `?nova=1&cotacao=<id>`, abre preenchida.
+- [ ] A avaliação grava o objeto `avaliacao` com nota e observação por critério, e as fotos ficam ligadas à amostra.
+- [ ] Reprovar sem texto é recusado; reprovar com texto oferece "Solicitar nova amostra".
+- [ ] "Ligar ao pedido" só aparece para amostra de ouro aprovada e exige o local de guarda.
+- [ ] O assistente consegue criar e avaliar amostra e não vê "Ligar ao pedido".
+- [ ] Cancelar pede o motivo.
+
+**Como verificar**
+`npm run test -- src/features/amostras/__tests__/Amostras.test.tsx src/features/amostras/__tests__/AmostraDetalhe.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: crie uma amostra de ouro para o fornecedor vencedor da E408, marque recebida, avalie dois critérios com foto, aprove, informe o local e ligue a um pedido. Conferência: `select status, resultado, guardada_em, avaliacao from amostra order by created_at desc limit 1;` mostra `avaliada`, `aprovada`, o local e o objeto; `select amostra_de_ouro_id is not null from pedido_exterior where id = '<pedido>';` devolve verdadeiro.
+
+**Não fazer**
+- Não criar integração de rastreio de courier.
+- Não mudar etapa nem marco do processo a partir da amostra.
+- Não apagar amostra nem foto.
+
+### E410 — Criar a lista e a agenda de inspeções
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E049, E063, E071, E088, E169, E301, E304, E305, E306
+- **Contrato:** tela `/inspecoes`, componentes `AgendaInspecoes` e `TabelaInspecoes`, e a regra de agendamento da tela `/inspecoes/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `inspecao` e domínios `tipo_inspecao` e `status_inspecao` (`plano/contrato/dados_05_sourcing.md`); tabela `feriado` (`plano/contrato/dados_02_referencia.md`); função `registrar_atividade`
+- **Arquivos:** `src/pages/inspecoes/Inspecoes.tsx`, `src/features/inspecoes/components/AgendaInspecoes.tsx`, `src/features/inspecoes/components/TabelaInspecoes.tsx`, `src/features/inspecoes/components/DialogoNovaInspecao.tsx`, `src/features/inspecoes/hooks/useInspecoes.ts`, `src/features/inspecoes/schemas/inspecao.ts`, `src/locales/pt/inspecoes.json`, `src/features/inspecoes/__tests__/Inspecoes.test.tsx`, `src/features/inspecoes/__tests__/inspecaoSchema.test.ts`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Grave a exceção em `excecao_agendamento_md`.
+
+**O que fazer**
+1. Crie `useInspecoes(filtros)`: lê `inspecao` com o fornecedor, o processo, o pedido e a inspetora (parceiro) embutidos, com paginação no servidor.
+2. Crie `TabelaInspecoes`: código, tipo (domínio `tipo_inspecao`), fornecedor, processo e pedido (links), inspetora, data agendada, data realizada, local, situação (domínio `status_inspecao`), defeitos (críticos, maiores e menores) e "libera embarque". O código é link para `/inspecoes/:id`.
+3. Filtros na URL: `status` (vários), `tipo`, `fornecedor`, `inspetora`, `de` e `ate`. Sem filtro de situação, esconda as `cancelada`.
+4. Crie `AgendaInspecoes`: as inspeções com `data_agendada`, agrupadas por semana (esta semana, a próxima e as seguintes), com navegação por mês, e um grupo "a agendar" para as sem data. Em cada dia, mostre os feriados e as paradas de fábrica de `feriado` do país do fornecedor.
+5. Ponha a alternância entre agenda e tabela, na URL em `visao` (padrão `agenda`).
+6. Crie o esquema `inspecao.ts`, usado aqui e na E411: `fornecedor_id` e `tipo` obrigatórios; `processo_id`, `pedido_id`, `parceiro_id`, `data_agendada`, `local`, `aql_nivel_inspecao`, `aql_critico`, `aql_maior`, `aql_menor`, `tamanho_lote`, `pct_produzido`, `pct_embalado`, `custo` e `moeda_id`.
+7. No esquema, a regra de agendamento do contrato: para `tipo = 'pre_embarque'`, passar a situação para `agendada` exige `pct_produzido = 100` e `pct_embalado >= 80`; fora disso, exige o campo "motivo da exceção", com 10 caracteres ou mais.
+8. Crie `DialogoNovaInspecao`, para comprador, coordenador e administrador. O `local` começa com o `endereco_fabrica` do fornecedor (ou o `endereco`, se aquele estiver vazio). Os campos de amostragem começam com os padrões da tabela: nível II, crítico 0, maior 2,5 e menor 4,0. A inspetora é escolhida entre os parceiros do tipo `inspetora`.
+9. Ao agendar com exceção, grave a inspeção e registre o motivo com `supabase.rpc('registrar_atividade', { entidade_tipo: 'inspecao', entidade_id, tipo: 'alterado', titulo: 'Inspeção pré-embarque agendada com exceção', detalhe: { motivo, pct_produzido, pct_embalado } })`.
+10. Escreva os testes da página e do esquema (os quatro casos da regra de agendamento).
+
+**Detalhes que não podem faltar**
+- A regra "produção concluída e ao menos 80% embalado" está no contrato da tela, no manual (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2, etapa 5) e na pesquisa (`pesquisa/06_riscos_conformidade_glossario.md`, seção 4, inspeção pré-embarque).
+- Os quatro casos do teste do esquema: 100 e 80 passa; 100 e 79 pede o motivo; 90 e 100 pede o motivo; 100 e 79 com motivo passa.
+- Os padrões de amostragem (nível II; crítico 0; maior 2,5; menor 4,0) são os da tabela `inspecao` e do manual, etapa 6. A pessoa muda se o contrato com o fornecedor disser outra coisa.
+- O local padrão é o endereço de fábrica porque a troca de endereço na inspeção é sinal de subcontratação oculta (`pesquisa/06_riscos_conformidade_glossario.md`, seção 1, grupo D).
+- Agendar em dia de feriado ou de parada de fábrica do país do fornecedor mostra o aviso "<nome do feriado>: a fábrica pode estar parada." O aviso não impede.
+- Papéis (G09): todos leem; criam e agendam comprador, coordenador e administrador. O assistente não cria inspeção (ele edita só `inspecao_item`, na E411).
+- Estados: vazio = "Nenhuma inspeção. Agende a inspeção pré-embarque quando a produção estiver concluída."; erro com "Tentar de novo".
+- A tela não tem exportação e não apaga inspeção: cancelar é da E411.
+
+**Pronto quando**
+- [ ] A agenda agrupa por semana, mostra as sem data em "a agendar" e os feriados do país do fornecedor.
+- [ ] A tabela pagina no servidor e os filtros ficam na URL.
+- [ ] Nova inspeção nasce com nível II, 0, 2,5 e 4,0 e com o endereço de fábrica no local.
+- [ ] Agendar pré-embarque com 100% produzido e 79% embalado, sem motivo, é recusado.
+- [ ] Com motivo, a inspeção é agendada e uma atividade com o motivo é gravada.
+- [ ] O esquema passa nos quatro casos de teste.
+- [ ] O assistente e o leitor não veem "Nova inspeção".
+
+**Como verificar**
+`npm run test -- src/features/inspecoes/__tests__/Inspecoes.test.tsx src/features/inspecoes/__tests__/inspecaoSchema.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: como comprador, crie uma inspeção pré-embarque com 100% produzido e 60% embalado, tente agendar (recusa), informe o motivo e agende. Conferência: `select status, pct_produzido, pct_embalado, aql_nivel_inspecao, aql_maior, aql_menor from inspecao order by created_at desc limit 1;` mostra `agendada`, 100, 60, `II`, 2.5 e 4.0; `select titulo, detalhe from atividade where entidade_tipo = 'inspecao' order by ocorrido_em desc limit 1;` mostra a exceção com o motivo.
+
+**Não fazer**
+- Não construir a calculadora de amostragem, os critérios, a contagem de defeitos nem a decisão (E411).
+- Não contratar nem avisar a inspetora pelo sistema.
+- Não bloquear agendamento por feriado.
+
+### E411 — Criar o detalhe da inspeção, com amostragem e decisão
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E088, E089, E171, E182, E190, E195, E307, E371, E410
+- **Contrato:** tela `/inspecoes/:id`, componentes `DadosInspecao`, `CalculadoraAQL`, `ListaCriterios`, `ContagemDefeitos`, `RelatorioAnexo` e `DecisaoDeEmbarque` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `inspecao` e `inspecao_item` (`plano/contrato/dados_05_sourcing.md`); funções `tamanho_amostra_aql`, `validar_saida_etapa` e `liberar_pagamento`, e visão `vw_pagamento_agenda` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
+- **Arquivos:** `src/pages/inspecoes/InspecaoDetalhe.tsx`, `src/features/inspecoes/components/DadosInspecao.tsx`, `src/features/inspecoes/components/CalculadoraAQL.tsx`, `src/features/inspecoes/components/ListaCriterios.tsx`, `src/features/inspecoes/components/ContagemDefeitos.tsx`, `src/features/inspecoes/components/RelatorioAnexo.tsx`, `src/features/inspecoes/hooks/useInspecao.ts`, `src/features/inspecoes/hooks/useAmostragemAQL.ts`, `src/features/inspecoes/hooks/useTravasDaInspecao.ts`, `src/features/inspecoes/lib/resultadoPelaAmostragem.ts`, `src/features/inspecoes/__tests__/InspecaoDetalhe.test.tsx`, `src/features/inspecoes/__tests__/resultadoPelaAmostragem.test.ts`; reutilizar o `DecisaoDeEmbarque` criado na E371
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- A decisão é `decidir_inspecao`: liberar, liberar com ressalva ou barrar. Ressalva depois de reprovação só para coordenador, diretor ou administrador.
+
+**O que fazer**
+1. `DadosInspecao`: os campos da inspeção com edição pelo esquema da E410 (tipo, fornecedor, processo, pedido, inspetora, datas, local, percentuais produzido e embalado, custo e moeda) e a barra de situação: a agendar, agendada, realizada, relatório recebido e o resultado. "Marcar realizada" grava `data_realizada`.
+2. Crie `useAmostragemAQL(lote, nivel, aql)`: chama `supabase.rpc('tamanho_amostra_aql', { lote, nivel, aql })` e devolve a letra de código, o tamanho da amostra e os números de aceite e de rejeição.
+3. Crie `CalculadoraAQL`, com as entradas e saídas do contrato: lote (`tamanho_lote`), nível (`aql_nivel_inspecao`) e os três limites (`aql_critico`, `aql_maior` e `aql_menor`). Chame a função uma vez para o limite maior e uma para o menor. Mostre a letra, o tamanho da amostra e, para cada classe de defeito, "aceita até <n>, rejeita com <n+1>". Para crítico com limite 0, não chame a função: aceite 0 e rejeição 1. O componente recebe os valores por props e devolve o resultado por `aoCalcular`, para a E433 reutilizar.
+4. O botão "Aplicar à inspeção" grava `tamanho_amostra`, `aceite_maior` e `aceite_menor` na `inspecao`.
+5. Crie `ListaCriterios`: as linhas de `inspecao_item`, na `ordem`, agrupadas por `grupo` (quantidade, embalagem, marcação, aparência, função, medidas e teste), com `criterio`, `especificado`, `encontrado`, `resultado` (domínio `resposta_checklist`), `gravidade` (crítico, maior ou menor) e foto (envio da E307). O botão "Acrescentar critérios padrão" cria uma linha por grupo, com o texto vindo de `src/locales/pt/inspecoes.json`.
+6. Crie `ContagemDefeitos`: os três campos `defeitos_criticos`, `defeitos_maiores` e `defeitos_menores`, digitados do relatório, e `resultadoPelaAmostragem.ts`, função pura que devolve "reprova" quando há defeito crítico acima do aceite, ou maiores acima de `aceite_maior`, ou menores acima de `aceite_menor`, e "passa" nos demais casos. Mostre o resultado como "Pela amostragem: passa" ou "Pela amostragem: reprova, por <classe>".
+7. Crie `RelatorioAnexo`: envio e visualização do relatório da inspetora (`relatorio_anexo_id`); ao anexar, a situação passa a `relatorio_recebido`.
+8. Reutilize o `DecisaoDeEmbarque` da E371 (importe de onde ele está; não crie outro). Ele fica habilitado com o relatório anexado e grava: a situação final (`aprovada`, `aprovada_condicional` ou `reprovada`), `libera_embarque`, `parecer_md` (obrigatório), `acao_corretiva_md` (obrigatória quando a situação é `aprovada_condicional` ou `reprovada`), `decidido_por` e `decidido_em`.
+9. Crie `useTravasDaInspecao`: com a situação `reprovada`, mostre no topo o aviso "Inspeção reprovada: o saldo e o embarque ficam travados até a decisão registrada." Abaixo, liste o que o banco trava: os pagamentos do pedido ou do processo em `vw_pagamento_agenda` com a trava de inspeção, e o resultado de `supabase.rpc('validar_saida_etapa', { processo_id })`. A tela só mostra; quem trava é o banco.
+10. Ponha o botão "Criar reinspeção" na inspeção reprovada: cria outra `inspecao` com `reinspecao_de_id`, o mesmo fornecedor, processo, pedido, tipo e limites, na situação `a_agendar`. "Cancelar inspeção", para coordenador e administrador, pede o motivo. Escreva os dois testes.
+
+**Detalhes que não podem faltar**
+- Regra do contrato: inspeção reprovada trava o pagamento do saldo e o avanço para embarque, até decisão registrada. As travas estão em `liberar_pagamento` (não libera com "inspeção reprovada sem decisão") e em `validar_saida_etapa` (lista "inspeção reprovada"). A tela não implementa trava própria nem destrava nada.
+- Caso de conferência da calculadora, da pesquisa (`pesquisa/06_riscos_conformidade_glossario.md`, seção 4): lote de 4.000, nível II e limite 2,5 dão letra L, amostra de 200, aceite com até 10 defeitos maiores e rejeição com 11. Um defeito crítico reprova o lote.
+- Os níveis oferecidos são os que a função aceita (leia a migração e o teste da E190); o padrão é II.
+- "Pela amostragem" é leitura do relatório para ajudar a pessoa. A situação final é a que ela grava em `DecisaoDeEmbarque`. Se a pessoa aprovar com a amostragem dizendo "reprova", o parecer precisa dizer por quê, e a tela avisa.
+- Depois da reprovação, o manual pede retrabalho e nova inspeção antes de qualquer saldo (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2, etapa 6). Ajuda do botão "Criar reinspeção": "Pelo contrato usual, a reinspeção é paga pelo fornecedor."
+- O alerta `INSPECAO_REPROVADA` (crítico) e o marco `inspecao_aprovada` são gravados pelo banco, não pela tela.
+- Papéis (G09): todos leem; comprador, coordenador e administrador editam a inspeção e decidem; o assistente edita só os critérios (`inspecao_item`).
+- Textos dos critérios padrão, um por grupo: quantidade produzida e embalada confere com o pedido; embalagem unitária e de transporte conforme o pedido; marcação das caixas conforme o pedido; aparência, cor e acabamento conforme a amostra de ouro; funcionamento; medidas e peso conforme a ficha técnica; rótulo em português com país de origem e CNPJ do importador.
+
+**Pronto quando**
+- [ ] A calculadora devolve letra L, amostra 200, aceite 10 e rejeição 11 para lote 4.000, nível II e limite 2,5 (com a função da E190).
+- [ ] "Aplicar à inspeção" grava `tamanho_amostra`, `aceite_maior` e `aceite_menor`.
+- [ ] `resultadoPelaAmostragem` devolve "reprova" com 1 defeito crítico, com 11 maiores (aceite 10) e "passa" com 10 maiores (teste).
+- [ ] A decisão só habilita com o relatório anexado, e exige parecer.
+- [ ] Com a situação `reprovada`, o aviso de trava aparece, com os pagamentos travados e os impedimentos da etapa.
+- [ ] "Criar reinspeção" cria a inspeção nova com `reinspecao_de_id`.
+- [ ] O assistente edita os critérios e não vê a decisão.
+- [ ] A tela não chama `liberar_pagamento` nem grava em `pagamento_exterior`.
+
+**Como verificar**
+`npm run test -- src/features/inspecoes/__tests__/InspecaoDetalhe.test.tsx src/features/inspecoes/__tests__/resultadoPelaAmostragem.test.ts` verde; `npm run typecheck`; `npm run lint`. Conferência da função: `select tamanho_amostra_aql(4000, 'II', 2.5);` devolve letra L, amostra 200, aceite 10 e rejeição 11. Roteiro: em um processo da demonstração com saldo a pagar, abra a inspeção, calcule a amostragem, anexe um relatório, digite 12 defeitos maiores e grave a situação `reprovada` com parecer e ação corretiva. Abra `/financeiro/pagamentos` (ou consulte `vw_pagamento_agenda`): o saldo aparece com a trava de inspeção reprovada. No Kanban, tentar mover o processo para a etapa de embarque lista a inspeção como impedimento.
+
+**Não fazer**
+- Não criar segundo `DecisaoDeEmbarque`: use o da E371.
+- Não travar nem destravar pagamento ou etapa pela tela.
+- Não calcular a tabela de amostragem no navegador: é da função `tamanho_amostra_aql`.
+- Não criar a tela `/ferramentas/aql` (E433).
+
+### E412 — Criar a tela de mensagens para fornecedor
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E086, E087, E219, E277, E301, E305, E306, E406
+- **Contrato:** tela `/mensagens`, componentes `ListaModelos`, `EditorMensagem`, `PreviaDoisIdiomas` e `CopiarOuEnviar` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `modelo_mensagem` e `interacao_fornecedor` e domínio `finalidade_mensagem` (`plano/contrato/dados_05_sourcing.md`); função de borda `ia-redigir-mensagem` (`plano/contrato/integracoes.md`)
+- **Arquivos:** `src/pages/mensagens/Mensagens.tsx`, `src/features/fornecedores/components/mensagens/ListaModelos.tsx`, `src/features/fornecedores/components/mensagens/EditorMensagem.tsx`, `src/features/fornecedores/components/mensagens/PreviaDoisIdiomas.tsx`, `src/features/fornecedores/components/mensagens/CopiarOuEnviar.tsx`, `src/features/fornecedores/hooks/useModelosMensagem.ts`, `src/features/fornecedores/hooks/useRedigirMensagem.ts`, `src/features/fornecedores/hooks/useContextoMensagem.ts`, `src/features/fornecedores/schemas/modeloMensagem.ts`, `src/features/fornecedores/__tests__/Mensagens.test.tsx`
+
+**O que fazer**
+1. Confira em `src/routes/papeisPorRota.ts` que a rota só aceita `buyer`, `coordinator` e `admin`.
+2. Crie `ListaModelos`: os `modelo_mensagem` ativos, agrupados pela `finalidade` (as doze do domínio `finalidade_mensagem`), com nome, idioma e a orientação (`orientacao_md`: quando usar e o que nunca dizer). Filtros na URL: `finalidade` e `idioma`.
+3. Em `ListaModelos`, as ações "Novo modelo" e "Editar modelo", com o esquema `modeloMensagem.ts`: `codigo`, `nome`, `finalidade`, `idioma` (`en`, `zh`, `pt` ou `es`), `assunto`, `corpo` (com `{{variavel}}`), `variaveis`, `orientacao_md` e `ativo`. Toda `{{variavel}}` usada no corpo tem de estar em `variaveis`. Modelo não é apagado: é desativado.
+4. Crie `useContextoMensagem`: lê da URL `fornecedor`, `contato`, `entidade_tipo`, `entidade_id` e `finalidade`, e busca os dados que preenchem as variáveis: nome do fornecedor e do contato e, conforme a entidade (pedido de cotação, cotação, pedido, processo, amostra ou inspeção), código, itens, quantidades e datas.
+5. Crie `EditorMensagem`: assunto e corpo do modelo escolhido, com as variáveis em destaque. Variável sem valor fica marcada em amarelo, e a pessoa pode digitar o valor ou editar o texto livremente.
+6. Crie `useRedigirMensagem` e `PreviaDoisIdiomas`: chama `ia-redigir-mensagem` com o modelo e o contexto e mostra o texto em inglês e em chinês, lado a lado, em campos editáveis. Sem IA, mostra só o idioma do modelo, preenchido por `preencherModelo.ts` (E406), com a nota "IA não configurada: só o idioma do modelo".
+7. Crie `CopiarOuEnviar`: "Copiar" (um botão por idioma), "Abrir no e-mail" (link `mailto:` com o e-mail do contato, o assunto e o corpo) e "Marcar como enviada".
+8. "Marcar como enviada" pede o canal (domínio `canal_contato`) e grava uma linha em `interacao_fornecedor`: `fornecedor_id`, `contato_id`, `canal`, `direcao = 'enviada'`, `assunto`, `resumo` (os 200 primeiros caracteres), `texto` (os idiomas enviados), `ocorrida_em`, `entidade_tipo`, `entidade_id`, `usuario_id` e, se a pessoa quiser, `proxima_acao` e `proxima_acao_em`.
+9. Sem fornecedor escolhido, a tela deixa ler os modelos e redigir, mas "Marcar como enviada" fica desabilitado: "Escolha o fornecedor para registrar o envio."
+10. Escreva o teste: variável sem valor, prévia com e sem IA e registro da interação.
+
+**Detalhes que não podem faltar**
+- Regra do contrato: a mensagem enviada vira registro em `interacao_fornecedor`. É a memória da negociação.
+- O sistema não envia. A pessoa copia ou abre o próprio programa de e-mail; para WhatsApp, WeChat e conversa de plataforma, ela cola o texto. O envio automático a telefone estrangeiro não existe no ecossistema (`pesquisa/08_padroes_do_ecossistema.md`, seção 9.11, item 4).
+- Tradução por IA é rascunho. Texto fixo acima da prévia: "Revise antes de enviar. Tradução feita por IA."
+- Modelo da finalidade `confirmacao_dados_bancarios`: mostre, além da orientação do modelo, o aviso "Confirme a conta por um canal já conhecido. Nunca responda ao e-mail que pediu a mudança."
+- Os modelos iniciais, em inglês e chinês, vêm da carga da E219.
+- Papéis: comprador, coordenador e administrador usam e editam modelos (G09). Os outros papéis não entram na rota.
+- A mensagem a fornecedor é documento destinado a terceiro: copiar não é exportação.
+- Estados: sem modelo = "Nenhum modelo ativo. Crie o primeiro."; erro da IA = o texto do modelo preenchido sem IA e o aviso do erro.
+
+**Pronto quando**
+- [ ] Os modelos aparecem agrupados pelas doze finalidades, com a orientação.
+- [ ] Salvar modelo com `{{prazo}}` no corpo e sem `prazo` em `variaveis` é recusado.
+- [ ] Com `?fornecedor=<id>&entidade_tipo=...&entidade_id=<id>`, as variáveis vêm preenchidas.
+- [ ] Com IA, a prévia mostra inglês e chinês; sem IA, só o idioma do modelo, com a nota.
+- [ ] "Marcar como enviada" grava a interação com a direção `enviada`, o canal e a entidade.
+- [ ] Leitor, assistente e financeiro veem "sem permissão".
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/Mensagens.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: no perfil de um fornecedor, clique "Gerar mensagem", escolha o modelo de cobrança de resposta, revise, copie e marque como enviada por e-mail. Conferência: `select canal, direcao, assunto, entidade_tipo from interacao_fornecedor where fornecedor_id = '<id>' order by ocorrida_em desc limit 1;` mostra a linha; a aba Conversas do perfil (E401) lista a mensagem.
+
+**Não fazer**
+- Não enviar mensagem pelo servidor nem chamar `notificacoes-enviar` do navegador.
+- Não montar link de WhatsApp para número estrangeiro.
+- Não apagar modelo.
+
+### E413 — Criar a tela de contratos
+- **Fase:** F24 · **Tipo:** tela
+- **Depende de:** E090, E117, E160, E301, E304, E305, E306, E307
+- **Contrato:** tela `/contratos`, componentes `TabelaContratos` e `ModelosDeClausula` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `contrato_fornecedor` e domínio `tipo_contrato_fornecedor` (`plano/contrato/dados_05_sourcing.md`); tabela `conhecimento_artigo` com a categoria `modelo_de_documento` (`plano/contrato/dados_10_conhecimento_riscos.md`)
+- **Arquivos:** `src/pages/contratos/Contratos.tsx`, `src/features/fornecedores/components/contratos/TabelaContratos.tsx`, `src/features/fornecedores/components/contratos/ModelosDeClausula.tsx`, `src/features/fornecedores/components/contratos/FormularioContrato.tsx`, `src/features/fornecedores/hooks/useContratos.ts`, `src/features/fornecedores/schemas/contrato.ts`, `src/features/fornecedores/__tests__/Contratos.test.tsx`
+
+**O que fazer**
+1. Confira em `src/routes/papeisPorRota.ts` que a rota aceita `buyer`, `coordinator`, `diretor` e `admin`.
+2. Crie `useContratos(filtros)`: lê `contrato_fornecedor` com o fornecedor embutido, com paginação no servidor.
+3. Crie `TabelaContratos`: fornecedor (link), tipo (domínio `tipo_contrato_fornecedor`), número, título, assinado em, fim da vigência, idiomas, lei aplicável, foro, carimbo da empresa e arquivo. Filtros na URL: `fornecedor`, `tipo`, `vigencia` (`vigente`, `vencido` ou `todos`) e `carimbo` (`sim` ou `nao`).
+4. Na coluna de vigência, mostre "vence em <n> dias" nos 30 dias antes do fim e "vencido" depois. Na coluna de carimbo, o contrato sem carimbo mostra o selo "sem carimbo".
+5. Crie `FormularioContrato` com o esquema `contrato.ts`, para comprador, coordenador e administrador: `fornecedor_id`, `tipo` e `titulo` obrigatórios; `numero`, `assinado_em`, `vigencia_fim`, `idiomas`, `lei_aplicavel`, `foro`, `multa_atraso_pct_dia`, `multa_atraso_teto_pct`, `tolerancia_quantidade_pct`, `garantia_meses`, `clausulas_md` (campo de markdown da E305), `tem_carimbo_empresa`, `assinado_por` e o arquivo (envio da E307).
+6. Crie `ModelosDeClausula`, ao lado do campo `clausulas_md`: lista os `conhecimento_artigo` publicados com `categoria = 'modelo_de_documento'`, com título e resumo. "Inserir" acrescenta o `corpo_md` do artigo ao fim de `clausulas_md`; a pessoa edita depois.
+7. Abaixo de `ModelosDeClausula`, mostre a lista fixa "O que o pedido ou contrato precisa conter", com os itens da pesquisa, em `src/locales/pt/fornecedores.json`.
+8. No detalhe do contrato (linha aberta), liste os pedidos ligados: `pedido_exterior` com `contrato_id` igual ao contrato, com link para `/pedidos/:id`.
+9. "Cancelar contrato", para coordenador e administrador, pede o motivo e usa as colunas de cancelamento que a E090 criou.
+10. Escreva o teste: papéis, selo "sem carimbo", inserção de cláusula e validação do formulário.
+
+**Detalhes que não podem faltar**
+- Papéis: comprador, coordenador e administrador criam e editam (G07); o diretor entra na rota e só lê; financeiro, assistente e leitor não entram.
+- O contrato não tem tabela para modelos de cláusula. A etapa usa os artigos da categoria `modelo_de_documento`, que coordenador e administrador cadastram no manual (E435). Vazio de `ModelosDeClausula`: "Nenhum modelo de cláusula cadastrado. Cadastre no Manual, na categoria Modelo de documento."
+- Os itens da lista fixa do item 7 estão em `pesquisa/06_riscos_conformidade_glossario.md`, seção 3: partes com nome legal e código de registro; ficha técnica por item; tolerâncias; amostra de referência identificada; embalagem, marcações e palete; quantidade e tolerância; preço, moeda, incoterm e local; prazo e multa por dia de atraso; direito de inspeção, amostragem e reinspeção paga pelo fornecedor; normas brasileiras e documentos exigidos; propriedade de moldes e artes; proibição de subcontratar; conta bancária única; garantia e reposição; confidencialidade; lei e foro; carimbo da empresa em todas as páginas.
+- Ajuda do campo `tem_carimbo_empresa`: "Documento carimbado vincula a empresa chinesa. Contrato só em inglês e sem carimbo é difícil de executar." Ajuda de `idiomas`: o padrão é `en`; a pesquisa recomenda contrato bilíngue (`pesquisa/06_riscos_conformidade_glossario.md`, seção 1, grupo B, "contrato inexequível").
+- `multa_atraso_pct_dia` aceita três casas; `multa_atraso_teto_pct` e `tolerancia_quantidade_pct`, duas. Percentual negativo é recusado.
+- O manual pede, na etapa de pedido, contrato ou pedido com carimbo da empresa do fornecedor (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2, etapa 3). O vínculo do contrato com o pedido é gravado nas telas de pedido (`pedido_exterior.contrato_id`), não aqui.
+- Estados: vazio = "Nenhum contrato. Cadastre o primeiro."; a tela não tem exportação.
+
+**Pronto quando**
+- [ ] A tabela lista os contratos com tipo, vigência e carimbo, pagina no servidor e guarda os filtros na URL.
+- [ ] Contrato sem carimbo mostra "sem carimbo"; contrato com vigência passada mostra "vencido".
+- [ ] O formulário recusa contrato sem fornecedor, sem tipo ou sem título.
+- [ ] "Inserir" acrescenta o texto do modelo ao fim de `clausulas_md`.
+- [ ] O diretor abre a tela e não vê "Novo contrato".
+- [ ] Financeiro, assistente e leitor veem "sem permissão".
+- [ ] A lista "O que o pedido ou contrato precisa conter" está na tela.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/Contratos.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: como comprador, cadastre um contrato do tipo `pedido_contrato` para um fornecedor, sem carimbo, com multa de 0,5% ao dia e teto de 10%. Conferência: `select tipo, titulo, tem_carimbo_empresa, multa_atraso_pct_dia, multa_atraso_teto_pct from contrato_fornecedor order by created_at desc limit 1;` mostra a linha; na tabela, o selo "sem carimbo" aparece.
+
+**Não fazer**
+- Não gerar contrato pronto por IA nem preencher cláusula sozinho.
+- Não criar tabela nem tela nova para modelos de cláusula.
+- Não apagar contrato.
+
+### E414 — Criar o registro de conversas e o lembrete de próxima ação com o fornecedor
+- **Fase:** F24 · **Tipo:** front
+- **Depende de:** E086, E305, E306, E396, E397, E401, E407, E412
+- **Contrato:** aba `Conversas` e ação "registrar conversa" da tela `/fornecedores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `interacao_fornecedor`, com as colunas `compromisso_assumido`, `proxima_acao` e `proxima_acao_em`, e domínio `canal_contato` (`plano/contrato/dados_05_sourcing.md`)
+- **Arquivos:** `src/features/fornecedores/components/conversas/FormularioConversa.tsx`, `src/features/fornecedores/components/conversas/ProximasAcoes.tsx`, `src/features/fornecedores/hooks/useRegistrarConversa.ts`, `src/features/fornecedores/hooks/useProximasAcoes.ts`, `src/features/fornecedores/schemas/conversa.ts`, `src/features/fornecedores/components/abas/Conversas.tsx` (alterar), `src/features/fornecedores/components/CabecalhoFornecedor.tsx` (alterar), `src/pages/fornecedores/Fornecedores.tsx` (alterar), `src/pages/cotacoes/CotacaoDetalhe.tsx` (alterar), `src/features/fornecedores/__tests__/Conversas.test.tsx`
+
+**Correções das simulações (valem sobre o texto abaixo)**
+- Marcar como feita grava `proxima_acao_feita_em`; vencida aparece em pendências.
+
+**O que fazer**
+1. Crie o esquema `conversa.ts`: `fornecedor_id`, `canal`, `direcao` (`enviada`, `recebida` ou `interna`) e `resumo` obrigatórios; `contato_id`, `assunto`, `texto`, `ocorrida_em` (padrão agora), `entidade_tipo` e `entidade_id`, `compromisso_assumido`, `proxima_acao` e `proxima_acao_em`. Regra: `proxima_acao_em` exige `proxima_acao`, e a data não pode ser passada.
+2. Crie `FormularioConversa` e `useRegistrarConversa`: o formulário grava uma linha em `interacao_fornecedor`, com `usuario_id` do usuário. O contato vem dos contatos ativos do fornecedor. A entidade ligada é escolhida entre pedido de cotação, cotação, pedido, processo e amostra do próprio fornecedor.
+3. Ligue o formulário nos três lugares: na aba `Conversas` do perfil (botão "Registrar conversa" e abertura por `?aba=conversas&nova=1`, que a E397 já aponta); no detalhe da cotação (E407), como ação de cada convite, já com o fornecedor e o pedido de cotação preenchidos; e em `ProximasAcoes`, ao concluir uma ação.
+4. Crie `useProximasAcoes(filtros)`: lê `interacao_fornecedor` com `proxima_acao_em` preenchida, na ordem da data, com paginação no servidor. Filtros: `fornecedor`, `de_quem` (`minhas`, padrão, por `usuario_id`; ou `todas`) e `quando` (`vencidas`, `hoje`, `semana` ou `todas`).
+5. Crie `ProximasAcoes`: lista em quatro grupos (vencidas, hoje, esta semana e depois), cada linha com fornecedor (link), ação, data, compromisso assumido e quem registrou.
+6. Ação "Concluir" de cada linha: abre o `FormularioConversa` preenchido com o fornecedor, o contato e a entidade da conversa original, para registrar o que foi feito. Ao salvar, grava a conversa nova e, em seguida, limpa `proxima_acao_em` da conversa original.
+7. Ação "Adiar": pede a nova data e o motivo; grava `proxima_acao_em` com a nova data e acrescenta o motivo ao fim de `proxima_acao`.
+8. Mostre `ProximasAcoes` em dois lugares: na aba `Conversas`, filtrada pelo fornecedor, acima da lista de conversas; e no topo de `/fornecedores`, em um painel recolhível com o título "Próximas ações com fornecedores (<n> vencidas, <m> para hoje)".
+9. No `CabecalhoFornecedor`, mostre a próxima ação mais antiga em aberto do fornecedor: "Próxima ação: <texto>, <data>", em destaque quando vencida.
+10. Escreva o teste: validação do formulário, concluir (duas gravações, na ordem) e adiar.
+
+**Detalhes que não podem faltar**
+- A conversa registrada é a memória da negociação: `compromisso_assumido` guarda o que o fornecedor prometeu, com a data em que prometeu. Ajuda do campo: "Escreva o que foi prometido e para quando. Exemplo: proforma revisada até sexta."
+- Papéis (G09): comprador, coordenador, administrador e assistente registram conversa; os demais leem. O painel de `/fornecedores` só aparece para quem registra.
+- O filtro `todas` em `de_quem` só aparece para coordenador e administrador.
+- O contrato não tem marca de "feito" para a próxima ação. A regra desta etapa: a ação está em aberto enquanto `proxima_acao_em` estiver preenchida; concluir limpa a data e deixa o texto como histórico.
+- O contrato não tem regra de alerta nem linha em `vw_minhas_pendencias` para a próxima ação: o lembrete aparece só nas telas de fornecedor e no cabeçalho. Não crie notificação nem tarefa por conta própria.
+- Na hora de combinar a próxima ação, mostre o fuso do contato escolhido ("agora são <hora> em <fuso>"), como na aba Contatos (E397).
+- Conversa não é editada depois de salva, salvo `proxima_acao` e `proxima_acao_em` pelas ações "Concluir" e "Adiar". Conversa não é apagada.
+- Estados de `ProximasAcoes`: vazio = "Nenhuma ação pendente com fornecedor."; erro com "Tentar de novo".
+
+**Pronto quando**
+- [ ] "Registrar conversa" grava a linha com canal, direção, resumo e, quando houver, entidade ligada.
+- [ ] `proxima_acao_em` sem `proxima_acao`, ou com data passada, é recusado.
+- [ ] A ação aparece em `ProximasAcoes`, no grupo certo.
+- [ ] "Concluir" grava a conversa nova e limpa a data da original, nessa ordem (teste).
+- [ ] "Adiar" sem motivo é recusado.
+- [ ] O cabeçalho do fornecedor mostra a próxima ação em aberto.
+- [ ] O painel de `/fornecedores` mostra as contagens de vencidas e de hoje, e não aparece para leitor nem para financeiro.
+
+**Como verificar**
+`npm run test -- src/features/fornecedores/__tests__/Conversas.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: no perfil de um fornecedor, registre uma conversa recebida por e-mail com o compromisso "proforma revisada até sexta" e a próxima ação "cobrar proforma" para amanhã; abra `/fornecedores` e veja a ação no painel; conclua. Conferência: `select resumo, proxima_acao, proxima_acao_em from interacao_fornecedor where fornecedor_id = '<id>' order by ocorrida_em;` mostra a primeira linha com a data limpa e a segunda com o que foi feito.
+
+**Não fazer**
+- Não criar notificação, alerta nem tarefa do kit para a próxima ação.
+- Não registrar conversa automaticamente a partir de e-mail ou de aplicativo de mensagem.
+- Não apagar nem reescrever conversa antiga.
+
+## Anotações de quem escreveu a fase
+
+Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+
+- E395: não há função de banco para aplicar uma lista (execução mais itens em uma transação) nem para concluir (pontuação, item crítico e `pontuacao_minima`); a regra de quanto vale a resposta `alerta` não está escrita; o componente que executa a lista não tem nome no contrato (a etapa usa `ExecutorListaVerificacao`).
+- E397: "mudar situação com motivo" não tem coluna para o motivo (só `motivo_bloqueio`); a etapa registra o motivo por `registrar_atividade`, e o contrato não diz quais papéis podem chamar essa função pela tela.
+- E398: o contrato não define o sinal do `peso` (de -5 a 5) para cada `aponta_para`, nem como marcar evidência proposta pela IA e aceita por pessoa.
+- E402: o contrato não tem item (função de banco ou de borda) para gravar a conta cifrada: as convenções falam em cifrar na função de borda, e `integracoes.md` não lista essa função. `fornecedor_dado_bancario_ler` recebe o id de uma conta, e falta dizer como a tela lista as contas de um fornecedor. O grupo G08 diz que o comprador "vê só se há conta verificada", sem dizer por qual visão ou função.
+- E404: não há função para importar lista por arquivo (lista mais itens em uma transação); a coluna `Selos verificados` do arquivo real é uma contagem e `lista_sourcing_item.selos` é lista de nomes; os termos que ligam `tem_trading_no_nome` não estão no contrato.
+- E405, E409, E411 e E413: `rfq`, `amostra`, `inspecao` e `contrato_fornecedor` não listam as colunas de cancelamento (`cancelado_em`, `cancelado_por`, `motivo_cancelamento`) que as convenções prometem para tabela em que o usuário cancela.
+- E406, E407 e E408: não há função para enviar o pedido de cotação (links, convites, situação e interação), para gravar a resposta digitada (proposta, itens, convite e pedido de cotação) nem para escolher a vencedora. `criar_link_publico` devolve só o token; falta dizer quem preenche `rfq_convite.link_publico_id`.
+- E407: `LerRespostaComIA` não tem função de borda própria. `documento-extrair` grava em `processo_documento.dados_extraidos`, e a cotação ainda não tem processo.
+- E408: o contrato não diz se `custo_nacionalizado_unit_brl` é o custo com todos os tributos ou o líquido dos recuperáveis (a etapa grava o custo com tributos e mostra o líquido ao lado); não há onde guardar as premissas usadas no cálculo (a etapa as mantém na URL); as chaves de `pesos` em `pontuar_cotacoes` não estão listadas.
+- E409: a lista inicial de critérios de `AvaliacaoPorCriterio` não está no contrato, e não há integração de rastreio de courier para o `RastreioCourier`.
+- E410: não há coluna para a exceção de agendar inspeção pré-embarque com menos de 80% embalado (a etapa usa `registrar_atividade`).
+- E411: o contrato não diz quem pode liberar o embarque de uma inspeção reprovada, nem se a decisão "barrar" mantém o saldo travado (`liberar_pagamento` fala em "inspeção reprovada sem decisão").
+- E413: não há tabela para os modelos de cláusula de `ModelosDeClausula`; a etapa usa `conhecimento_artigo` com a categoria `modelo_de_documento`.
+- E414: não há regra de alerta nem linha em `vw_minhas_pendencias` para `interacao_fornecedor.proxima_acao_em`, e não há marca de "feito" para a próxima ação; o formulário de conversa não tem nome no contrato (a etapa usa `FormularioConversa`).

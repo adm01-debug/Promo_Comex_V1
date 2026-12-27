@@ -1,0 +1,597 @@
+# Lista de verificação das 500 etapas
+
+Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e `ROTEIRO_parte2.md`.
+
+
+## F00
+
+- [ ] **E001** Ler o plano, os contratos e as regras do executor; conferir os pré-requisitos da máquina
+- [ ] **E002** Criar a estrutura de pastas do repositório, .gitignore, .editorconfig e .gitattributes
+- [ ] **E003** Gravar as regras de trabalho do executor: branch, commit, PR e modelo de PR
+- [ ] **E004** Fixar versões de Node e do gerenciador de pacotes; criar package.json com os scripts padrão
+- [ ] **E005** Instalar e configurar o Supabase CLI local (supabase/config.toml)
+- [ ] **E006** Criar o esqueleto Vite + React + TypeScript que compila e mostra uma página de estado
+- [ ] **E007** Configurar TypeScript estrito, ESLint e Prettier com as regras do ecossistema
+- [ ] **E008** Configurar Vitest e Testing Library com um teste de exemplo
+- [ ] **E009** Configurar Deno para as funções de borda: deno.json, lint, fmt e teste de exemplo
+- [ ] **E010** Configurar testes de banco com pgTAP e o script npm run teste:banco
+- [ ] **E011** Criar a integração contínua inicial: lint, tipos, testes, build e banco limpo
+- [ ] **E012** Criar .env.example com todas as variáveis do contrato e o validador de ambiente
+- [ ] **E013** Criar o script verificar-contrato, que lista o que o contrato pede e o código ainda não tem
+- [ ] **E014** Criar PROGRESSO.md e a rotina de marcar etapas concluídas com evidência
+
+## F01
+
+- [ ] **E015** Criar o projeto Supabase do Promo Comex e registrar o ref oficial (exige aprovação do dono: custo)
+- [ ] **E016** Habilitar as extensões: pgcrypto, pg_trgm, unaccent, pg_cron, pg_net, pgtap e supabase_vault
+- [ ] **E017** Criar o padrão de migração (modelo com prova e reversão) e os gatilhos padrão de updated_at e autoria
+- [ ] **E018** Criar a base multiempresa no molde do Supply: organizations, tenants, user_tenants, user_organizations e funções
+- [ ] **E019** Criar perfis e papéis no molde do Supply: profiles, user_roles, app_role, permissions, role_permissions e funções
+- [ ] **E020** Instalar o kit promo-tarefas pelo sincronizador, gravar a trava de versão e ligar a conferência na integração contínua
+- [ ] **E021** Aplicar o modelo de acessos do kit
+- [ ] **E022** Aplicar o modelo de eventos do kit e registrar o sistema comex
+- [ ] **E023** Aplicar o modelo de tarefas do kit e criar o quadro Importação
+- [ ] **E024** Aplicar o modelo de chaves mestras do kit
+- [ ] **E025** Escrever a matriz de permissões por papel e tabela e criar as funções de autorização do Comex
+- [ ] **E026** Criar a trilha de auditoria e o registro de segurança no molde do Supply
+- [ ] **E027** Criar notificações no molde do Supply
+- [ ] **E028** Criar a observabilidade no molde do Supply: batimentos, alertas de sistema, saúde de dependências e idempotência de webhook
+- [ ] **E029** Configurar o cofre de segredos do banco e a cifragem dos dados bancários
+- [ ] **E030** Configurar o Auth (e-mail, convites, senha, URLs) e criar os buckets do Storage
+- [ ] **E031** Criar o script de geração de tipos do banco e as sementes de desenvolvimento (grupo, empresa, um usuário por papel)
+- [ ] **E032** Testar a base: papéis, isolamento por empresa, auditoria, gatilhos padrão e rota de eventos
+
+## F02
+
+- [ ] **E033** Criar configuracao_sistema, com os parâmetros iniciais, e excecao_exportacao
+- [ ] **E034** Criar link_publico (token com hash, validade e revogação)
+- [ ] **E035** Criar anexo, com versão, hash e ligação a qualquer entidade
+- [ ] **E036** Criar comentario e atividade
+- [ ] **E037** Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario
+- [ ] **E038** Criar o gerador de constantes de domínio: lê os domínios do contrato e grava src/dominio/valores.ts
+- [ ] **E039** Criar vinculo_externo e integracao_chamada_log
+- [ ] **E040** Criar o gerador de fks_tardias.md e do dicionário de dados a partir do contrato
+
+## F03
+
+- [ ] **E041** Criar pais e uf, com carga de países (ISO) e das 27 unidades da federação
+- [ ] **E042** Criar moeda e cotacao_moeda, com carga das moedas USD, CNY, INR, EUR e BRL
+- [ ] **E043** Criar incoterm, com carga dos 11 termos de 2020 e a matriz de responsabilidades
+- [ ] **E044** Criar unidade_medida, com carga
+- [ ] **E045** Criar local_logistico, com índices de busca
+- [ ] **E046** Criar tipo_conteiner, com carga das medidas úteis
+- [ ] **E047** Criar rota_logistica
+- [ ] **E048** Criar tarifa_local
+- [ ] **E049** Criar feriado
+- [ ] **E050** Criar ncm, com busca textual
+- [ ] **E051** Criar tributo, com carga dos tributos da importação
+- [ ] **E052** Criar ncm_aliquota, com vigência
+- [ ] **E053** Criar icms_uf
+- [ ] **E054** Criar parametro_fiscal e a função parametro_fiscal_vigente
+- [ ] **E055** Criar regime_tributario
+- [ ] **E056** Criar orgao_anuente e ncm_exigencia
+- [ ] **E057** Criar medida_defesa_comercial
+- [ ] **E058** Criar beneficio_fiscal_uf
+- [ ] **E059** Criar documento_tipo
+- [ ] **E060** Criar custo_categoria
+
+## F04
+
+- [ ] **E061** Criar a função validar_cnpj e a tabela empresa
+- [ ] **E062** Criar empresa_habilitacao
+- [ ] **E063** Criar parceiro
+- [ ] **E064** Criar parceiro_contato
+- [ ] **E065** Criar parceiro_tabela_preco
+- [ ] **E066** Criar parceiro_avaliacao
+- [ ] **E067** Criar trading_contrato
+- [ ] **E068** Criar produto, com cubagem calculada e busca
+- [ ] **E069** Criar produto_conformidade e produto_catalogo_pu
+- [ ] **E070** Criar produto_preco_historico
+
+## F05
+
+- [ ] **E071** Criar fornecedor_exterior, com busca e índices de semelhança
+- [ ] **E072** Criar fornecedor_contato
+- [ ] **E073** Criar fornecedor_perfil_plataforma
+- [ ] **E074** Criar fornecedor_certificacao
+- [ ] **E075** Criar fornecedor_dado_bancario, com a conta cifrada e acesso restrito
+- [ ] **E076** Criar verificacao_modelo e verificacao_modelo_item
+- [ ] **E077** Criar verificacao_execucao e verificacao_execucao_item
+- [ ] **E078** Criar fornecedor_avaliacao
+- [ ] **E079** Criar fornecedor_oferta
+- [ ] **E080** Criar lista_sourcing e lista_sourcing_item
+- [ ] **E081** Criar rfq e rfq_item
+- [ ] **E082** Criar rfq_convite
+- [ ] **E083** Criar cotacao_fornecedor
+- [ ] **E084** Criar cotacao_fornecedor_item
+- [ ] **E085** Criar amostra
+- [ ] **E086** Criar interacao_fornecedor
+- [ ] **E087** Criar modelo_mensagem
+- [ ] **E088** Criar inspecao
+- [ ] **E089** Criar inspecao_item
+- [ ] **E090** Criar contrato_fornecedor
+
+## F06
+
+- [ ] **E091** Criar fonte_dados
+- [ ] **E092** Criar fonte_execucao
+- [ ] **E093** Criar fonte_item_bruto (camada bronze)
+- [ ] **E094** Criar fonte_consumo
+- [ ] **E095** Criar importador_nacional
+- [ ] **E096** Criar importador_cnpj
+- [ ] **E097** Criar a função normalizar_nome_empresa, com testes de nomes reais
+- [ ] **E098** Criar importador_alias e fornecedor_alias, com índices de semelhança
+- [ ] **E099** Criar embarque_registro (camada prata), com todos os índices
+- [ ] **E100** Criar resolucao_entidade_fila
+- [ ] **E101** Criar relacao_comercial (camada ouro)
+- [ ] **E102** Criar fornecedor_classe_evidencia
+- [ ] **E103** Criar homologacao_anatel
+- [ ] **E104** Criar preco_referencia_ncm
+- [ ] **E105** Criar monitoramento e monitoramento_achado
+- [ ] **E106** Criar layout_importacao
+- [ ] **E107** Criar importacao_arquivo e importacao_arquivo_erro
+- [ ] **E108** Criar cobertura_fonte
+
+## F07
+
+- [ ] **E109** Criar kanban_etapa
+- [ ] **E110** Criar kanban_etapa_item_modelo
+- [ ] **E111** Criar marco_tipo
+- [ ] **E112** Criar processo_importacao, com todos os índices
+- [ ] **E113** Criar processo_participante
+- [ ] **E114** Criar processo_etapa_historico
+- [ ] **E115** Criar processo_checklist_item
+- [ ] **E116** Criar processo_marco
+- [ ] **E117** Criar pedido_exterior
+- [ ] **E118** Criar pedido_item
+- [ ] **E119** Criar processo_item
+- [ ] **E120** Criar producao_acompanhamento
+- [ ] **E121** Criar processo_documento
+- [ ] **E122** Criar conferencia_cruzada
+- [ ] **E123** Criar ocorrencia
+- [ ] **E124** Criar processo_risco
+- [ ] **E125** Criar reclamacao_fornecedor
+- [ ] **E126** Publicar no Realtime as tabelas que as telas acompanham ao vivo
+
+## F08
+
+- [ ] **E127** Criar embarque
+- [ ] **E128** Criar conteiner e a função validar_numero_conteiner
+- [ ] **E129** Criar rastreio_evento, com gravação idempotente
+- [ ] **E130** Criar sobreestadia
+- [ ] **E131** Criar cotacao_frete
+- [ ] **E132** Criar seguro_carga
+- [ ] **E133** Criar transporte_interno
+- [ ] **E134** Criar recebimento e recebimento_item
+- [ ] **E135** Criar indice_frete
+- [ ] **E136** Criar escala_navio
+
+## F09
+
+- [ ] **E137** Criar licenca
+- [ ] **E138** Criar declaracao_importacao
+- [ ] **E139** Criar declaracao_adicao e declaracao_item
+- [ ] **E140** Criar exigencia_fiscal
+- [ ] **E141** Criar nota_fiscal
+- [ ] **E142** Criar numerario
+- [ ] **E143** Criar prestacao_contas
+- [ ] **E144** Criar despesa_parceiro
+- [ ] **E145** Criar radar_movimento
+- [ ] **E146** Criar classificacao_fiscal_parecer
+
+## F10
+
+- [ ] **E147** Criar pagamento_exterior
+- [ ] **E148** Criar contrato_cambio, com as colunas calculadas
+- [ ] **E149** Criar contrato_cambio_vinculo
+- [ ] **E150** Criar cotacao_cambio_instituicao
+- [ ] **E151** Criar exposicao_cambial
+- [ ] **E152** Criar custo_lancamento
+- [ ] **E153** Criar custo_rateio
+- [ ] **E154** Criar fechamento_processo
+- [ ] **E155** Criar simulacao_comparacao
+- [ ] **E156** Criar simulacao_custo
+- [ ] **E157** Criar simulacao_item
+- [ ] **E158** Criar plano_importacao
+
+## F11
+
+- [ ] **E159** Criar risco_catalogo
+- [ ] **E160** Criar conhecimento_artigo, com busca textual
+- [ ] **E161** Criar glossario_termo, com busca textual
+- [ ] **E162** Criar dica_contextual
+- [ ] **E163** Criar regra_alerta
+- [ ] **E164** Criar alerta, com chave de deduplicação
+- [ ] **E165** Criar licao_aprendida e decisao_registro
+- [ ] **E166** Criar assistente_consulta
+
+## F12
+
+- [ ] **E167** Criar as chaves estrangeiras tardias listadas em fks_tardias.md
+- [ ] **E168** Criar gerar_codigo e os gatilhos de código automático nas tabelas com coluna codigo
+- [ ] **E169** Criar registrar_atividade e os gatilhos de atividade nas tabelas principais
+- [ ] **E170** Criar instanciar_checklist_etapa e marcar_checklist_item
+- [ ] **E171** Criar validar_saida_etapa
+- [ ] **E172** Criar mover_processo_etapa e avancar_processo_por_evento
+- [ ] **E173** Criar registrar_marco e recalcular_previsoes_processo
+- [ ] **E174** Criar calcular_saude_processo, rotina_fechar_dia, pausar_processo e retomar_processo
+- [ ] **E175** Criar criar_processo, duplicar_processo e cancelar_processo
+- [ ] **E176** Criar criar_processo_de_cotacao e criar_processo_de_simulacao
+- [ ] **E177** Criar alocar_item_pedido, cancelar_pedido, gerar_parcelas_pedido, recalcular_saldo_pedido e os gatilhos de saldo do pedido
+- [ ] **E178** Criar registrar_evento_rastreio e calcular_free_time
+- [ ] **E179** Criar executar_conferencia_cruzada e confirmar_recebimento
+- [ ] **E180** Criar verificar_conformidade_produto e verificar_conformidade_processo
+- [ ] **E181** Criar sugerir_riscos_processo e decidir_inspecao
+- [ ] **E182** Criar o gatilho registrar_alteracao_dado_bancario e as funções propor_dado_bancario, verificar_dado_bancario, fornecedor_dado_bancario_ler, liberar_pagamento e registrar_envio_pagamento
+- [ ] **E183** Criar vincular_cambio_pagamento, aprovar_numerario, aprovar_despesa_parceiro e os gatilhos de saldo do contrato de câmbio
+- [ ] **E184** Criar ratear_custos_processo e fechar_processo
+- [ ] **E185** Criar gravar_resultado_simulacao, radar_saldo e registrar_declaracao
+- [ ] **E186** Criar processar_itens_brutos
+- [ ] **E187** Criar resolver_entidade, desfazer_resolucao e mesclar_fornecedores
+- [ ] **E188** Criar consolidar_relacoes_comerciais e comparar_periodos_importador
+- [ ] **E189** Criar recalcular_classe_fornecedor e gerar_evidencias_automaticas
+- [ ] **E190** Criar promover_item_lista, pontuar_cotacoes e tamanho_amostra_aql
+- [ ] **E191** Criar rotina_avaliar_alertas, reconhecer_alerta, resolver_alerta, rotina_atualizar_exposicao_cambial e rotina_limpar_infra
+- [ ] **E192** Criar criar_link_publico, validar_link_publico e usuario_pode_exportar
+- [ ] **E193** Criar busca_global e painel_indicadores
+- [ ] **E194** Criar as visões de processo e de início
+- [ ] **E195** Criar as visões de operação e de financeiro
+- [ ] **E196** Criar as visões de inteligência, fornecedores e indicadores
+
+## F13
+
+- [ ] **E197** Criar a auditoria de RLS no molde do Supply e confrontar pg_policies com a matriz de permissões
+- [ ] **E198** Testar por papel as permissões de referência, empresas, parceiros e produtos
+- [ ] **E199** Testar por papel as permissões de fornecedores e compra, inclusive o acesso restrito aos dados bancários
+- [ ] **E200** Testar por papel as permissões da inteligência
+- [ ] **E201** Testar por papel as permissões de processo, logística e aduana
+- [ ] **E202** Testar por papel as permissões de financeiro, custos e simulações
+- [ ] **E203** Testar por papel as permissões de conhecimento, alertas e tabelas transversais, e o isolamento entre empresas
+- [ ] **E204** Criar as políticas do Storage por bucket e testá-las
+- [ ] **E205** Ligar a trilha de auditoria nas tabelas sensíveis
+- [ ] **E206** Rodar os assessores de segurança e de desempenho do Supabase e corrigir cada apontamento
+- [ ] **E207** Testar no banco as funções do processo: criar, mover etapa, checklist, marcos e saúde
+- [ ] **E208** Testar no banco as funções financeiras: liberar pagamento, câmbio, rateio, fechamento e Radar
+- [ ] **E209** Testar no banco as funções de inteligência: normalização, resolução de nomes, consolidação e classe
+- [ ] **E210** Carregar portos, terminais, tarifas e rotas com tempo de trânsito (Brasil, China e Índia)
+- [ ] **E211** Carregar parâmetros fiscais e regimes tributários com vigência e base legal
+- [ ] **E212** Carregar ICMS por estado e benefícios fiscais estaduais
+- [ ] **E213** Carregar órgãos anuentes, exigências por NCM de brindes e medidas de defesa comercial
+- [ ] **E214** Carregar os tipos de documento com os campos de conferência
+- [ ] **E215** Carregar as categorias de custo
+- [ ] **E216** Carregar as etapas do Kanban, os marcos e a lista de verificação de cada etapa
+- [ ] **E217** Carregar a biblioteca de riscos e as regras de alerta
+- [ ] **E218** Carregar o glossário, os artigos do manual e as dicas contextuais
+- [ ] **E219** Carregar os modelos de lista de verificação e os modelos de mensagem em inglês e chinês
+- [ ] **E220** Carregar feriados e paradas de 2027 e os dados de demonstração para desenvolvimento
+
+## F14
+
+- [ ] **E221** Criar a estrutura de supabase/functions e o _shared de CORS, cabeçalhos de segurança e resposta padrão
+- [ ] **E222** Criar o _shared de autenticação: usuário, papel, empresa, segredo de rotina e cliente de serviço
+- [ ] **E223** Criar o _shared de log estruturado, identificador de requisição e registro em integracao_chamada_log
+- [ ] **E224** Criar o _shared de HTTP: tempo limite, novas tentativas, disjuntor e limite de taxa
+- [ ] **E225** Criar o _shared de validação com zod, contrato único de erro e idempotência de entrada
+- [ ] **E226** Criar o executor de fonte: abre a execução, grava o bruto, conta, mede consumo e respeita o teto de gasto
+- [ ] **E227** Criar a função saude e a verificação das variáveis de ambiente
+- [ ] **E228** Criar o agendamento: pg_cron chamando funções de borda com segredo, batimentos e vigia das rotinas
+- [ ] **E229** Criar o núcleo do motor de custo: tipos, arredondamento, conversão de moeda e memória de cálculo
+- [ ] **E230** Implementar no motor o regime anterior à reforma: valor aduaneiro, II, IPI, PIS, COFINS, adicional, AFRMM, Taxa Siscomex e ICMS
+- [ ] **E231** Implementar no motor o regime de transição da reforma: CBS, IBS, IPI residual, Imposto Seletivo e as opções ligáveis
+- [ ] **E232** Implementar no motor os benefícios estaduais, as modalidades com trading, o antidumping, as despesas, o rateio e o calendário de desembolso
+- [ ] **E233** Criar os casos de referência do motor e publicar o pacote para o front e para o Deno
+- [ ] **E234** Criar as funções calcular-custo e comparar-cenarios
+
+## F15
+
+- [ ] **E235** Criar o conector de câmbio do Banco Central: PTAX, arquivo de fechamento para yuan, rúpia e dólar de Hong Kong, e câmbio de referência reserva
+- [ ] **E236** Criar o conector da tabela NCM pública do Portal Único
+- [ ] **E237** Criar o conector dos atributos por NCM do Portal Único, que alimenta exigências e o catálogo de produtos
+- [ ] **E238** Criar o conector das alíquotas por NCM: planilha da tarifa externa comum e planilha da TIPI
+- [ ] **E239** Criar o conector do Comex Stat para preço, frete e seguro médios por NCM
+- [ ] **E240** Criar o conector do UN Comtrade para o preço de exportação declarado na origem
+- [ ] **E241** Criar o conector de consulta de CNPJ com três provedores e alternância
+- [ ] **E242** Criar o conector da base aberta de homologações da Anatel
+- [ ] **E243** Criar o conector de feriados do Brasil, da China e da Índia
+- [ ] **E244** Criar a carga de portos e aeroportos pelo UN/LOCODE
+- [ ] **E245** Criar o conector das medidas de defesa comercial em vigor
+- [ ] **E246** Criar o conector de listas de sanções e a triagem de fornecedor
+- [ ] **E247** Criar o conector de registro de empresas no exterior: Hong Kong e identificador LEI
+- [ ] **E248** Criar o conector de índices de frete
+- [ ] **E249** Criar o conector autenticado do Portal Único: tratamento tributário e administrativo, situação da DUIMP e avisos
+- [ ] **E250** Registrar todas as fontes em fonte_dados, inclusive as de consulta manual com link, agendar as rotinas e fazer a primeira carga
+
+## F16
+
+- [ ] **E251** Criar o cliente da Logcomex: autenticação, token em memória, limites e erros
+- [ ] **E252** Criar o registro e a consulta de embarques no rastreio da Logcomex
+- [ ] **E253** Criar o receptor de avisos da Logcomex
+- [ ] **E254** Ligar no rastreio da Logcomex os pedidos, as licenças, os embarques achados automaticamente e o saldo
+- [ ] **E255** Criar o conector de embarques por empresa da Logcomex
+- [ ] **E256** Criar o conector de importações por NCM da Logcomex
+- [ ] **E257** Criar o conector de agente da Logcomex
+- [ ] **E258** Criar o conector da Won.dev
+- [ ] **E259** Criar o conector da Trademo, desligado por padrão
+- [ ] **E260** Criar a importação de arquivo de embarques: leitura de CSV e XLSX e mapeamento de colunas
+- [ ] **E261** Completar a importação de arquivo: validação, gravação na camada bronze, relatório de erros e desfazer
+- [ ] **E262** Criar os layouts prontos de importação: 52wmb, Volza, Logcomex e genérico
+- [ ] **E263** Criar o rastreio por agregador: registrar embarque e consultar
+- [ ] **E264** Criar o receptor de avisos do agregador e a rotina de atualização dos embarques ativos
+- [ ] **E265** Criar o conector de listas de fábricas em marketplaces
+- [ ] **E266** Criar as rotinas de inteligência: processar bruto, consolidar e rodar monitoramentos
+
+## F17
+
+- [ ] **E267** Criar a rotina de alertas
+- [ ] **E268** Criar o envio de notificações no sistema e por e-mail
+- [ ] **E269** Ligar o envio de avisos por WhatsApp pelo Zapp e os avisos a contatos externos
+- [ ] **E270** Criar o resumo diário por pessoa
+- [ ] **E271** Criar o _shared de IA: provedor configurável, registro de consumo e teto de gasto
+- [ ] **E272** Criar a leitura de documento: texto do PDF e extração de campos por tipo
+- [ ] **E273** Criar a conferência cruzada de documentos
+- [ ] **E274** Criar a abertura de processo a partir de documento
+- [ ] **E275** Criar a sugestão de NCM
+- [ ] **E276** Criar a coleta automática de evidências de fábrica ou trading
+- [ ] **E277** Criar a redação de mensagens em inglês e chinês
+- [ ] **E278** Criar o assistente com fontes internas
+- [ ] **E279** Criar a resposta de cotação por link
+- [ ] **E280** Criar o andamento do pedido por link
+- [ ] **E281** Criar o acompanhamento do processo e o lançamento de despesa por link
+- [ ] **E282** Criar a exportação de tabelas e relatórios, com limite e registro
+- [ ] **E283** Criar a geração de PDF: dossiê do processo, pedido de compra em inglês e simulação
+- [ ] **E284** Criar a administração de usuários
+
+## F18
+
+- [ ] **E285** Registrar no kit os tipos de evento do Comex: linha no registro, esquema e exemplos (PR no repositório do kit)
+- [ ] **E286** Criar os gatilhos que publicam os eventos do Comex com chave de negócio
+- [ ] **E287** Cadastrar os destinos, ligar as rotas e aprovar o teste de rota de cada uma
+- [ ] **E288** Criar o tratador dos eventos recebidos pelo Comex
+- [ ] **E289** Integrar com o Gifts: espelho de produto e NCM, proposta de revisão de NCM e custo importado
+- [ ] **E290** Integrar com o Finance: empresas, pedido de pagamento em moeda estrangeira, numerário, despesas e a volta do pagamento
+- [ ] **E291** Integrar com o Singu: chave do fornecedor nacional e proposta de cadastro do fornecedor estrangeiro
+- [ ] **E292** Integrar com o Estoki: chegada prevista e espelho do recebimento conferido
+- [ ] **E293** Integrar com Supply, Loggi e Zapp: pedido espelhado, coleta rodoviária e avisos
+- [ ] **E294** Criar as regras de tarefa do Comex e o painel de saúde das integrações
+
+## F19
+
+- [ ] **E295** Alinhar dependências, versões e scripts do front com o molde do Supply
+- [ ] **E296** Configurar Tailwind, shadcn/ui, os tokens de design e os temas claro e escuro
+- [ ] **E297** Criar a estrutura de pastas por funcionalidade e o alias de importação
+- [ ] **E298** Criar o cliente Supabase com sessão protegida e identificador de requisição, e ligar os tipos gerados
+- [ ] **E299** Configurar o TanStack Query: chaves, erro padrão, invalidação e persistência
+- [ ] **E300** Criar a autenticação: sessão, empresa atual, papéis e guarda de rota
+- [ ] **E301** Criar o roteador com todas as rotas do contrato, carregadas sob demanda, e os papéis por rota
+- [ ] **E302** Criar o layout: menu lateral por módulo, cabeçalho, trilha e comportamento em tela estreita
+- [ ] **E303** Criar os componentes de estado: carregando, vazio, erro e sem permissão
+- [ ] **E304** Criar a TabelaDados: paginação no servidor, ordenação, filtros na URL e seletor de colunas
+- [ ] **E305** Criar a base de formulários e os campos padrão: moeda, data, NCM, CNPJ, contêiner, percentual e markdown
+- [ ] **E306** Criar os seletores de entidade com busca: fornecedor, produto, parceiro, NCM, local, moeda e usuário
+- [ ] **E307** Criar o envio de arquivos e os visualizadores de PDF e imagem
+- [ ] **E308** Criar os componentes de comentário, linha de atividades e menção
+- [ ] **E309** Criar etiquetas, visões salvas e preferências do usuário
+- [ ] **E310** Criar as notificações em tempo real e os avisos na tela
+- [ ] **E311** Criar a paleta de comandos e a busca global
+- [ ] **E312** Criar as dicas contextuais e o glossário ao passar o mouse
+- [ ] **E313** Configurar idiomas e formatação: português no sistema, inglês e chinês nas telas públicas
+- [ ] **E314** Criar os componentes de gráfico e de indicador
+- [ ] **E315** Criar o componente de mapa
+- [ ] **E316** Criar o tratamento global de erros, o limite de erro por rota e a telemetria
+
+## F20
+
+- [ ] **E317** Criar a tela de entrada
+- [ ] **E318** Criar as telas de recuperar e de definir senha
+- [ ] **E319** Criar as telas de sem acesso e de página não encontrada
+- [ ] **E320** Criar o painel: estrutura e faixa de contadores
+- [ ] **E321** Completar o painel: exceções, prazos, pagamentos e free time
+- [ ] **E322** Completar o painel: gráficos, mapa, Radar, achados e moedas
+- [ ] **E323** Criar o roteiro de primeiros passos do painel vazio
+- [ ] **E324** Criar a tela de exceções
+- [ ] **E325** Criar a tela de pendências
+- [ ] **E326** Ligar o módulo de tarefas do kit
+- [ ] **E327** Criar as telas de notificações e de busca
+- [ ] **E328** Criar a tela de conta do usuário
+
+## F21
+
+- [ ] **E329** Criar os dados do Kanban: etapas, cartões, filtros e atualização em tempo real
+- [ ] **E330** Criar o quadro e as colunas do Kanban
+- [ ] **E331** Criar o cartão do processo com semáforo, prazos e indicadores
+- [ ] **E332** Criar o arrastar e soltar com validação no banco e desfazer
+- [ ] **E333** Criar o diálogo de mudança de etapa: pendências, forçar e retroceder
+- [ ] **E334** Criar filtros, busca e visões salvas do Kanban
+- [ ] **E335** Criar raias, recolhimento por macrofase e aviso de limite da coluna
+- [ ] **E336** Criar a gaveta de resumo do processo
+- [ ] **E337** Criar o painel de orientação da etapa
+- [ ] **E338** Criar as ações em lote e o uso do Kanban pelo teclado
+- [ ] **E339** Criar a versão do Kanban para tela estreita
+- [ ] **E340** Criar a lista de processos
+- [ ] **E341** Criar o calendário de processos
+- [ ] **E342** Criar a linha do tempo de processos
+- [ ] **E343** Criar o mapa de embarques
+- [ ] **E344** Criar o assistente de novo processo: caminho do zero
+- [ ] **E345** Completar o assistente: caminhos por cotação e por simulação
+- [ ] **E346** Completar o assistente: caminho por documento lido por IA
+- [ ] **E347** Criar a lista e o detalhe de pedidos de compra
+- [ ] **E348** Criar a lista de embarques e o cadastro em lote
+- [ ] **E349** Criar o painel de free time e sobreestadia
+- [ ] **E350** Criar a central de documentos e a lista de ocorrências
+
+## F22
+
+- [ ] **E351** Criar a estrutura do detalhe: cabeçalho, trilha de etapas, faixa de prazos e abas
+- [ ] **E352** Criar as ações do cabeçalho: avançar, pausar, cancelar, duplicar, seguir e link público
+- [ ] **E353** Criar a aba Resumo
+- [ ] **E354** Criar a linha do tempo de marcos
+- [ ] **E355** Criar a aba Itens
+- [ ] **E356** Criar a aba Pedidos e produção
+- [ ] **E357** Criar a aba Embarque: cartão do embarque e cadastro
+- [ ] **E358** Completar a aba Embarque: contêineres, free time e sobreestadia
+- [ ] **E359** Completar a aba Embarque: linha do tempo do rastreio e mapa da rota
+- [ ] **E360** Completar a aba Embarque: cotações de frete, seguro e rascunho do BL
+- [ ] **E361** Criar a aba Documentos: grade, envio e visualizador
+- [ ] **E362** Completar a aba Documentos: leitura por IA e revisão dos campos
+- [ ] **E363** Completar a aba Documentos: conferência cruzada
+- [ ] **E364** Criar a aba Aduana: licenças
+- [ ] **E365** Completar a aba Aduana: declaração, adições e exigências
+- [ ] **E366** Completar a aba Aduana: notas fiscais e comparativo de tributos
+- [ ] **E367** Criar a aba Financeiro: pagamentos e liberação
+- [ ] **E368** Completar a aba Financeiro: numerário, prestação de contas e despesas
+- [ ] **E369** Criar a aba Custos: lançamentos e previsto contra realizado
+- [ ] **E370** Completar a aba Custos: rateio, custo por item e fechamento
+- [ ] **E371** Criar a aba Qualidade
+- [ ] **E372** Criar a aba Riscos e ocorrências
+- [ ] **E373** Criar as abas Lista de verificação e Histórico
+- [ ] **E374** Criar a lista de recebimentos e a conferência no celular
+
+## F23
+
+- [ ] **E375** Criar o aviso de cobertura e limites dos dados, usado em todas as telas de inteligência
+- [ ] **E376** Criar a visão geral da inteligência
+- [ ] **E377** Criar a lista de importadores e o cadastro por CNPJ
+- [ ] **E378** Criar o perfil do importador: cabeçalho, CNPJs e apelidos
+- [ ] **E379** Completar o perfil do importador: fornecedores, série mensal, NCMs e portos
+- [ ] **E380** Completar o perfil do importador: homologações, cobertura por fonte e atualização nas fontes
+- [ ] **E381** Criar a lista de exportadores mapeados
+- [ ] **E382** Criar o explorador de embarques: busca e filtros
+- [ ] **E383** Completar o explorador de embarques: colunas, selos e exportação
+- [ ] **E384** Criar a rede de fornecimento
+- [ ] **E385** Criar a matriz importador por exportador
+- [ ] **E386** Criar a comparação de períodos
+- [ ] **E387** Criar os preços de referência por NCM
+- [ ] **E388** Criar a tela de homologações da Anatel
+- [ ] **E389** Criar os monitoramentos e o feed de achados
+- [ ] **E390** Criar a fila de nomes
+- [ ] **E391** Criar a importação de arquivo: envio, fonte e layout
+- [ ] **E392** Completar a importação de arquivo: mapeamento, prévia, validação e resultado
+- [ ] **E393** Criar a tela de fontes: lista, gaveta e execução manual
+- [ ] **E394** Completar a tela de fontes: consumo, orçamento e erros
+
+## F24
+
+- [ ] **E395** Criar o executor de listas de verificação, usado na diligência, na proforma e no BL
+- [ ] **E396** Criar o diretório de fornecedores
+- [ ] **E397** Criar o perfil do fornecedor: estrutura, dados e contatos
+- [ ] **E398** Completar o perfil: fábrica ou trading, com as evidências
+- [ ] **E399** Completar o perfil: plataformas, certificações e diligência
+- [ ] **E400** Completar o perfil: clientes, ofertas, cotações, pedidos e processos
+- [ ] **E401** Completar o perfil: qualidade, conversas, avaliações e arquivos
+- [ ] **E402** Completar o perfil: dados bancários com acesso restrito
+- [ ] **E403** Criar a comparação de fornecedores
+- [ ] **E404** Criar as listas de busca e a importação de lista por arquivo
+- [ ] **E405** Criar a lista de pedidos de cotação
+- [ ] **E406** Criar o assistente de nova cotação
+- [ ] **E407** Criar o detalhe da cotação: convites e respostas
+- [ ] **E408** Completar o detalhe da cotação: comparador e decisão
+- [ ] **E409** Criar a lista e o detalhe de amostras
+- [ ] **E410** Criar a lista e a agenda de inspeções
+- [ ] **E411** Criar o detalhe da inspeção, com amostragem e decisão
+- [ ] **E412** Criar a tela de mensagens para fornecedor
+- [ ] **E413** Criar a tela de contratos
+- [ ] **E414** Criar o registro de conversas e o lembrete de próxima ação com o fornecedor
+
+## F25
+
+- [ ] **E415** Criar a agenda de pagamentos ao exterior
+- [ ] **E416** Criar o diálogo de liberação de pagamento, com as travas
+- [ ] **E417** Criar a tela de câmbio: contratos e vínculos
+- [ ] **E418** Completar a tela de câmbio: taxas, cotações e exposição
+- [ ] **E419** Criar numerários e prestação de contas
+- [ ] **E420** Criar a aprovação de despesas de parceiros
+- [ ] **E421** Criar os custos por processo
+- [ ] **E422** Criar o fluxo de caixa das importações
+- [ ] **E423** Criar o painel do limite do Radar
+- [ ] **E424** Criar a lista de simulações e o início da nova simulação: itens e condições
+- [ ] **E425** Completar a nova simulação: rota, modalidade, estados, benefício e despesas
+- [ ] **E426** Criar o resultado da simulação: resumo, cascata e tributos
+- [ ] **E427** Completar o resultado: por item, memória de cálculo, desembolso e avisos
+- [ ] **E428** Criar o comparador de cenários: gerador
+- [ ] **E429** Completar o comparador: lado a lado, recomendação e decisão
+- [ ] **E430** Criar a calculadora de contêiner
+- [ ] **E431** Criar o planejador de prazos
+- [ ] **E432** Criar o verificador de NCM
+- [ ] **E433** Criar a tabela de amostragem e o comparador de incoterms
+- [ ] **E434** Criar o plano de importação
+
+## F26
+
+- [ ] **E435** Criar o manual e o leitor de artigo
+- [ ] **E436** Criar o glossário e a biblioteca de riscos
+- [ ] **E437** Criar o assistente
+- [ ] **E438** Criar as decisões registradas e as lições aprendidas
+- [ ] **E439** Criar a lista de produtos e a importação do catálogo
+- [ ] **E440** Criar a ficha do produto
+- [ ] **E441** Criar o cadastro de NCM
+- [ ] **E442** Criar o cadastro de parceiros
+- [ ] **E443** Criar empresas, habilitações e contratos com tradings
+- [ ] **E444** Criar portos, terminais e rotas
+- [ ] **E445** Criar as tabelas de apoio
+- [ ] **E446** Criar os parâmetros fiscais
+- [ ] **E447** Criar o catálogo de relatórios e a estrutura de relatório
+- [ ] **E448** Criar os relatórios de prazo, fornecedor e operação
+- [ ] **E449** Criar os relatórios de custo, câmbio, economia e consumo de fontes
+- [ ] **E450** Criar a configuração do Kanban
+- [ ] **E451** Criar a configuração de alertas
+- [ ] **E452** Criar as configurações de documentos, custos e listas de verificação
+- [ ] **E453** Criar usuários e parâmetros do sistema
+- [ ] **E454** Criar integrações e auditoria
+- [ ] **E455** Criar a tela pública de resposta de cotação
+- [ ] **E456** Criar as telas públicas de pedido, processo e despesa
+
+## F27
+
+- [ ] **E457** Testar os utilitários e as validações: CNPJ, contêiner, NCM, moeda e datas
+- [ ] **E458** Ligar os casos de referência do motor de custo na integração contínua
+- [ ] **E459** Testar as funções de borda com fontes simuladas
+- [ ] **E460** Testar os conectores contra respostas gravadas (teste de contrato)
+- [ ] **E461** Testar os componentes principais: Kanban, tabela e formulários
+- [ ] **E462** Teste de ponta a ponta: entrar e mover cartão no Kanban
+- [ ] **E463** Teste de ponta a ponta: um processo do planejamento ao encerramento
+- [ ] **E464** Teste de ponta a ponta: cotação por link público e comparador
+- [ ] **E465** Teste de ponta a ponta: importar arquivo de embarques e resolver nomes
+- [ ] **E466** Teste de ponta a ponta: pagamento travado por troca de conta bancária
+- [ ] **E467** Medir acessibilidade e desempenho e corrigir o que passar do limite
+- [ ] **E468** Completar a integração contínua: lint, tipos, testes, build, banco limpo, auditoria de RLS e kit
+- [ ] **E469** Ligar o verificar-contrato na integração contínua: toda tabela, tela e função do contrato existe no código
+- [ ] **E470** Revisar a segurança: políticas, funções, links públicos, webhooks e segredos no pacote do front
+
+## F28
+
+- [ ] **E471** Escrever o README do sistema e o guia de instalação local
+- [ ] **E472** Escrever AGENTS.md, CLAUDE.md e a pasta docs/agentes no molde do Supply
+- [ ] **E473** Escrever docs/arquitetura: visão, diagramas e registro de decisões
+- [ ] **E474** Gerar docs/banco: dicionário de dados, diagrama e matriz de permissões
+- [ ] **E475** Escrever docs/funcoes: referência das funções de borda e das funções do banco
+- [ ] **E476** Escrever docs/integracoes: fontes, webhooks, eventos e variáveis de ambiente
+- [ ] **E477** Escrever docs/operacao: rotinas, alertas, reprocessamento e restauração
+- [ ] **E478** Escrever o manual do usuário por papel
+- [ ] **E479** Escrever o guia da primeira importação
+- [ ] **E480** Registrar o Comex no manual do ecossistema (PR no Promo_Ecossistema)
+
+## F29
+
+- [ ] **E481** Definir e gravar as variáveis de ambiente e os segredos de cada ambiente
+- [ ] **E482** Criar os ambientes de desenvolvimento, homologação e produção
+- [ ] **E483** Publicar o front na Vercel no molde do Supply
+- [ ] **E484** Criar o fluxo de publicação das funções de borda e de aplicação das migrações
+- [ ] **E485** Configurar cópia de segurança e provar uma restauração
+- [ ] **E486** Ligar o monitoramento: erros do front, logs das funções, batimentos e alertas ao time
+- [ ] **E487** Proteger as rotas públicas e os webhooks: limite de taxa, assinatura e tamanho de corpo
+- [ ] **E488** Revisar privacidade e retenção: dados bancários, anexos, logs e exportações
+- [ ] **E489** Fazer o teste de carga leve e ajustar índices
+- [ ] **E490** Cumprir a lista de entrada em produção
+
+## F30
+
+- [ ] **E491** Carregar a empresa, as habilitações e os parceiros reais
+- [ ] **E492** Carregar os seis importadores nacionais, seus CNPJs e os exportadores já apurados no estudo
+- [ ] **E493** Carregar a lista de 100 fábricas auditadas de mochila do repositório
+- [ ] **E494** Carregar os produtos piloto com o preço pago hoje ao fornecedor nacional
+- [ ] **E495** Ligar as fontes abertas e conferir as primeiras execuções
+- [ ] **E496** Ligar a fonte paga escolhida e importar os embarques da XBZ
+- [ ] **E497** Rodar a simulação real de mochila escolar em três cenários de porto, estado e modalidade
+- [ ] **E498** Conduzir um processo piloto de ponta a ponta e revisar com o dono
+- [ ] **E499** Treinar o time e ajustar etapas, listas de verificação e regras de alerta
+- [ ] **E500** Fazer o aceite do sistema e registrar o plano de evolução
