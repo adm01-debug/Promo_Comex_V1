@@ -20,5 +20,8 @@
     "gerar:dominios": "node scripts/gerar-dominios.mjs",
     "verificar:contrato": "node scripts/verificar-contrato.mjs",
     "verificar": "npm run lint && npm run typecheck && npm run test && deno task verificar && npm run teste:banco && npm run verificar:contrato"
+  },
+  "devDependencies": {
+    "supabase": "3.8.0"
   }
 }
