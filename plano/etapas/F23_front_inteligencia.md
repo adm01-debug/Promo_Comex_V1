@@ -824,7 +824,7 @@ Regras que valem para todas as etapas desta fase:
 6. Aba `configuracao`: `nome`, `url_base`, `url_documentacao`, `variavel_segredo` (só o nome), `configuracao` (pares de chave e valor), `frequencia_cron`, `limite_requisicoes`, `custo_por_consulta_usd`, `orcamento_mensal_usd`, `cobertura_md`, `termos_uso_md` e `ativa`. Só o administrador edita, com o esquema `fonte.ts`; o coordenador vê tudo em leitura.
 7. Aba `execucoes`: tabela de `fonte_execucao` da fonte, com paginação no servidor, da mais nova para a mais antiga: início, duração, gatilho, situação, itens lidos, novos, atualizados, duplicados e com erro, créditos, custo, resumo do erro e quem pediu.
 8. Crie `funcaoDaFonte.ts`: devolve o nome da função de borda que executa a fonte. A carga da E250 não grava o nome da função em `fonte_dados`; use um mapa local de código da fonte para função, só com as funções das seções 2.2 e 2.3 de `plano/contrato/integracoes.md`. Fonte de tipo `arquivo` ou `manual` não tem função.
-9. Crie `BotaoExecutarAgora`: aparece na gaveta só quando a fonte está ativa, tem função e a função aceita chamada de usuário (no contrato: "Aut.: usuário" ou "manual"). Chama a função com o corpo do `schema.ts` dela e, ao terminar, recarrega as execuções. Fonte que só autentica como rotina mostra, no lugar do botão: "Roda sozinha: <frequência>. Última execução: <data>." Fonte de tipo `manual` mostra o link "Abrir consulta" para `url_base`. Fonte de tipo `arquivo` mostra o link para `/inteligencia/importar`.
+9. Crie `BotaoExecutarAgora`: aparece na gaveta só quando a fonte está ativa, tem função e a função aceita chamada de usuário (no contrato: "Aut.: usuário" ou "manual"). Em câmbio, NCM, atributos, Anatel, feriados, defesa comercial e índice de frete, só o administrador vê o botão, e a chamada vai com corpo vazio. 409 mostra "Já está atualizando"; 429, "Atualizado há pouco: tente de novo em alguns minutos". Chama a função com o corpo do `schema.ts` dela e, ao terminar, recarrega as execuções. Fonte que só autentica como rotina mostra, no lugar do botão: "Roda sozinha: <frequência>. Última execução: <data>." Fonte de tipo `manual` mostra o link "Abrir consulta" para `url_base`. Fonte de tipo `arquivo` mostra o link para `/inteligencia/importar`.
 10. Escreva o teste: papéis, credencial sem valor, edição só por administrador e os três casos de fonte sem botão (rotina, manual e arquivo).
 
 **Detalhes que não podem faltar**
@@ -843,6 +843,7 @@ Regras que valem para todas as etapas desta fase:
 - [ ] A coluna credencial mostra o nome da variável e nunca um valor; a resposta de `saude` usada na tela não contém valor de variável (teste).
 - [ ] O coordenador não consegue editar nem ligar fonte; o administrador consegue.
 - [ ] `BotaoExecutarAgora` não aparece em fonte que só autentica como rotina.
+- [ ] O administrador atualiza câmbio, NCM e Anatel na hora; o coordenador não vê o botão nessas fontes.
 - [ ] Executar uma fonte gratuita cria linha nova na aba de execuções.
 - [ ] Fonte paga pede a confirmação de gasto antes de executar.
 
@@ -907,4 +908,3 @@ Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 - E379: não há visão com a série mensal, os NCMs e os portos por importador. A etapa agrega no navegador as colunas `serie_mensal`, `ncms_principais` e `portos_origem` de `relacao_comercial`; o formato de `portos_origem` não está descrito.
 - E380: as funções da Logcomex não têm modo de estimativa de custo; a da Won.dev tem (E258).
 - E384: não há coluna que ligue o exportador ao fabricante dele. O grafo decide a coluna pela classe e não desenha essa ligação; fabricante conhecido só pela Anatel fica fora do grafo.
-- E393: não há caminho para o administrador disparar na hora uma fonte que só autentica como rotina (câmbio, NCM, Anatel, feriados, defesa comercial, índice de frete).
