@@ -159,3 +159,5 @@ Valem para toda etapa do tipo, além do "Pronto quando" da própria etapa. A eta
 ## 7. Glossário mínimo para ler o plano
 
 O manual e o glossário completos ficam dentro do sistema. Para ler o plano basta: **processo** é uma importação, do planejamento ao encerramento; **etapa** é uma coluna do Kanban; **marco** é uma data importante do processo; **fonte** é um serviço externo de dados; **camada bronze, prata e ouro** são o dado bruto, o normalizado e o consolidado; **kit** é o componente compartilhado do ecossistema (acessos, eventos, tarefas, chaves); **molde** é o `Promo_Supply_V2`.
+
+Antes de escolher estado ou modalidade, o dono leva `PERGUNTAS_AO_CONTADOR.md` ao contador.
