@@ -28,10 +28,10 @@ antes_do_pedido | antes_do_embarque | antes_do_registro | no_despacho | apos_des
 antidumping | compensatoria | salvaguarda | elevacao_temporaria_ii
 
 ### dominio: tipo_beneficio_fiscal
-diferimento | credito_presumido | reducao_base | diferimento_com_credito | isencao
+diferimento | credito_presumido | reducao_base | diferimento_com_credito | isencao | financiamento | quitacao_com_precatorio
 
 ### dominio: publico_beneficio
-trading_no_estado | filial_propria_no_estado | qualquer_importador | industria
+trading_no_estado | filial_propria_no_estado | filial_ou_trading_no_estado | qualquer_importador | industria
 
 ### dominio: grupo_custo
 mercadoria | origem | frete_internacional | seguro | porto_destino | aduana | tributos | servicos | transporte_interno | financeiro | qualidade | extras
