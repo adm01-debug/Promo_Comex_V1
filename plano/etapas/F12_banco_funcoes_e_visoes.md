@@ -34,7 +34,7 @@ Valem para toda etapa. Cada etapa descreve só o que é próprio dela.
 5. **Trava e atividade.** Quem confere saldo, quantidade ou situação lê a linha com `SELECT ... FOR UPDATE` antes de conferir. Quem grava chama `registrar_atividade` (E169).
 6. **Variáveis de sessão**, sempre com `set_config(<nome>, 'on', true)` antes do `UPDATE` e `'off'` depois: `comex.mover_etapa` (muda `etapa_id` e `etapa_desde`, E112), `comex.calcular_saude` (`saude` e `saude_motivos`, E112), `comex.decidir_financeiro` (situação de numerário, prestação, despesa e pagamento, E142 e E182).
 7. **Alerta por evento.** Quando a etapa diz "abra o alerta X", chame a função interna `abrir_alerta` (E169). `regra_alerta` só é carregada na E217: sem a regra, ou com ela desligada, a função devolve nulo e nada quebra. O teste insere a regra de que precisa. O mesmo vale para `custo_categoria`, `documento_tipo`, `kanban_etapa` e `marco_tipo`: o teste cria as próprias linhas.
-8. **Evento do ecossistema.** Só seis tipos saem das funções, por `eventos_publicar(<tipo>, 'comex', <dados>, <ids>, <chave>, 1)`, na mesma transação; os outros saem por gatilho na E286. `ids` leva `comex_processo_id` (e `comex_pagamento_id` ou `comex_numerario_id`); `dados`, só códigos, datas e números sem valor em dinheiro nem conta. Sem destino ativo a função devolve `sem_destino_ativo` e nada quebra.
+8. **Evento do ecossistema.** Só seis tipos saem das funções, por `eventos_publicar(<tipo>, 'comex', <dados>, <ids>, <chave>, 1)`, na mesma transação; os outros saem por gatilho na E293. `ids` leva `comex_processo_id` (e `comex_pagamento_id` ou `comex_numerario_id`); `dados`, só códigos, datas e números sem valor em dinheiro nem conta. Sem destino ativo a função devolve `sem_destino_ativo` e nada quebra.
 
 | Tipo | Função | Chave (`plano/contrato/integracoes.md`, seção 5.3) |
 | --- | --- | --- |
@@ -657,7 +657,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, reprove uma in
 6. Crie `registrar_envio_pagamento`: confira de novo a conta e só então grave `enviado`.
 7. Crie `cumprir_condicao_pagamento`, `confirmar_pagamento_fornecedor` e `cancelar_pagamento`, e os gatilhos que chamam a primeira sozinhos ("Detalhes").
 8. Crie `registrar_excecao_titular` e `desativar_dado_bancario` ("Detalhes").
-9. Publique `pagamento_exterior.suspenso` quando um liberado voltar ou for cancelado (`pagamento_exterior.solicitado` sai do gatilho da E286) e crie o gatilho `trg_pagamento_exterior_guarda`, descrito em "Detalhes".
+9. Publique `pagamento_exterior.suspenso` quando um liberado voltar ou for cancelado (`pagamento_exterior.solicitado` sai do gatilho da E293) e crie o gatilho `trg_pagamento_exterior_guarda`, descrito em "Detalhes".
 
 **Detalhes que não podem faltar**
 - `UPDATE` direto de `conta`, `swift`, `banco` ou `beneficiario` é recusado: alterar é propor de novo.
@@ -747,7 +747,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, contrato de US$ 10.000 com dois pagamentos de US$ 6.000: o segundo vínculo é recusado.
 
 **Não fazer**
-- Não escreva no Finance: o caminho é a E290.
+- Não escreva no Finance: o caminho é a E297.
 
 ### E184 — Criar ratear_custos_processo e fechar_processo
 - **Fase:** F12 · **Tipo:** banco
@@ -1161,7 +1161,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a rotina 
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, crie um link, valide, revogue e valide de novo: o último resultado é nulo. No segundo arquivo, o caso feliz de `enviar_rfq` (E190).
 
 **Não fazer**
-- Não crie rota pública aqui (E279 a E281).
+- Não crie rota pública aqui (E286 a E288).
 
 ### E193 — Criar busca_global e painel_indicadores
 - **Fase:** F12 · **Tipo:** banco
@@ -1212,7 +1212,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, crie um link, 
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, busque por código, contêiner com hífen e nome com erro de uma letra.
 
 **Não fazer**
-- Não crie tela (E325 e E447).
+- Não crie tela (E332 e E454).
 
 ### E194 — Criar as visões de processo e de início
 - **Fase:** F12 · **Tipo:** banco

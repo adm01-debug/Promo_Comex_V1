@@ -63,7 +63,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 - Não calcular a taxa fiscal (PTAX de venda do dia útil anterior): isso é da `calcular-custo` (E234).
 - Não ligar o agendamento aqui: é da E250.
 - Não gravar boletins de abertura nem intermediários.
-- Não desenhar gráfico de câmbio: é da tela `/financeiro/cambio` (E418).
+- Não desenhar gráfico de câmbio: é da tela `/financeiro/cambio` (E425).
 
 ### E236 — Criar o conector da tabela NCM pública do Portal Único
 - **Fase:** F15 · **Tipo:** borda
@@ -104,7 +104,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 **Não fazer**
 - Não gravar alíquota: é da E238.
 - Não gravar atributo nem exigência: é da E237.
-- Não apagar linha de `ncm` nem alterar `gifts_ncm_id` (integração com o Gifts, E289).
+- Não apagar linha de `ncm` nem alterar `gifts_ncm_id` (integração com o Gifts, E296).
 
 ### E237 — Criar o conector dos atributos por NCM do Portal Único, que alimenta exigências e o catálogo de produtos
 - **Fase:** F15 · **Tipo:** borda
@@ -145,7 +145,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 
 **Não fazer**
 - Não chamar a API de atributos que exige login (`/ext/atributo-ncm/{ncm}`): o arquivo público basta.
-- Não preencher `produto_catalogo_pu.atributos`: é da ficha do produto (E440), que lê este dicionário.
+- Não preencher `produto_catalogo_pu.atributos`: é da ficha do produto (E447), que lê este dicionário.
 - Não criar linha em `licenca` nem em `produto_conformidade`: é de `verificar_conformidade_produto` (E180).
 
 ### E238 — Criar o conector das alíquotas por NCM: planilha da tarifa externa comum e planilha da TIPI
@@ -448,7 +448,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 
 **Detalhes que não podem faltar**
 - Código da fonte: `mdic_defesa_comercial`. Sem autenticação e sem variável nova. Autenticação da função: rotina, ou JWT de administrador ("Executar agora", regra 5). Agenda (E250): semanal.
-- **Mudança não vale no cálculo antes de uma pessoa revisar.** O motor de custo e o verificador só leem medida com `ativo = true`. O conector nunca liga `ativo`, nunca altera valor de medida ativa e nunca encerra medida. Quem revisa confere na página oficial, corrige os campos e marca `ativo = true` e `conferido_em` no cadastro de NCM (tela `/cadastros/ncm`, E441), com papel administrador ou financeiro (grupo G02).
+- **Mudança não vale no cálculo antes de uma pessoa revisar.** O motor de custo e o verificador só leem medida com `ativo = true`. O conector nunca liga `ativo`, nunca altera valor de medida ativa e nunca encerra medida. Quem revisa confere na página oficial, corrige os campos e marca `ativo = true` e `conferido_em` no cadastro de NCM (tela `/cadastros/ncm`, E448), com papel administrador ou financeiro (grupo G02).
 - Campos da candidata: `tipo` (pelo texto de `MEDIDA`: antidumping, compensatória ou salvaguarda); `ncm_prefixo` (uma linha por NCM da página, sem pontos); `produto_descricao`; `pais_origem_id` (uma linha por país de `ORIGEM`); `tipo_direito`, `valor` e `unidade` (do direito aplicado: `ad_valorem` com `unidade = 'pct'`; `especifica` com dinheiro por unidade física, como `USD/kg`); `ato_normativo`; `vigencia_inicio` e `vigencia_fim` (de `PRAZO DE VIGÊNCIA`); `fonte_url` = página do produto. Faltou qualquer campo obrigatório: não inserir; só o alerta.
 - Alerta: regra `PARAMETRO_FISCAL_SEM_CONFERENCIA` de `regra_alerta` (carga E217); `entidade_tipo = 'medida_defesa_comercial'` e `entidade_id` = a candidata ou a medida ativa atingida; quando não houver nenhuma das duas, `entidade_tipo = 'fonte_item_bruto'` e `entidade_id` = o item bruto; `severidade = 'alta'`; `titulo` "Medida de defesa comercial nova, alterada ou removida: <produto> (<origem>)"; `dados` com o tipo da mudança, o endereço e o `item_bruto_id`; `chave_dedup = 'PARAMETRO_FISCAL_SEM_CONFERENCIA|medida_defesa:<id_externo>:<hash>|<tenant_id>'`. Uma linha por empresa de `tenants`, com `tenant_id` explícito. `ON CONFLICT (chave_dedup) DO NOTHING`.
 - Removida: só alerta "saiu da página oficial: conferir se a medida acabou". A medida continua ativa até a pessoa encerrar.
@@ -670,7 +670,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 - **Grupo D, classe `depois`, sem conector neste plano (15):** `anvisa_produtos` (conformidade, dados_abertos, A15) · `rfb_cnpj_dados_abertos` (cadastro_empresa, dados_abertos, A11) · `bcb_sgs` (cambio, api, A10) · `porto_santos_navios` e `porto_paranagua_navios` (logistica, dados_abertos, A18) · `portais_armadores` (rastreio, api, D1; os 11 portais em `configuracao.portais`) · `qichacha` (cadastro_empresa, api, paga, B2 e B3) · `india_mca_dados_abertos` (cadastro_empresa, api, B7) · `inpi_rpi` (conformidade, dados_abertos, F7) · `antaq` (estatistica, dados_abertos, A17) · `awesomeapi`, `bce_cambio`, `currency_api` e `cfets_paridade` (cambio, seção 9) · `calendarific` (calendario, api, D7).
 - **Grupo E, classe `manual`, só link, `tipo = 'manual'` (24):** `siscomex_habilitacao` (cadastro_empresa, A12: a consulta de habilitação no comércio exterior, com captcha) · `siscomex_simulador_ta` (conformidade, A4) · `rfb_simulador_tributos` (tributos, A5) · `inmetro_consulta` (conformidade, A16) · `porto_itapoa_navios` e `portonave_navios` (logistica, A18) · `terminais_outros_navios` (logistica, A18: Suape, BTP, Santos Brasil, DP World Santos, TCP e Tecon Rio Grande, sem endereço confirmado: `url_base` nulo e "a conferir" em `cobertura_md`) · `gsxt` (cadastro_empresa, B1: o registro empresarial chinês) · `tianyancha` (cadastro_empresa, B3) · `alfandega_china` (estatistica, C3) · `india_iec`, `india_gstin` e `india_mca` (cadastro_empresa, B7) · `india_tradestat` (estatistica, C5) · `importyeti` (embarques, C1) · `alibaba`, `made_in_china`, `global_sources`, `c1688`, `indiamart` e `tradeindia` (marketplace, seção 7; gravar em `termos_uso_md` a restrição de coleta automática de cada um) · `fbx` e `drewry_wci` (frete, D6) · `searates` (rastreio, D3).
 - Fontes da classe "descartar" da pesquisa não entram na tabela: listar os nomes e o motivo em comentário no topo do arquivo de sementes. O padrão DCSA também não entra: é modelo de eventos, não fonte de dado. Custos conhecidos: `wondev` com `custo_por_consulta_usd = 0.008` (por registro) e `rastreio_agregador` com `2.00` (por embarque), os dois marcados "a conferir" em `cobertura_md`. Os demais ficam nulos.
-- Agenda, em UTC (Brasília = UTC−3), a mesma da tabela da E228 mais `fonte-comtrade`: `fonte-bcb-ptax` `30 16 * * 1-5` e `0 22 * * 1-5` (13h30 e 19h); `fonte-siscomex-ncm` `0 8 * * 1`; `fonte-siscomex-atributos` `30 8 * * 1`; `fonte-anatel` `0 9 * * 1`; `fonte-defesa-comercial` `30 9 * * 1`; `fonte-sancoes` `0 10 * * 1`; `fonte-indice-frete` `0 12 * * 6`; `fonte-feriados` `0 8 1 * *`; `fonte-aliquotas-ncm` `0 8 2 * *`; `fonte-comexstat` `0 8 21 * *`; `fonte-comtrade` `0 9 21 * *`. Nenhuma cai entre 01:00 e 03:00 de Brasília, a parada do Portal Único. A migração de agenda é infraestrutura: em produção só entra por PR aprovada pelo dono; a PR fica aberta. Ligar as fontes em produção é da E495.
+- Agenda, em UTC (Brasília = UTC−3), a mesma da tabela da E228 mais `fonte-comtrade`: `fonte-bcb-ptax` `30 16 * * 1-5` e `0 22 * * 1-5` (13h30 e 19h); `fonte-siscomex-ncm` `0 8 * * 1`; `fonte-siscomex-atributos` `30 8 * * 1`; `fonte-anatel` `0 9 * * 1`; `fonte-defesa-comercial` `30 9 * * 1`; `fonte-sancoes` `0 10 * * 1`; `fonte-indice-frete` `0 12 * * 6`; `fonte-feriados` `0 8 1 * *`; `fonte-aliquotas-ncm` `0 8 2 * *`; `fonte-comexstat` `0 8 21 * *`; `fonte-comtrade` `0 9 21 * *`. Nenhuma cai entre 01:00 e 03:00 de Brasília, a parada do Portal Único. A migração de agenda é infraestrutura: em produção só entra por PR aprovada pelo dono; a PR fica aberta. Ligar as fontes em produção é da E502.
 - Nenhum segredo na tabela: `variavel_segredo` guarda só o nome da variável, e todo nome tem de existir em `.env.example`.
 
 **Pronto quando**
@@ -687,7 +687,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 `supabase db reset` e `npm run teste:banco` passam. `select configuracao->>'classificacao' as classe, count(*) from fonte_dados group by 1 order by 1;` devolve `arquivo | 1`, `depois | 17`, `manual | 24`, `mvp | 27` e `paga | 9`. `select codigo, ultima_situacao from fonte_dados where ativa order by 1;` no banco de desenvolvimento, depois da primeira carga, mostra as 27 fontes abertas (as de reserva e as sob demanda podem estar sem execução). Contagens esperadas da primeira carga (valores de 27/12/2026): `ncm` ativos perto de 10.516; itens `atributo_pu` perto de 1.310; itens `medida_defesa` 97; `cotacao_moeda` com USD, EUR, CNY, INR e HKD do último dia útil.
 
 **Não fazer**
-- Não ligar fonte paga nem dar orçamento: depende de contratação (decisão D-11 do dono) e é da E496.
+- Não ligar fonte paga nem dar orçamento: depende de contratação (decisão D-11 do dono) e é da E503.
 - Não agendar as rotinas da F16 (`processar-itens-brutos`, `consolidar-inteligencia`, `monitoramentos-rodar`, `rastreio-atualizar`): são da E264 e da E266.
 - Não criar conector para as fontes dos grupos D e E.
 - Não automatizar consulta com captcha: entra só como link.

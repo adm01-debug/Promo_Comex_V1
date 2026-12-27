@@ -31,7 +31,7 @@ Contrato desta fase: `plano/contrato/dados_05_sourcing.md` (tabelas e domínios)
 8. **Comentários e prova.** `COMMENT ON TABLE` e `COMMENT ON COLUMN` em português, com o texto do contrato. O bloco `DO $prova$` do fim levanta exceção se faltar a tabela, a RLS, alguma política, gatilho ou índice citado na etapa.
 9. **Teste pgTAP.** Estrutura `BEGIN; SELECT plan(n); ... SELECT * FROM finish(); ROLLBACK;`. Códigos de erro esperados: `23514` (`CHECK`), `23505` (único), `23503` (chave estrangeira), `23502` (obrigatório), `42501` (RLS ou privilégio). Cada teste cria os próprios dados e não depende das sementes: para agir como um papel, crie a empresa e o usuário com `testes.criar_empresa` e `testes.criar_usuario` (E018 e E019) e entre com `testes.entrar_como` (E010).
 10. **Como verificar.** Em toda etapa: `npx supabase db reset` aplica tudo sem erro e `npm run teste:banco` mostra o arquivo da etapa verde. A etapa acrescenta a consulta de conferência e o resultado esperado.
-11. **Produção.** A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
+11. **Produção.** A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E491), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E491, PR com migração fica aberta para o dono.
 
 ### E071 — Criar fornecedor_exterior, com busca e índices de semelhança
 - **Fase:** F05 · **Tipo:** banco
@@ -83,7 +83,7 @@ Esperado: 5.
 **Não fazer**
 - Não gerar `codigo` por gatilho (E168) nem gravar atividade (E169).
 - Não criar as chaves estrangeiras de `produto_catalogo_pu.fabricante_fornecedor_id` e `produto_preco_historico.fornecedor_exterior_id`, que apontam para esta tabela (E167).
-- Não calcular `classe` nem `classe_pontuacao` (E189) e não publicar evento de homologação (E286).
+- Não calcular `classe` nem `classe_pontuacao` (E189) e não publicar evento de homologação (E293).
 
 ### E072 — Criar fornecedor_contato
 - **Fase:** F05 · **Tipo:** banco
@@ -128,7 +128,7 @@ Esperado: 5.
 **Não fazer**
 - Não criar gatilho que desmarque o contato principal anterior: a regra é a recusa pelo índice único.
 - Não guardar aqui dado bancário nem senha de plataforma do contato.
-- Não criar tela nem formulário (E397).
+- Não criar tela nem formulário (E404).
 
 ### E073 — Criar fornecedor_perfil_plataforma
 - **Fase:** F05 · **Tipo:** banco
@@ -168,7 +168,7 @@ select conname from pg_constraint where conrelid = 'public.fornecedor_perfil_pla
 Esperado: as restrições de domínio, as três do passo 4, a de cancelamento e a única.
 
 **Não fazer**
-- Não baixar nem ler perfil de marketplace (E265 e E404).
+- Não baixar nem ler perfil de marketplace (E265 e E411).
 - Não criar evidência em `fornecedor_classe_evidencia` a partir do selo (E189).
 
 ### E074 — Criar fornecedor_certificacao
@@ -270,7 +270,7 @@ Esperado: `f`, `f`, `2`.
 - Não criar o gatilho `registrar_alteracao_dado_bancario`, as funções `propor_dado_bancario`, `verificar_dado_bancario` e `fornecedor_dado_bancario_ler`, nem `liberar_pagamento` (E182).
 - Não ligar o gatilho de auditoria nesta tabela (E205).
 - Não criar índice único de conta ativa: quem desativa a conta anterior é o gatilho da E182.
-- Não criar visão nem tela que mostre a conta (E402).
+- Não criar visão nem tela que mostre a conta (E409).
 
 ### E076 — Criar verificacao_modelo e verificacao_modelo_item
 - **Fase:** F05 · **Tipo:** banco
@@ -358,7 +358,7 @@ Esperado: a lista com `fornecedor_exterior`, `pedido_exterior`, `embarque` e `pr
 **Não fazer**
 - Não criar chave estrangeira em `entidade_id`.
 - Não criar `aplicar_verificacao` nem `concluir_verificacao` (E190), nem gatilho de instanciar itens ou de pontuar.
-- Não criar o componente que executa a lista na tela (E395).
+- Não criar o componente que executa a lista na tela (E402).
 
 ### E078 — Criar fornecedor_avaliacao
 - **Fase:** F05 · **Tipo:** banco
@@ -467,7 +467,7 @@ Esperado: 5.
 **Detalhes que não podem faltar**
 - Políticas do grupo G07, iguais nas duas tabelas: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - `nome_bruto` guarda o nome como veio da fonte e nunca é reescrito.
-- `tem_trading_no_nome` é preenchido por quem carrega a lista. Escreva a regra no `COMMENT ON COLUMN`: verdadeiro quando o nome, sem diferenciar maiúsculas, contém "trading", "trade", "import and export", "import & export" ou "imp&exp" (a mesma regra da E404). No estudo, 10 das 100 fábricas auditadas tinham esses termos (`HISTORICO.md`).
+- `tem_trading_no_nome` é preenchido por quem carrega a lista. Escreva a regra no `COMMENT ON COLUMN`: verdadeiro quando o nome, sem diferenciar maiúsculas, contém "trading", "trade", "import and export", "import & export" ou "imp&exp" (a mesma regra da E411). No estudo, 10 das 100 fábricas auditadas tinham esses termos (`HISTORICO.md`).
 - Descartar pede motivo; promover pede o fornecedor. Quem promove é a função `promover_item_lista` (E190); esta etapa só garante a coerência.
 - `limites_md` existe para registrar o que o dado não garante (preço de vitrine, ordem do site não é nota de qualidade). Não o torne obrigatório.
 - Use no teste a lista real do estudo: `nome = 'Fábricas auditadas de mochila'`, `plataforma = 'made_in_china'`, `total_na_fonte = 252`, `total_coletado = 100`, e como item a primeira linha de `dados/fabricas_mochila_made_in_china.csv` ("Shenzhen Lebon Handbags Luggage Co., Ltd", posição 1, 51 funcionários, 1.600 m², 15 anos, auditora SGS, menor preço 7,89, menor pedido 200).
@@ -492,8 +492,8 @@ select tablename, count(*) from pg_policies where tablename like 'lista_sourcing
 Esperado: 5 em cada tabela.
 
 **Não fazer**
-- Não carregar as 100 fábricas do arquivo `dados/fabricas_mochila_made_in_china.csv` (E493).
-- Não criar `promover_item_lista` (E190) nem a leitura de arquivo de lista (E404).
+- Não carregar as 100 fábricas do arquivo `dados/fabricas_mochila_made_in_china.csv` (E500).
+- Não criar `promover_item_lista` (E190) nem a leitura de arquivo de lista (E411).
 
 ### E081 — Criar rfq e rfq_item
 - **Fase:** F05 · **Tipo:** banco
@@ -518,7 +518,7 @@ Esperado: 5 em cada tabela.
 - Cancelar o pedido de cotação é gravar junto `status = 'cancelado'`, `cancelado_em` e o motivo; por isso só coordenador e administrador cancelam.
 - `quantidades` são as faixas a cotar (por exemplo `{500,1000,3000}`): pelo menos uma, todas maiores que zero.
 - Os padrões do contrato `exige_amostra = true` e `exige_inspecao = true` ficam como estão.
-- O fornecedor lê o pedido pelo link público por função de borda com chave de serviço (E279). Não crie política para `anon`.
+- O fornecedor lê o pedido pelo link público por função de borda com chave de serviço (E286). Não crie política para `anon`.
 - Casos do teste. Feliz: comprador cria `RFQ-TESTE-0001` em dólar com um item de quantidades `{500,1000,3000}`. Recusas: `quantidades = '{}'` (`23514`); quantidade 0 na lista (`23514`); `cotacao_vencedora_id` preenchida sem `decisao_md` (`23514`); `status = 'cancelado'` sem `cancelado_em` (`23514`); `codigo` repetido (`23505`); leitor cria (`42501`).
 
 **Pronto quando**
@@ -563,7 +563,7 @@ Esperado: duas linhas (`cotacao_vencedora_id` e `processo_id`).
 - Esta tabela nunca guarda token nem endereço do link. O token existe só no momento da criação (função `criar_link_publico`, E192) e o banco guarda apenas o hash, em `link_publico.token_hash`.
 - Um fornecedor é convidado uma vez por pedido de cotação: o segundo convite é recusado com `23505`.
 - O contato tem de ser do mesmo fornecedor do convite. O banco não confere isso nesta etapa; registre a observação no `COMMENT ON COLUMN` de `contato_id`.
-- Quando o fornecedor abre ou responde pelo link, quem muda `status` para `visualizado` ou `respondido` é a função de borda `cotacao-publica` (E279), com chave de serviço. Não crie política para `anon`.
+- Quando o fornecedor abre ou responde pelo link, quem muda `status` para `visualizado` ou `respondido` é a função de borda `cotacao-publica` (E286), com chave de serviço. Não crie política para `anon`.
 - Casos do teste. Feliz: comprador convida um fornecedor por `email`, com `status = 'pendente'`; depois, como dono do banco (é como roda `enviar_rfq`), o teste grava `link_publico_id` de um link criado nele mesmo. Recusas: mesmo fornecedor duas vezes no mesmo pedido (`23505`); mesmo `link_publico_id` em dois convites (`23505`); `canal = 'sms'` (`23514`); `lembretes_enviados = 2` com `ultimo_lembrete_em` nulo (`23514`); leitor insere (`42501`).
 
 **Pronto quando**
@@ -586,7 +586,7 @@ Esperado: 0.
 
 **Não fazer**
 - Não gerar token nem criar linha em `link_publico` por gatilho (E192).
-- Não enviar mensagem nem lembrete (E268 e E407).
+- Não enviar mensagem nem lembrete (E268 e E414).
 - Não criar a chave estrangeira de `modelo_mensagem_id` (E167).
 
 ### E083 — Criar cotacao_fornecedor
@@ -608,7 +608,7 @@ Esperado: 0.
 - Políticas do grupo G09: `_leitura`, todos da empresa; `_insercao` e `_alteracao`, `buyer`, `coordinator` e `admin`; `_cancelamento`, `coordinator` e `admin`.
 - Até o prazo, resposta corrigida atualiza a mesma proposta (`registrar_resposta_cotacao`, E190). Proposta nova, de uma renegociação, é outra linha: por isso a unicidade inclui `recebida_em`. Não reduza a unicidade ao par pedido e fornecedor.
 - Um pedido de cotação tem no máximo uma proposta `aprovada`: a segunda é recusada com `23505`. É a mesma proposta que `rfq.cotacao_vencedora_id` aponta.
-- `origem_resposta = 'link_publico'` é gravada pela função de borda `cotacao-publica` (E279), com chave de serviço; `lida_por_ia` vem de leitura de documento com revisão humana; `digitada` e `importada` vêm da tela.
+- `origem_resposta = 'link_publico'` é gravada pela função de borda `cotacao-publica` (E286), com chave de serviço; `lida_por_ia` vem de leitura de documento com revisão humana; `digitada` e `importada` vêm da tela.
 - `pontuacao` é preenchida pela função `pontuar_cotacoes` (E190). Nesta etapa é só uma coluna.
 - Os valores da proposta (`custo_molde`, `custo_amostra`) estão na moeda de `moeda_id`, que é obrigatória.
 - Casos do teste. Feliz: comprador grava uma proposta `digitada` de um fornecedor convidado, em dólar, com `pct_sinal = 30`; grava uma segunda proposta do mesmo fornecedor com outro `recebida_em`. Recusas: mesma proposta com o mesmo `recebida_em` (`23505`); `pct_sinal = 130` (`23514`); `origem_resposta = 'telefone'` (`23514`); segunda proposta `aprovada` no mesmo pedido (`23505`); leitor insere (`42501`).
@@ -673,7 +673,7 @@ Esperado: `fk_cotacao_fornecedor_item_cotacao_id` com `c`, `fk_cotacao_fornecedo
 
 **Não fazer**
 - Não calcular custo nacionalizado (E234) nem nota da proposta (E190).
-- Não criar o comparador de cotações (E408).
+- Não criar o comparador de cotações (E415).
 
 ### E085 — Criar amostra
 - **Fase:** F05 · **Tipo:** banco
@@ -740,7 +740,7 @@ Esperado: 13 (três de domínio, nove de regra dos passos 4 a 6 e a de cancelame
 - `resumo` é obrigatório; `texto` guarda a mensagem inteira e é opcional. `compromisso_assumido` guarda o que o fornecedor prometeu.
 - `ocorrida_em` nasce com a hora atual, mas aceita data passada: a pessoa pode registrar depois uma conversa antiga.
 - A tabela é a memória da negociação: conversa registrada errada é cancelada com motivo, não apagada.
-- Mensagem enviada pela tela de mensagens vira uma linha aqui (`plano/contrato/telas_2_inteligencia_fornecedores.md`, tela `/mensagens`); essa gravação é da E412.
+- Mensagem enviada pela tela de mensagens vira uma linha aqui (`plano/contrato/telas_2_inteligencia_fornecedores.md`, tela `/mensagens`); essa gravação é da E419.
 - Não grave em `texto` conta bancária recebida por mensagem: dado bancário vai só para `fornecedor_dado_bancario`. Escreva o aviso no `COMMENT ON COLUMN` de `texto`.
 - Casos do teste. Feliz: assistente registra uma conversa `recebida` por `wechat` com `proxima_acao = 'cobrar proforma'` e data para daqui a três dias. Recusas: `entidade_tipo = 'rfq'` sem `entidade_id` (`23514`); `entidade_tipo = 'embarque'` (`23514`); `entidade_tipo = 'pedido'` (`23514`); `proxima_acao_em` ou `proxima_acao_feita_em` sem `proxima_acao` (`23514`); `usuario_id` de outra pessoa (`42501`); `canal = 'fax'` (`23514`); leitor insere (`42501`).
 
@@ -763,7 +763,7 @@ select count(*) from pg_policies where tablename = 'interacao_fornecedor';
 Esperado: 5.
 
 **Não fazer**
-- Não criar o lembrete de próxima ação (E414) nem o envio de mensagem (E412).
+- Não criar o lembrete de próxima ação (E421) nem o envio de mensagem (E419).
 - Não criar chave estrangeira em `entidade_id`.
 - Não ligar `reclamacao_fornecedor.interacao_id` aqui: essa tabela é da E125.
 
@@ -814,7 +814,7 @@ Esperado: 5.
 **Não fazer**
 - Não carregar os modelos em inglês e chinês (E219).
 - Não criar a chave estrangeira `rfq_convite.modelo_mensagem_id` → `modelo_mensagem` (E167).
-- Não criar a redação por IA (E277).
+- Não criar a redação por IA (E284).
 
 ### E088 — Criar inspecao
 - **Fase:** F05 · **Tipo:** banco
@@ -838,7 +838,7 @@ Esperado: 5.
 - `tamanho_amostra`, `aceite_maior` e `aceite_menor` são calculados pela função `tamanho_amostra_aql` (E190). Aqui são colunas simples.
 - A decisão final é gravada só por `decidir_inspecao` (E181), que confere o papel e o parecer. Sem o gatilho do passo 6, o comprador liberaria pela tabela uma inspeção reprovada, porque a política deixa ele alterar a linha. A função é `SECURITY DEFINER` e roda como dono do banco; por isso passa.
 - Inspeção reprovada pode ter `libera_embarque = true`: é a decisão de liberar com ressalva, e ela exige quem decidiu e quando. Não proíba essa combinação.
-- Não crie `CHECK` que exija 80% embalado para agendar a pré-embarque: a regra tem exceção, escrita em `excecao_agendamento_md` pela tela (E411).
+- Não crie `CHECK` que exija 80% embalado para agendar a pré-embarque: a regra tem exceção, escrita em `excecao_agendamento_md` pela tela (E418).
 - O índice `(processo_id, status)` serve à trava de pagamento, que procura inspeção reprovada sem decisão (`liberar_pagamento`, E182).
 - Casos do teste. Feliz: comprador cria uma inspeção `pre_embarque` com lote de 4.000 peças e amostra de 200; registra `reprovada` com `data_realizada`; depois, como dono do banco, o teste grava a decisão `libera_embarque = false`, com `decidido_por` e `decidido_em`. Recusas: `status = 'aprovada'` sem `data_realizada` (`23514`); comprador grava `libera_embarque = true` direto (`42501`); como dono do banco, `libera_embarque = true` sem `decidido_por` (`23514`); `pct_embalado = 120` (`23514`); `tamanho_amostra` maior que `tamanho_lote` (`23514`); `custo` sem moeda (`23514`); assistente insere (`42501`).
 
@@ -911,7 +911,7 @@ Esperado: 2 (criar e alterar).
 **Não fazer**
 - Não somar defeitos em `inspecao` por gatilho.
 - Não mudar `inspecao.status` a partir dos itens.
-- Não criar a lista de critérios na tela (E411).
+- Não criar a lista de critérios na tela (E418).
 
 ### E090 — Criar contrato_fornecedor
 - **Fase:** F05 · **Tipo:** banco
@@ -957,7 +957,7 @@ select count(*) from pg_policies where tablename = 'contrato_fornecedor';
 Esperado: 5.
 
 **Não fazer**
-- Não criar modelos de cláusula nem a tela de contratos (E413).
+- Não criar modelos de cláusula nem a tela de contratos (E420).
 - Não criar alerta de vencimento de contrato: não está no contrato de regras de alerta.
 - Não criar a chave `pedido_exterior.contrato_id` (E117).
 
@@ -966,4 +966,4 @@ Esperado: 5.
 Só ficaram os pontos ainda sem resposta em `plano/contrato/`. O executor relata na PR o que encontrar.
 
 - E082, E084 e E086: nada no contrato garante que `contato_id` é do mesmo fornecedor do convite ou da conversa, nem que `rfq_item_id` é do mesmo pedido de cotação da proposta.
-- E075: nenhuma função do contrato desativa uma conta sem trocar por outra (`ativo = false`), embora a E402 preveja esse botão para o administrador.
+- E075: nenhuma função do contrato desativa uma conta sem trocar por outra (`ativo = false`), embora a E409 preveja esse botão para o administrador.

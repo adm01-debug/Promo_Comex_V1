@@ -76,7 +76,7 @@ Contrato desta fase: `plano/contrato/integracoes.md` (seções 1, 2.1, 3 e 6), `
 - A URL do projeto e a chave anônima usadas pelo cliente do usuário são as variáveis que a plataforma injeta em toda função de borda. Elas não estão na seção 6 do contrato: registre na PR e siga a regra das "Regras comuns" sobre variável faltante.
 - `verifyCronSecret` e toda comparação de segredo tratam variável vazia como ausente: segredo vazio contra cabeçalho vazio nunca passa.
 - As mensagens de erro não dizem se o usuário existe nem qual papel faltou.
-- Autenticação por assinatura de webhook e por token de link público não são desta etapa: nascem com os webhooks (E253, E264) e com os links públicos (E279 a E281).
+- Autenticação por assinatura de webhook e por token de link público não são desta etapa: nascem com os webhooks (E253, E264) e com os links públicos (E286 a E288).
 
 **Pronto quando**
 - [ ] Teste: sem token e com token inválido, a resposta é 401 no contrato de erro.
@@ -320,7 +320,7 @@ SELECT count(*) FROM fonte_execucao WHERE situacao = 'em_andamento';   -- 0
 - Erros: `POST` sem token, 401; sem papel administrador, 403; banco fora, o `GET` devolve 503 com `ok = false`.
 - A função não grava em `integracao_chamada_log` nem chama serviço externo: ela só olha para dentro.
 - A lista de `ambiente.ts` e o arquivo `.env.example` têm os mesmos nomes de variável de servidor, menos as duas do cofre; o teste falha se um tiver nome que o outro não tem.
-- A tela `/config/integracoes` (E454) lê o `POST` desta função para o componente `ListaVariaveisDeAmbiente`.
+- A tela `/config/integracoes` (E461) lê o `POST` desta função para o componente `ListaVariaveisDeAmbiente`.
 
 **Pronto quando**
 - [ ] `GET` devolve 200 com só duas chaves, `ok` e `versao`.
@@ -642,7 +642,7 @@ SELECT job_name, last_status FROM cron_heartbeats ORDER BY last_run_at DESC LIMI
 - A comparação é exata, texto contra texto; não há tolerância. Valor que não bater é defeito do motor (corrigir na etapa de origem), nunca motivo para mudar o arquivo de caso.
 - O mesmo código-fonte serve aos dois lados: o front lê `packages/motor-custo/src` pelo atalho; o Deno lê a cópia sincronizada pelo mapa de importação. A cópia é gerada, não é editada à mão, e `npm run verificar` falha se ela estiver diferente da origem.
 - A cópia existe porque a publicação das funções de borda empacota o que está dentro de `supabase/functions`. Não troque esse caminho por importação direta de fora da pasta sem aprovação do dono.
-- Ligar estes testes na integração contínua é da E458; aqui eles entram em `npm run verificar`.
+- Ligar estes testes na integração contínua é da E465; aqui eles entram em `npm run verificar`.
 
 **Pronto quando**
 - [ ] Os oito arquivos de caso existem e `casos.test.ts` passa com todas as variantes (2 + 2 + 1 + 6 + 1 + 1 + 2 + 1).
@@ -658,7 +658,7 @@ SELECT job_name, last_status FROM cron_heartbeats ORDER BY last_run_at DESC LIMI
 **Não fazer**
 - Não criar caso de referência além dos oito do contrato.
 - Não editar arquivos dentro de `supabase/functions/_shared/motor-custo/`.
-- Não mexer em `.github/`: a ligação na integração contínua é da E458 e da E468.
+- Não mexer em `.github/`: a ligação na integração contínua é da E465 e da E475.
 
 ### E234 — Criar as funções calcular-custo e comparar-cenarios
 - **Fase:** F14 · **Tipo:** borda
@@ -671,7 +671,7 @@ SELECT job_name, last_status FROM cron_heartbeats ORDER BY last_run_at DESC LIMI
 2. `calcular-custo`, entrada em dois modos: `{ simulacao_id }` ou o corpo completo do cenário (os campos da seção 2 do motor que o usuário informa, mais `empresa_id`, `beneficio_fiscal_id` e `trading_contrato_id` quando houver). O corpo aceita `salvar: { nome }`: com ele, a função cria a simulação. Autenticação de usuário, com `verify_jwt` no padrão.
 3. Monte a entrada: regime pela `data_referencia`; alíquotas por NCM; parâmetros com vigência; ICMS do estado do importador; benefício; contrato da trading; antidumping, pelo país de `origem_id` ou por `pais_origem_id` (sem os dois, calcule sem antidumping e avise); câmbio.
 4. Chame `calcularCusto` do `@motor-custo`, aplique `anexarOrigens` e acrescente os avisos que dependem do banco.
-5. Com `simulacao_id`, grave a entrada completa do motor em `simulacao_custo.entradas` e o resultado pela função do banco `gravar_resultado_simulacao`. Com corpo e `salvar`, insira antes `simulacao_custo` e `simulacao_item`, faça o mesmo e devolva o `simulacao_id` novo (é o que a tela `/simulador/nova` usa, E425). Com corpo e sem `salvar`, só devolva o resultado (é o que o comparador de cotações usa, E408).
+5. Com `simulacao_id`, grave a entrada completa do motor em `simulacao_custo.entradas` e o resultado pela função do banco `gravar_resultado_simulacao`. Com corpo e `salvar`, insira antes `simulacao_custo` e `simulacao_item`, faça o mesmo e devolva o `simulacao_id` novo (é o que a tela `/simulador/nova` usa, E432). Com corpo e sem `salvar`, só devolva o resultado (é o que o comparador de cotações usa, E415).
 6. `comparar-cenarios`, entrada: `{ simulacao_base_id, tipo, variacoes, criterio }` ou, para comparar simulações que já existem, `{ simulacao_ids (de 1 a 12), tipo, criterio }`. No segundo caso não crie simulação: ligue as existentes por `comparacao_id` e calcule só as que não têm resultado; simulação que já está em outra comparação entra como cópia. No primeiro, crie a linha de `simulacao_comparacao`, uma `simulacao_custo` por variação (com os itens copiados da base), calcule cada uma e grave.
 7. Escolha a vencedora pelo `criterio`, escreva `recomendacao_md` e `riscos_md` e grave em `simulacao_comparacao`.
 8. Escreva os testes com cliente Supabase simulado e respostas gravadas das tabelas.

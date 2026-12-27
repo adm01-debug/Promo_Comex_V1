@@ -1,6 +1,6 @@
 # Plano de implementação do Promo Comex V1
 
-Plano completo para construir o sistema de importação da Promo Brindes, em 500 etapas numeradas. Quem arquitetou não executa: o plano foi escrito para que um modelo de IA mais barato, operando pelo Copilot local, implemente etapa por etapa sem precisar adivinhar nada.
+Plano completo para construir o sistema de importação da Promo Brindes, em 507 etapas numeradas. Quem arquitetou não executa: o plano foi escrito para que um modelo de IA mais barato, operando pelo Copilot local, implemente etapa por etapa sem precisar adivinhar nada.
 
 ## 1. Como o plano está organizado
 
@@ -10,9 +10,9 @@ Plano completo para construir o sistema de importação da Promo Brindes, em 500
 | `plano/01_ANALISE_DOS_SISTEMAS.md` | O que Logcomex e os demais sistemas fazem e o que copiamos de cada um | Uma vez |
 | `plano/05_MANUAL_DA_IMPORTACAO.md` | Como uma importação acontece, etapa por etapa, com o que conferir e o que dá errado | Antes das fases de processo e das cargas |
 | `plano/contrato/` | **A fonte da verdade**: tabelas, colunas, domínios, visões, funções, telas, funções de borda, eventos, variáveis e o motor de custo | Sempre, na etapa que tocar o assunto |
-| `plano/ROTEIRO_parte1.md` e `ROTEIRO_parte2.md` | As 500 etapas em uma linha cada, por fase, com os itens do contrato que cada uma implementa | Para se localizar |
-| `plano/etapas/` | **As 500 etapas completas**, um arquivo por fase | A etapa da vez |
-| `plano/CHECKLIST.md` | As 500 caixas para marcar | Ao concluir cada etapa |
+| `plano/ROTEIRO_parte1.md` e `ROTEIRO_parte2.md` | As 507 etapas em uma linha cada, por fase, com os itens do contrato que cada uma implementa | Para se localizar |
+| `plano/etapas/` | **As 507 etapas completas**, um arquivo por fase | A etapa da vez |
+| `plano/CHECKLIST.md` | As 507 caixas para marcar | Ao concluir cada etapa |
 | `plano/contrato/regras_complementares.md` e `codigos_de_erro.md` | Respostas únicas para pontos que geravam dúvida, e os códigos de erro | Sempre |
 | `plano/simulacoes/RELATORIO.md` | O que as simulações acharam no plano e como foi corrigido | Antes de mexer no contrato |
 | `plano/ferramentas/` | Validador do plano e simulador de cenários | Ao mudar o contrato |
@@ -42,21 +42,22 @@ Regra de precedência: se uma etapa e o contrato divergirem, **vale o contrato**
 | F14 | Funções de borda: base comum e motor de cálculo | E221–E234 | 14 |
 | F15 | Conectores de fontes abertas e oficiais | E235–E250 | 16 |
 | F16 | Conectores de fontes pagas, rastreio e arquivos | E251–E266 | 16 |
-| F17 | Funções de negócio, avisos, IA e links públicos | E267–E284 | 18 |
-| F18 | Integração com o ecossistema | E285–E294 | 10 |
-| F19 | Front: fundação | E295–E316 | 22 |
-| F20 | Front: acesso, início e painel | E317–E328 | 12 |
-| F21 | Front: Kanban e visões de processos | E329–E350 | 22 |
-| F22 | Front: detalhe do processo | E351–E374 | 24 |
-| F23 | Front: inteligência de mercado | E375–E394 | 20 |
-| F24 | Front: fornecedores e compra | E395–E414 | 20 |
-| F25 | Front: financeiro, simuladores e ferramentas | E415–E434 | 20 |
-| F26 | Front: conhecimento, cadastros, relatórios, configurações e telas públicas | E435–E456 | 22 |
-| F27 | Testes e qualidade | E457–E470 | 14 |
-| F28 | Documentação | E471–E480 | 10 |
-| F29 | Segurança, publicação e operação | E481–E490 | 10 |
-| F30 | Carga real e primeira importação assistida | E491–E500 | 10 |
-| | **Total** | | **500** |
+| F16B | Busca de fornecedores nas plataformas de venda da China | E267–E273 | 7 |
+| F17 | Funções de negócio, avisos, IA e links públicos | E267–E298 | 18 |
+| F18 | Integração com o ecossistema | E299–E308 | 10 |
+| F19 | Front: fundação | E309–E330 | 22 |
+| F20 | Front: acesso, início e painel | E331–E342 | 12 |
+| F21 | Front: Kanban e visões de processos | E343–E364 | 22 |
+| F22 | Front: detalhe do processo | E365–E388 | 24 |
+| F23 | Front: inteligência de mercado | E389–E408 | 20 |
+| F24 | Front: fornecedores e compra | E409–E428 | 20 |
+| F25 | Front: financeiro, simuladores e ferramentas | E429–E448 | 20 |
+| F26 | Front: conhecimento, cadastros, relatórios, configurações e telas públicas | E449–E470 | 22 |
+| F27 | Testes e qualidade | E471–E484 | 14 |
+| F28 | Documentação | E485–E494 | 10 |
+| F29 | Segurança, publicação e operação | E495–E504 | 10 |
+| F30 | Carga real e primeira importação assistida | E505–E514 | 10 |
+| | **Total** | | **507** |
 
 Entregas intermediárias que já servem ao dono, antes do fim:
 - Fim da F13: banco completo, com o conhecimento do setor carregado.

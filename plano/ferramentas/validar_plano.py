@@ -57,7 +57,7 @@ etapas = {}  # id -> dict
 ordem = []
 for arq in sorted(RAIZ.glob("ROTEIRO_parte*.md")):
     for ln in ler(arq).splitlines():
-        m = re.match(r"^(E\d{3}) \| (F\d{2}) \| ([a-z]+) \| (.+?) \|(.*)$", ln)
+        m = re.match(r"^(E\d{3}) \| (F\d{2}[A-Z]?) \| ([a-z]+) \| (.+?) \|(.*)$", ln)
         if not m:
             continue
         eid, fase, tipo, titulo, refs = m.groups()
@@ -67,7 +67,7 @@ for arq in sorted(RAIZ.glob("ROTEIRO_parte*.md")):
         etapas[eid] = {"fase": fase, "tipo": tipo, "titulo": titulo.strip(), "refs": refs}
         ordem.append(eid)
 
-esperadas = [f"E{n:03d}" for n in range(1, 501)]
+esperadas = [f"E{n:03d}" for n in range(1, 508)]
 if ordem != esperadas:
     faltam = [e for e in esperadas if e not in etapas]
     problemas.append(f"roteiro: numeração fora de ordem ou incompleta; faltam {faltam[:10]}; total {len(ordem)}")
@@ -160,7 +160,7 @@ if arquivos:
         problemas.append(f"etapas: faltam {len(faltando)} etapas completas, por exemplo {faltando[:8]}")
 
 if "--gerar-checklist" in sys.argv:
-    linhas = ["# Lista de verificação das 500 etapas", "", "Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e `ROTEIRO_parte2.md`.", ""]
+    linhas = ["# Lista de verificação das 507 etapas", "", "Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e `ROTEIRO_parte2.md`.", ""]
     fase_atual = None
     for eid in ordem:
         e = etapas[eid]

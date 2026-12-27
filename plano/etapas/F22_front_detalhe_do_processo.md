@@ -9,27 +9,27 @@ Contrato desta fase: `plano/contrato/telas_1_acesso_inicio_processos.md` (regras
 Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha "Contrato".
 
 1. **Nomes vêm dos tipos gerados.** Coluna de visão e de tabela e argumento de função são os de `src/integrations/supabase/types.ts`. Se faltar um campo que a tela precisa, pare, registre em `PROGRESSO.md` (seção "Achados") e não crie visão, coluna nem função.
-2. **A casca da página já existe.** A E301 criou uma página para cada rota do contrato, inclusive para cada aba. Os caminhos citados aqui seguem o molde; se a casca estiver em outro caminho, edite a casca existente e não crie arquivo duplicado.
-3. **Reutilize a fundação e a F21.** Estados (E303), `TabelaDados` (E304), campos (E305), seletores (E306), envio de arquivo e visualizadores (E307), comentário e atividades (E308), etiquetas e visões salvas (E309), dicas (E312), gráficos (E314), mapa (E315). Não recrie.
+2. **A casca da página já existe.** A E308 criou uma página para cada rota do contrato, inclusive para cada aba. Os caminhos citados aqui seguem o molde; se a casca estiver em outro caminho, edite a casca existente e não crie arquivo duplicado.
+3. **Reutilize a fundação e a F21.** Estados (E310), `TabelaDados` (E311), campos (E312), seletores (E313), envio de arquivo e visualizadores (E314), comentário e atividades (E315), etiquetas e visões salvas (E316), dicas (E319), gráficos (E321), mapa (E322). Não recrie.
 4. **Papéis.** Use os valores do enum `app_role`: `admin`, `diretor`, `coordinator`, `buyer`, `finance`, `assistente`, `viewer`. Quem grava em cada tabela é o que diz o grupo da tabela em `plano/contrato/permissoes.md` (G14 processo, G16 logística, G17 frete, G18 aduana, G19 financeiro, G09 compra, G24 colaboração). A tela esconde o botão de quem não pode; o banco decide. Erro de permissão do banco vira mensagem.
-5. **Valores financeiros.** A tela não mostra valores a leitor e assistente. É apresentação, não segurança: o banco deixa todo papel com acesso ao Comex ler preço de item, valor da mercadoria e frete (decisão D-13); o que é restrito de verdade está em tabela que eles não leem (G05, G08, G19 e G20). Pergunte `usePermissoes().veFinanceiro` (E300) e, quando for falso, monte o `select` sem as colunas de valor e mostre "—" com a dica "Seu papel não vê valores". As abas Financeiro e Custos só abrem para `buyer`, `finance`, `coordinator`, `diretor` e `admin`; o que cada um grava nelas está nas E367 a E370. Documento não é escondido por conter preço: quem lê o processo lê a invoice.
+5. **Valores financeiros.** A tela não mostra valores a leitor e assistente. É apresentação, não segurança: o banco deixa todo papel com acesso ao Comex ler preço de item, valor da mercadoria e frete (decisão D-13); o que é restrito de verdade está em tabela que eles não leem (G05, G08, G19 e G20). Pergunte `usePermissoes().veFinanceiro` (E307) e, quando for falso, monte o `select` sem as colunas de valor e mostre "—" com a dica "Seu papel não vê valores". As abas Financeiro e Custos só abrem para `buyer`, `finance`, `coordinator`, `diretor` e `admin`; o que cada um grava nelas está nas E374 a E377. Documento não é escondido por conter preço: quem lê o processo lê a invoice.
 6. **Modalidade.** Em conta e ordem e em encomenda, a tela mostra quem é o importador de registro (a trading de `importador_registro_parceiro_id`) e trata como "informado pela trading" o que a trading executa (`plano/05_MANUAL_DA_IMPORTACAO.md`, seções 1.1 e 3).
 7. **Cada aba carrega sozinha.** A aba é rota filha de `/processos/:id`; os dados dela só são buscados quando ela abre, com chave `['processo', id, '<aba>']`. Toda gravação mostra sucesso ou o motivo da falha e invalida as chaves afetadas.
 8. **Exportar e link público** nascem desligados. **Nada é apagado:** nenhuma tela chama `delete`, salvo para tirar etiqueta (`etiqueta_vinculo`); "excluir" é cancelar com motivo.
 9. **Textos** em `src/locales/pt/<módulo>.json`; **domínios** de `src/dominio/valores.ts`, com rótulos de `src/locales/pt/dominios.json`.
 10. **Testes** em pastas `__tests__` ao lado do código, com o cliente Supabase simulado: fluxo principal, estado de erro e o que cada papel vê.
 
-### E351 — Criar a estrutura do detalhe: cabeçalho, trilha de etapas, faixa de prazos e abas
+### E358 — Criar a estrutura do detalhe: cabeçalho, trilha de etapas, faixa de prazos e abas
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E114, E126, E194, E301, E302, E303, E331, E336
+- **Depende de:** E114, E126, E194, E308, E309, E310, E338, E343
 - **Contrato:** tela `/processos/:id` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `CabecalhoProcesso`, `TrilhaDeEtapas`, `FaixaDePrazos` e `AbasProcesso`; visões `vw_processo_resumo` e `vw_processo_prazos` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `processo_etapa_historico` (`plano/contrato/dados_06_processo.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/ProcessoDetalhe.tsx`, `src/features/processos/components/CabecalhoProcesso.tsx`, `src/features/processos/components/TrilhaDeEtapas.tsx`, `src/features/processos/components/FaixaDePrazos.tsx`, `src/features/processos/components/AbasProcesso.tsx`, `src/features/processos/hooks/useProcessoContexto.tsx`, `src/features/processos/hooks/useTempoPorEtapa.ts`, `src/routes/AppRoutes.tsx`, `src/routes/papeisPorRota.ts`, `src/features/processos/components/__tests__/ProcessoDetalhe.test.tsx`
 
 **O que fazer**
 1. Em `AppRoutes.tsx`, deixe as doze rotas de aba como filhas de `/processos/:id`, com `ProcessoDetalhe` como moldura (`<Outlet />`). Caminhos, sem mudar: `resumo`, `itens`, `pedidos`, `embarque`, `documentos`, `aduana`, `financeiro`, `custos`, `qualidade`, `riscos`, `checklist` e `historico`. A rota `/processos/:id` sem aba redireciona para `resumo`.
-2. Em `papeisPorRota.ts`, restrinja `/processos/:id/financeiro` e `/processos/:id/custos` a `buyer`, `finance`, `coordinator`, `diretor` e `admin` (a lista `ROLES_VALORES` da E301).
-3. Em `ProcessoDetalhe`, carregue `useProcessoResumo(id)` (E336) e entregue o processo às abas por contexto (`useProcessoContexto`). Assine o Realtime de `processo_importacao` com o filtro `id=eq.<id>` e, a cada aviso, invalide `['processo', id]`.
-4. `CabecalhoProcesso`: código, título, selo da etapa atual, semáforo de saúde com os motivos (o mesmo do `CartaoProcesso`), responsável, modalidade, modal e prioridade. Mostre a situação quando for `rascunho`, `pausado` (com `motivo_pausa`), `cancelado` (com `motivo_cancelamento`) ou `concluido`. Reserve à direita o espaço das ações (E352).
+2. Em `papeisPorRota.ts`, restrinja `/processos/:id/financeiro` e `/processos/:id/custos` a `buyer`, `finance`, `coordinator`, `diretor` e `admin` (a lista `ROLES_VALORES` da E308).
+3. Em `ProcessoDetalhe`, carregue `useProcessoResumo(id)` (E343) e entregue o processo às abas por contexto (`useProcessoContexto`). Assine o Realtime de `processo_importacao` com o filtro `id=eq.<id>` e, a cada aviso, invalide `['processo', id]`.
+4. `CabecalhoProcesso`: código, título, selo da etapa atual, semáforo de saúde com os motivos (o mesmo do `CartaoProcesso`), responsável, modalidade, modal e prioridade. Mostre a situação quando for `rascunho`, `pausado` (com `motivo_pausa`), `cancelado` (com `motivo_cancelamento`) ou `concluido`. Reserve à direita o espaço das ações (E359).
 5. Em conta e ordem e em encomenda, o cabeçalho ganha a linha "Importador de registro: <nome da trading>" e o papel da empresa ("adquirente" ou "encomendante").
 6. `TrilhaDeEtapas`: as etapas ativas que se aplicam ao modal e à modalidade do processo, na ordem. Etapa já percorrida mostra o tempo que o processo ficou nela; a atual fica destacada, com "há N dias" e a cor contra o SLA; as futuras ficam esmaecidas. O tempo vem de `useTempoPorEtapa(id)`, que soma `permanencia_horas` (já sem os dias de pausa) de `processo_etapa_historico` por etapa.
 7. `FaixaDePrazos`: os três próximos prazos do processo em `vw_processo_prazos` (vencidos primeiro, depois por data), cada um com tipo, descrição, data e "faltam N dias" ou "vencido há N dias". Clicar leva à aba onde o prazo se resolve.
@@ -43,7 +43,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Se outro usuário mover o processo com a página aberta, cabeçalho e trilha se atualizam e aparece o aviso "Este processo foi movido para <etapa>".
 - Tela estreita: as abas viram faixa com rolagem horizontal própria (a página não rola de lado); a trilha recolhe para "Etapa N de M: <nome>", com botão de abrir.
 - O título da página no navegador é "<código> · <título>" e a trilha de navegação do layout mostra "Processos > <código>".
-- Digitar no endereço uma aba que o papel não pode abrir leva ao estado sem permissão (E303), não a erro.
+- Digitar no endereço uma aba que o papel não pode abrir leva ao estado sem permissão (E310), não a erro.
 
 **Pronto quando**
 - [ ] `/processos/:id` redireciona para `/processos/:id/resumo`.
@@ -58,17 +58,17 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/processos/components/__tests__/ProcessoDetalhe.test.tsx` verde. Roteiro: abrir `/processos/<id de demonstração>`; conferir a trilha com `select e.nome, sum(h.permanencia_horas) from processo_etapa_historico h join kanban_etapa e on e.id = h.de_etapa_id where h.processo_id = '<id>' group by e.nome, e.ordem order by e.ordem;`.
 
 **Não fazer**
-- Não escrever conteúdo de aba (E353 em diante) nem as ações do cabeçalho (E352).
+- Não escrever conteúdo de aba (E360 em diante) nem as ações do cabeçalho (E359).
 - Não buscar no carregamento da moldura os dados de todas as abas.
 
-### E352 — Criar as ações do cabeçalho: avançar, pausar, cancelar, duplicar, seguir e link público
+### E359 — Criar as ações do cabeçalho: avançar, pausar, cancelar, duplicar, seguir e link público
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E033, E113, E174, E175, E192, E195, E281, E283, E332, E333, E344, E351
+- **Depende de:** E033, E113, E174, E175, E192, E195, E288, E290, E339, E340, E351, E358
 - **Contrato:** linha "Ações do cabeçalho" da tela `/processos/:id` (`plano/contrato/telas_1_acesso_inicio_processos.md`); funções `validar_saida_etapa`, `mover_processo_etapa`, `pausar_processo`, `retomar_processo`, `cancelar_processo`, `duplicar_processo`, `seguir_processo`, `criar_link_publico`, `revogar_link_publico` e `usuario_pode_exportar` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `gerar-pdf` (`plano/contrato/integracoes.md`); visão `vw_fornecedor_credito`; tabelas `processo_importacao` e `processo_participante` (`plano/contrato/dados_06_processo.md`), `link_publico` e `configuracao_sistema` (`plano/contrato/dados_01_base_e_transversais.md`); grupos G14 e G26 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/components/CabecalhoProcesso.tsx`, `src/features/processos/components/AcoesProcesso.tsx` (interno do cabeçalho), `src/features/processos/hooks/useAcoesProcesso.ts`, `src/features/processos/schemas/acoesProcesso.ts`, `src/features/processos/components/DialogoCancelarProcesso.tsx` (interno do cabeçalho), `src/features/processos/components/DialogoDuplicarProcesso.tsx` (interno do cabeçalho), `src/features/processos/components/__tests__/AcoesProcesso.test.tsx`
 
 **O que fazer**
-1. "Avançar etapa": botão ao lado do selo da etapa, com o nome da próxima etapa aplicável ("Avançar para Inspeção"). Chama `validar_saida_etapa`; sem pendência, pede confirmação e usa `useMoverProcesso` (E332); com pendência, abre o `DialogoMoverEtapa` (E333). A chamada manda `origem = 'botao'` e, em `de_etapa_id`, a etapa mostrada na tela; `CX021` avisa que outra pessoa já moveu e recarrega. Ao lado, o menu "Mover para outra etapa…", com as etapas que se aplicam ao processo (voltar pede justificativa; pular só com forçar), pelo mesmo `resolverSoltura` da E332. Visível para `buyer`, `coordinator` e `admin`. Para `diretor`, no lugar dos dois, "Decidir avanço": só aparece quando `validar_saida_etapa` devolve `pode_sair = false` e abre o diálogo para forçar a próxima etapa.
+1. "Avançar etapa": botão ao lado do selo da etapa, com o nome da próxima etapa aplicável ("Avançar para Inspeção"). Chama `validar_saida_etapa`; sem pendência, pede confirmação e usa `useMoverProcesso` (E339); com pendência, abre o `DialogoMoverEtapa` (E340). A chamada manda `origem = 'botao'` e, em `de_etapa_id`, a etapa mostrada na tela; `CX021` avisa que outra pessoa já moveu e recarrega. Ao lado, o menu "Mover para outra etapa…", com as etapas que se aplicam ao processo (voltar pede justificativa; pular só com forçar), pelo mesmo `resolverSoltura` da E339. Visível para `buyer`, `coordinator` e `admin`. Para `diretor`, no lugar dos dois, "Decidir avanço": só aparece quando `validar_saida_etapa` devolve `pode_sair = false` e abre o diálogo para forçar a próxima etapa.
 2. Processo em `rascunho` não tem botão de ativar: ele vira `ativo` ao avançar a primeira etapa. Mostre no cabeçalho o selo "Rascunho", o mesmo do cartão.
 3. "Pausar": diálogo com o motivo obrigatório; chama `pausar_processo(processo_id, motivo)`. "Retomar": chama `retomar_processo(processo_id)`. As duas para `buyer`, `coordinator` e `admin`. O diálogo de pausar avisa: "A contagem da etapa para; free time, exigência e vencimento de pagamento continuam correndo."
 4. "Cancelar": só `coordinator` e `admin`. O diálogo mostra primeiro o que será desfeito (quantidades que voltam ao pedido, pagamentos ainda não enviados, valor previsto no Radar) e o que impede (pagamento já enviado sem tratamento registrado, carga embarcada). Sem impedimento, pede o motivo (20 caracteres no mínimo) e a digitação do código do processo, e chama `cancelar_processo(processo_id, motivo)`. As recusas `CX042` e `CX043` aparecem no diálogo.
@@ -104,29 +104,29 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não mudar `etapa_id` nem `status` com `update`.
-- Não criar as telas públicas (E456).
+- Não criar as telas públicas (E463).
 - Não ligar a chave do link público por código ou por carga.
 
-### E353 — Criar a aba Resumo
+### E360 — Criar a aba Resumo
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E194, E306, E336, E337, E351
+- **Depende de:** E194, E313, E343, E344, E358
 - **Contrato:** tela `/processos/:id/resumo` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `CartaoPartes`, `CartaoRota`, `CartaoValores`, `ChecklistDaEtapaAtual`, `AlertasDoProcesso` e `OrientacaoDaEtapa`; visão `vw_processo_resumo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `processo_importacao` (`plano/contrato/dados_06_processo.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaResumo.tsx`, `src/features/processos/components/CartaoPartes.tsx`, `src/features/processos/components/CartaoRota.tsx`, `src/features/processos/components/CartaoValores.tsx`, `src/features/processos/components/OrientacaoDaEtapa.tsx`, `src/features/processos/hooks/useAtualizarProcesso.ts`, `src/features/processos/components/__tests__/AbaResumo.test.tsx`
 
 **O que fazer**
-1. Monte `AbaResumo` em duas colunas (uma em tela estreita). Esquerda: `CartaoPartes`, `CartaoRota`, `CartaoValores` e o espaço da `LinhaDoTempoMarcos` (E354). Direita: `OrientacaoDaEtapa`, `ChecklistDaEtapaAtual` e `AlertasDoProcesso` (os dois últimos são os da E336).
+1. Monte `AbaResumo` em duas colunas (uma em tela estreita). Esquerda: `CartaoPartes`, `CartaoRota`, `CartaoValores` e o espaço da `LinhaDoTempoMarcos` (E361). Direita: `OrientacaoDaEtapa`, `ChecklistDaEtapaAtual` e `AlertasDoProcesso` (os dois últimos são os da E343).
 2. `CartaoPartes`: empresa, com o papel dela pela modalidade (importadora, adquirente ou encomendante); fornecedor, com ligação para `/fornecedores/:id`; trading e contrato, quando a modalidade não é direta, com o rótulo "importador de registro"; despachante; agente de carga; seguradora; transportadora; responsável.
-3. Parte ainda sem cadastro mostra "não definido" e, para quem edita, o botão "Definir", com o seletor de parceiro (E306) filtrado pelo tipo.
+3. Parte ainda sem cadastro mostra "não definido" e, para quem edita, o botão "Definir", com o seletor de parceiro (E313) filtrado pelo tipo.
 4. `CartaoRota`: modal; incoterm e local; origem e destino; recinto; estado de desembaraço e estado de destino; benefício fiscal. Abaixo, as datas principais: pedido, carga pronta prevista, ETD, ETA (com a primeira ETA e o desvio), chegada, registro da declaração, desembaraço e entrega.
 5. `CartaoValores`, só para quem `comex_ve_financeiro()` é verdadeiro: mercadoria (na moeda), frete, seguro, CIF em dólar, taxa de câmbio prevista, custo previsto, custo realizado e custo médio por unidade. Para todos os papéis, os totais da carga que a visão traz: quantidade, peso, volume e caixas.
-6. `OrientacaoDaEtapa`: o primeiro bloco da orientação da etapa atual (`kanban_etapa.orientacao_md`) e o botão "Ver orientação completa", que abre o `PainelOrientacaoEtapa` (E337) com o contexto do processo.
+6. `OrientacaoDaEtapa`: o primeiro bloco da orientação da etapa atual (`kanban_etapa.orientacao_md`) e o botão "Ver orientação completa", que abre o `PainelOrientacaoEtapa` (E344) com o contexto do processo.
 7. Mostre no topo da coluna direita o próximo marco que a visão informa.
 8. Em `useAtualizarProcesso`, crie a mutação que grava uma coluna por vez em `processo_importacao` (parceiros e campos de rota), com volta em caso de erro. Quando o modal mudar, um gatilho do banco refaz a lista de verificação: não chame `instanciar_checklist_etapa` pela tela; só rebusque a lista e avise "A lista de verificação foi ajustada ao novo modal". Edição só para `buyer`, `coordinator` e `admin`.
 9. Escreva os testes.
 
 **Detalhes que não podem faltar**
 - Empresa, modalidade e fornecedor aparecem em modo leitura: a lista de verificação, as licenças e o movimento do Radar nasceram deles em `criar_processo`.
-- As datas do `CartaoRota` não são editadas aqui: têm a ligação "editar na linha do tempo" (E354), porque a fonte delas são os marcos.
+- As datas do `CartaoRota` não são editadas aqui: têm a ligação "editar na linha do tempo" (E361), porque a fonte delas são os marcos.
 - Cada cartão carrega e falha sozinho.
 - Em conta e ordem e em encomenda, sem `trading_contrato_id` (a coluna do processo; os termos do contrato, em `trading_contrato`, só são lidos por quem o G05 deixa), mostre o aviso do manual: "Conta e ordem e encomenda exigem contrato e vínculo no Portal Único antes do registro da declaração."
 - Benefício fiscal escolhido mostra o texto de riscos do benefício (`beneficio_fiscal_uf.riscos_md`) em dica.
@@ -144,13 +144,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/processos/components/__tests__/AbaResumo.test.tsx` verde. Roteiro: definir o agente de carga pela tela e conferir `select agente_carga_id, updated_by from processo_importacao where id = '<id>';`.
 
 **Não fazer**
-- Não desenhar a linha do tempo de marcos (E354).
+- Não desenhar a linha do tempo de marcos (E361).
 - Não permitir trocar modalidade, empresa ou fornecedor aqui.
 - Não gravar várias colunas em uma chamada sem necessidade: uma mudança, uma gravação.
 
-### E354 — Criar a linha do tempo de marcos
+### E361 — Criar a linha do tempo de marcos
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E111, E116, E173, E216, E353
+- **Depende de:** E111, E116, E173, E216, E360
 - **Contrato:** componente `LinhaDoTempoMarcos` da aba Resumo e da tela `/publico/processo/:token` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `processo_marco` e `marco_tipo` (`plano/contrato/dados_06_processo.md`); funções `registrar_marco` e `recalcular_previsoes_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); marcadores em `pesquisa/01_logcomex_e_52wmb.md`, "Eventos e dados do rastreio"; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/processos/components/LinhaDoTempoMarcos.tsx`, `src/features/processos/hooks/useMarcosProcesso.ts`, `src/lib/processos/situacaoMarco.ts`, `src/lib/processos/__tests__/situacaoMarco.test.ts`, `src/pages/processos/abas/AbaResumo.tsx`, `src/features/processos/components/__tests__/LinhaDoTempoMarcos.test.tsx`
 
@@ -170,7 +170,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Data realizada no futuro é recusada no campo ("A data realizada não pode ser futura").
 - Marco que não se aplica ao modal do processo (`aplica_modais`) não aparece.
 - Depois de registrar ou replanejar, invalide `['processo', id]`, os prazos e `['processos','kanban']`: as datas-resumo do processo e a ETA do cartão mudam. Marco físico (embarcado, chegada, descarregado e os demais que vêm do rastreio) pode mover o cartão de etapa mesmo com pendência: rebusque o processo e, se a etapa mudou, avise "O processo avançou para <etapa>; as pendências seguem com ele".
-- O componente não busca dados: é reutilizado na tela pública (E456), em modo `leitura` e com o idioma do link.
+- O componente não busca dados: é reutilizado na tela pública (E463), em modo `leitura` e com o idioma do link.
 - A lista usa lista ordenada (`ol`); o marcador nunca depende só da cor.
 
 **Pronto quando**
@@ -189,9 +189,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não criar marco fora do catálogo `marco_tipo`.
 - Não recalcular previsões na tela.
 
-### E355 — Criar a aba Itens
+### E362 — Criar a aba Itens
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E046, E057, E119, E146, E177, E180, E305, E306, E348, E351
+- **Depende de:** E046, E057, E119, E146, E177, E180, E312, E313, E355, E358
 - **Contrato:** tela `/processos/:id/itens` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaItensProcesso`, `SeloConformidadeItem` e `TotaisDeCarga`; tabela `processo_item` (`plano/contrato/dados_06_processo.md`); tabela `classificacao_fiscal_parecer` (`plano/contrato/dados_08_aduana_fiscal.md`); funções `alocar_item_pedido` e `verificar_conformidade_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); avisos de ocupação em `plano/contrato/motor_de_custo.md`, seção 3.10; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaItens.tsx`, `src/features/processos/components/TabelaItensProcesso.tsx`, `src/features/processos/components/SeloConformidadeItem.tsx`, `src/features/processos/components/TotaisDeCarga.tsx`, `src/features/processos/hooks/useItensProcesso.ts`, `src/features/processos/schemas/itemProcesso.ts`, `public/modelos/itens_processo.csv`, `src/features/processos/components/__tests__/AbaItens.test.tsx`
 
@@ -199,8 +199,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 1. Em `useItensProcesso(id)`, leia `processo_item` por `ordem`, com produto (código e nome), NCM (código e descrição), unidade, código do pedido de origem e número do contêiner. Sem as colunas de valor para quem não as vê.
 2. `TabelaItensProcesso` com edição em linha para `buyer`, `coordinator` e `admin`: descrição, descrição em inglês, quantidade, unidade, preço unitário, caixas, peso líquido, peso bruto, volume, contêiner, fabricante, país de origem e preço nacional de referência. Cada célula grava ao sair dela, com validação zod (`schemas/itemProcesso.ts`) e volta em caso de erro.
 3. `SeloConformidadeItem`: selo "Licença" quando `exige_licenca` (ligação para a aba Aduana) e selo "Antidumping" quando `tem_antidumping` (a dica mostra a medida de `medida_defesa_comercial` para o NCM e o país); sem nenhum dos dois, "Sem exigência".
-4. Menu "Adicionar item" com as três origens do contrato. Do cadastro: seletor de produto (E306), que traz descrição, NCM, unidade e embalagem de `produto`. Do pedido: escolha do pedido e do item com saldo, chamando `alocar_item_pedido(pedido_item_id, processo_id, quantidade)`. Digitado: linha em branco. Nas origens "cadastro" e "digitado", insira em `processo_item` com a próxima `ordem`.
-5. "Importar de planilha": use `lerCsv` (E348) e publique o modelo `public/modelos/itens_processo.csv`, com as colunas `descricao`, `descricao_en`, `ncm`, `quantidade`, `unidade`, `preco_unitario`, `caixas`, `peso_liquido_kg`, `peso_bruto_kg` e `cbm`. Mostre a prévia com o erro de cada linha (NCM que não existe em `ncm`, unidade que não existe, número inválido) e grave só as linhas válidas.
+4. Menu "Adicionar item" com as três origens do contrato. Do cadastro: seletor de produto (E313), que traz descrição, NCM, unidade e embalagem de `produto`. Do pedido: escolha do pedido e do item com saldo, chamando `alocar_item_pedido(pedido_item_id, processo_id, quantidade)`. Digitado: linha em branco. Nas origens "cadastro" e "digitado", insira em `processo_item` com a próxima `ordem`.
+5. "Importar de planilha": use `lerCsv` (E355) e publique o modelo `public/modelos/itens_processo.csv`, com as colunas `descricao`, `descricao_en`, `ncm`, `quantidade`, `unidade`, `preco_unitario`, `caixas`, `peso_liquido_kg`, `peso_bruto_kg` e `cbm`. Mostre a prévia com o erro de cada linha (NCM que não existe em `ncm`, unidade que não existe, número inválido) e grave só as linhas válidas.
 6. Depois de adicionar item ou de mudar NCM ou país de origem, chame `verificar_conformidade_processo(processo_id)` e atualize os selos.
 7. "Reclassificar NCM com parecer", para item com produto: diálogo com o novo NCM, `fundamento_md` (obrigatório), `ncm_alternativas`, `consulta_formal_numero`, `validado_por_parceiro_id`, `validado_em`, `risco` e anexo. Grave o novo `classificacao_fiscal_parecer` com `vigente = true`, marque `vigente = false` no parecer anterior do produto, atualize `processo_item.ncm_id` e rode a verificação do passo 6.
 8. `TotaisDeCarga`: soma de quantidade, caixas, peso bruto, peso líquido e volume. Ocupação do contêiner: seletor de `tipo_conteiner` (padrão: o tipo dos contêineres do embarque, se houver) e os percentuais de volume (`volume_util_m3`) e de peso (`carga_max_kg`), dizendo qual limite estoura primeiro.
@@ -213,7 +213,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Item com produto e parecer vigente não deixa editar o NCM na célula: só por "Reclassificar". Item digitado, sem produto, tem NCM editável; para reclassificar com parecer é preciso antes ligar um produto.
 - Ocupação abaixo de 70% mostra "Avaliar carga fracionada"; acima de 100%, "A carga não cabe neste contêiner" (os mesmos avisos do motor de custo).
 - Leitor e assistente leem a tabela sem preço, valor e preço nacional de referência.
-- O evento de revisão de NCM para o Gifts é publicado pelo banco (gatilho da E286). A tela não publica evento.
+- O evento de revisão de NCM para o Gifts é publicado pelo banco (gatilho da E293). A tela não publica evento.
 - Vazio: "Nenhum item neste processo", com as três opções de adicionar.
 
 **Pronto quando**
@@ -231,34 +231,34 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não gravar `quantidade_alocada` do pedido pela tela.
 - Não marcar `exige_licenca` nem `tem_antidumping` pela tela: quem marca é `verificar_conformidade_processo`.
-- Não ler XLSX: a planilha é CSV, como na E348.
+- Não ler XLSX: a planilha é CSV, como na E355.
 
-### E356 — Criar a aba Pedidos e produção
+### E363 — Criar a aba Pedidos e produção
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E076, E077, E085, E117, E118, E120, E177, E190, E192, E195, E219, E306, E307, E347, E351
+- **Depende de:** E076, E077, E085, E117, E118, E120, E177, E190, E192, E195, E219, E313, E314, E354, E358
 - **Contrato:** tela `/processos/:id/pedidos` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `ListaPedidosDoProcesso`, `ConferenciaProforma`, `LinhaProducao` e `BotaoLinkFornecedor`; visão `vw_fornecedor_credito`; funções `criar_pedido`, `alocar_item_pedido`, `aplicar_verificacao` e `concluir_verificacao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `pedido_exterior`, `pedido_item` e `producao_acompanhamento` (`plano/contrato/dados_06_processo.md`); tabelas `verificacao_modelo`, `verificacao_modelo_item`, `verificacao_execucao` e `verificacao_execucao_item` (`plano/contrato/dados_05_sourcing.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seções 2 (etapas 3 e 5), 6 e 7; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaPedidos.tsx`, `src/features/pedidos/components/ListaPedidosDoProcesso.tsx`, `src/features/pedidos/components/ConferenciaProforma.tsx`, `src/features/pedidos/hooks/usePedidosDoProcesso.ts`, `src/features/pedidos/hooks/useCriarPedido.ts`, `src/features/pedidos/schemas/pedido.ts`, `src/features/processos/hooks/useVerificacaoExecucao.ts`, `src/features/pedidos/components/__tests__/AbaPedidos.test.tsx`
 
 **O que fazer**
 1. Em `usePedidosDoProcesso(id)`, ache os pedidos do processo pelos itens (`processo_item.pedido_item_id` → `pedido_item.pedido_id`) e pelos registros de `producao_acompanhamento` com `processo_id`. Leia `pedido_exterior` e o saldo em `vw_pedido_saldo`.
-2. `ListaPedidosDoProcesso`: um cartão por pedido, com código (ligação para `/pedidos/:id`), fornecedor, situação, proforma (número, data e se foi conferida), carga pronta prometida e atual (com o atraso em dias), a `BarraSaldoPedido` (E347) e as ações.
+2. `ListaPedidosDoProcesso`: um cartão por pedido, com código (ligação para `/pedidos/:id`), fornecedor, situação, proforma (número, data e se foi conferida), carga pronta prometida e atual (com o atraso em dias), a `BarraSaldoPedido` (E354) e as ações.
 3. "Criar pedido": formulário (`schemas/pedido.ts`) com empresa (padrão: a do processo), fornecedor (padrão: o principal), contato, data, moeda, incoterm e local, `pct_sinal` (padrão 30), `gatilho_sinal`, `gatilho_saldo`, `dias_apos_bl` (só quando o gatilho é `dias_apos_bl`), `prazo_producao_dias`, `data_carga_pronta_prometida`, `tolerancia_quantidade_pct`, `multa_atraso_pct_dia`, `exige_inspecao`, `amostra_de_ouro_id` (amostras aprovadas do fornecedor), `embalagem_md`, `marcacao_caixas_md` `prazo_reclamacao_dias` (padrão 30) e os itens (colunas de `pedido_item`). Ao escolher o fornecedor, mostre o crédito em aberto dele em `vw_fornecedor_credito`, com motivo e valor.
 4. Em `useCriarPedido`, chame `criar_pedido(dados)`, com o cabeçalho e os `itens` juntos: é tudo ou nada, e a recusa `CX053` diz o que falta. Com o pedido criado, ofereça "Alocar tudo neste processo", que chama `alocar_item_pedido` para cada item.
-5. "Registrar proforma": `numero_proforma`, `data_proforma` e o PDF. Envie o arquivo (E307) e grave `anexo` e `processo_documento` do tipo `PI`, com `pedido_id` e `situacao = 'recebido'`.
+5. "Registrar proforma": `numero_proforma`, `data_proforma` e o PDF. Envie o arquivo (E314) e grave `anexo` e `processo_documento` do tipo `PI`, com `pedido_id` e `situacao = 'recebido'`.
 6. Crie `useVerificacaoExecucao(entidadeTipo, entidadeId, finalidade)`: carrega o `verificacao_modelo` ativo da finalidade com os itens; na primeira resposta, chama `aplicar_verificacao(modelo_id, entidade_tipo, entidade_id)`, que cria a execução com os itens; grava cada resposta em `verificacao_execucao_item` (`resposta` do domínio `resposta_checklist`, observação e anexo); conclui com `concluir_verificacao(execucao_id, parecer)`, que calcula a pontuação e reprova a execução quando há item `critico` reprovado. Item sem resposta ou sem a evidência obrigatória é recusado com `CX108`.
 7. `ConferenciaProforma`: usa o gancho com `('pedido_exterior', pedidoId, 'conferencia_proforma')` e mostra cada pergunta do modelo com a ajuda e as respostas. Ao concluir sem reprovação, grave `proforma_conferida = true`; grave em `proforma_divergencias_md` os itens respondidos `alerta` ou `reprovado`.
-8. Para cada pedido, a `LinhaProducao` (E347) e o formulário "Registrar andamento" (`informado_em`, `marco`, `pct_concluido`, `descricao`, `data_pronta_informada`, `fonte` e fotos), gravando `processo_id`. E o `BotaoLinkFornecedor` (E347).
+8. Para cada pedido, a `LinhaProducao` (E354) e o formulário "Registrar andamento" (`informado_em`, `marco`, `pct_concluido`, `descricao`, `data_pronta_informada`, `fonte` e fotos), gravando `processo_id`. E o `BotaoLinkFornecedor` (E354).
 9. "Cobrar o fornecedor": botão que leva a `/mensagens?fornecedor=<id>&pedido=<id>&finalidade=cobranca_prazo`, a tela de mensagens prontas do contrato.
 10. Escreva os testes.
 
 **Detalhes que não podem faltar**
 - As perguntas da conferência vêm da carga E219 (modelo "Conferência de proforma" do manual, seção 6): razão social e endereço; itens, quantidades e preços; incoterm e porto; prazo de produção; condição de pagamento; validade; dados bancários; carimbo. Não escreva perguntas no código.
-- A E395 troca o miolo da `ConferenciaProforma` pelo executor genérico. Mantenha as propriedades `{ entidadeTipo, entidadeId, finalidade, aoConcluir }`.
+- A E402 troca o miolo da `ConferenciaProforma` pelo executor genérico. Mantenha as propriedades `{ entidadeTipo, entidadeId, finalidade, aoConcluir }`.
 - Condição padrão do manual (seção 7): 30% de sinal e 70% contra cópia do BL. É o padrão do formulário, editável.
 - Criar pedido, registrar e conferir proforma: `buyer`, `coordinator` e `admin`. Registrar andamento: também `assistente` (G14).
 - Preço e valor total só aparecem para quem vê valores.
 - Em "Registrar andamento", quando a nova data de carga pronta passa da prometida, mostre "atraso de N dias" em vermelho, lido de `atraso_dias`. Quem grava `atraso_dias` e `pedido_exterior.data_carga_pronta_atual` é o gatilho do banco. O alerta `PRODUCAO_ATRASADA` é criado pela regra, não pela tela.
-- A situação do pedido (enviado, confirmado, cancelado) muda em `/pedidos/:id` (E347): confirmar gera as parcelas por `gerar_parcelas_pedido`, e cancelar é `cancelar_pedido`. Aqui ela só aparece.
+- A situação do pedido (enviado, confirmado, cancelado) muda em `/pedidos/:id` (E354): confirmar gera as parcelas por `gerar_parcelas_pedido`, e cancelar é `cancelar_pedido`. Aqui ela só aparece.
 
 **Pronto quando**
 - [ ] Os pedidos do processo aparecem com saldo e situação da proforma.
@@ -274,24 +274,24 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/pedidos/components/__tests__/AbaPedidos.test.tsx` verde. Roteiro: conferir a proforma de um pedido de demonstração e consultar `select proforma_conferida, proforma_divergencias_md from pedido_exterior where id = '<id>';` e `select status, count(i.*) from verificacao_execucao e join verificacao_execucao_item i on i.execucao_id = e.id where e.entidade_id = '<id>' group by status;`.
 
 **Não fazer**
-- Não criar o editor de mensagens (E412) nem o executor genérico de listas (E395).
-- Não gerar pagamentos aqui: as parcelas nascem na confirmação do pedido (E347) e aparecem na aba Financeiro (E367).
+- Não criar o editor de mensagens (E419) nem o executor genérico de listas (E402).
+- Não gerar pagamentos aqui: as parcelas nascem na confirmação do pedido (E354) e aparecem na aba Financeiro (E374).
 - Não mostrar dado bancário do fornecedor.
 
-### E357 — Criar a aba Embarque: cartão do embarque e cadastro
+### E364 — Criar a aba Embarque: cartão do embarque e cadastro
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E116, E127, E128, E129, E133, E173, E178, E195, E263, E348, E351, E354
+- **Depende de:** E116, E127, E128, E129, E133, E173, E178, E195, E263, E355, E358, E361
 - **Contrato:** tela `/processos/:id/embarque` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componente `CartaoEmbarque`, ações "cadastrar embarque por BL, contêiner, reserva ou AWB" e "ativar rastreio", e a linha "Regras"; tabela `embarque` (`plano/contrato/dados_07_logistica.md`); visão `vw_embarque_rastreio`; tabela `transporte_interno` (`plano/contrato/dados_07_logistica.md`); funções `criar_embarque`, `registrar_marco` e `recalcular_previsoes_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `rastreio-registrar` (`plano/contrato/integracoes.md`); `pesquisa/01_logcomex_e_52wmb.md`, seção "Atualização"; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaEmbarque.tsx`, `src/features/embarques/components/CartaoEmbarque.tsx`, `src/features/embarques/components/BlocoTransporteInterno.tsx` (interno da aba), `src/features/embarques/hooks/useTransporteInterno.ts`, `src/features/embarques/hooks/useEmbarquesDoProcesso.ts`, `src/features/embarques/hooks/useAtualizarEmbarque.ts`, `src/features/embarques/schemas/embarque.ts`, `src/features/embarques/components/__tests__/AbaEmbarque.test.tsx`
 
 **O que fazer**
 1. Em `useEmbarquesDoProcesso(id)`, leia os `embarque` do processo por `sequencia`, com os nomes de armador, agente e locais, e a linha de cada um em `vw_embarque_rastreio` (situação do rastreio, último evento e desvio).
-2. Monte `AbaEmbarque`: com mais de um embarque, uma sub-aba por embarque ("Embarque 1", "Embarque 2"). Em cada embarque, as seções nesta ordem: `CartaoEmbarque`; contêineres e free time (E358); rastreio e mapa (E359); cotações de frete, seguro e rascunho do BL (E360). Deixe os espaços das três últimas. Abaixo dos embarques, uma vez por processo, o `BlocoTransporteInterno`.
-3. Vazio: "Nenhum embarque cadastrado", o botão "Cadastrar embarque", que abre o `DialogoNovoEmbarque` (E348) com o processo já fixado e grava por `criar_embarque`, e a dica do manual (etapa 5): "Peça a reserva de frete duas a três semanas antes da carga pronta."
+2. Monte `AbaEmbarque`: com mais de um embarque, uma sub-aba por embarque ("Embarque 1", "Embarque 2"). Em cada embarque, as seções nesta ordem: `CartaoEmbarque`; contêineres e free time (E365); rastreio e mapa (E366); cotações de frete, seguro e rascunho do BL (E367). Deixe os espaços das três últimas. Abaixo dos embarques, uma vez por processo, o `BlocoTransporteInterno`.
+3. Vazio: "Nenhum embarque cadastrado", o botão "Cadastrar embarque", que abre o `DialogoNovoEmbarque` (E355) com o processo já fixado e grava por `criar_embarque`, e a dica do manual (etapa 5): "Peça a reserva de frete duas a três semanas antes da carga pronta."
 4. `CartaoEmbarque`, em blocos: conhecimento (`tipo_conhecimento`, `bl_master`, `bl_house`, `awb`, `codigo_rastreio_courier`, `numero_reserva`); transporte (armador, agente de carga, navio, viagem, IMO); rota (origem, transbordo, destino, terminal); prazos de corte (`data_limite_carga` e `data_limite_documentos`, com contagem regressiva); datas (ETD e ATD; primeira ETA, ETA e ATA, com o desvio; descarga; presença de carga); carga (volumes, peso bruto, volume); Mercante (`ce_mercante`, `afrmm_pago`, `afrmm_pago_em`); frete (`frete_valor`, moeda e `frete_pagamento`); situação do embarque e do rastreio (fonte, última consulta, última mudança).
 5. "Editar embarque": formulário com esses campos, para `buyer`, `coordinator` e `admin`, gravado por `useAtualizarEmbarque`. Depois de gravar data, chame `recalcular_previsoes_processo(processo_id)`.
 6. Rastreio: "Ativar rastreio" chama `rastreio-registrar` com o embarque. Em situação "verificando", mostre "Verificando há N dias (até 10)" e o botão "Tentar de novo", que chama a função outra vez. Em "não encontrado", mostre "Confira o armador e o número do conhecimento e tente de novo". "Desativar rastreio" grava `rastreio_ativo = false` e `rastreio_situacao = 'desligado'`.
-7. Divergência entre data digitada e rastreio, nas datas realizadas: para ATD (marco `embarcado`), ATA (marco `atracado`), descarga (marco `descarregado`) e presença de carga (marco `presenca_de_carga`), leia `processo_marco` com `useMarcosProcesso` (E354). Quando `realizado_em` e `realizado_rastreio_em` caem em dias diferentes, mostre ao lado da data "Rastreio informa dd/MM" e a ação "Usar a data do rastreio" (confirmação e `registrar_marco` com origem `manual`).
+7. Divergência entre data digitada e rastreio, nas datas realizadas: para ATD (marco `embarcado`), ATA (marco `atracado`), descarga (marco `descarregado`) e presença de carga (marco `presenca_de_carga`), leia `processo_marco` com `useMarcosProcesso` (E361). Quando `realizado_em` e `realizado_rastreio_em` caem em dias diferentes, mostre ao lado da data "Rastreio informa dd/MM" e a ação "Usar a data do rastreio" (confirmação e `registrar_marco` com origem `manual`).
 8. Divergência na ETA: compare a `eta` do embarque com o último `rastreio_evento` de previsão (`e_previsao = true`, códigos `chegada_destino` ou `eta_alterada`). Se diferem, mostre "Rastreio prevê dd/MM" ao lado, sem trocar o campo na tela. ETA é previsão, não data realizada: o evento `eta_alterada` da fonte atualiza `embarque.eta` no banco, e o cartão mostra sempre a primeira ETA ao lado da atual.
 9. `BlocoTransporteInterno` (`useTransporteInterno`): lê e grava `transporte_interno`, do porto ao armazém: tipo, transportadora, origem, endereço e estado de destino, coleta agendada e realizada, entrega prevista e realizada, CT-e (número e chave), valor, placa, motorista, se tem seguro, situação (`status_transporte`), comprovante e observação. Criar e editar: `buyer`, `coordinator` e `admin` (G16). Quando a coleta ou a entrega realizada é preenchida, chame `registrar_marco` com `retirada` ou `entregue`, origem `manual`.
 10. Escreva os testes.
@@ -319,25 +319,25 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/embarques/components/__tests__/AbaEmbarque.test.tsx` verde. Roteiro: no banco local, gravar uma divergência de teste com `update processo_marco set realizado_rastreio_em = realizado_em + interval '2 days' where id = '<id de um marco realizado>';`; abrir a aba: a data digitada aparece e, ao lado, "Rastreio informa …". Conferir depois que `realizado_em` não mudou.
 
 **Não fazer**
-- Não gravar eventos de rastreio aqui (E359).
+- Não gravar eventos de rastreio aqui (E366).
 - Não inserir em `embarque` com `insert`: a criação é por `criar_embarque`.
 - Não chamar API de armador ou de rastreio pelo navegador.
 - Não sobrescrever campo digitado com dado do rastreio.
 
-### E358 — Completar a aba Embarque: contêineres, free time e sobreestadia
+### E365 — Completar a aba Embarque: contêineres, free time e sobreestadia
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E128, E130, E178, E195, E349, E357
+- **Depende de:** E128, E130, E178, E195, E356, E364
 - **Contrato:** componente `TabelaConteineres` e ação "registrar devolução do vazio" da tela `/processos/:id/embarque` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `conteiner` e `sobreestadia` e colunas de free time de `embarque` (`plano/contrato/dados_07_logistica.md`); visão `vw_conteiner_free_time`; funções `calcular_free_time`, `validar_numero_conteiner` e `registrar_evento_rastreio` (`plano/contrato/dados_11_visoes_e_funcoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/embarques/components/TabelaConteineres.tsx`, `src/features/embarques/hooks/useConteineres.ts`, `src/features/embarques/schemas/conteiner.ts`, `src/pages/processos/abas/AbaEmbarque.tsx`, `src/features/embarques/components/__tests__/TabelaConteineres.test.tsx`
 
 **O que fazer**
 1. Em `useConteineres(embarqueId)`, leia `conteiner` com o tipo, a linha de cada contêiner não devolvido em `vw_conteiner_free_time` (dias restantes, faixa e valor acumulado) e as `sobreestadia` do embarque.
 2. `TabelaConteineres`, com as colunas do contrato e as de identificação: número, tipo, lacre, peso bruto, VGM, volumes, situação (`status_conteiner`), descarga, saída do terminal, devolução do vazio, dias no porto, fim do free time, dias restantes ou excedidos, diária e valor calculado.
-3. "Adicionar contêiner" e "Editar": número, `tipo_conteiner_id`, lacre, `peso_bruto_kg`, `vgm_kg`, volumes, `tarifa_dia`, `tarifa_moeda_id` e `avariado`. Valide o número com o campo de contêiner da E305 e com `validar_numero_conteiner` antes de gravar.
+3. "Adicionar contêiner" e "Editar": número, `tipo_conteiner_id`, lacre, `peso_bruto_kg`, `vgm_kg`, volumes, `tarifa_dia`, `tarifa_moeda_id` e `avariado`. Valide o número com o campo de contêiner da E312 e com `validar_numero_conteiner` antes de gravar.
 4. Bloco "Free time" do embarque: `free_time_dias`, `free_time_contado_de` (`descarga`, `atracacao` ou `saida_do_terminal`), a chave "O dia-base conta como primeiro dia" (`free_time_conta_dia_base`, ligada por padrão, com a dica "Confira no contrato do armador") e `local_devolucao_vazio`. Ao salvar, grave em `embarque` e chame `calcular_free_time(embarque_id)`; mostre o fim do free time calculado.
-5. "Registrar devolução do vazio", por contêiner: reutilize `useRegistrarDevolucaoVazio` (E349), que chama `registrar_evento_rastreio` com o código `vazio_devolvido` e depois `calcular_free_time`.
+5. "Registrar devolução do vazio", por contêiner: reutilize `useRegistrarDevolucaoVazio` (E356), que chama `registrar_evento_rastreio` com o código `vazio_devolvido` e depois `calcular_free_time`.
 6. Bloco "Sobreestadia": lista de `sobreestadia` com tipo (`demurrage`, `detention`, `armazenagem`), início, fim, dias, diária, valor previsto, valor cobrado, se foi contestada e se já virou custo (`custo_lancamento_id`). Ações para `buyer`, `coordinator` e `admin`: registrar o valor cobrado; marcar como contestada, com o motivo (`motivo_md`).
-7. Encaixe a seção na `AbaEmbarque`, no espaço deixado pela E357, e escreva os testes.
+7. Encaixe a seção na `AbaEmbarque`, no espaço deixado pela E364, e escreva os testes.
 
 **Detalhes que não podem faltar**
 - As faixas (folga, atenção, vencendo, vencido) e o valor estimado vêm da visão e de `calcular_free_time`: a tela não calcula demurrage.
@@ -347,7 +347,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Número repetido no mesmo embarque é recusado pelo banco (`UQ (embarque_id, numero)`): mostre "Este contêiner já está neste embarque".
 - Modal `aereo`: a seção não aparece e, no lugar, vai a nota "Sem contêiner: a armazenagem no aeroporto conta por dia desde a chegada". Modal `maritimo_lcl`: a tabela pode ficar vazia, com a nota "Carga fracionada: sem contêiner próprio".
 - Contêiner descarregado e ainda não devolvido mostra "O rastreio segue por até 90 dias depois da descarga" (rotina `rastreio-atualizar`, em `plano/contrato/integracoes.md`).
-- Os termos demurrage e detention usam a dica do glossário (E312); não escreva definição no código.
+- Os termos demurrage e detention usam a dica do glossário (E319); não escreva definição no código.
 
 **Pronto quando**
 - [ ] Adicionar contêiner com dígito verificador errado é recusado.
@@ -361,22 +361,22 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/embarques/components/__tests__/TabelaConteineres.test.tsx` verde. Roteiro: informar 14 dias de free time contados da descarga em um embarque com `data_descarga` preenchida; conferir `select data_descarga, free_time_dias, free_time_fim from embarque where id = '<id>';` (com o dia-base contando, o fim é a descarga mais 13 dias: descarga em 10/03 termina em 23/03; desligando a chave, 24/03) e `select numero, free_time_fim from conteiner where embarque_id = '<id>';`.
 
 **Não fazer**
-- Não lançar custo de sobreestadia aqui: o custo é lançado na aba Custos (E369).
+- Não lançar custo de sobreestadia aqui: o custo é lançado na aba Custos (E376).
 - Não gravar `data_devolucao_vazio` com `update`.
 
-### E359 — Completar a aba Embarque: linha do tempo do rastreio e mapa da rota
+### E366 — Completar a aba Embarque: linha do tempo do rastreio e mapa da rota
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E045, E116, E129, E178, E315, E343, E354, E357
+- **Depende de:** E045, E116, E129, E178, E322, E350, E361, E364
 - **Contrato:** componentes `LinhaDoTempoRastreio` e `MapaRota` e ação "lançar evento manual" da tela `/processos/:id/embarque` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabela `rastreio_evento` e domínio `evento_rastreio` (`plano/contrato/dados_07_logistica.md`); função `registrar_evento_rastreio` (`plano/contrato/dados_11_visoes_e_funcoes.md`); `pesquisa/01_logcomex_e_52wmb.md`, "Eventos e dados do rastreio"; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/embarques/components/LinhaDoTempoRastreio.tsx`, `src/features/embarques/components/MapaRota.tsx`, `src/features/embarques/hooks/useRastreioEventos.ts`, `src/features/embarques/schemas/eventoRastreio.ts`, `src/lib/embarques/classificarEvento.ts`, `src/lib/embarques/__tests__/classificarEvento.test.ts`, `src/pages/processos/abas/AbaEmbarque.tsx`, `src/features/embarques/components/__tests__/LinhaDoTempoRastreio.test.tsx`
 
 **O que fazer**
-1. Em `useRastreioEventos(embarqueId)`, leia `rastreio_evento` por `ocorrido_em`, com o nome do local, o número do contêiner e o nome da fonte. Leia também, pelo `useMarcosProcesso` (E354), os marcos aduaneiros do processo: `presenca_de_carga`, `declaracao_registrada`, `canal_definido`, `desembaracado`, `icms_recolhido` e `carga_liberada_pelo_armador`.
+1. Em `useRastreioEventos(embarqueId)`, leia `rastreio_evento` por `ocorrido_em`, com o nome do local, o número do contêiner e o nome da fonte. Leia também, pelo `useMarcosProcesso` (E361), os marcos aduaneiros do processo: `presenca_de_carga`, `declaracao_registrada`, `canal_definido`, `desembaracado`, `icms_recolhido` e `carga_liberada_pelo_armador`.
 2. Em `classificarEvento.ts`, escreva a constante que classifica cada código do domínio `evento_rastreio` como `logistico` ou `aduaneiro` (aduaneiros: `presenca_de_carga`, `bloqueio` e `desbloqueio`; os demais, logísticos) e a função que dá o marcador de cada linha: `ocorrido`, `atual` (o último ocorrido), `estimado` (`e_previsao = true`) e `pendente` (marco com `vem_do_rastreio` ainda sem data realizada).
 3. `LinhaDoTempoRastreio`: lista vertical, do mais recente para o mais antigo, com a chave "Tudo | Logística | Aduana". Os eventos aduaneiros ficam em faixa visual própria. Cada linha: marcador, rótulo do evento (de `src/locales/pt/dominios.json`), data e hora, local, navio e viagem, contêiner e a origem (nome da fonte ou "digitado por <nome>"). A `descricao_original` aparece na dica.
 4. Destaque os eventos `eta_alterada`, `navio_alterado`, `rolagem` e `bloqueio`.
-5. "Lançar evento manual": formulário (`schemas/eventoRastreio.ts`) com código (lista do domínio), data e hora, local (seletor da E306 ou texto), contêiner (opcional), navio, viagem e a marca "é previsão". Grave com `registrar_evento_rastreio`, enviando `embarque_id`, `conteiner_id`, `codigo`, `ocorrido_em`, `local_id` ou `local_bruto`, `navio`, `viagem` e `e_previsao`, e, no código `eta_alterada`, também `eta` com a nova previsão, campo obrigatório nesse caso (as chaves aceitas estão em `plano/contrato/regras_complementares.md`; quem digitou é gravado pelo banco). Para `buyer`, `coordinator`, `admin` e `assistente` (G16).
-6. `MapaRota`: com o componente de mapa da E315, mostre origem, transbordo e destino, a linha entre eles e a posição do embarque calculada por `posicaoDoEmbarque` (E343), com o contorno tracejado quando a posição é aproximada.
+5. "Lançar evento manual": formulário (`schemas/eventoRastreio.ts`) com código (lista do domínio), data e hora, local (seletor da E313 ou texto), contêiner (opcional), navio, viagem e a marca "é previsão". Grave com `registrar_evento_rastreio`, enviando `embarque_id`, `conteiner_id`, `codigo`, `ocorrido_em`, `local_id` ou `local_bruto`, `navio`, `viagem` e `e_previsao`, e, no código `eta_alterada`, também `eta` com a nova previsão, campo obrigatório nesse caso (as chaves aceitas estão em `plano/contrato/regras_complementares.md`; quem digitou é gravado pelo banco). Para `buyer`, `coordinator`, `admin` e `assistente` (G16).
+6. `MapaRota`: com o componente de mapa da E322, mostre origem, transbordo e destino, a linha entre eles e a posição do embarque calculada por `posicaoDoEmbarque` (E350), com o contorno tracejado quando a posição é aproximada.
 7. Encaixe as duas peças na `AbaEmbarque`, lado a lado em tela larga e empilhadas em tela estreita. Escreva os testes.
 
 **Detalhes que não podem faltar**
@@ -386,7 +386,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Data realizada no futuro só é aceita com a marca "é previsão".
 - Sem evento: "Nenhum evento ainda", com os botões "Ativar rastreio" e "Lançar evento manual".
 - A lista se atualiza ao voltar o foco para a janela e a cada 5 minutos enquanto a aba está aberta.
-- A linha do mapa é ilustrativa, com a mesma legenda da E343; sem estilo de mapa configurado, mostre a lista de portos no lugar.
+- A linha do mapa é ilustrativa, com a mesma legenda da E350; sem estilo de mapa configurado, mostre a lista de portos no lugar.
 - Datas e horas aparecem em horário de Brasília, com o fuso indicado.
 
 **Pronto quando**
@@ -405,9 +405,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não inserir em `rastreio_evento` com `insert`: use a função.
 - Não criar coluna para marcar evento aduaneiro: a classificação é a constante desta etapa.
 
-### E360 — Completar a aba Embarque: cotações de frete, seguro e rascunho do BL
+### E367 — Completar a aba Embarque: cotações de frete, seguro e rascunho do BL
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E042, E043, E131, E132, E219, E306, E307, E356, E357
+- **Depende de:** E042, E043, E131, E132, E219, E313, E314, E363, E364
 - **Contrato:** componentes `ComparadorCotacoesFrete`, `CartaoSeguro` e `ConferenciaRascunhoBL` e ações "aprovar rascunho do BL" e "registrar liberação do BL" da tela `/processos/:id/embarque` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `cotacao_frete`, `seguro_carga` e `embarque` (`plano/contrato/dados_07_logistica.md`); grupos G16 e G17 (`plano/contrato/permissoes.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 7 e seção 6; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/embarques/components/ComparadorCotacoesFrete.tsx`, `src/features/embarques/components/CartaoSeguro.tsx`, `src/features/embarques/components/ConferenciaRascunhoBL.tsx`, `src/features/embarques/hooks/useCotacoesFrete.ts`, `src/features/embarques/hooks/useSeguroCarga.ts`, `src/features/embarques/schemas/cotacaoFrete.ts`, `src/pages/processos/abas/AbaEmbarque.tsx`, `src/features/embarques/components/__tests__/freteSeguroBL.test.tsx`
 
@@ -417,7 +417,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 3. "Nova cotação de frete": formulário (`schemas/cotacaoFrete.ts`) com os campos de `cotacao_frete`; `taxas_origem` e `taxas_destino` como linhas repetíveis de nome, valor, moeda e base. Calcule `total_usd` somando frete e taxas convertidos pela `cotacao_moeda` do dia (taxa de venda) e mostre as taxas de câmbio usadas.
 4. "Escolher": pede `motivo_escolha` (obrigatório), grava `escolhida = true` na proposta, desmarca as outras do processo e grava `cotacao_frete_id` no embarque. Pergunte se quer copiar o `free_time_dias` da proposta para o embarque.
 5. Em `useSeguroCarga(processoId)`, leia e grave `seguro_carga`. `CartaoSeguro`: quem contratou, seguradora, apólice, averbação, cobertura (domínio `cobertura_seguro`), valor segurado e moeda, prêmio, vigência, se cobre porta a porta, franquia, anexo e sinistro aberto. Formulário de criar e editar.
-6. `ConferenciaRascunhoBL`: use `useVerificacaoExecucao('embarque', embarqueId, 'conferencia_bl')` (E356). Quem conclui e reprova é `concluir_verificacao`. Ao concluir sem reprovação, libere o botão "Aprovar rascunho do BL", que grava `bl_rascunho_aprovado = true` e `bl_rascunho_aprovado_por`.
+6. `ConferenciaRascunhoBL`: use `useVerificacaoExecucao('embarque', embarqueId, 'conferencia_bl')` (E363). Quem conclui e reprova é `concluir_verificacao`. Ao concluir sem reprovação, libere o botão "Aprovar rascunho do BL", que grava `bl_rascunho_aprovado = true` e `bl_rascunho_aprovado_por`.
 7. "Registrar liberação do BL": escolha `tipo_conhecimento` (`bl_original`, `telex_release` ou `sea_waybill`) e a data; grave `bl_liberado = true` e `bl_liberado_em`.
 8. Encaixe as três peças na `AbaEmbarque` e escreva os testes.
 
@@ -427,8 +427,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Sem seguro registrado e com o processo na etapa `embarque` ou depois, mostre o aviso "Sem seguro registrado" (item obrigatório da etapa 7 do manual). É aviso; quem trava a saída da etapa é o banco.
 - As perguntas da conferência do BL vêm da carga E219 (modelo "Conferência do rascunho de BL" do manual, seção 6). Item crítico reprovado impede aprovar e mostra o que pedir ao agente para corrigir.
 - Ao lado da conferência, mostre a contagem regressiva de `data_limite_documentos`: "faltam N dias para o corte de documentos".
-- A E395 troca o miolo da `ConferenciaRascunhoBL` pelo executor genérico; mantenha as propriedades `{ entidadeTipo, entidadeId, finalidade, aoConcluir }`.
-- A cotação escolhida não vira custo sozinha: o lançamento previsto do frete é feito na aba Custos (E369).
+- A E402 troca o miolo da `ConferenciaRascunhoBL` pelo executor genérico; mantenha as propriedades `{ entidadeTipo, entidadeId, finalidade, aoConcluir }`.
+- A cotação escolhida não vira custo sozinha: o lançamento previsto do frete é feito na aba Custos (E376).
 
 **Pronto quando**
 - [ ] Três propostas aparecem lado a lado, com o menor total destacado.
@@ -445,24 +445,24 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não criar `custo_lancamento` ao escolher a cotação.
 - Não pedir cotação a agente por e-mail ou mensagem daqui.
-- Não criar o executor genérico de listas (E395).
+- Não criar o executor genérico de listas (E402).
 
-### E361 — Criar a aba Documentos: grade, envio e visualizador
+### E368 — Criar a aba Documentos: grade, envio e visualizador
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E035, E059, E087, E121, E177, E195, E204, E214, E219, E307, E351
+- **Depende de:** E035, E059, E087, E121, E177, E195, E204, E214, E219, E314, E358
 - **Contrato:** tela `/processos/:id/documentos` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `GradeDocumentos`, `EnvioArrastarSoltar` e `VisualizadorPDF`; ações "enviar arquivo", "marcar original recebido", "pedir documento ao parceiro com mensagem pronta" e "marcar como compartilhável no link público"; tabelas `processo_documento` (`plano/contrato/dados_06_processo.md`), `anexo` (`plano/contrato/dados_01_base_e_transversais.md`), `documento_tipo` (`plano/contrato/dados_02_referencia.md`) e `modelo_mensagem` (`plano/contrato/dados_05_sourcing.md`); grupos G14 e G24 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaDocumentos.tsx`, `src/features/documentos/components/GradeDocumentos.tsx`, `src/features/documentos/components/EnvioArrastarSoltar.tsx`, `src/features/documentos/components/VisualizadorPDF.tsx`, `src/features/documentos/hooks/useDocumentosProcesso.ts`, `src/features/documentos/hooks/useEnviarDocumento.ts`, `src/locales/pt/documentos.json`, `src/features/documentos/components/__tests__/AbaDocumentos.test.tsx`
 
 **O que fazer**
 1. Em `useDocumentosProcesso(id)`, leia os `documento_tipo` ativos que se aplicam ao modal e à modalidade do processo (`aplica_modais`, `aplica_modalidades`), por `ordem`, e os `processo_documento` do processo, com o `anexo` (nome, tamanho, tipo e `compartilhavel`).
 2. `GradeDocumentos`: um cartão por tipo de documento. No cartão: nome e nome em inglês; emissor; a etapa a partir da qual é exigido (`etapa_exigida_codigo`), com destaque "exigido agora" quando o processo já está nessa etapa ou depois e o documento não está aprovado; selo da situação; número, data de emissão, versão e prazo; e, quando `original_fisico` é verdadeiro, a marca de original físico com a situação do recebimento.
-3. `EnvioArrastarSoltar` e `VisualizadorPDF`: se a E307 já criou componentes com esses nomes, use-os; se criou com outro nome, crie os dois em `src/features/documentos/components/` como invólucros finos dos componentes da E307.
+3. `EnvioArrastarSoltar` e `VisualizadorPDF`: se a E314 já criou componentes com esses nomes, use-os; se criou com outro nome, crie os dois em `src/features/documentos/components/` como invólucros finos dos componentes da E314.
 4. Enviar arquivo (`useEnviarDocumento`): soltar o arquivo no cartão do tipo, ou na área geral e escolher o tipo. Envie ao bucket `documentos` no caminho `<tenant_id>/processo_documento/<id do documento>/<uuid>-<nome>`; grave `anexo` (`entidade_tipo = 'processo_documento'`, `hash_sha256`, `tamanho_bytes`, `tipo_mime`, `categoria = 'documento'`); crie ou atualize o `processo_documento` com `anexo_id`, `situacao = 'recebido'` e, se informados, `numero`, `data_emissao`, `emitido_por`, `embarque_id` e `pedido_id`.
 5. Nova versão: quando o tipo já tem documento, a linha antiga passa a `situacao = 'substituido'`, a nova nasce com `versao` seguinte e o `anexo` novo aponta o antigo em `substitui_id`.
 6. `VisualizadorPDF`: abre o arquivo em painel lateral, por endereço assinado do Storage; imagens abrem no visualizador de imagem. O parâmetro `doc=<id>` na URL abre direto o documento.
 7. Ações do cartão: "Marcar original recebido" (`original_recebido` e `original_recebido_em`); "Aprovar" (`situacao = 'aprovado'`, `conferido_por`, `conferido_em`); ao aprovar a invoice (`CI`) de um pedido com embarque, chame em seguida `recalcular_saldo_pedido(pedido_id, embarque_id)` e mostre o saldo recalculado ou a divergência que a função devolver; "Não se aplica" (com observação); "Compartilhável no link público" (alterna `anexo.compartilhavel`).
 8. "Pedir ao parceiro": diálogo que carrega o `modelo_mensagem` de `finalidade = 'pedido_documentos'` no idioma escolhido, troca as variáveis pelos dados do processo e mostra o texto com "Copiar". Ao confirmar, grave `situacao = 'solicitado'` e o `prazo`.
-9. No topo, quatro contadores que filtram a grade: exigidos agora, pendentes, com divergência e aprovados. Deixe os espaços de "Ler com IA" (E362) e da conferência cruzada (E363).
+9. No topo, quatro contadores que filtram a grade: exigidos agora, pendentes, com divergência e aprovados. Deixe os espaços de "Ler com IA" (E369) e da conferência cruzada (E370).
 10. Escreva os testes.
 
 **Detalhes que não podem faltar**
@@ -488,13 +488,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/documentos/components/__tests__/AbaDocumentos.test.tsx` verde. Roteiro: enviar duas vezes um PDF para o tipo `CI`; conferir `select versao, situacao from processo_documento d join documento_tipo t on t.id = d.documento_tipo_id where d.processo_id = '<id>' and t.codigo = 'CI' order by versao;` (versão 1 `substituido`, versão 2 `recebido`) e `select count(*) from anexo where entidade_tipo = 'processo_documento' and substitui_id is not null;` (1).
 
 **Não fazer**
-- Não ler o documento com IA (E362) nem comparar documentos (E363).
+- Não ler o documento com IA (E369) nem comparar documentos (E370).
 - Não enviar mensagem a parceiro pela tela: o texto é para copiar.
-- Não criar tipo de documento aqui (E452).
+- Não criar tipo de documento aqui (E459).
 
-### E362 — Completar a aba Documentos: leitura por IA e revisão dos campos
+### E369 — Completar a aba Documentos: leitura por IA e revisão dos campos
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E214, E271, E272, E346, E348, E361
+- **Depende de:** E214, E271, E272, E353, E355, E368
 - **Contrato:** componente `PainelCamposExtraidos` e ações "ler com IA" e "revisar campos" da tela `/processos/:id/documentos` (`plano/contrato/telas_1_acesso_inicio_processos.md`); função de borda `documento-extrair` (`plano/contrato/integracoes.md`, seção 2.4); colunas `dados_extraidos` e `extraido_por` de `processo_documento` (`plano/contrato/dados_06_processo.md`); coluna `campos_conferencia` de `documento_tipo` (`plano/contrato/dados_02_referencia.md`); decisão DEC-13 (`plano/00_VISAO_E_ARQUITETURA.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/documentos/components/PainelCamposExtraidos.tsx`, `src/features/documentos/hooks/useExtrairDocumento.ts`, `src/features/documentos/schemas/camposExtraidos.ts`, `src/features/documentos/components/GradeDocumentos.tsx`, `src/features/documentos/components/__tests__/PainelCamposExtraidos.test.tsx`
 
@@ -502,12 +502,12 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 1. Leia `supabase/functions/documento-extrair/schema.ts` (E272) e espelhe a entrada, a saída e o formato de `dados_extraidos` em `schemas/camposExtraidos.ts`. O formato de `dados_extraidos` é `{ campos: { nome: { valor, confianca } }, itens: [...] }` (`plano/contrato/regras_complementares.md`), com a confiança de 0 a 1.
 2. No cartão do documento, a ação "Ler com IA" aparece quando há PDF anexado e o tipo é um dos atendidos pela função (proforma, invoice, packing list, BL e AWB, pelos códigos da carga E214). Em `useExtrairDocumento`, chame `supabase.functions.invoke('documento-extrair', { body: { processo_documento_id } })`, mostre o progresso e, na volta, rebusque o documento.
 3. `PainelCamposExtraidos`: abre ao lado do `VisualizadorPDF`. Campos em grupos: cabeçalho (número, data, exportador, importador, incoterm, moeda, valor total, portos, pesos, volumes, BL, navio, contêineres) e tabela de itens (descrição, referência, NCM ou HS, quantidade, unidade, preço, valor, caixas, pesos, volume).
-4. Cada campo mostra o valor (editável), a confiança em percentual e, ao clicar, o trecho do documento, quando a função o devolver. Use para o destaque de campo incerto o mesmo limite e o mesmo componente de revisão da E346.
+4. Cada campo mostra o valor (editável), a confiança em percentual e, ao clicar, o trecho do documento, quando a função o devolver. Use para o destaque de campo incerto o mesmo limite e o mesmo componente de revisão da E353.
 5. Campo que está em `documento_tipo.campos_conferencia` e não foi lido aparece vazio, com a marca "não encontrado" e a dica do item de conferência.
 6. Revisão: o usuário corrige e marca como conferido cada campo incerto. "Salvar revisão" grava em `processo_documento` os `dados_extraidos` revisados, `extraido_por = 'ia_revisada'` e `situacao = 'em_conferencia'`, e copia `numero`, `data_emissao` e `emitido_por` para as colunas do documento.
 7. Sem IA: a ação "Preencher campos à mão" abre o mesmo painel, com os campos do tipo vazios, e grava com `extraido_por = 'pessoa'`.
 8. Documento lido e ainda não revisado (`extraido_por = 'ia'`) mostra no cartão o selo "revisão pendente" e, no painel, a faixa "Lido por IA: confira com o documento antes de usar".
-9. Em documento de BL revisado, a ação "Usar no embarque" abre o `DialogoNovoEmbarque` (E348), ou o formulário de edição do embarque, preenchido com os campos revisados; quem grava é o usuário.
+9. Em documento de BL revisado, a ação "Usar no embarque" abre o `DialogoNovoEmbarque` (E355), ou o formulário de edição do embarque, preenchido com os campos revisados; quem grava é o usuário.
 10. Escreva os testes com a resposta da função simulada.
 
 **Detalhes que não podem faltar**
@@ -517,7 +517,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Ler de novo um documento já revisado pede confirmação ("A revisão atual será substituída") e envia `forcar`.
 - Quem grava: `buyer`, `coordinator`, `admin` e `assistente`. O leitor vê os campos em modo leitura.
 - Preço e valor aparecem no painel para todos os papéis: valor em documento não é escondido (decisão D-13).
-- Número, data e moeda são validados no campo antes de salvar; contêiner passa pelo campo de contêiner da E305.
+- Número, data e moeda são validados no campo antes de salvar; contêiner passa pelo campo de contêiner da E312.
 
 **Pronto quando**
 - [ ] "Ler com IA" chama a função com o id do documento e mostra os campos com a confiança.
@@ -533,11 +533,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não chamar provedor de IA pelo navegador.
 - Não atualizar `processo_item`, `embarque` ou `pedido_exterior` com o que foi lido, sem ação do usuário.
-- Não rodar a conferência cruzada aqui (E363).
+- Não rodar a conferência cruzada aqui (E370).
 
-### E363 — Completar a aba Documentos: conferência cruzada
+### E370 — Completar a aba Documentos: conferência cruzada
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E033, E122, E123, E179, E273, E361, E362
+- **Depende de:** E033, E122, E123, E179, E273, E368, E369
 - **Contrato:** componente `TabelaConferenciaCruzada` e ação "rodar conferência entre pedido, proforma, invoice, packing list e BL" da tela `/processos/:id/documentos` (`plano/contrato/telas_1_acesso_inicio_processos.md`); função de borda `documento-conferir` (`plano/contrato/integracoes.md`, seção 2.4); função `executar_conferencia_cruzada` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `conferencia_cruzada` e `ocorrencia` (`plano/contrato/dados_06_processo.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/documentos/components/TabelaConferenciaCruzada.tsx`, `src/features/documentos/hooks/useConferenciaCruzada.ts`, `src/pages/processos/abas/AbaDocumentos.tsx`, `src/features/documentos/components/__tests__/TabelaConferenciaCruzada.test.tsx`
 
@@ -577,14 +577,14 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não reescrever a regra de comparação nem as tolerâncias na tela.
 - Não criar alerta pela tela.
 
-### E364 — Criar a aba Aduana: licenças
+### E371 — Criar a aba Aduana: licenças
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E056, E067, E137, E180, E306, E307, E351
+- **Depende de:** E056, E067, E137, E180, E313, E314, E358
 - **Contrato:** tela `/processos/:id/aduana` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componente `ListaLicencas` e a linha "Regras" (importador de registro); tabela `licenca` (`plano/contrato/dados_08_aduana_fiscal.md`); tabelas `orgao_anuente` e `ncm_exigencia` (`plano/contrato/dados_02_referencia.md`); tabela `trading_contrato` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); função `verificar_conformidade_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G18 (`plano/contrato/permissoes.md`); `pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 6; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaAduana.tsx`, `src/features/aduana/components/ListaLicencas.tsx`, `src/features/aduana/hooks/useLicencas.ts`, `src/features/aduana/schemas/licenca.ts`, `src/locales/pt/aduana.json`, `src/features/aduana/components/__tests__/ListaLicencas.test.tsx`
 
 **O que fazer**
-1. Monte `AbaAduana` com as seções nesta ordem: faixa "Quem registra a declaração"; `ListaLicencas`; declaração, adições e exigências (E365); notas fiscais e comparativo de tributos (E366). Deixe os espaços das duas últimas.
+1. Monte `AbaAduana` com as seções nesta ordem: faixa "Quem registra a declaração"; `ListaLicencas`; declaração, adições e exigências (E372); notas fiscais e comparativo de tributos (E373). Deixe os espaços das duas últimas.
 2. Faixa "Quem registra a declaração", pela `modalidade` do processo. Direta: "A própria empresa registra: <razão social>, CNPJ <cnpj>". Conta e ordem: "A trading <nome> registra em nome próprio; a empresa é a adquirente". Encomenda: "A trading <nome> compra e revende; a empresa é a encomendante". A trading vem de `importador_registro_parceiro_id`.
 3. Fora da direta, para comprador, coordenador, financeiro, diretor e administrador (G05: leitor e assistente não leem `trading_contrato`, e para eles a consulta não é feita), mostre na faixa o contrato (`trading_contrato`) com a data de `vinculo_portal_unico_em`. Sem data: aviso "Vínculo no Portal Único não registrado. Ele é exigido antes do registro da declaração". E os campos desta aba ganham o rótulo "informado pela trading".
 4. Em `useLicencas(processoId)`, leia `licenca` com o órgão (sigla e nome), o item do processo (descrição e NCM), a exigência de origem (`ncm_exigencia`: descrição, momento, prazo típico e base legal) e o parceiro responsável.
@@ -617,11 +617,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não marcar `exige_licenca` no item pela tela.
 - Não consultar o Portal Único pelo navegador.
-- Não escrever a declaração nem as notas (E365, E366).
+- Não escrever a declaração nem as notas (E372, E373).
 
-### E365 — Completar a aba Aduana: declaração, adições e exigências
+### E372 — Completar a aba Aduana: declaração, adições e exigências
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E138, E139, E140, E145, E173, E185, E249, E307, E364
+- **Depende de:** E138, E139, E140, E145, E173, E185, E249, E314, E371
 - **Contrato:** componentes `TrilhaDeclaracao`, `TabelaAdicoes` e `ListaExigencias` e ações "registrar número e canal", "importar XML da DI ou extrato da DUIMP" e "lançar exigência e resposta" da tela `/processos/:id/aduana` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `declaracao_importacao`, `declaracao_adicao`, `declaracao_item`, `exigencia_fiscal` e `radar_movimento` (`plano/contrato/dados_08_aduana_fiscal.md`); função `registrar_declaracao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `fonte-portal-unico` (`plano/contrato/integracoes.md`); número e estados da DUIMP em `pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 4.5; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/aduana/components/TrilhaDeclaracao.tsx`, `src/features/aduana/components/TabelaAdicoes.tsx`, `src/features/aduana/components/ListaExigencias.tsx`, `src/features/aduana/hooks/useDeclaracao.ts`, `src/features/aduana/schemas/declaracao.ts`, `src/pages/processos/abas/AbaAduana.tsx`, `src/features/aduana/components/__tests__/declaracao.test.tsx`
 
@@ -631,7 +631,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 3. `TrilhaDeclaracao`: passos "em elaboração → registrada → canal → exigência → desembaraçada → entregue", montados de `status` (domínio `status_declaracao`), `canal`, `data_registro`, `data_canal` e `data_desembaraco`. O passo atual fica destacado; o passo "exigência" só aparece quando há exigência; o canal aparece com cor e nome.
 4. "Registrar número e canal": número, `data_registro`, canal, `data_canal` e os totais já conhecidos, gravados por `registrar_declaracao(processo_id, dados)`. A função troca o valor previsto do Radar pelo realizado e grava os marcos `declaracao_registrada` e `canal_definido`: não chame `registrar_marco` para eles. Se o canal sair depois do registro, chame a função de novo com o mesmo número e o canal: ela atualiza. `CX095` quer dizer que o número é de outro processo. "Registrar desembaraço": grave `data_desembaraco`, `numero_comprovante` e `status = 'desembaracada'` e chame `registrar_marco` para `desembaracado`, com origem `manual`.
 5. Bloco de totais, editável: valor aduaneiro, II, IPI, PIS, COFINS, antidumping, CBS, IBS, Imposto Seletivo, Taxa Siscomex, AFRMM, base e total do ICMS, ICMS diferido, forma do ICMS, multas, juros e as taxas de câmbio da declaração.
-6. "Importar XML da DI ou extrato da DUIMP": anexe o arquivo (E307) em `xml_anexo_id` (XML) ou `extrato_anexo_id` (extrato) e abra o bloco de totais para digitação. Com `fonte-portal-unico` configurada, mostre também "Atualizar pelo Portal Único", que chama o conector para a declaração e, na volta, recarrega os dados; mostre `consultada_fonte_em`.
+6. "Importar XML da DI ou extrato da DUIMP": anexe o arquivo (E314) em `xml_anexo_id` (XML) ou `extrato_anexo_id` (extrato) e abra o bloco de totais para digitação. Com `fonte-portal-unico` configurada, mostre também "Atualizar pelo Portal Único", que chama o conector para a declaração e, na volta, recarrega os dados; mostre `consultada_fonte_em`.
 7. `TabelaAdicoes`: linhas de `declaracao_adicao` (número, NCM, fornecedor e fabricante, país, incoterm, quantidade estatística, peso líquido, valor aduaneiro, regime do II, alíquotas e valores de cada tributo e licença), com os `declaracao_item` ao expandir. Permite incluir e editar. O rodapé soma as adições e avisa quando a soma difere dos totais da declaração.
 8. `ListaExigencias`: `exigencia_fiscal` com abertura, tipo, descrição, prazo com contagem regressiva, situação (`status_exigencia`), resposta, data de atendimento e multa. Ações: "Lançar exigência"; "Registrar resposta" (`resposta_md`; situação `em_atendimento` ou `atendida`, com `atendida_em`); "Prorrogar"; "Converter em multa" (`multa_brl`); "Abrir ocorrência", que liga `ocorrencia_id`.
 9. Cartão "Radar": valor em dólar, data de referência e se o movimento é previsto ou realizado, com ligação para `/financeiro/radar`, para os papéis dessa rota.
@@ -667,9 +667,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não inventar leitura de XML sem arquivo real conferido.
 - Não calcular tributo na tela.
 
-### E366 — Completar a aba Aduana: notas fiscais e comparativo de tributos
+### E373 — Completar a aba Aduana: notas fiscais e comparativo de tributos
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E138, E141, E152, E153, E156, E307, E365
+- **Depende de:** E138, E141, E152, E153, E156, E314, E372
 - **Contrato:** componentes `ListaNotasFiscais` e `ComparativoTributos` e ações "anexar nota" e "conferir nota contra declaração e rateio" da tela `/processos/:id/aduana` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabela `nota_fiscal` e domínio `tipo_nota_fiscal` (`plano/contrato/dados_08_aduana_fiscal.md`); tabelas `simulacao_custo`, `custo_lancamento` e `custo_rateio` (`plano/contrato/dados_09_financeiro_custos.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.1 e etapa 10; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/aduana/components/ListaNotasFiscais.tsx`, `src/features/aduana/components/ComparativoTributos.tsx`, `src/features/aduana/hooks/useNotasFiscais.ts`, `src/features/aduana/hooks/useComparativoTributos.ts`, `src/features/aduana/schemas/notaFiscal.ts`, `src/lib/aduana/compararTributos.ts`, `src/lib/aduana/__tests__/compararTributos.test.ts`, `src/pages/processos/abas/AbaAduana.tsx`, `src/features/aduana/components/__tests__/notasFiscais.test.tsx`
 
@@ -677,7 +677,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 1. Em `useNotasFiscais(processoId)`, leia `nota_fiscal` do processo por `data_emissao`.
 2. `ListaNotasFiscais`: tipo, número e série, emissão, emitente (CNPJ e nome), destinatário, CFOP, valor dos produtos, valor total, ICMS, IPI, se foi conferida e os arquivos (XML e PDF).
 3. Acima da lista, mostre as notas esperadas pela modalidade e quais faltam. Direta: `entrada_importacao`. Conta e ordem: `trading_remessa` (a nota de saída da trading) e `trading_servico`. Encomenda: `trading_venda`. Em todas: `cte`, do transporte.
-4. "Anexar nota": formulário (`schemas/notaFiscal.ts`) com os campos de `nota_fiscal` e o envio do XML e do PDF (E307), gravando os dois `anexo` e a nota.
+4. "Anexar nota": formulário (`schemas/notaFiscal.ts`) com os campos de `nota_fiscal` e o envio do XML e do PDF (E314), gravando os dois `anexo` e a nota.
 5. "Conferir nota": painel de comparação, só de leitura. Nota contra declaração: valor total da nota ao lado do valor aduaneiro mais os tributos da declaração; ICMS da nota ao lado de `total_icms`; IPI da nota ao lado de `total_ipi`. Nota contra rateio: valor dos produtos ao lado da soma de `custo_rateio` realizado dos itens, quando o rateio já foi feito. O usuário escreve `divergencias_md`, se houver, e marca `conferida = true`.
 6. Em `compararTributos.ts`, escreva a função pura que monta as linhas do comparativo: II, IPI, PIS, COFINS, antidumping, CBS, IBS, Imposto Seletivo, Taxa Siscomex, AFRMM e ICMS, cada uma com simulado, recolhido, diferença em reais e em percentual.
 7. Em `useComparativoTributos(processoId)`: o simulado vem de `simulacao_custo.totais` da simulação do processo (`simulacao_id`); sem simulação, da soma de `custo_lancamento` com `tipo = 'previsto'` nas categorias que têm `tributo_id`. O recolhido vem dos totais de `declaracao_importacao`.
@@ -707,16 +707,16 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não emitir nota fiscal: o sistema guarda e confere.
-- Não lançar custo realizado a partir da declaração aqui (aba Custos, E369).
+- Não lançar custo realizado a partir da declaração aqui (aba Custos, E376).
 
-### E367 — Criar a aba Financeiro: pagamentos e liberação
+### E374 — Criar a aba Financeiro: pagamentos e liberação
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E025, E147, E148, E149, E177, E182, E183, E195, E307, E351
+- **Depende de:** E025, E147, E148, E149, E177, E182, E183, E195, E314, E358
 - **Contrato:** tela `/processos/:id/financeiro` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `AgendaPagamentosProcesso` e `CartaoPagamento`, ações "gerar parcelas pela condição do pedido", "liberar pagamento", "vincular contrato de câmbio" e "anexar comprovante", e a linha "Regras"; tabelas `pagamento_exterior`, `contrato_cambio` e `contrato_cambio_vinculo` (`plano/contrato/dados_09_financeiro_custos.md`); visão `vw_pagamento_agenda`; funções `gerar_parcelas_pedido`, `recalcular_saldo_pedido`, `liberar_pagamento`, `registrar_envio_pagamento`, `vincular_cambio_pagamento`, `cumprir_condicao_pagamento`, `confirmar_pagamento_fornecedor` e `cancelar_pagamento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); códigos das travas e parâmetro `alcada_pagamento_usd` (`plano/contrato/regras_complementares.md`); decisão D-14 (`plano/00_VISAO_E_ARQUITETURA.md`); grupos G08 e G19 (`plano/contrato/permissoes.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 7; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaFinanceiro.tsx`, `src/features/financeiro/components/AgendaPagamentosProcesso.tsx`, `src/features/financeiro/components/CartaoPagamento.tsx`, `src/features/financeiro/hooks/usePagamentosProcesso.ts`, `src/features/financeiro/hooks/useLiberarPagamento.ts`, `src/features/financeiro/schemas/pagamento.ts`, `src/lib/financeiro/situacaoLiberacao.ts`, `src/lib/financeiro/__tests__/situacaoLiberacao.test.ts`, `src/locales/pt/financeiro.json`, `src/features/financeiro/components/__tests__/AbaFinanceiro.test.tsx`
 
 **O que fazer**
-1. A aba abre para `buyer`, `finance`, `coordinator`, `diretor` e `admin` (rota restrita na E351). Quem faz o quê: gerar parcelas, recalcular saldo, cumprir condição e confirmar o crédito são de `buyer`, `coordinator`, `finance` e `admin`; vincular câmbio, registrar envio e cancelar são de `finance` e `admin` (`comex_edita_financeiro()`); liberar é de `finance`, `diretor` e `admin`; a segunda aprovação é só de `diretor`. Comprador e coordenador não aprovam.
+1. A aba abre para `buyer`, `finance`, `coordinator`, `diretor` e `admin` (rota restrita na E358). Quem faz o quê: gerar parcelas, recalcular saldo, cumprir condição e confirmar o crédito são de `buyer`, `coordinator`, `finance` e `admin`; vincular câmbio, registrar envio e cancelar são de `finance` e `admin` (`comex_edita_financeiro()`); liberar é de `finance`, `diretor` e `admin`; a segunda aprovação é só de `diretor`. Comprador e coordenador não aprovam.
 2. Em `usePagamentosProcesso(id)`, leia `pagamento_exterior` do processo e, pelos mesmos ids, as linhas de `vw_pagamento_agenda` (valor em reais pela taxa do dia e as travas).
 3. `AgendaPagamentosProcesso`: os pagamentos por `vencimento_previsto`, com totais por situação (previsto, aguardando segunda aprovação, liberado, enviado, confirmado), na moeda e em reais.
 4. `CartaoPagamento`: código, tipo, favorecido (fornecedor ou parceiro), percentual, valor e moeda, valor em reais, gatilho, vencimento e situação (`status_pagamento`). E os três indicadores do contrato: "Condição cumprida" (`condicao_cumprida`, com ligação para o documento de `condicao_evidencia_id`); "Conta verificada" (sim ou não, pela trava da visão); "Câmbio" (contrato vinculado, com código e taxa, ou "sem câmbio"). No saldo, mostre o valor do pedido e o valor recalculado pela invoice (`valor_base_invoice`). Mostre também o andamento das aprovações: "1ª aprovação: <nome>, dd/MM" e "2ª aprovação (diretor): <nome>, dd/MM" ou "aguardando".
@@ -726,16 +726,16 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
    - **Travas que bloqueiam o botão**, com o motivo escrito logo abaixo, um por linha: `CONTA_NAO_VERIFICADA` ("Conta bancária do favorecido não verificada"), `TITULAR_DIVERGENTE` ("O titular da conta não é a empresa do contrato"), `CONDICAO_NAO_CUMPRIDA` ("Condição do pagamento não cumprida: <gatilho>"), `INSPECAO_REPROVADA` ("Inspeção reprovada sem decisão") e `SEM_PAPEL`. `FALTA_SEGUNDA_APROVACAO` **não** bloqueia o botão: é o estado normal até o diretor aprovar.
    - As duas aprovações chamam a mesma função, `liberar_pagamento(pagamento_id)` (`useLiberarPagamento`), depois de uma confirmação com o resumo. Resposta com `situacao = 'aguardando_segunda_aprovacao'` é sucesso: avise "Primeira aprovação registrada. Falta um diretor." Resposta com `liberado = true`: avise "Pagamento liberado". Outras travas aparecem como no item anterior.
    - Sem duas pessoas habilitadas, uma delas diretor, nenhum pagamento é liberado: mostre a mensagem da trava, que diz quem falta, e, para `admin`, a ligação para `/config/usuarios`.
-6. "Gerar parcelas pela condição do pedido": escolha um pedido confirmado do processo e chame `gerar_parcelas_pedido(pedido_id)`, que cria sinal e saldo em `pagamento_exterior`. Normalmente elas já nasceram na confirmação do pedido (E347); chamar de novo só ajusta as ainda previstas. "Recalcular saldo pela invoice": escolha o embarque e chame `recalcular_saldo_pedido(pedido_id, embarque_id)`; mostre a divergência que ela devolver.
+6. "Gerar parcelas pela condição do pedido": escolha um pedido confirmado do processo e chame `gerar_parcelas_pedido(pedido_id)`, que cria sinal e saldo em `pagamento_exterior`. Normalmente elas já nasceram na confirmação do pedido (E354); chamar de novo só ajusta as ainda previstas. "Recalcular saldo pela invoice": escolha o embarque e chame `recalcular_saldo_pedido(pedido_id, embarque_id)`; mostre a divergência que ela devolver.
 7. "Vincular contrato de câmbio": escolha um `contrato_cambio` da mesma moeda com `saldo_a_vincular` maior que zero, informe o valor e chame `vincular_cambio_pagamento(contrato_id, pagamento_id, valor)`.
 8. "Marcar condição cumprida": escolha o documento que prova (cópia do BL, relatório de inspeção) e chame `cumprir_condicao_pagamento(pagamento_id, documento_id)`, que passa o pagamento de `previsto` para `a_liberar`. O sistema também a chama sozinho quando o documento ou o marco do gatilho acontece. Nada em `pagamento_exterior` é gravado com `update` pela tela.
-9. "Registrar envio", em pagamento `liberado` ou `cambio_fechado`: data e comprovante da remessa (E307), por `registrar_envio_pagamento(pagamento_id, pago_em, swift_anexo_id)`, que confere a conta de novo. Se ela recusar com `CX084`, avise em destaque "A conta mudou ou não está verificada. O pagamento voltou para liberação" e recarregue: as duas aprovações recomeçam. "Registrar confirmação do fornecedor", em pagamento `enviado`: data, por `confirmar_pagamento_fornecedor(pagamento_id, confirmado_em)`.
+9. "Registrar envio", em pagamento `liberado` ou `cambio_fechado`: data e comprovante da remessa (E314), por `registrar_envio_pagamento(pagamento_id, pago_em, swift_anexo_id)`, que confere a conta de novo. Se ela recusar com `CX084`, avise em destaque "A conta mudou ou não está verificada. O pagamento voltou para liberação" e recarregue: as duas aprovações recomeçam. "Registrar confirmação do fornecedor", em pagamento `enviado`: data, por `confirmar_pagamento_fornecedor(pagamento_id, confirmado_em)`.
 10. Escreva os testes.
 
 **Detalhes que não podem faltar**
 - Regra do contrato: o botão de liberar fica travado, com o motivo escrito, se a conta do favorecido não estiver verificada, se o titular não for a empresa do contrato, se a condição não estiver cumprida ou se houver inspeção reprovada sem decisão. Dica em ícone não basta: o texto fica visível.
-- A aba nunca mostra dado bancário: só "verificada" ou "não verificada". A leitura da conta é feita no perfil do fornecedor (E402), por `fornecedor_dado_bancario_ler`.
-- A confirmação simples do passo 5 é trocada na E416 pelo `DialogoLiberarPagamento`, que confere beneficiário, banco, SWIFT e valor contra a proforma. Deixe a chamada isolada em `useLiberarPagamento` e a regra de exibição em `situacaoLiberacao`, para a E416 usar as mesmas.
+- A aba nunca mostra dado bancário: só "verificada" ou "não verificada". A leitura da conta é feita no perfil do fornecedor (E409), por `fornecedor_dado_bancario_ler`.
+- A confirmação simples do passo 5 é trocada na E423 pelo `DialogoLiberarPagamento`, que confere beneficiário, banco, SWIFT e valor contra a proforma. Deixe a chamada isolada em `useLiberarPagamento` e a regra de exibição em `situacaoLiberacao`, para a E423 usar as mesmas.
 - O sinal também passa pelas duas aprovações: não há valor mínimo. Mudar isso é decisão do dono, em `/config/sistema`; valor positivo na alçada pede a segunda aprovação só acima dele, e a tela obedece à `situacao` que a função devolve, sem ler o parâmetro.
 - Se a empresa tem um diretor só, a primeira aprovação deve ser do financeiro ou do administrador. Quando um diretor for dar a primeira, avise: "A segunda aprovação terá de ser de outro diretor."
 - Sinal de 0% gera só o saldo, e de 100%, só o sinal: a conta é da função. A tela não calcula nem insere parcela.
@@ -766,11 +766,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não ler nem mostrar conta, SWIFT ou banco do fornecedor.
 - Não mudar `status` para `liberado` nem para `enviado` com `update`: só por `liberar_pagamento` e por `registrar_envio_pagamento`.
 - Não oferecer atalho para uma pessoa dar as duas aprovações.
-- Não criar o `DialogoLiberarPagamento` (E416) nem a tela de câmbio (E417).
+- Não criar o `DialogoLiberarPagamento` (E423) nem a tela de câmbio (E424).
 
-### E368 — Completar a aba Financeiro: numerário, prestação de contas e despesas
+### E375 — Completar a aba Financeiro: numerário, prestação de contas e despesas
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E060, E142, E143, E144, E183, E195, E307, E367
+- **Depende de:** E060, E142, E143, E144, E183, E195, E314, E374
 - **Contrato:** componentes `ListaNumerarios`, `PrestacaoDeContas` e `DespesasParaAprovar` e ações "aprovar numerário" e "conferir prestação de contas" da tela `/processos/:id/financeiro` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `numerario`, `prestacao_contas` e `despesa_parceiro` (`plano/contrato/dados_08_aduana_fiscal.md`); funções `aprovar_numerario`, `registrar_pagamento_numerario`, `conferir_prestacao_contas` e `aprovar_despesa_parceiro` e visão `vw_custo_previsto_realizado` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/financeiro/components/ListaNumerarios.tsx`, `src/features/financeiro/components/PrestacaoDeContas.tsx`, `src/features/financeiro/components/DespesasParaAprovar.tsx`, `src/features/financeiro/hooks/useNumerarios.ts`, `src/features/financeiro/hooks/usePrestacaoContas.ts`, `src/features/financeiro/hooks/useDespesasParceiro.ts`, `src/features/financeiro/schemas/numerario.ts`, `src/pages/processos/abas/AbaFinanceiro.tsx`, `src/features/financeiro/components/__tests__/numerarioDespesas.test.tsx`
 
@@ -808,12 +808,12 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não criar `custo_lancamento` pela tela ao aprovar despesa.
-- Não criar link público de despesa aqui (E456).
+- Não criar link público de despesa aqui (E463).
 - Não pagar: o sistema aprova e pede o pagamento; quem paga é o Finance.
 
-### E369 — Criar a aba Custos: lançamentos e previsto contra realizado
+### E376 — Criar a aba Custos: lançamentos e previsto contra realizado
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E042, E060, E131, E152, E156, E184, E195, E215, E305, E307, E314, E351
+- **Depende de:** E042, E060, E131, E152, E156, E184, E195, E215, E312, E314, E321, E358
 - **Contrato:** tela `/processos/:id/custos` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaCustosPorCategoria` e `GraficoComposicaoCusto` e ações "lançar custo" e "importar do simulador"; tabela `custo_lancamento` e domínios `tipo_lancamento` e `origem_lancamento` (`plano/contrato/dados_09_financeiro_custos.md`); tabela `custo_categoria` e domínio `grupo_custo` (`plano/contrato/dados_02_referencia.md`); função `importar_custos_simulacao` e visão `vw_custo_previsto_realizado` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaCustos.tsx`, `src/features/custos/components/TabelaCustosPorCategoria.tsx`, `src/features/custos/components/GraficoComposicaoCusto.tsx`, `src/features/custos/hooks/useCustosProcesso.ts`, `src/features/custos/hooks/useLancarCusto.ts`, `src/features/custos/schemas/custoLancamento.ts`, `src/locales/pt/custos.json`, `src/features/custos/components/__tests__/AbaCustos.test.tsx`
 
@@ -822,7 +822,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 2. Em `useCustosProcesso(id)`, leia `vw_custo_previsto_realizado` do processo (por categoria, com os totais por grupo) e os `custo_lancamento` do processo.
 3. `TabelaCustosPorCategoria`: agrupada pelo grupo de custo, na ordem do domínio `grupo_custo`. Em cada grupo, as categorias com previsto, realizado, variação em reais e em percentual; subtotal do grupo e total geral. Abrir uma categoria mostra os lançamentos: descrição, valor e moeda de origem, taxa de câmbio, valor em reais, competência, parceiro, origem, documento, se foi pago e anexo.
 4. Variação acima de 10% em destaque (limite da regra `CUSTO_ACIMA_DO_PREVISTO`). Categoria com previsto e sem realizado ganha a marca "falta o realizado".
-5. `GraficoComposicaoCusto`: composição por grupo, previsto ao lado do realizado, com o componente de gráfico da E314 e uma tabela equivalente para leitor de tela.
+5. `GraficoComposicaoCusto`: composição por grupo, previsto ao lado do realizado, com o componente de gráfico da E321 e uma tabela equivalente para leitor de tela.
 6. "Lançar custo" (`useLancarCusto`, `schemas/custoLancamento.ts`): categoria (ativas de `custo_categoria`), tipo (`previsto` ou `realizado`), descrição, valor, moeda, `taxa_cambio`, `data_competencia`, parceiro, `base_rateio`, `processo_item_id` (quando o custo é de um item só), `compoe_valor_aduaneiro`, `recuperavel`, `documento_numero`, anexo, `pago` e `pago_em`. Ao escolher a categoria, traga os padrões dela: `base_rateio_padrao`, `compoe_valor_aduaneiro` e `recuperavel`.
 7. Moeda diferente do real: sugira a `taxa_cambio` com a `cotacao_moeda` da data de competência (taxa de venda), mostre de onde veio e deixe editar.
 8. Atalho "A partir da cotação de frete escolhida": preenche a categoria de frete internacional, o valor e a moeda da `cotacao_frete` escolhida do processo, com `tipo = 'previsto'`, `origem = 'cotacao_frete'` e `origem_id`.
@@ -835,7 +835,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Lançamento com origem diferente de `manual`, `simulacao` e `cotacao_frete` (declaração, prestação de contas, despesa de parceiro, contrato de câmbio, sobreestadia) aparece em modo leitura, com a ligação para a origem.
 - Não duplicar: recuse o atalho do frete quando já existe lançamento com a mesma `origem` e o mesmo `origem_id`, com a mensagem "Este custo já foi lançado a partir desta origem".
 - Cancelar lançamento: com motivo, só `finance` e `admin`. Nada é apagado.
-- Processo com `fechamento_processo` gravado fica em modo leitura (E370).
+- Processo com `fechamento_processo` gravado fica em modo leitura (E377).
 - Vazio: "Nenhum custo lançado", com os botões "Importar do simulador" e "Lançar custo".
 
 **Pronto quando**
@@ -851,12 +851,12 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/custos/components/__tests__/AbaCustos.test.tsx` verde. Roteiro como financeiro: lançar um custo realizado de 1.000 dólares com taxa 5,50; conferir `select valor, taxa_cambio, valor_brl, origem from custo_lancamento where processo_id = '<id>' order by created_at desc limit 1;` (`valor_brl = 5500.00`, `origem = 'manual'`) e que o total realizado da tela é igual ao da visão.
 
 **Não fazer**
-- Não ratear nem fechar o processo aqui (E370).
+- Não ratear nem fechar o processo aqui (E377).
 - Não rodar o motor de custo na tela: os previstos vêm da simulação já calculada.
 
-### E370 — Completar a aba Custos: rateio, custo por item e fechamento
+### E377 — Completar a aba Custos: rateio, custo por item e fechamento
 - **Fase:** F22 · **Tipo:** front
-- **Depende de:** E119, E153, E154, E156, E184, E369
+- **Depende de:** E119, E153, E154, E156, E184, E376
 - **Contrato:** componentes `TabelaCustoPorItem`, `MemoriaDeCalculo` e `BotaoFecharProcesso` e ações "ratear" e "fechar o processo" da tela `/processos/:id/custos` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `custo_rateio` e `fechamento_processo` (`plano/contrato/dados_09_financeiro_custos.md`); funções `ratear_custos_processo` e `fechar_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); formato da memória em `plano/contrato/motor_de_custo.md`, seção 1; `plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 14; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/custos/components/TabelaCustoPorItem.tsx`, `src/features/custos/components/MemoriaDeCalculo.tsx`, `src/features/custos/components/BotaoFecharProcesso.tsx`, `src/features/custos/hooks/useRateio.ts`, `src/features/custos/hooks/useFechamento.ts`, `src/pages/processos/abas/AbaCustos.tsx`, `src/features/custos/components/__tests__/rateioFechamento.test.tsx`
 
@@ -876,7 +876,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - A conferência prévia do passo 6 é ajuda. A regra é do banco: `fechar_processo` confere se não há custo previsto sem realizado nem pendência, rateia o realizado, grava a fotografia, grava o preço no histórico do produto e publica o evento de fechamento. A tela não faz nada disso.
 - Economia negativa (importar saiu mais caro que comprar no Brasil) aparece em vermelho, sem esconder.
 - Item sem preço nacional de referência mostra "sem referência" no lugar da economia, com ligação para a aba Itens.
-- `MemoriaDeCalculo` é reutilizada no resultado da simulação (E427): recebe só `memoria` e não busca dados.
+- `MemoriaDeCalculo` é reutilizada no resultado da simulação (E434): recebe só `memoria` e não busca dados.
 - `fechar_processo` só fecha processo que já está na etapa Encerramento e com a lista dela completa (E184). Fechado, o processo muda para `concluido` e sai do quadro; continua na lista, no filtro "concluído". Se o processo estiver em etapa anterior, a conferência prévia diz "Leve o processo até Encerramento antes de fechar".
 - Sem rateio feito, a tabela mostra "Rateie os custos para ver o custo por item".
 
@@ -896,9 +896,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não inserir em `fechamento_processo` nem em `custo_rateio` pela tela.
 - Não reabrir processo fechado: não há função no contrato para isso.
 
-### E371 — Criar a aba Qualidade
+### E378 — Criar a aba Qualidade
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E085, E088, E089, E117, E120, E125, E181, E190, E306, E307, E351
+- **Depende de:** E085, E088, E089, E117, E120, E125, E181, E190, E313, E314, E358
 - **Contrato:** tela `/processos/:id/qualidade` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `ListaAmostrasDoProcesso`, `ListaInspecoes`, `ResumoAQL`, `DecisaoDeEmbarque` e `ListaReclamacoes`; ações "pedir inspeção", "registrar resultado", "liberar ou barrar o embarque" e "abrir reclamação"; tabelas `amostra`, `inspecao` e `inspecao_item` (`plano/contrato/dados_05_sourcing.md`) e `reclamacao_fornecedor` (`plano/contrato/dados_06_processo.md`); funções `decidir_inspecao` e `tamanho_amostra_aql` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G09 e G14 (`plano/contrato/permissoes.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, etapas 5 e 6; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaQualidade.tsx`, `src/features/amostras/components/ListaAmostrasDoProcesso.tsx`, `src/features/inspecoes/components/ListaInspecoes.tsx`, `src/features/inspecoes/components/ResumoAQL.tsx`, `src/features/inspecoes/components/DecisaoDeEmbarque.tsx`, `src/features/processos/components/ListaReclamacoes.tsx`, `src/features/inspecoes/hooks/useInspecoesProcesso.ts`, `src/features/inspecoes/schemas/inspecao.ts`, `src/features/processos/hooks/useReclamacoes.ts`, `src/features/processos/schemas/reclamacao.ts`, `src/features/inspecoes/components/__tests__/AbaQualidade.test.tsx`
 
@@ -906,7 +906,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 1. `ListaAmostrasDoProcesso`: as `amostra` com `processo_id` do processo e a amostra de ouro dos pedidos do processo (`pedido_exterior.amostra_de_ouro_id`). Colunas: código, tipo, situação, resultado, datas de pedido, envio e recebimento, onde está guardada e se está lacrada e assinada. Ligação para `/amostras/:id`.
 2. `ListaInspecoes` (`useInspecoesProcesso`): as `inspecao` do processo, com código, tipo, inspetora, data agendada e realizada, situação (`status_inspecao`), percentual produzido e embalado, defeitos por classe, relatório e ligação para `/inspecoes/:id`.
 3. "Pedir inspeção": formulário (`schemas/inspecao.ts`) com tipo (padrão `pre_embarque`), pedido, fornecedor, parceiro do tipo `inspetora`, data agendada, local, nível e limites de AQL (padrões da tabela: nível II; crítico 0; maior 2,5; menor 4,0), tamanho do lote, custo e moeda. Ao informar o lote, chame `tamanho_amostra_aql(lote, nivel, aql)` e preencha `tamanho_amostra`, `aceite_maior` e `aceite_menor`. Grave com `status = 'a_agendar'` ou `agendada`.
-4. "Registrar resultado": `data_realizada`, `pct_produzido`, `pct_embalado`, `defeitos_criticos`, `defeitos_maiores`, `defeitos_menores`, o relatório (envio da E307, em `relatorio_anexo_id`), `parecer_md`, `acao_corretiva_md` e a situação (`relatorio_recebido` ou, pelo resultado do relatório, `reprovada`). `aprovada` e `aprovada_condicional` vêm da decisão do passo 6.
+4. "Registrar resultado": `data_realizada`, `pct_produzido`, `pct_embalado`, `defeitos_criticos`, `defeitos_maiores`, `defeitos_menores`, o relatório (envio da E314, em `relatorio_anexo_id`), `parecer_md`, `acao_corretiva_md` e a situação (`relatorio_recebido` ou, pelo resultado do relatório, `reprovada`). `aprovada` e `aprovada_condicional` vêm da decisão do passo 6.
 5. `ResumoAQL`, para a inspeção escolhida: lote, nível, tamanho da amostra, limites, números de aceite e defeitos encontrados por classe, com a marca "dentro do aceite" ou "acima do aceite" em cada classe.
 6. `DecisaoDeEmbarque`: três opções, com parecer obrigatório: "Liberar o embarque", "Liberar com ressalva" e "Barrar", gravadas por `decidir_inspecao(inspecao_id, decisao, parecer)`, com `liberar`, `liberar_com_ressalva` ou `barrar`. A função grava `libera_embarque`, quem decidiu e quando; barrar abre a ocorrência e mantém travados o saldo e o embarque. Sem relatório, ela recusa (`CX071`). "Nova inspeção depois do retrabalho" cria outra inspeção com `reinspecao_de_id`.
 7. `ListaReclamacoes` (`useReclamacoes`): as `reclamacao_fornecedor` do processo, com código, motivo, descrição, quantidade afetada, valor pleiteado, situação, tipo e valor do acordo e se foi cumprido. "Abrir reclamação": formulário (`schemas/reclamacao.ts`) com pedido, fornecedor, ocorrência (opcional), motivo, descrição, quantidade, valor, moeda e data. Edição dos campos de negociação e do acordo.
@@ -919,7 +919,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Sem amostra de pré-produção aprovada e com o processo na etapa `producao`, mostre o aviso "Falta a amostra de pré-produção aprovada" (item obrigatório da etapa 5).
 - Pedir inspeção, registrar resultado e decidir: `buyer`, `coordinator` e `admin` (G09). Depois de reprovação, liberar, com ou sem ressalva, é só de `coordinator`, `diretor` e `admin` (`CX072`): o comprador só pode barrar, e o diretor vê a `DecisaoDeEmbarque` nesse caso. Reclamação: os mesmos (G14). O assistente registra amostra e itens de inspeção nas telas próprias; aqui, lê.
 - Custo da inspeção, valor pleiteado e valor acordado só aparecem para quem vê valores.
-- `DecisaoDeEmbarque` é reutilizado no detalhe da inspeção (E411): recebe a inspeção e a função de gravar, sem buscar dados.
+- `DecisaoDeEmbarque` é reutilizado no detalhe da inspeção (E418): recebe a inspeção e a função de gravar, sem buscar dados.
 - Cada bloco tem o próprio vazio, com a primeira ação: "Nenhuma inspeção: Pedir inspeção", "Nenhuma reclamação aberta".
 
 **Pronto quando**
@@ -936,13 +936,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não calcular tamanho de amostra na tela.
-- Não criar a agenda nem o detalhe da inspeção (E410, E411) nem o detalhe da amostra (E409).
+- Não criar a agenda nem o detalhe da inspeção (E417, E418) nem o detalhe da amostra (E416).
 - Não gravar `libera_embarque` com `update` nem criar a ocorrência de reprovação pela tela.
 - Não liberar pagamento daqui.
 
-### E372 — Criar a aba Riscos e ocorrências
+### E379 — Criar a aba Riscos e ocorrências
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E123, E124, E159, E165, E181, E217, E306, E350, E351
+- **Depende de:** E123, E124, E159, E165, E181, E217, E313, E357, E358
 - **Contrato:** tela `/processos/:id/riscos` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `MatrizDeRiscos`, `ListaRiscos`, `ListaOcorrencias` e `FormularioOcorrencia`; ações "aceitar riscos sugeridos", "definir mitigação e responsável" e "abrir e encerrar ocorrência com causa e lição"; tabelas `processo_risco` e `ocorrencia` (`plano/contrato/dados_06_processo.md`), `risco_catalogo` e `licao_aprendida` (`plano/contrato/dados_10_conhecimento_riscos.md`); função `sugerir_riscos_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G14 e G22 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaRiscos.tsx`, `src/features/processos/components/MatrizDeRiscos.tsx`, `src/features/processos/components/ListaRiscos.tsx`, `src/features/processos/components/ListaOcorrencias.tsx`, `src/features/processos/components/FormularioOcorrencia.tsx`, `src/features/processos/hooks/useRiscosProcesso.ts`, `src/features/processos/hooks/useOcorrenciasProcesso.ts`, `src/features/processos/schemas/ocorrencia.ts`, `src/features/processos/components/__tests__/AbaRiscos.test.tsx`
 
@@ -956,7 +956,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 7. "O risco aconteceu": grava `status = 'materializado'` e abre o `FormularioOcorrencia` preenchido com `risco_catalogo_id`; ao salvar, liga a ocorrência em `processo_risco.ocorrencia_id`.
 8. `ListaOcorrencias` (`useOcorrenciasProcesso`): código, tipo, severidade, título, aberta em, detectada por, responsável, parceiro, impacto em dias e em reais, situação e prazo de solução.
 9. `FormularioOcorrencia` (`schemas/ocorrencia.ts`): tipo (`tipo_ocorrencia`), severidade, título, descrição, embarque, responsável, parceiro que precisa agir, impacto em dias, impacto em reais, plano de ação, prazo de solução e risco do catálogo. "Encerrar": situação `resolvida` ou `encerrada_sem_solucao`, com `solucao_md` e `causa_raiz` obrigatórios e `encerrada_em`. Depois de encerrar, pergunte "Registrar lição aprendida?" e, se sim, insira em `licao_aprendida` (`processo_id`, `ocorrencia_id`, `fornecedor_id`, `categoria`, `o_que_aconteceu_md`, `o_que_fazer_diferente_md`, `registrada_por`).
-10. Monte `AbaRiscos` com matriz e lista de riscos de um lado e ocorrências do outro. O parâmetro `ocorrencia=<id>` na URL abre o formulário (vem de `/ocorrencias`, E350). Escreva os testes.
+10. Monte `AbaRiscos` com matriz e lista de riscos de um lado e ocorrências do outro. O parâmetro `ocorrencia=<id>` na URL abre o formulário (vem de `/ocorrencias`, E357). Escreva os testes.
 
 **Detalhes que não podem faltar**
 - A pontuação é coluna gerada: nunca envie. O `nivel_risco` do processo é mantido pelo banco.
@@ -981,25 +981,25 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/processos/components/__tests__/AbaRiscos.test.tsx` verde. Roteiro: sugerir riscos, confirmar um e marcar outro como "não se aplica"; conferir `select r.codigo, p.status, p.pontuacao, p.revisado_em is not null from processo_risco p join risco_catalogo r on r.id = p.risco_catalogo_id where p.processo_id = '<id>';`. Abrir e encerrar uma ocorrência e conferir `select codigo, status, causa_raiz, encerrada_em from ocorrencia where processo_id = '<id>';`.
 
 **Não fazer**
-- Não editar o catálogo de riscos aqui (E436).
+- Não editar o catálogo de riscos aqui (E443).
 - Não criar alerta pela tela.
 - Não recalcular `nivel_risco` na tela.
 
-### E373 — Criar as abas Lista de verificação e Histórico
+### E380 — Criar as abas Lista de verificação e Histórico
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E026, E036, E110, E114, E115, E170, E307, E308, E336, E351
+- **Depende de:** E026, E036, E110, E114, E115, E170, E314, E315, E343, E358
 - **Contrato:** telas `/processos/:id/checklist` e `/processos/:id/historico` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `ChecklistPorEtapa`, `ItemChecklist`, `LinhaDeAtividades`, `CaixaDeComentario` e `TabelaTempoPorEtapa`; ações "concluir", "dispensar com motivo", "anexar evidência", "atribuir" e "adicionar item avulso"; tabelas `processo_checklist_item`, `kanban_etapa_item_modelo` e `processo_etapa_historico` (`plano/contrato/dados_06_processo.md`), `atividade` e `comentario` (`plano/contrato/dados_01_base_e_transversais.md`); funções `marcar_checklist_item`, `atribuir_item_checklist` e `adicionar_item_checklist` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G14, G15 e G24 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/processos/abas/AbaChecklist.tsx`, `src/pages/processos/abas/AbaHistorico.tsx`, `src/features/processos/components/ChecklistPorEtapa.tsx`, `src/features/processos/components/ItemChecklist.tsx`, `src/features/processos/components/TabelaTempoPorEtapa.tsx`, `src/features/processos/hooks/useChecklistCompleto.ts`, `src/features/processos/hooks/useHistoricoProcesso.ts`, `src/features/processos/components/__tests__/AbaChecklist.test.tsx`, `src/features/processos/components/__tests__/AbaHistorico.test.tsx`
 
 **O que fazer**
-1. Em `useChecklistCompleto(id)`, leia os `processo_checklist_item` do processo, menos os `nao_se_aplica`, que não aparecem, agrupados por etapa (na ordem de `kanban_etapa.ordem`) e ordenados por `ordem`, com a `ajuda_md` do item modelo (`modelo_item_id`) e as ligações de documento e anexo. Reutilize a mutação de `marcar_checklist_item` do `useChecklistProcesso` (E336).
+1. Em `useChecklistCompleto(id)`, leia os `processo_checklist_item` do processo, menos os `nao_se_aplica`, que não aparecem, agrupados por etapa (na ordem de `kanban_etapa.ordem`) e ordenados por `ordem`, com a `ajuda_md` do item modelo (`modelo_item_id`) e as ligações de documento e anexo. Reutilize a mutação de `marcar_checklist_item` do `useChecklistProcesso` (E343).
 2. `ChecklistPorEtapa`: um bloco recolhível por etapa que tem itens, com a etapa atual aberta. No topo, antes das etapas, o bloco "Pendências que vieram com o cartão": os obrigatórios `pendente` ou `bloqueado` de etapas anteriores à atual, cada um marcado "veio da etapa <nome>". `?etapa=<código>` abre aquela etapa e `?item=<id>` leva ao item. Cabeçalho do bloco: nome da etapa, "N de M feitos" e quantos obrigatórios faltam.
 3. `ItemChecklist`: título, ícone do tipo (`tipo_item_checklist`), marca de obrigatório, situação (`status_checklist`), responsável ou papel responsável, prazo (em vermelho quando vencido), evidência (documento ou anexo), ajuda (abre a `ajuda_md`), quem fez e quando, e a observação.
-4. Ações do item: "Concluir" (`marcar_checklist_item(item_id, 'feito', observacao, anexo_id)`); "Dispensar" (`dispensado`, com motivo); "Reabrir" (`pendente`); "Anexar evidência" (envio da E307, passando o `anexo_id`); "Atribuir" (`atribuir_item_checklist(item_id, responsavel_id, prazo)`).
+4. Ações do item: "Concluir" (`marcar_checklist_item(item_id, 'feito', observacao, anexo_id)`); "Dispensar" (`dispensado`, com motivo); "Reabrir" (`pendente`); "Anexar evidência" (envio da E314, passando o `anexo_id`); "Atribuir" (`atribuir_item_checklist(item_id, responsavel_id, prazo)`).
 5. Item que não é do tipo `manual` aponta onde se resolve: `documento` leva à aba Documentos, no tipo de `documento_tipo_id`; `pagamento`, à aba Financeiro; `campo_preenchido` mostra o campo de `campo_referencia` e a aba dele; `verificacao`, à lista de verificação correspondente; `automatico` mostra "marcado pelo sistema" e não tem "Concluir".
 6. "Adicionar item avulso": título, se é obrigatório, responsável e prazo. Chame `adicionar_item_checklist(processo_id, etapa_id, dados)` com a etapa atual; o item vale só para este processo.
-7. Aba Histórico, em `useHistoricoProcesso(id)`: `LinhaDeAtividades` (E308) com as linhas de `atividade` do processo (`processo_id`), em páginas de 50 pedidas ao servidor, com filtros por tipo (`tipo_atividade`), autor e período.
-8. `CaixaDeComentario` (E308), com menção, gravando `comentario` com `entidade_tipo = 'processo_importacao'` e `entidade_id` do processo. Comentário fixado aparece no topo.
+7. Aba Histórico, em `useHistoricoProcesso(id)`: `LinhaDeAtividades` (E315) com as linhas de `atividade` do processo (`processo_id`), em páginas de 50 pedidas ao servidor, com filtros por tipo (`tipo_atividade`), autor e período.
+8. `CaixaDeComentario` (E315), com menção, gravando `comentario` com `entidade_tipo = 'processo_importacao'` e `entidade_id` do processo. Comentário fixado aparece no topo.
 9. `TabelaTempoPorEtapa`: uma linha por passagem em `processo_etapa_historico`, com etapa, entrada, saída, permanência, SLA da etapa e se passou dele, quem moveu, origem, e as marcas de forçado e de retrocesso com a justificativa. Rodapé com o total por etapa e o tempo total do processo.
 10. Para `admin` e `diretor`, a ligação "Ver na trilha de auditoria" leva a `/config/auditoria`, filtrada pelo processo. Escreva os testes das duas abas.
 
@@ -1031,11 +1031,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não gravar item com `insert` nem `update`: use as três funções.
 - Não inserir em `atividade` pela tela.
-- Não editar os itens modelo da etapa aqui (E450).
+- Não editar os itens modelo da etapa aqui (E457).
 
-### E374 — Criar a lista de recebimentos e a conferência no celular
+### E381 — Criar a lista de recebimentos e a conferência no celular
 - **Fase:** F22 · **Tipo:** tela
-- **Depende de:** E033, E119, E125, E128, E134, E179, E304, E306, E307, E351
+- **Depende de:** E033, E119, E125, E128, E134, E179, E311, E313, E314, E358
 - **Contrato:** telas `/recebimentos` e `/recebimentos/:id` (`plano/contrato/telas_1_acesso_inicio_processos.md`): componentes `TabelaRecebimentos`, `ChecagemLacre`, `ListaConferenciaItens`, `CameraAnexo` e `ResumoDivergencias`; ações "conferir", "fotografar", "concluir" e "abrir reclamação ao fornecedor a partir da divergência"; tabelas `recebimento` e `recebimento_item` (`plano/contrato/dados_07_logistica.md`); parâmetro `recebimento_modo` de `configuracao_sistema` (`plano/contrato/dados_01_base_e_transversais.md`); função `confirmar_recebimento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G16 (`plano/contrato/permissoes.md`); decisão D-07 (`plano/00_VISAO_E_ARQUITETURA.md`); `pesquisa/08_padroes_do_ecossistema.md`, seção 9.9 (`vercel.json`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/recebimentos/Recebimentos.tsx`, `src/pages/recebimentos/RecebimentoDetalhe.tsx`, `src/features/embarques/components/TabelaRecebimentos.tsx`, `src/features/embarques/components/ChecagemLacre.tsx`, `src/features/embarques/components/ListaConferenciaItens.tsx`, `src/features/embarques/components/CameraAnexo.tsx`, `src/features/embarques/components/ResumoDivergencias.tsx`, `src/features/embarques/hooks/useRecebimentos.ts`, `src/features/embarques/hooks/useRecebimento.ts`, `src/features/embarques/hooks/useRecebimentoModo.ts`, `src/features/embarques/schemas/recebimento.ts`, `src/features/embarques/components/__tests__/recebimento.test.tsx`
 
@@ -1046,7 +1046,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 4. `/recebimentos/:id`, em uma coluna só, pensada para o celular. Cabeçalho com o processo e os contêineres esperados, com o lacre de cada um (`conteiner.lacre`).
 5. `ChecagemLacre`: duas perguntas com botões grandes, "Lacre conferido?" e "Lacre íntegro?", o número do lacre visto (se difere do esperado, aviso em destaque) e a foto. Grave `lacre_conferido`, `lacre_integro` e a foto em `fotos_anexo_ids`.
 6. `ListaConferenciaItens`: um cartão por item, com descrição e quantidade esperada, e três campos numéricos (recebido, avariado, fora de especificação), com teclado numérico (`inputMode="decimal"`), botões de mais e menos e o botão "Tudo certo", que copia a quantidade esperada para "recebido". Mostre a divergência do item. Cada mudança grava em `recebimento_item`; a primeira gravação muda o `status` do recebimento para `em_conferencia`.
-7. `CameraAnexo`: `input` de arquivo com `accept="image/*"` e `capture="environment"`, enviando pelo componente da E307 ao bucket `fotos`. A foto do item grava `foto_anexo_id`. Item com avaria ou com divergência só fica completo com foto.
+7. `CameraAnexo`: `input` de arquivo com `accept="image/*"` e `capture="environment"`, enviando pelo componente da E314 ao bucket `fotos`. A foto do item grava `foto_anexo_id`. Item com avaria ou com divergência só fica completo com foto.
 8. `ResumoDivergencias`: itens conferidos, com falta, com sobra e avariados; lista das divergências com as fotos; e o aviso "Ao concluir, o sistema abre a ocorrência e a reclamação ao fornecedor, com o prazo do contrato". Depois de concluir, no lugar do aviso, as ligações para a ocorrência e para a reclamação criadas, com a data limite para reclamar.
 9. Barra fixa no rodapé: "N de M itens conferidos" e "Concluir conferência". Concluir exige todos os itens com quantidade recebida; grava `recebido_em`, `conferente_id` e `observacao_md` e chama `confirmar_recebimento(recebimento_id)`. A função fecha a conferência, soma o recebido nos itens do processo e do pedido, grava o marco `conferido` e, com falta, avaria ou item fora da especificação, abre a ocorrência e a reclamação com o prazo de `pedido_exterior.prazo_reclamacao_dias`. `CX063` quer dizer que alguém já confirmou: recarregue.
 10. Modo Estoki: sem campos nem botões; faixa "A conferência é feita no Estoki; esta tela mostra o espelho", com `estoki_recebimento_id` e `entrada_estoque_em`. "Novo recebimento" não aparece. Escreva os testes, com a largura de 360 px.
@@ -1077,7 +1077,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não criar `reclamacao_fornecedor` nem gravar o marco `conferido` pela tela: é de `confirmar_recebimento`.
-- Não gravar o espelho do Estoki pela tela: ele chega pelo evento `recebimento.conferido`, tratado no banco (E288, E292).
+- Não gravar o espelho do Estoki pela tela: ele chega pelo evento `recebimento.conferido`, tratado no banco (E295, E299).
 - Não dar entrada em estoque: o recebimento físico é do Estoki.
 - Não usar `getUserMedia` nem biblioteca de câmera.
 
@@ -1087,8 +1087,8 @@ Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrat
 
 Pontos ainda abertos. O executor relata na PR o que encontrar.
 
-- E352: `criar_link_publico` não recebe nome nem e-mail do destinatário, embora `link_publico` tenha as colunas; a lista mostra quem criou o link.
-- E359: `rastreio_evento` não tem coluna dizendo se o evento é logístico ou aduaneiro; a classificação ficou em constante da tela.
-- E365: a pesquisa não traz o leiaute do XML da DI nem do extrato da DUIMP: a conferir. A etapa anexa o arquivo e usa digitação ou o conector `fonte-portal-unico`.
-- E368: não está dito como se calcula `numerario.valor_estimado_sistema`; adotada a soma do previsto das categorias informadas.
+- E359: `criar_link_publico` não recebe nome nem e-mail do destinatário, embora `link_publico` tenha as colunas; a lista mostra quem criou o link.
+- E366: `rastreio_evento` não tem coluna dizendo se o evento é logístico ou aduaneiro; a classificação ficou em constante da tela.
+- E372: a pesquisa não traz o leiaute do XML da DI nem do extrato da DUIMP: a conferir. A etapa anexa o arquivo e usa digitação ou o conector `fonte-portal-unico`.
+- E375: não está dito como se calcula `numerario.valor_estimado_sistema`; adotada a soma do previsto das categorias informadas.
 

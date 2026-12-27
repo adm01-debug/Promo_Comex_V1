@@ -1,6 +1,6 @@
 # F06 — Banco: inteligência de mercado
 
-Objetivo: criar no banco o módulo que responde de quem cada importador nacional compra lá fora: o catálogo de fontes com as execuções e o consumo, as três camadas do dado externo (bronze `fonte_item_bruto`, prata `embarque_registro`, `homologacao_anatel` e `preco_referencia_ncm`, ouro `relacao_comercial`), os importadores nacionais com CNPJs e apelidos, a função que normaliza nomes de empresa, a fila de nomes a resolver, as evidências de fábrica ou trading, os monitoramentos, a importação por arquivo e o retrato de cobertura de cada fonte. Precisa existir antes: a base da F01 (extensões da E016, padrão de migração da E017, empresas da E018, chaves mestras da E024, funções de autorização da E025), `anexo` (E035), `pais` e `uf` (E041), `local_logistico` (E045), `validar_cnpj` (E061) e `fornecedor_exterior` (E071). No fim da fase existem 20 tabelas e a função `normalizar_nome_empresa`, com restrições, índices, RLS e políticas dos grupos G11, G12 e G13 (e G07 para `fornecedor_alias` e `fornecedor_classe_evidencia`), cada etapa com teste pgTAP. As funções que processam, resolvem e consolidam (E186 a E189), os conectores (F15 e F16) e as cargas (E250, E262 e E492) não são desta fase. Para conferir a fase inteira: `npx supabase db reset` sem erro, `npm run teste:banco` verde, a primeira consulta abaixo devolvendo 20 e a segunda devolvendo `YIWU HIGIFT`.
+Objetivo: criar no banco o módulo que responde de quem cada importador nacional compra lá fora: o catálogo de fontes com as execuções e o consumo, as três camadas do dado externo (bronze `fonte_item_bruto`, prata `embarque_registro`, `homologacao_anatel` e `preco_referencia_ncm`, ouro `relacao_comercial`), os importadores nacionais com CNPJs e apelidos, a função que normaliza nomes de empresa, a fila de nomes a resolver, as evidências de fábrica ou trading, os monitoramentos, a importação por arquivo e o retrato de cobertura de cada fonte. Precisa existir antes: a base da F01 (extensões da E016, padrão de migração da E017, empresas da E018, chaves mestras da E024, funções de autorização da E025), `anexo` (E035), `pais` e `uf` (E041), `local_logistico` (E045), `validar_cnpj` (E061) e `fornecedor_exterior` (E071). No fim da fase existem 20 tabelas e a função `normalizar_nome_empresa`, com restrições, índices, RLS e políticas dos grupos G11, G12 e G13 (e G07 para `fornecedor_alias` e `fornecedor_classe_evidencia`), cada etapa com teste pgTAP. As funções que processam, resolvem e consolidam (E186 a E189), os conectores (F15 e F16) e as cargas (E250, E262 e E499) não são desta fase. Para conferir a fase inteira: `npx supabase db reset` sem erro, `npm run teste:banco` verde, a primeira consulta abaixo devolvendo 20 e a segunda devolvendo `YIWU HIGIFT`.
 
 ```sql
 select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -33,7 +33,7 @@ Contrato desta fase: `plano/contrato/dados_04_inteligencia.md` (tabelas e domín
 9. **Comentários e prova.** `COMMENT ON TABLE` e `COMMENT ON COLUMN` em português, com o texto do contrato. O bloco `DO $prova$` do fim levanta exceção se faltar a tabela, a RLS, alguma política, gatilho ou índice citado na etapa.
 10. **Teste pgTAP.** Estrutura `BEGIN; SELECT plan(n); ... SELECT * FROM finish(); ROLLBACK;`. Códigos de erro esperados: `23514` (`CHECK`), `23505` (único), `23503` (chave estrangeira), `23502` (obrigatório), `42501` (RLS ou privilégio). Cada teste cria os próprios dados e não depende das sementes: para agir como um papel, crie a empresa e o usuário com `testes.criar_empresa` e `testes.criar_usuario` (E018 e E019) e entre com `testes.entrar_como` (E010); para agir como conector, `SET LOCAL ROLE service_role`.
 11. **Como verificar.** Em toda etapa: `npx supabase db reset` aplica tudo sem erro e `npm run teste:banco` mostra o arquivo da etapa verde. A etapa acrescenta a consulta de conferência e o resultado esperado.
-12. **Produção.** A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
+12. **Produção.** A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E491), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E491, PR com migração fica aberta para o dono.
 
 ### E091 — Criar fonte_dados
 - **Fase:** F06 · **Tipo:** banco
@@ -222,7 +222,7 @@ select count(*) from pg_policies where tablename = 'fonte_consumo';
 Esperado: 4.
 
 **Não fazer**
-- Não criar a parada por teto (E226), o painel de consumo (E394) nem a regra de alerta `FONTE_PERTO_DO_TETO` (E217).
+- Não criar a parada por teto (E226), o painel de consumo (E401) nem a regra de alerta `FONTE_PERTO_DO_TETO` (E217).
 - Não criar gatilho que some o consumo em `fonte_execucao`.
 
 ### E095 — Criar importador_nacional
@@ -269,7 +269,7 @@ select count(*) from pg_policies where tablename = 'importador_nacional';
 Esperado: 5.
 
 **Não fazer**
-- Não carregar os seis importadores do estudo (E492).
+- Não carregar os seis importadores do estudo (E499).
 - Não criar as chaves estrangeiras de `produto.fornecedor_nacional_id` e `produto_preco_historico.importador_nacional_id`, que apontam para esta tabela (E167).
 - Não gerar `codigo` por gatilho (E168).
 
@@ -314,7 +314,7 @@ Esperado: as restrições de formato, dígitos, vínculo, tipo e cancelamento e 
 
 **Não fazer**
 - Não consultar CNPJ em serviço externo (E241).
-- Não carregar os CNPJs do estudo (E492).
+- Não carregar os CNPJs do estudo (E499).
 - Não reescrever `validar_cnpj`: use a da E061 como está.
 
 ### E097 — Criar a função normalizar_nome_empresa, com testes de nomes reais
@@ -449,7 +449,7 @@ Esperado: `idx_fornecedor_alias_nome_normalizado_trgm` e `idx_importador_alias_n
 **Não fazer**
 - Não criar `nome_normalizado` como coluna gerada: as funções da E187 inserem informando a coluna, e coluna gerada recusaria.
 - Não criar `resolver_entidade`, `desfazer_resolucao` nem `mesclar_fornecedores` (E187).
-- Não carregar apelidos do estudo (E492).
+- Não carregar apelidos do estudo (E499).
 
 ### E099 — Criar embarque_registro (camada prata), com todos os índices
 - **Fase:** F06 · **Tipo:** banco
@@ -510,7 +510,7 @@ Esperado: `f`.
 - Não criar `processar_itens_brutos` (E186), `resolver_entidade` (E187) nem `consolidar_relacoes_comerciais` (E188).
 - Não tirar a fonte da fórmula do hash nem mudar a ordem dos campos: a fórmula é a do contrato.
 - Não criar colunas de cancelamento nem dar `DELETE` a `authenticated`.
-- Não importar embarques reais (E496).
+- Não importar embarques reais (E503).
 
 ### E100 — Criar resolucao_entidade_fila
 - **Fase:** F06 · **Tipo:** banco
@@ -532,7 +532,7 @@ Esperado: `f`.
 - Grupo G11. Não há cancelamento: o nome que não deve ser ligado a nada recebe `status = 'ignorado'` ou `rejeitado`.
 - `sugestao_id` e `resolvido_id` não têm chave estrangeira: o alvo depende de `tipo`. Escreva no `COMMENT ON COLUMN`: `importador` aponta para `importador_nacional`, `fornecedor` para `fornecedor_exterior`, `porto` para `local_logistico` e `parceiro` para `parceiro`.
 - A unicidade usa `NULLS NOT DISTINCT` porque `fonte_id` aceita nulo: sem isso o mesmo nome sem fonte entraria várias vezes.
-- Quem enche a fila é `processar_itens_brutos` (E186) e o conector da Anatel (E242); quem resolve é `resolver_entidade` e quem desfaz é `desfazer_resolucao` (E187). A política de escrita direta existe porque a matriz G11 a dá, mas a tela (E390) só chama as funções.
+- Quem enche a fila é `processar_itens_brutos` (E186) e o conector da Anatel (E242); quem resolve é `resolver_entidade` e quem desfaz é `desfazer_resolucao` (E187). A política de escrita direta existe porque a matriz G11 a dá, mas a tela (E397) só chama as funções.
 - A fila é ordenada por `registros_afetados`, do maior para o menor: resolve-se primeiro o nome que destrava mais embarques.
 - `similaridade` é o resultado de `similarity()` do `pg_trgm`, de 0 a 1, com quatro casas.
 - Sem sessão, quem grava informa `tenant_id` (regra comum 8).
@@ -658,7 +658,7 @@ Esperado: 5.
 **Não fazer**
 - Não criar `recalcular_classe_fornecedor` nem `gerar_evidencias_automaticas` (E189).
 - Não criar gatilho que recalcule a classe a cada evidência.
-- Não carregar as evidências do estudo (E492).
+- Não carregar as evidências do estudo (E499).
 
 ### E103 — Criar homologacao_anatel
 - **Fase:** F06 · **Tipo:** banco
@@ -899,7 +899,7 @@ select has_table_privilege('authenticated', 'public.importacao_arquivo_erro', 'U
 Esperado: `f`.
 
 **Não fazer**
-- Não criar a função de borda `importar-arquivo-embarques` (E260 e E261) nem a tela (E391).
+- Não criar a função de borda `importar-arquivo-embarques` (E260 e E261) nem a tela (E398).
 - Não criar gatilho que apague ou altere `embarque_registro` quando o status vira `desfeito`.
 - Não tirar a unicidade nem reaproveitar a linha desfeita: o reenvio é linha nova.
 
@@ -949,7 +949,7 @@ Esperado: `f`.
 
 **Não fazer**
 - Não calcular a cobertura por gatilho em `embarque_registro`: o cálculo é da E188.
-- Não criar o componente de aviso de cobertura (E375).
+- Não criar o componente de aviso de cobertura (E382).
 - Não gravar cobertura de fonte que ainda não foi consultada.
 
 ## Anotações de quem escreveu a fase

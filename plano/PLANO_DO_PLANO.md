@@ -1,6 +1,6 @@
 # O plano para criar o plano
 
-Como estas 500 etapas foram feitas, na ordem.
+Como estas 507 etapas foram feitas, na ordem.
 
 1. Ler o histórico do estudo e o padrão técnico do ecossistema (molde `Promo_Supply_V2` e kit).
 2. Pesquisar em nove frentes: Logcomex e 52wmb, sistemas brasileiros, plataformas de dados, plataformas globais, portos e estados, riscos e glossário, fontes gratuitas, ecossistema, tributos. Resultado em `pesquisa/`.
@@ -8,7 +8,7 @@ Como estas 500 etapas foram feitas, na ordem.
 4. Escrever o manual da importação, que carrega a experiência do setor (`05_MANUAL_DA_IMPORTACAO.md`).
 5. Decidir arquitetura e separar o que é decisão do dono (`00_VISAO_E_ARQUITETURA.md`).
 6. Escrever o contrato: banco, permissões, funções, telas, integrações e motor de custo (`contrato/`).
-7. Dividir a construção em 30 fases e 500 etapas de uma linha (`ROTEIRO_parte1.md` e `ROTEIRO_parte2.md`).
+7. Dividir a construção em 31 fases e 507 etapas de uma linha (`ROTEIRO_parte1.md` e `ROTEIRO_parte2.md`).
 8. Criar o programa que confere tudo contra tudo (`ferramentas/validar_plano.py`).
 9. Escrever cada etapa por inteiro (`etapas/`).
 10. Simular os cenários do dia a dia contra o contrato (`ferramentas/simulador/`, `simulacoes/RELATORIO.md`).

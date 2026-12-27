@@ -56,7 +56,7 @@ select schedule from cron.job where jobname = 'comex-alertas-avaliar'; -- */30 *
 **Não fazer**
 - Não avaliar regra em TypeScript: a regra é da E191.
 - Não enviar e-mail nem WhatsApp: é das etapas E268 e E269.
-- Não criar o teste de regra da tela `/config/alertas`: é da E451.
+- Não criar o teste de regra da tela `/config/alertas`: é da E458.
 
 ### E268 — Criar o envio de notificações no sistema e por e-mail
 - **Fase:** F17 · **Tipo:** borda
@@ -83,7 +83,7 @@ select schedule from cron.job where jobname = 'comex-alertas-avaliar'; -- */30 *
 - O e-mail não leva valor financeiro nem dado bancário, nem no alerta `DADO_BANCARIO_ALTERADO`: só título, processo e link. O detalhe fica atrás do login.
 - Todo texto variável passa por escape de HTML. Idioma: português. Sem `RESEND_API_KEY`: não chamar a rede, contar em `nao_configurado`, não marcar como entregue e seguir.
 - Falha de envio: não marcar como concluído; tentar de novo em rodada seguinte, com intervalo mínimo de 15 minutos entre tentativas (pelo `updated_at` de `webhook_events`), enquanto a notificação tiver menos de 72 horas. Resposta 429 do Resend: parar o lote.
-- Alerta de sistema (rotina sem batimento, fonte falhando) é aviso ao time técnico: assunto `[Promo Comex][sistema] <título>`; corpo com tipo, severidade, mensagem e origem; nenhum dado de negócio. Sem `RESEND_API_KEY`, a linha fica sem `dispatched_at` e sai quando a chave existir. A E486 depende desta entrega.
+- Alerta de sistema (rotina sem batimento, fonte falhando) é aviso ao time técnico: assunto `[Promo Comex][sistema] <título>`; corpo com tipo, severidade, mensagem e origem; nenhum dado de negócio. Sem `RESEND_API_KEY`, a linha fica sem `dispatched_at` e sai quando a chave existir. A E493 depende desta entrega.
 
 **Pronto quando**
 - [ ] Alerta `FREE_TIME_VENCENDO` com canal `email` gera um e-mail ao responsável, com link para o processo.
@@ -110,8 +110,8 @@ select status_http from integracao_chamada_log where destino = 'resend' order by
 **Não fazer**
 - Não enviar WhatsApp nem aviso a contato externo: é da E269.
 - Não montar o resumo diário: é da E270.
-- Não criar outra função de borda para os alertas de sistema: a E486 usa esta.
-- Não criar a tela de preferências: é da E328.
+- Não criar outra função de borda para os alertas de sistema: a E493 usa esta.
+- Não criar a tela de preferências: é da E335.
 
 ### E269 — Ligar o envio de avisos por WhatsApp pelo Zapp e os avisos a contatos externos
 - **Fase:** F17 · **Tipo:** borda
@@ -160,7 +160,7 @@ select operacao, status_http from integracao_chamada_log where destino = 'zapp' 
 **Não fazer**
 - Não enviar mensagem automática a fornecedor, despachante ou qualquer terceiro.
 - Não escrever no repositório do Zapp além de abrir o pedido.
-- Não publicar o evento `tarefa.aviso`: o destino `zapp` do barramento é da E293.
+- Não publicar o evento `tarefa.aviso`: o destino `zapp` do barramento é da E300.
 
 ### E270 — Criar o resumo diário por pessoa
 - **Fase:** F17 · **Tipo:** borda
@@ -210,7 +210,7 @@ select count(*) from webhook_events where source = 'resumo-diario' and created_a
 **Não fazer**
 - Não usar `vw_minhas_pendencias` nesta rotina: ela depende do usuário da sessão e a rotina não tem sessão.
 - Não criar agenda por pessoa.
-- Não criar a tela de preferências: é da E328.
+- Não criar a tela de preferências: é da E335.
 
 ### E271 — Criar o _shared de IA: provedor configurável, registro de consumo e teto de gasto
 - **Fase:** F17 · **Tipo:** borda
@@ -271,7 +271,7 @@ select codigo, tipo, paga, ativa, variavel_segredo from fonte_dados where codigo
 - **Arquivos:** `supabase/functions/documento-extrair/index.ts`, `supabase/functions/documento-extrair/schema.ts`, `supabase/functions/documento-extrair/index.test.ts`, `supabase/functions/documento-extrair/fixtures/`, `supabase/functions/_shared/extracao_documento.ts`, `supabase/functions/_shared/extracao_documento.test.ts`, o `deno.json` das funções (E009)
 
 **O que fazer**
-1. Criar `_shared/extracao_documento.ts` com duas funções: `textoDoPdf(bytes)`, que devolve o texto por página, e `extrairCampos({ texto, documentoTipo, chamarIA })`, que devolve os campos. A E274 reutiliza as duas.
+1. Criar `_shared/extracao_documento.ts` com duas funções: `textoDoPdf(bytes)`, que devolve o texto por página, e `extrairCampos({ texto, documentoTipo, chamarIA })`, que devolve os campos. A E281 reutiliza as duas.
 2. Para `textoDoPdf`, usar uma biblioteca de leitura de texto de PDF que rode em Deno, importada por `npm:` com versão fixa em `deno.json`. Provar com o teste antes de adotar e registrar a escolha na PR.
 3. Criar a função `documento-extrair` (`verify_jwt = true`, sem bloco novo no `config.toml`). Entrada: `{ processo_documento_id }` ou `{ anexo_id, documento_tipo_codigo }`, mais `forcar` opcional.
 4. Autenticar o usuário e ler o arquivo no Storage com o cliente do próprio usuário, para valer a política do bucket (E204). Conferir `tipo_mime = application/pdf` e tamanho de até 12 MB.
@@ -285,7 +285,7 @@ select codigo, tipo, paga, ativa, variavel_segredo from fonte_dados where codigo
 - Tipos atendidos, pelos códigos da carga E214: proforma (`PI`), invoice (`CI`), packing list (`PL`), BL (`BL`, `BL_DRAFT`, `HBL`) e AWB (`AWB`). Outro tipo: 422 com `TIPO_NAO_SUPORTADO`.
 - Formato gravado em `dados_extraidos`, o de `plano/contrato/regras_complementares.md`: `{ campos: { <nome>: { valor, confianca } }, itens: [ { <nome>: { valor, confianca } } ] }`, com `confianca` de 0 a 1. É o que a conferência cruzada (E179) lê. O `trecho` de cada campo e os `avisos` vão só na resposta da função, para a tela de revisão. Nomes em `campos`: `numero`, `data_emissao`, `exportador_nome`, `importador_nome`, `importador_cnpj`, `incoterm`, `local_incoterm`, `moeda`, `valor_total`, `porto_embarque`, `porto_descarga`, `peso_bruto_kg`, `peso_liquido_kg`, `volumes`, `cbm`, `numero_bl`, `navio`, `viagem`, `conteineres`. Campos de item: `ordem`, `descricao`, `referencia`, `ncm_ou_hs`, `quantidade`, `unidade`, `preco_unitario`, `valor_total`, `caixas`, `peso_bruto_kg`, `peso_liquido_kg`, `cbm`.
 - Conferência depois da IA: o `trecho` precisa existir no texto extraído, senão a confiança cai para no máximo 0,3 e entra aviso; número, data (`AAAA-MM-DD`) e moeda (código de `moeda`) são convertidos; número de contêiner passa por `validar_numero_conteiner`.
-- Nunca gravar em `processo_importacao`, `processo_item`, `embarque` ou `pedido_exterior`: só em `processo_documento.dados_extraidos`. Depois da revisão, a tela grava `extraido_por = 'ia_revisada'` (E362).
+- Nunca gravar em `processo_importacao`, `processo_item`, `embarque` ou `pedido_exterior`: só em `processo_documento.dados_extraidos`. Depois da revisão, a tela grava `extraido_por = 'ia_revisada'` (E369).
 - Se `dados_extraidos` já existe e `forcar` não veio, devolver o que está gravado, sem gastar IA.
 - Papéis: os que escrevem em `processo_documento` (comprador, coordenador, administrador, assistente). Outro papel: 403.
 - Limite de taxa: 20 chamadas por usuário a cada 10 minutos.
@@ -310,8 +310,8 @@ select extraido_por, dados_extraidos ? 'campos' from processo_documento where id
 
 **Não fazer**
 - Não rodar a conferência cruzada: é da E273.
-- Não criar processo a partir do documento: é da E274.
-- Não criar a tela de revisão dos campos: é da E362.
+- Não criar processo a partir do documento: é da E281.
+- Não criar a tela de revisão dos campos: é da E369.
 
 ### E273 — Criar a conferência cruzada de documentos
 - **Fase:** F17 · **Tipo:** borda
@@ -356,9 +356,9 @@ select campo, confere from conferencia_cruzada where processo_id = '<id>' order 
 
 **Não fazer**
 - Não reescrever em TypeScript a regra de comparação: é da E179.
-- Não criar a tabela de conferência na tela: é da E363.
+- Não criar a tabela de conferência na tela: é da E370.
 
-### E274 — Criar a abertura de processo a partir de documento
+### E281 — Criar a abertura de processo a partir de documento
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E035, E071, E097, E121, E169, E175, E204, E271, E272
 - **Contrato:** borda `processo-criar-de-documento` (`plano/contrato/integracoes.md`, seção 2.4); função `criar_processo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tela `/processos/novo` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `processo_documento` e `anexo`
@@ -406,10 +406,10 @@ select p.codigo, count(d.*) from processo_importacao p
 
 **Não fazer**
 - Não criar fornecedor, produto, parceiro ou NCM a partir do documento.
-- Não criar o passo de revisão do assistente de novo processo: é da E346.
+- Não criar o passo de revisão do assistente de novo processo: é da E353.
 - Não chamar `criar_processo` com a chave de serviço.
 
-### E275 — Criar a sugestão de NCM
+### E282 — Criar a sugestão de NCM
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E050, E052, E056, E057, E222, E225, E271
 - **Contrato:** borda `ia-sugerir-ncm` (`plano/contrato/integracoes.md`, seção 2.4); tabelas `ncm`, `ncm_aliquota`, `ncm_exigencia` e `medida_defesa_comercial` (`plano/contrato/dados_02_referencia.md`); tela `/ferramentas/ncm` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`)
@@ -453,10 +453,10 @@ select operacao, custo_usd from fonte_consumo order by ocorrido_em desc limit 1;
 ```
 
 **Não fazer**
-- Não criar o parecer de classificação: é ato de pessoa, na ficha do produto (E440).
-- Não criar o componente `SugestaoDeNCM`: é da E432.
+- Não criar o parecer de classificação: é ato de pessoa, na ficha do produto (E447).
+- Não criar o componente `SugestaoDeNCM`: é da E439.
 
-### E276 — Criar a coleta automática de evidências de fábrica ou trading
+### E283 — Criar a coleta automática de evidências de fábrica ou trading
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E071, E073, E074, E099, E101, E102, E103, E189, E222, E225, E271
 - **Contrato:** borda `ia-classificar-fornecedor` (`plano/contrato/integracoes.md`, seção 2.4); tabela `fornecedor_classe_evidencia` e domínios `tipo_evidencia_classe` e `classe_fornecedor` (`plano/contrato/dados_04_inteligencia.md`); tabelas `fornecedor_exterior`, `fornecedor_perfil_plataforma` e `fornecedor_certificacao` (`plano/contrato/dados_05_sourcing.md`); decisão DEC-09
@@ -473,7 +473,7 @@ select operacao, custo_usd from fonte_consumo order by ocorrido_em desc limit 1;
 8. Escrever os testes.
 
 **Detalhes que não podem faltar**
-- A função não grava em `fornecedor_classe_evidencia` nem chama `recalcular_classe_fornecedor`. A pessoa confirma cada proposta na aba "Fábrica ou trading" (E398); a tela insere a evidência com `automatica = false` e `registrado_por` da pessoa, e aí recalcula a classe.
+- A função não grava em `fornecedor_classe_evidencia` nem chama `recalcular_classe_fornecedor`. A pessoa confirma cada proposta na aba "Fábrica ou trading" (E405); a tela insere a evidência com `automatica = false` e `registrado_por` da pessoa, e aí recalcula a classe.
 - As evidências por regra (termo no nome, variedade de NCM, quantidade de compradores, selo, Anatel) continuam sendo de `gerar_evidencias_automaticas` (E189). Esta função só propõe o que a regra não pega: leitura do escopo registrado, coerência entre porte e variedade, contradição entre o que o fornecedor declara e o que os embarques mostram.
 - Nenhum sinal isolado decide (DEC-09): pedir à IA propostas separadas, nunca a classe final. Classe "confirmada" só nasce de evidência forte lançada por pessoa.
 - A ficha não leva contato de pessoa nem dado bancário.
@@ -503,9 +503,9 @@ select classe, classe_pontuacao from fornecedor_exterior where id = '<id>';     
 **Não fazer**
 - Não mudar `classe` nem `classe_pontuacao`.
 - Não buscar dado fora do sistema (site, marketplace, registro): isso é dos conectores E247 e E265.
-- Não criar a aba de evidências: é da E398.
+- Não criar a aba de evidências: é da E405.
 
-### E277 — Criar a redação de mensagens em inglês e chinês
+### E284 — Criar a redação de mensagens em inglês e chinês
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E072, E081, E086, E087, E117, E118, E219, E222, E225, E271
 - **Contrato:** borda `ia-redigir-mensagem` (`plano/contrato/integracoes.md`, seção 2.4); tabela `modelo_mensagem` e domínio `finalidade_mensagem` (`plano/contrato/dados_05_sourcing.md`); tela `/mensagens` (`plano/contrato/telas_2_inteligencia_fornecedores.md`)
@@ -522,7 +522,7 @@ select classe, classe_pontuacao from fornecedor_exterior where id = '<id>';     
 8. Responder `{ assunto, texto_en, texto_zh, variaveis_faltando, avisos, aviso: "Revise antes de enviar." }`.
 
 **Detalhes que não podem faltar**
-- A função não envia e não grava. O registro em `interacao_fornecedor` é feito pela tela quando a pessoa copia ou envia (E412).
+- A função não envia e não grava. O registro em `interacao_fornecedor` é feito pela tela quando a pessoa copia ou envia (E419).
 - Variável sem valor nunca é inventada: fica como `{{variavel}}` no texto e entra em `variaveis_faltando`.
 - Dado bancário nunca entra em mensagem. Na finalidade `confirmacao_dados_bancarios`, o texto pede a confirmação por outro canal (videochamada ou telefone já conhecido) e não repete conta, SWIFT nem beneficiário.
 - Preço só entra se vier de variável do modelo. A IA não propõe preço, prazo nem concessão.
@@ -550,9 +550,9 @@ select count(*) from interacao_fornecedor;   -- igual ao de antes da chamada
 **Não fazer**
 - Não enviar e-mail nem WhatsApp ao fornecedor.
 - Não criar nem alterar `modelo_mensagem`: a carga é da E219 e a edição é da tela.
-- Não criar a tela `/mensagens`: é da E412.
+- Não criar a tela `/mensagens`: é da E419.
 
-### E278 — Criar o assistente com fontes internas
+### E285 — Criar o assistente com fontes internas
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E159, E160, E161, E166, E194, E218, E222, E225, E271
 - **Contrato:** borda `ia-assistente` (`plano/contrato/integracoes.md`, seção 2.4); tabelas `assistente_consulta`, `conhecimento_artigo`, `glossario_termo` e `risco_catalogo` (`plano/contrato/dados_10_conhecimento_riscos.md`); grupo G23 (`plano/contrato/permissoes.md`); tela `/conhecimento/assistente` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`)
@@ -600,16 +600,16 @@ select pergunta, jsonb_array_length(fontes), tokens_entrada, avaliacao
 **Não fazer**
 - Não criar busca por vetores nem tabela de trechos: a busca é a textual que já existe.
 - Não deixar o assistente executar ação (mover etapa, liberar pagamento): ele só responde.
-- Não criar a tela: é da E437.
+- Não criar a tela: é da E444.
 
-### E279 — Criar a resposta de cotação por link
+### E286 — Criar a resposta de cotação por link
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E027, E030, E034, E035, E081, E082, E083, E084, E169, E190, E192, E204, E221, E223, E224, E225
 - **Contrato:** borda `cotacao-publica` (`plano/contrato/integracoes.md`, seções 1 e 2.4); funções `validar_link_publico` e `registrar_resposta_cotacao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `link_publico` e `anexo` (`plano/contrato/dados_01_base_e_transversais.md`), `rfq`, `rfq_item`, `rfq_convite`, `cotacao_fornecedor` e `cotacao_fornecedor_item` (`plano/contrato/dados_05_sourcing.md`); tela `/publico/cotacao/:token` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `supabase/functions/cotacao-publica/index.ts`, `supabase/functions/cotacao-publica/schema.ts`, `supabase/functions/cotacao-publica/index.test.ts`, `supabase/functions/_shared/link_publico.ts`, `supabase/functions/_shared/link_publico.test.ts`, `supabase/functions/_shared/link_publico_mensagens.ts`, `supabase/config.toml`
 
 **O que fazer**
-1. Criar `_shared/link_publico.ts`, que as etapas E280 e E281 reutilizam, com `autenticarLink(req, tipo)`, `prepararEnvio(link, regras, arquivos)` e `confirmarEnvio(link, regras, caminhos)`. As duas recebem listas: um envio com vários arquivos gasta uma gravação em cada passo, e não uma por arquivo.
+1. Criar `_shared/link_publico.ts`, que as etapas E287 e E288 reutilizam, com `autenticarLink(req, tipo)`, `prepararEnvio(link, regras, arquivos)` e `confirmarEnvio(link, regras, caminhos)`. As duas recebem listas: um envio com vários arquivos gasta uma gravação em cada passo, e não uma por arquivo.
 2. `autenticarLink`, nesta ordem: conferir o método; recusar corpo acima do limite pelo cabeçalho de tamanho, antes de ler, e parar a leitura no limite quando o cabeçalho não vier ou mentir; aplicar o limite por endereço de origem; ler o token do cabeçalho `x-link-token`; chamar `rpc("validar_link_publico", { tipo, token })` com o cliente de serviço, que devolve o `id` do link ou nulo; aplicar o limite por link (chave pelo `id`, nunca pelo token); carregar a linha de `link_publico` e devolver `{ link, idioma }`. Acrescentar `x-link-token` aos cabeçalhos aceitos no CORS (E221).
 3. Anexo em dois passos, sem o arquivo passar pelo corpo da função. `prepararEnvio` confere nome, tipo e tamanho declarados e devolve um endereço assinado de envio do Storage, de validade curta, para o caminho `<tenant_id>/<entidade_tipo>/<entidade_id>/<uuid>-<nome limpo>`. `confirmarEnvio` só aceita caminho que `prepararEnvio` gerou para este link; lê o objeto gravado com o cliente de serviço, confere tamanho e tipo pelo conteúdo (não só pela extensão), calcula o `hash_sha256` e insere `anexo` com `enviado_por_link_id` e `compartilhavel = false`.
 4. Criar `_shared/link_publico_mensagens.ts` com as mensagens de erro por código em inglês, chinês e português.
@@ -620,7 +620,7 @@ select pergunta, jsonb_array_length(fontes), tokens_entrada, avaliacao
 9. Depois de gravar: `registrar_atividade` na cotação com o tipo `link_publico` e uma notificação ao `rfq.responsavel_id`.
 
 **Detalhes que não podem faltar**
-- Limites, os de `plano/contrato/regras_complementares.md` (a E487 depois reúne em um arquivo só): por link, 30 leituras e 6 gravações por minuto; por endereço de origem, 60 requisições por minuto; acima disso, 429 com `Retry-After`. Corpo JSON de até 200 kB (413). Anexo em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB, no máximo 5 por cotação (415 no tipo errado).
+- Limites, os de `plano/contrato/regras_complementares.md` (a E494 depois reúne em um arquivo só): por link, 30 leituras e 6 gravações por minuto; por endereço de origem, 60 requisições por minuto; acima disso, 429 com `Retry-After`. Corpo JSON de até 200 kB (413). Anexo em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB, no máximo 5 por cotação (415 no tipo errado).
 - Sem o cabeçalho do token: 401. Token errado, vencido, revogado ou de outro tipo: sempre 404 com `code = "LINK_INVALIDO"` e a mesma mensagem, sem dizer o motivo.
 - Nenhum dado de outro fornecedor aparece. Não devolver `preco_alvo`, `decisao_md`, pontuação nem nome de outros convidados.
 - Interface do fornecedor em inglês com alternância para chinês: mensagens no `idioma` do link, trocável pelo cabeçalho `accept-language` (`en`, `zh` ou `pt`).
@@ -652,21 +652,21 @@ select status from rfq_convite where id = '<convite>';                          
 
 **Não fazer**
 - Não calcular custo nacionalizado nem pontuar a proposta: é do simulador e de `pontuar_cotacoes`.
-- Não criar a tela pública: é da E455.
+- Não criar a tela pública: é da E462.
 - Não aceitar o token na URL da função.
-- Não criar o bloqueio por tentativas com token inválido nem o arquivo único de limites: são da E487.
+- Não criar o bloqueio por tentativas com token inválido nem o arquivo único de limites: são da E494.
 
-### E280 — Criar o andamento do pedido por link
+### E287 — Criar o andamento do pedido por link
 - **Fase:** F17 · **Tipo:** borda
-- **Depende de:** E027, E035, E059, E117, E118, E119, E120, E121, E169, E214, E279
+- **Depende de:** E027, E035, E059, E117, E118, E119, E120, E121, E169, E214, E286
 - **Contrato:** borda `pedido-publico` (`plano/contrato/integracoes.md`, seção 2.4); tabelas `pedido_exterior`, `pedido_item`, `producao_acompanhamento` e `processo_documento` (`plano/contrato/dados_06_processo.md`), `anexo` e `link_publico` (`plano/contrato/dados_01_base_e_transversais.md`); domínio `marco_producao`; tela `/publico/pedido/:token` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `supabase/functions/pedido-publico/index.ts`, `supabase/functions/pedido-publico/schema.ts`, `supabase/functions/pedido-publico/index.test.ts`, `supabase/config.toml`
 
 **O que fazer**
-1. Criar a função com `verify_jwt = false` e o comentário de link público. O link é do tipo `pedido`, com `entidade_tipo = 'pedido_exterior'`. Autenticar com `autenticarLink` (E279).
+1. Criar a função com `verify_jwt = false` e o comentário de link público. O link é do tipo `pedido`, com `entidade_tipo = 'pedido_exterior'`. Autenticar com `autenticarLink` (E286).
 2. `GET`: devolver o pedido (`codigo`, `data_pedido`, `numero_proforma`, `data_carga_pronta_prometida`, `data_carga_pronta_atual`, `embalagem_md`, `marcacao_caixas_md`), os itens (`ordem`, `descricao_en`, `referencia_fornecedor`, `quantidade`, unidade, `especificacao_md`, `personalizacao_md`), o histórico de `producao_acompanhamento` com as fotos por endereço assinado, e a lista de documentos pedidos.
 3. `POST` com `acao = "andamento"`: gravar uma linha em `producao_acompanhamento` com `pedido_id`, `informado_em` (hoje), `marco` (domínio `marco_producao`), `pct_concluido`, `descricao`, `data_pronta_informada`, `atraso_dias` e `fonte = 'plataforma'`.
-4. `POST` com `acao = "foto_preparar"` e `acao = "foto_confirmar"`: receber a lista de fotos pelos dois passos de anexo da E279, no bucket `fotos`, entidade `producao_acompanhamento`.
+4. `POST` com `acao = "foto_preparar"` e `acao = "foto_confirmar"`: receber a lista de fotos pelos dois passos de anexo da E286, no bucket `fotos`, entidade `producao_acompanhamento`.
 5. `POST` com `acao = "documento_preparar"` e `acao = "documento_confirmar"`, mais `documento_tipo_codigo` e, quando o pedido embarca em mais de um processo, `processo_id`: receber o arquivo no bucket `documentos` e gravar `processo_documento`.
 6. Depois de cada gravação: `registrar_atividade` no pedido (tipo `link_publico`, com `origem` e `ator_externo` em `detalhe`) e notificação ao responsável do processo ou, sem processo, a quem criou o pedido.
 
@@ -676,9 +676,9 @@ select status from rfq_convite where id = '<convite>';                          
 - Processo do documento: achar os processos que têm `processo_item` ligado a `pedido_item` deste pedido. Um só: usar. Mais de um: exigir `processo_id` dentro dessa lista. Nenhum: gravar só o `anexo`, com entidade `pedido_exterior` e `categoria = 'documento'`, e avisar o comprador.
 - Tipos de documento aceitos do fornecedor: os de `documento_tipo` com `emissor = 'fornecedor'`, mais o rascunho de BL (`BL_DRAFT`). Conferir os códigos na carga E214.
 - Documento que já existe para o mesmo processo, tipo e pedido: se a situação é `pendente` ou `solicitado`, atualizar para `recebido` com o anexo; em outra situação, criar nova linha com `versao` seguinte e passar a anterior para `substituido`.
-- Limites, os de `plano/contrato/regras_complementares.md`: por link, 30 leituras e 6 gravações por minuto; por endereço, 60 por minuto; corpo JSON de até 200 kB. Foto em JPG, PNG ou WEBP e documento em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB; até 10 fotos por envio, em uma chamada só de cada passo. Token inválido, vencido, revogado ou de outro tipo: o mesmo 404 `LINK_INVALIDO`. Este link não depende das chaves `link_publico_processo_ativo` e `link_publico_despesa_ativo`, que são das funções da E281.
+- Limites, os de `plano/contrato/regras_complementares.md`: por link, 30 leituras e 6 gravações por minuto; por endereço, 60 por minuto; corpo JSON de até 200 kB. Foto em JPG, PNG ou WEBP e documento em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB; até 10 fotos por envio, em uma chamada só de cada passo. Token inválido, vencido, revogado ou de outro tipo: o mesmo 404 `LINK_INVALIDO`. Este link não depende das chaves `link_publico_processo_ativo` e `link_publico_despesa_ativo`, que são das funções da E288.
 - Nunca devolver preço, valor do pedido, condição de pagamento nem dado bancário.
-- Interface em inglês e chinês, como na E279. Só aceita gravação com `pedido_exterior.status` diferente de `cancelado`, `concluido` e `rascunho`; fora disso, 409 `PEDIDO_FECHADO`.
+- Interface em inglês e chinês, como na E286. Só aceita gravação com `pedido_exterior.status` diferente de `cancelado`, `concluido` e `rascunho`; fora disso, 409 `PEDIDO_FECHADO`.
 
 **Pronto quando**
 - [ ] `GET` devolve pedido e itens sem nenhum campo de valor.
@@ -704,27 +704,27 @@ select count(*) from anexo where enviado_por_link_id is not null and bucket = 'f
 
 **Não fazer**
 - Não mudar `pedido_exterior.status` nem as datas do pedido pelo link.
-- Não ler o documento com IA aqui: a leitura é pedida pela pessoa na aba Documentos (E272, E362).
-- Não criar a tela: é da E456.
+- Não ler o documento com IA aqui: a leitura é pedida pela pessoa na aba Documentos (E272, E369).
+- Não criar a tela: é da E463.
 
-### E281 — Criar o acompanhamento do processo e o lançamento de despesa por link
+### E288 — Criar o acompanhamento do processo e o lançamento de despesa por link
 - **Fase:** F17 · **Tipo:** borda
-- **Depende de:** E027, E033, E035, E060, E063, E065, E144, E169, E192, E194, E279
+- **Depende de:** E027, E033, E035, E060, E063, E065, E144, E169, E192, E194, E286
 - **Contrato:** bordas `processo-publico` e `despesa-publica` (`plano/contrato/integracoes.md`, seção 2.4); visão `vw_processo_publico` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `despesa_parceiro` (`plano/contrato/dados_08_aduana_fiscal.md`); `configuracao_sistema` e `link_publico`; decisão D-08 (`plano/00_VISAO_E_ARQUITETURA.md`); telas `/publico/processo/:token` e `/publico/despesa/:token`
 - **Arquivos:** `supabase/functions/processo-publico/index.ts`, `supabase/functions/processo-publico/schema.ts`, `supabase/functions/processo-publico/index.test.ts`, `supabase/functions/despesa-publica/index.ts`, `supabase/functions/despesa-publica/schema.ts`, `supabase/functions/despesa-publica/index.test.ts`, `supabase/config.toml`
 
 **O que fazer**
 1. Conferir que `configuracao_sistema` tem, para cada empresa, `link_publico_processo_ativo` e `link_publico_despesa_ativo` com valor `false` (carga da E033). Se faltarem, parar e relatar: esta etapa não cria chave.
-2. Criar as duas funções com `verify_jwt = false` e o comentário de link público. Autenticar com `autenticarLink` (E279): tipo `processo` (entidade `processo_importacao`) e tipo `despesa` (entidade `parceiro`, com `link_publico.processo_id`).
+2. Criar as duas funções com `verify_jwt = false` e o comentário de link público. Autenticar com `autenticarLink` (E286): tipo `processo` (entidade `processo_importacao`) e tipo `despesa` (entidade `parceiro`, com `link_publico.processo_id`).
 3. A chave desligada já derruba o link no banco: `criar_link_publico` recusa com `CX120` e `validar_link_publico` devolve nulo (E192). As duas funções tratam o nulo como token inválido, com a mesma resposta 404 `LINK_INVALIDO`, sem dizer o motivo.
 4. `processo-publico`, só `GET`: ler `vw_processo_publico` do processo do link e devolver código, título, etapa, marcos com as datas, embarque e os documentos com `anexo.compartilhavel = true`, cada um por endereço assinado de 10 minutos.
 5. `despesa-publica`, `GET`: devolver o código e o título do processo, as categorias de `custo_categoria` ativas, as moedas ativas e as despesas já lançadas por este parceiro neste processo, com a situação.
-6. `despesa-publica`, comprovante: `POST` com `acao = "anexo_preparar"` e `acao = "anexo_confirmar"`, pelos dois passos da E279, no bucket `documentos`. `anexo_preparar` gera o identificador da futura despesa e o devolve como `despesa_id`; o `anexo` nasce com `entidade_tipo = 'despesa_parceiro'` e esse `entidade_id`. O gatilho da E035 não deixa trocar a entidade depois, e com ela certa desde o começo o comprovante já fica restrito a quem lê o financeiro.
+6. `despesa-publica`, comprovante: `POST` com `acao = "anexo_preparar"` e `acao = "anexo_confirmar"`, pelos dois passos da E286, no bucket `documentos`. `anexo_preparar` gera o identificador da futura despesa e o devolve como `despesa_id`; o `anexo` nasce com `entidade_tipo = 'despesa_parceiro'` e esse `entidade_id`. O gatilho da E035 não deixa trocar a entidade depois, e com ela certa desde o começo o comprovante já fica restrito a quem lê o financeiro.
 7. `despesa-publica`, `POST` em JSON com `custo_categoria_id`, `descricao`, `valor`, `moeda_id`, `data`, `documento_numero`, `despesa_id` e `anexo_id` do comprovante: gravar `despesa_parceiro` com `id = despesa_id`, `status = 'lancada'`, `processo_id` e `parceiro_id` vindos do link, nunca do corpo.
 8. Depois de gravar: `registrar_atividade` no processo (tipo `link_publico`) e notificação a quem aprova despesas (papel financeiro).
 
 **Detalhes que não podem faltar**
-- Decisão D-08: os dois links nascem desligados e só o dono liga. Os links de cotação e de pedido (E279, E280) não dependem dessas chaves.
+- Decisão D-08: os dois links nascem desligados e só o dono liga. Os links de cotação e de pedido (E286, E287) não dependem dessas chaves.
 - `processo-publico` nunca devolve preço, custo, margem, valor de mercadoria nem dado bancário: usar só as colunas de `vw_processo_publico`. Um teste confere que a resposta não tem chave com `valor`, `custo`, `preco`, `margem`, `banco`, `swift` ou `conta`.
 - `despesa-publica` mostra ao parceiro só as despesas dele naquele processo. Não mostra custo de outros parceiros nem previsão.
 - Comprovante obrigatório: o `anexo_id` precisa ter sido enviado por este mesmo link (`enviado_por_link_id`) e ter `entidade_id` igual ao `despesa_id`. Valor maior que zero. Data até hoje. Limites, os de `plano/contrato/regras_complementares.md`: 30 leituras e 6 gravações por minuto por link; corpo JSON de até 200 kB; comprovante em PDF, JPG, PNG, WEBP, XLSX ou DOCX, de até 20 MB.
@@ -754,10 +754,10 @@ Roteiro manual, no banco local: com a chave em `false`, `criar_link_publico('pro
 
 **Não fazer**
 - Não criar as chaves de novo nem ligá-las em carga nem em migração: é decisão do dono.
-- Não aprovar nem glosar despesa pelo link: é da tela `/financeiro/despesas` (E420).
-- Não criar as telas públicas: são da E456.
+- Não aprovar nem glosar despesa pelo link: é da tela `/financeiro/despesas` (E427).
+- Não criar as telas públicas: são da E463.
 
-### E282 — Criar a exportação de tabelas e relatórios, com limite e registro
+### E289 — Criar a exportação de tabelas e relatórios, com limite e registro
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E026, E033, E035, E099, E192, E194, E196, E204, E222, E225, E238
 - **Contrato:** borda `exportar-relatorio` (`plano/contrato/integracoes.md`, seção 2.4); função `usuario_pode_exportar` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `excecao_exportacao`, `anexo` e `audit_logs` (`plano/contrato/dados_01_base_e_transversais.md`); decisões DD-07 e DD-97 (`pesquisa/08_padroes_do_ecossistema.md`, seção 9.1) e D-09
@@ -765,7 +765,7 @@ Roteiro manual, no banco local: com a chave em `false`, `criar_link_publico('pro
 
 **O que fazer**
 1. Criar a função (`verify_jwt = true`). Entrada: `{ escopo, formato: "csv" | "xlsx", filtros, colunas, ordenacao? }`.
-2. Criar `fontes_exportaveis.ts`: um mapa fechado de `escopo` para `{ origem, colunas_permitidas }`. Entradas iniciais, uma por tela do contrato que tem exportação: `/processos/lista` → `vw_kanban_processo`; `/inteligencia/embarques` → `embarque_registro`; `/inteligencia/importadores/:id` → `vw_importador_fornecedores`; `/fornecedores` → `vw_fornecedor_resumo`. Os relatórios de `/relatorios/:codigo` acrescentam a própria entrada nas etapas E448 e E449.
+2. Criar `fontes_exportaveis.ts`: um mapa fechado de `escopo` para `{ origem, colunas_permitidas }`. Entradas iniciais, uma por tela do contrato que tem exportação: `/processos/lista` → `vw_kanban_processo`; `/inteligencia/embarques` → `embarque_registro`; `/inteligencia/importadores/:id` → `vw_importador_fornecedores`; `/fornecedores` → `vw_fornecedor_resumo`. Os relatórios de `/relatorios/:codigo` acrescentam a própria entrada nas etapas E455 e E456.
 3. Autenticar o usuário e chamar `rpc("usuario_pode_exportar", { escopo })` com o token dele. Falso: 403 com `code = "EXPORTACAO_DESLIGADA"` e a mensagem "Exportação desligada. Só com exceção dada pelo dono, por escrito e com prazo.".
 4. Validar `colunas` contra `colunas_permitidas` e `filtros` contra os filtros aceitos da origem. Coluna ou filtro fora da lista: 422.
 5. Ler os dados com o cliente do usuário, para valer o RLS, com teto de 5.001 linhas. Vieram 5.001: responder 422 com `code = "LIMITE_DE_LINHAS"` e não gerar arquivo.
@@ -781,7 +781,7 @@ Roteiro manual, no banco local: com a chave em `false`, `criar_link_publico('pro
 - A exceção usada é buscada com o cliente de serviço, só para pegar o `id`; a autorização é sempre a de `usuario_pode_exportar`.
 - Falha ao gravar em `audit_logs`: não entregar o arquivo. Sem registro não há exportação.
 - Limite de taxa: 5 exportações por usuário por hora.
-- Pedido de compra em inglês não passa por aqui: é documento operacional (E283).
+- Pedido de compra em inglês não passa por aqui: é documento operacional (E290).
 
 **Pronto quando**
 - [ ] Usuário sem exceção, de qualquer papel, recebe 403 `EXPORTACAO_DESLIGADA`.
@@ -805,12 +805,12 @@ select count(*) from audit_logs where created_at > now() - interval '5 minutes';
 
 **Não fazer**
 - Não criar exceção em carga, semente de produção ou migração.
-- Não criar botão de exportar: aparece nas telas só com `usuario_pode_exportar` (E304, E340, E383).
-- Não gerar PDF aqui: é da E283.
+- Não criar botão de exportar: aparece nas telas só com `usuario_pode_exportar` (E311, E347, E390).
+- Não gerar PDF aqui: é da E290.
 
-### E283 — Criar a geração de PDF: dossiê do processo, pedido de compra em inglês e simulação
+### E290 — Criar a geração de PDF: dossiê do processo, pedido de compra em inglês e simulação
 - **Fase:** F17 · **Tipo:** borda
-- **Depende de:** E026, E035, E061, E071, E112, E117, E118, E156, E157, E192, E194, E195, E204, E222, E225, E282
+- **Depende de:** E026, E035, E061, E071, E112, E117, E118, E156, E157, E192, E194, E195, E204, E222, E225, E289
 - **Contrato:** borda `gerar-pdf` (`plano/contrato/integracoes.md`, seção 2.4); regra de exportação e de documento operacional (`plano/contrato/dados_00_convencoes.md`, seção 3); tabelas `pedido_exterior` e `pedido_item` (`plano/contrato/dados_06_processo.md`), `simulacao_custo` e `simulacao_item` (`plano/contrato/dados_09_financeiro_custos.md`); visões `vw_processo_resumo` e `vw_custo_previsto_realizado`; telas `/pedidos/:id`, `/processos/:id` e `/simulador/:id`
 - **Arquivos:** `supabase/functions/gerar-pdf/index.ts`, `supabase/functions/gerar-pdf/schema.ts`, `supabase/functions/gerar-pdf/index.test.ts`, `supabase/functions/gerar-pdf/pedido_compra.ts`, `supabase/functions/gerar-pdf/dossie_processo.ts`, `supabase/functions/gerar-pdf/simulacao.ts`, `supabase/functions/gerar-pdf/layout.ts`
 
@@ -826,7 +826,7 @@ select count(*) from audit_logs where created_at > now() - interval '5 minutes';
 
 **Detalhes que não podem faltar**
 - O pedido de compra em inglês é documento operacional destinado ao fornecedor: não é exportação de dados e não exige exceção. Papéis: comprador, coordenador e administrador.
-- Dossiê e relatório de simulação seguem a regra de exportação: antes de gerar, chamar `usuario_pode_exportar` com o escopo `/processos/:id` (dossiê) ou `/simulador/:id` (simulação). Falso: 403 `EXPORTACAO_DESLIGADA`. Gerado: registrar em `audit_logs`, como na E282.
+- Dossiê e relatório de simulação seguem a regra de exportação: antes de gerar, chamar `usuario_pode_exportar` com o escopo `/processos/:id` (dossiê) ou `/simulador/:id` (simulação). Falso: 403 `EXPORTACAO_DESLIGADA`. Gerado: registrar em `audit_logs`, como na E289.
 - Nenhum PDF traz dado bancário. O pedido não imprime conta nem SWIFT: os dados de pagamento vêm da proforma e são verificados por outro canal.
 - Dossiê para papel sem acesso financeiro sai sem o bloco de custos: como a leitura é pelo cliente do usuário, a visão já não entrega os valores.
 - O pedido usa só `nome_en` do fornecedor. Nome em chinês exige fonte embutida e fica fora desta etapa.
@@ -853,11 +853,11 @@ select bucket, entidade_tipo, versao from anexo where nome_arquivo like 'PO-%' o
 ```
 
 **Não fazer**
-- Não enviar o PDF ao fornecedor: a pessoa baixa e envia, ou usa o link do pedido (E280).
-- Não criar os botões das telas: são das etapas E347, E352 e E426.
-- Não gerar planilha: é da E282.
+- Não enviar o PDF ao fornecedor: a pessoa baixa e envia, ou usa o link do pedido (E287).
+- Não criar os botões das telas: são das etapas E354, E359 e E433.
+- Não gerar planilha: é da E289.
 
-### E284 — Criar a administração de usuários
+### E291 — Criar a administração de usuários
 - **Fase:** F17 · **Tipo:** borda
 - **Depende de:** E018, E019, E026, E030, E222, E223, E225
 - **Contrato:** borda `admin-usuarios` (`plano/contrato/integracoes.md`, seção 2.4); tabelas `profiles`, `user_roles`, `user_tenants`, `audit_logs` e `security_logs` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.1); enum `app_role` (`plano/contrato/dados_00_convencoes.md`, seção 5); tela `/config/usuarios` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`)
@@ -905,21 +905,21 @@ select count(*) from audit_logs where created_at > now() - interval '5 minutes';
 **Não fazer**
 - Não apagar usuário nem linha de papel antiga sem registrar em `audit_logs`.
 - Não criar papel novo nem mexer no enum `app_role`.
-- Não criar a tela `/config/usuarios`: é da E453.
+- Não criar a tela `/config/usuarios`: é da E460.
 
 ## Anotações de quem escreveu a fase
 
 Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
 
 - E268: o contrato não lista as colunas de `notifications` e de `notification_preferences` (vêm do molde, e a pesquisa 08 também não as traz) nem diz onde fica o estado de entrega por canal. A etapa usa `webhook_events` como controle de envio por notificação e canal e usa os ids dos alertas que a E191 grava nos metadados da notificação.
-- E268: o contrato de `notificacoes-enviar` não cita a entrega de `system_alerts` ao time técnico; a etapa incluiu, porque a E486 conta com ela e não há outra função de borda para isso.
+- E268: o contrato de `notificacoes-enviar` não cita a entrega de `system_alerts` ao time técnico; a etapa incluiu, porque a E493 conta com ela e não há outra função de borda para isso.
 - E268: `cria_tarefa` é atendido pela E191, que publica `tarefa.solicitada`; `canais` com o valor `tarefa` não tem entrega própria no contrato.
 - E269: o endereço base do Zapp Web, usado no link que abre a conversa com terceiro, não está na lista de variáveis de `integracoes.md` (no molde é `VITE_ZAPP_URL`). A função devolve só a consulta do link; falta a variável para a tela montar o endereço.
 - E269: o contrato não diz quais valores valem em `processo_participante.tipos_alerta` e em `parceiro_contato.papeis_alerta`. A etapa compara com `regra_alerta.tipo`.
 - E269: o contrato não diz se contato externo pode receber e-mail automático. A etapa seguiu a regra do ecossistema (pesquisa 08, seção 9.6): nada automático a terceiro.
 - E271: não existe tabela para o consumo de IA por chamada (tokens e custo); a etapa usa `fonte_consumo` com uma fonte `deepseek` em `fonte_dados`. O preço por token do provedor não está na pesquisa.
-- E274: o formato do parâmetro `dados` de `criar_processo` não está no contrato; a etapa manda ler a função da E175.
-- E276: o contrato dá a `ia-classificar-fornecedor` autenticação de rotina, mas a seção 3 não tem agenda para ela e não há onde guardar proposta pendente de confirmação.
-- E279, E280 e E281: a linha "Grava" do contrato não cita tudo o que estas funções precisam alterar: `rfq_convite.status` e `rfq.status` (cotação), a atividade na linha do tempo e a notificação a quem acompanha.
-- E282: o contrato manda aplicar limite de linhas e não dá o número (a etapa usa 5.000) nem a lista de escopos exportáveis e de códigos de relatório.
-- E283: o contrato não diz qual `escopo` de `excecao_exportacao` vale para o dossiê e para o relatório de simulação; a etapa usa as rotas `/processos/:id` e `/simulador/:id`.
+- E281: o formato do parâmetro `dados` de `criar_processo` não está no contrato; a etapa manda ler a função da E175.
+- E283: o contrato dá a `ia-classificar-fornecedor` autenticação de rotina, mas a seção 3 não tem agenda para ela e não há onde guardar proposta pendente de confirmação.
+- E286, E287 e E288: a linha "Grava" do contrato não cita tudo o que estas funções precisam alterar: `rfq_convite.status` e `rfq.status` (cotação), a atividade na linha do tempo e a notificação a quem acompanha.
+- E289: o contrato manda aplicar limite de linhas e não dá o número (a etapa usa 5.000) nem a lista de escopos exportáveis e de códigos de relatório.
+- E290: o contrato não diz qual `escopo` de `excecao_exportacao` vale para o dossiê e para o relatório de simulação; a etapa usa as rotas `/processos/:id` e `/simulador/:id`.
