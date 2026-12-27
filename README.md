@@ -1,2 +1,23 @@
 # Promo_Comex_V1
-Sistema de importação do ecossistema Promo Brindes: histórico do estudo e base do projeto
+
+Sistema de importação do ecossistema Promo Brindes. Por enquanto o repositório guarda o estudo que vem antes do sistema: quem fornece para os concorrentes nacionais, quais plataformas de dados existem e onde achar fábricas na China.
+
+## O que tem aqui
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `HISTORICO.md` | Memória do estudo: objetivo, decisões, mapa de fornecedores nacionais e exportadores, sistemas avaliados com ranking, sites de fornecedores, contas abertas, pendências e próximos passos. Ler antes de pesquisar de novo. |
+| `dados/fabricas_mochila_made_in_china.csv` | 100 fábricas auditadas de mochila coletadas no Made-in-China em 27/12/2026, com certificadora, tamanho, tipo de produto, preço e pedido mínimo de dois exemplos. |
+
+## De onde vêm
+
+- `HISTORICO.md` é cópia do documento vivo: https://claude.ai/artifact/XQDXSc7SLnWZW96BoEn8By
+- O CSV é cópia da planilha: https://claude.ai/artifact/5Bf9HqiUx9eKcFfWdQLvbL
+
+Em caso de divergência, valem o documento e a planilha vivos.
+
+## Regras
+
+- Nenhum segredo entra no repositório: senha, chave de API ou código de login ficam fora.
+- Fato sem evidência entra marcado como NÃO VERIFICADO.
+- Atualização por PR, a cada rodada de pesquisa.
