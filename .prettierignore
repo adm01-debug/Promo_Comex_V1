@@ -1,0 +1,12 @@
+dist
+coverage
+package-lock.json
+deno.lock
+**/*.md
+plano
+pesquisa
+dados
+supabase
+src/vendor
+src/integrations/supabase/types.ts
+src/dominio/valores.ts
