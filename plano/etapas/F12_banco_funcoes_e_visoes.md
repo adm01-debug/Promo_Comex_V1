@@ -754,7 +754,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, contrato de US
 1. Crie `ratear_custos_processo(processo_id, tipo)`: distribua cada lançamento não cancelado do tipo, some por item e categoria e grave em `custo_rateio` com `ON CONFLICT ON CONSTRAINT ... DO UPDATE`; combinação que deixou de ter lançamento recebe `valor_brl = 0`.
 2. Use a base do lançamento; na falta de medida em algum item, siga a ordem de reserva: indicada, valor, quantidade.
 3. Arredonde a centavos e ponha o resíduo no item de maior valor.
-4. Grave o custo por unidade em `processo_item`.
+4. Grave em `processo_item` o custo por unidade total (`custo_unit_previsto_brl` ou `custo_unit_realizado_brl`) e o líquido (`custo_unit_liquido_previsto_brl` ou `custo_unit_liquido_realizado_brl`), sem os lançamentos com `recuperavel`. Teste: a economia de um processo de um item só é igual em `processo_item.economia_pct` e no fechamento.
 5. Crie `importar_custos_simulacao`.
 6. Crie `fechar_processo`: confira processo `ativo` na etapa `encerramento`, lista completa (`validar_saida_etapa` sem pendência além do item automático do próprio fechamento), toda categoria prevista com ao menos um realizado e nenhum numerário aberto; rateie; grave `fechamento_processo`, `produto_preco_historico` e o marco `encerrado`; mude o status para `concluido`; publique `importacao.encerrada`.
 
@@ -1365,5 +1365,4 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, consulte `sele
 Só o que segue em aberto; o executor relata na PR.
 
 - E168 e E190: as tabelas de apoio `codigo_sequencia` e `amostragem_aql` não estão nos arquivos `dados_*.md` nem no grupo G13 de `permissoes.md`. A auditoria da E197 as conhece pelo nome.
-- E184: `processo_item.economia_pct` é gerada sobre o custo com todos os tributos; `fechamento_processo` e `vw_economia_importacao` usam o custo líquido, como manda o motor. Os dois percentuais podem diferir no mesmo processo.
 - E189 e E190: pesos das evidências, faixas da classe e notas do comparador são valores de partida, a rever com o uso.

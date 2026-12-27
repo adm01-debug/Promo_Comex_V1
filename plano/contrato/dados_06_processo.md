@@ -349,8 +349,10 @@ exige_licenca      boolean NN DF=false -- preenchido pelo verificador de conform
 tem_antidumping    boolean NN DF=false
 custo_unit_previsto_brl numeric(14,4)
 custo_unit_realizado_brl numeric(14,4)
+custo_unit_liquido_previsto_brl numeric(14,4)  -- sem os tributos recuperáveis
+custo_unit_liquido_realizado_brl numeric(14,4) -- sem os tributos recuperáveis
 preco_nacional_ref_brl numeric(14,4)   -- quanto custa comprar no Brasil
-economia_pct       numeric(6,2)        -- gerada
+economia_pct       numeric(6,2)        -- gerada, sobre o custo líquido (realizado; na falta, previsto)
 quantidade_recebida numeric(14,3)
 IDX (processo_id, ordem) · IDX (produto_id) · IDX (pedido_item_id)
 ```
