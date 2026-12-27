@@ -527,7 +527,7 @@ select column_name, is_generated from information_schema.columns
 - Casos do teste: quantidade 250 e preço 3,1999 dão `valor_total = 799.98`; preço nacional 10 e custo líquido previsto 7,50 dão `economia_pct = 25.00`; com custo líquido realizado 8 passa a 20.00; só com custo total, sem líquido, fica nulo; sem preço nacional fica nulo; preço nacional 0,01 e custo líquido 5 dão -9999.99; `quantidade = 0` (recusa `23514`); gravar `economia_pct` direto (recusa `428C9`); assistente insere (recusa `42501`).
 
 **Pronto quando**
-- [ ] A tabela tem as 25 colunas do contrato na ordem, as padrão e as de cancelamento.
+- [ ] A tabela tem as 27 colunas do contrato na ordem, as padrão e as de cancelamento.
 - [ ] `valor_total` e `economia_pct` são colunas geradas.
 - [ ] `conteiner_id` existe sem chave estrangeira; as outras 7 chaves existem.
 - [ ] Os 3 índices do contrato existem.
