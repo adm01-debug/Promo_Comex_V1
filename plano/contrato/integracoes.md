@@ -232,7 +232,7 @@ Mantém o espelho local dos produtos de catálogo lidos do Gifts por credencial 
 
 ## 5. Eventos do ecossistema
 
-Nome curto do sistema: `comex`. Convenção do kit: tipo em minúsculas, português, `<entidade>.<fato no particípio>`; chave de negócio obrigatória; `ids` com chaves universais; `dados` só com identificadores, datas, números e códigos. Tipo novo só passa a existir depois de PR no kit com registro, esquema e exemplos (etapa E285). Antes de criar um tipo, conferir se já existe um equivalente registrado e reutilizar.
+Nome curto do sistema: `comex`. Convenção do kit: tipo em minúsculas, português, `<entidade>.<fato no particípio>`; chave de negócio obrigatória; `ids` com chaves universais; `dados` só com identificadores, datas, números e códigos. Tipo novo só passa a existir depois de PR no kit com registro, esquema e exemplos (etapa E292). Antes de criar um tipo, conferir se já existe um equivalente registrado e reutilizar.
 
 ### 5.1 Três níveis de integração
 
@@ -257,7 +257,7 @@ A cadeia de compra do ecossistema é toda amarrada ao pedido de compra do Supply
 
 ### 5.3 Tipos novos propostos pelo Comex
 
-Não existe no kit tipo para câmbio, NCM, custo de compra, nota de importação, frete internacional nem cadastro de fornecedor novo. Os tipos abaixo são proposta deste plano; o nome final é o aprovado na PR do kit (etapa E285), com entrada em `contratos/registro.json`, esquema em `contratos/eventos/<tipo>/v1.json` e exemplo.
+Não existe no kit tipo para câmbio, NCM, custo de compra, nota de importação, frete internacional nem cadastro de fornecedor novo. Os tipos abaixo são proposta deste plano; o nome final é o aprovado na PR do kit (etapa E292), com entrada em `contratos/registro.json`, esquema em `contratos/eventos/<tipo>/v1.json` e exemplo.
 
 | Tipo proposto | Quando | Chave de negócio | Destino | Para quê |
 | --- | --- | --- | --- | --- |

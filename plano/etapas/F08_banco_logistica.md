@@ -23,7 +23,7 @@ Valem para toda etapa de tabela desta fase. Cada etapa manda aplicá-las e descr
 6. **Permissões.** `ENABLE ROW LEVEL SECURITY`. Comece com `REVOKE ALL ON TABLE public.<tabela> FROM PUBLIC, anon, authenticated`: os privilégios padrão do projeto podem conceder tudo a tabela nova. Depois, `GRANT SELECT, INSERT, UPDATE` para `authenticated` e `GRANT ALL` para `service_role`; nada para `anon`. Quatro políticas: `tenant_isolation_<tabela>` (`AS RESTRICTIVE FOR ALL TO authenticated`, `USING` e `WITH CHECK` com `tenant_in_my_group(tenant_id)`), `<tabela>_leitura`, `<tabela>_insercao` e `<tabela>_alteracao` (esta com `USING` e `WITH CHECK` nos papéis que alteram). O jeito de escrever vem da seção "Como virar política" de `docs/banco/matriz_de_permissoes.md` (E025). Grupo G16, salvo indicação: leitura para todos da empresa, com `(select comex_papel_em(ARRAY['admin','diretor','coordinator','buyer','finance','assistente','viewer']::app_role[]))`; inserção e alteração com `(select comex_papel_em(ARRAY['buyer','coordinator','admin']::app_role[]))`; o `WITH CHECK` da alteração termina com `AND (cancelado_em IS NULL OR (select comex_papel_em(ARRAY['coordinator','admin']::app_role[])))`.
 7. **Erros de gatilho.** Siga `docs/banco/padrao_de_migracao.md` (E017): falta de permissão levanta `ERRCODE '42501'`; dado inválido, `'22023'`; regra de negócio, `'P0001'` com o código `CX` da etapa em `DETAIL`. O número é o que a etapa diz; a lista completa, com a mensagem, é `plano/contrato/codigos_de_erro.md`, e nenhum código é reaproveitado. Mensagem sempre em português.
 8. **Teste pgTAP.** Dentro de `BEGIN ... ROLLBACK`, crie as linhas de apoio do próprio teste com os auxiliares de `supabase/tests/00000_auxiliares.sql`: `testes.criar_empresa`, `testes.criar_usuario(p_email, p_papel, p_tenant_id)`, `testes.entrar_como`, `testes.entrar_como_servico` e `testes.sair`. Não dependa das sementes. Todo teste cobre estrutura, RLS ligada, número de políticas, um caso feliz, os casos de recusa da etapa e "usuário de outro grupo lê zero linhas" (menos nas duas tabelas sem empresa). Na recusa por RLS: `INSERT` levanta `42501`; `UPDATE` de quem não tem papel para alterar não levanta erro e não muda a linha; `UPDATE` de quem tem papel para alterar mas não para cancelar (preenchendo `cancelado_em`) levanta `42501`.
-9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
+9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; até existir o fluxo de aplicação na nuvem (E491), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E491, PR com migração fica aberta para o dono.
 
 ### E127 — Criar embarque
 - **Fase:** F08 · **Tipo:** banco
@@ -357,7 +357,7 @@ select column_default from information_schema.columns
 ```
 
 **Não fazer**
-- Não criar coluna para chave do Loggi nem publicar evento de coleta: a integração é da E293.
+- Não criar coluna para chave do Loggi nem publicar evento de coleta: a integração é da E300.
 - Não validar a chave do conhecimento de transporte.
 - Não criar o recebimento: é a E134.
 
@@ -380,7 +380,7 @@ select column_default from information_schema.columns
 
 **Detalhes que não podem faltar**
 - O recebimento físico é do Estoki. Sem a integração, a conferência é lançada na tela do Comex (`origem = 'manual'`); com ela, a linha é espelho do que o Estoki conferiu (`origem = 'estoki'`, com `estoki_recebimento_id`). O modo vem do parâmetro `recebimento_modo` de `configuracao_sistema` (decisão D-07).
-- O espelho é gravado pelo tratador de eventos (`eventos_tratador_do_sistema`, E288, evento `recebimento.conferido`), idempotente pelo identificador do evento. Não crie unicidade em `estoki_recebimento_id`.
+- O espelho é gravado pelo tratador de eventos (`eventos_tratador_do_sistema`, E295, evento `recebimento.conferido`), idempotente pelo identificador do evento. Não crie unicidade em `estoki_recebimento_id`.
 - `divergencia` negativa é falta; positiva é sobra; nula enquanto não se contou.
 - `fotos_anexo_ids` é lista de `anexo.id`, sem chave estrangeira; cada item tem a sua foto em `foto_anexo_id`.
 - O manual pede lacre conferido, contagem contra o packing list, avarias fotografadas e entrada no estoque (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 13). A tela é usada no celular, no armazém: por isso assistente grava.
@@ -405,7 +405,7 @@ select is_generated from information_schema.columns
 ```
 
 **Não fazer**
-- Não criar o tratador do evento `recebimento.conferido` (E288) nem publicar `importacao.chegada_prevista` (E286).
+- Não criar o tratador do evento `recebimento.conferido` (E295) nem publicar `importacao.chegada_prevista` (E293).
 - Não atualizar quantidades de `processo_item` ou `pedido_item` por gatilho desta etapa.
 - Não abrir reclamação ao fornecedor automaticamente.
 

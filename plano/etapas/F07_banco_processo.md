@@ -25,7 +25,7 @@ Valem para toda etapa de tabela desta fase. Cada etapa manda aplicá-las e descr
 6. **Permissões.** `ENABLE ROW LEVEL SECURITY`. Comece com `REVOKE ALL ON TABLE public.<tabela> FROM PUBLIC, anon, authenticated`: os privilégios padrão do projeto podem conceder tudo a tabela nova, e o `REVOKE` deixa o resultado igual em qualquer ambiente. Depois, `GRANT SELECT, INSERT, UPDATE` para `authenticated` e `GRANT ALL` para `service_role`; nada para `anon`. Quatro políticas: `tenant_isolation_<tabela>` (`AS RESTRICTIVE FOR ALL TO authenticated`, `USING` e `WITH CHECK` com `tenant_in_my_group(tenant_id)`), `<tabela>_leitura` (`SELECT`), `<tabela>_insercao` (`INSERT`) e `<tabela>_alteracao` (`UPDATE`, com `USING` e `WITH CHECK` nos papéis que alteram). Os papéis vêm do grupo de `plano/contrato/permissoes.md` citado na etapa, e o jeito de escrever vem da seção "Como virar política" de `docs/banco/matriz_de_permissoes.md` (E025). Use as funções da E025, sempre dentro de `(select ...)`: `comex_papel_em(ARRAY[...]::app_role[])`, `comex_pode_configurar()`, `comex_ve_financeiro()`. Valores do enum: `admin`, `diretor`, `coordinator`, `buyer`, `finance`, `assistente`, `viewer`. Leitura de "todos da empresa" é `(select comex_papel_em(ARRAY['admin','diretor','coordinator','buyer','finance','assistente','viewer']::app_role[]))`: a empresa é conferida pela política restritiva, e usuário sem papel não lê. O `WITH CHECK` da política de alteração termina com `AND (cancelado_em IS NULL OR <quem cancela no grupo>)`.
 7. **Erros de gatilho.** Siga `docs/banco/padrao_de_migracao.md` (E017): falta de permissão levanta `ERRCODE '42501'`; dado inválido, `'22023'`; regra de negócio, `'P0001'` com o código `CX` da etapa em `DETAIL`. O número é o que a etapa diz; a lista completa, com a mensagem, é `plano/contrato/codigos_de_erro.md`, e nenhum código é reaproveitado. Mensagem sempre em português.
 8. **Teste pgTAP.** Dentro de `BEGIN ... ROLLBACK`, crie as linhas de apoio do próprio teste com os auxiliares de `supabase/tests/00000_auxiliares.sql`: `testes.criar_empresa`, `testes.criar_usuario(p_email, p_papel, p_tenant_id)`, `testes.entrar_como`, `testes.entrar_como_servico` e `testes.sair`. Não dependa das sementes. Todo teste cobre estrutura, RLS ligada, número de políticas, um caso feliz, os casos de recusa da etapa e "usuário de outro grupo lê zero linhas". Na recusa por RLS: `INSERT` levanta `42501`; `UPDATE` de quem não tem papel para alterar não levanta erro e não muda a linha; `UPDATE` de quem tem papel para alterar mas não para cancelar (preenchendo `cancelado_em`) levanta `42501`. `DELETE` por `authenticated` levanta `42501`.
-9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
+9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; até existir o fluxo de aplicação na nuvem (E491), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E491, PR com migração fica aberta para o dono.
 10. **Colunas de valor (G14).** O banco não esconde coluna (decisão D-13): todo papel com acesso ao processo lê preço, valor e custo destas tabelas. Não crie máscara em visão, `REVOKE` por coluna nem tabela separada. A etapa lista as colunas de valor da tabela; copie a lista para o `COMMENT ON TABLE`, na frase "Colunas de valor: ...". Ela serve para lembrar quem escreve `atividade`, alerta, e-mail e link público, que não levam esses números.
 
 ### E109 — Criar kanban_etapa
@@ -239,7 +239,7 @@ select tgname from pg_trigger
 
 **Detalhes que não podem faltar**
 - Cada linha é uma pessoa em um papel: usuário interno, contato de parceiro (despachante, agente de carga, trading, transportadora) ou contato do fornecedor. Exatamente um dos três vínculos.
-- Contato externo recebe aviso sem login. Esta tabela só guarda quem recebe; o envio é das etapas E268 e E269.
+- Contato externo recebe aviso sem login. Esta tabela só guarda quem recebe; o envio é das etapas E275 e E276.
 - `recebe_alertas = false` silencia a pessoa neste processo. `tipos_alerta` vazio quer dizer "todos os tipos".
 - A mesma pessoa pode ter mais de um papel no processo: o contrato não pede unicidade. Não crie.
 - Políticas: leitura para todos da empresa; inserção e alteração para `buyer`, `coordinator` e `admin`; cancelar para `coordinator` e `admin`. Assistente não grava aqui.
@@ -262,7 +262,7 @@ select pg_get_constraintdef(oid) from pg_constraint
 ```
 
 **Não fazer**
-- Não enviar aviso nem criar notificação: é da E268 e da E269.
+- Não enviar aviso nem criar notificação: é da E275 e da E276.
 - Não criar restrição de unicidade que o contrato não pede.
 - Não copiar nome, e-mail ou telefone do contato: fica só a chave.
 
@@ -452,7 +452,7 @@ select column_name, column_default from information_schema.columns
 **Não fazer**
 - Não criar os itens: é a E118.
 - Não gerar as parcelas de pagamento: a tabela é da E147.
-- Não criar `criar_processo_de_cotacao` (E176) nem espelhar o pedido no Supply (E293).
+- Não criar `criar_processo_de_cotacao` (E176) nem espelhar o pedido no Supply (E300).
 
 ### E118 — Criar pedido_item
 - **Fase:** F07 · **Tipo:** banco
@@ -567,7 +567,7 @@ select column_name from information_schema.columns
 - Cada linha é uma notícia da produção: marco, percentual, texto e, se o fornecedor mudou a data, a nova previsão de carga pronta.
 - `atraso_dias` é sempre contra a data prometida no pedido. Valor negativo quer dizer adiantado.
 - As fotos ficam em `anexo`, com `entidade_tipo = 'producao_acompanhamento'` e `entidade_id` igual ao `id` da linha. Esta tabela não tem coluna de arquivo.
-- A função de borda `pedido-publico` (E280) grava aqui com `service_role`, em nome do fornecedor: `registrado_por` fica nulo e o `tenant_id` vem do pedido pelo gatilho.
+- A função de borda `pedido-publico` (E287) grava aqui com `service_role`, em nome do fornecedor: `registrado_por` fica nulo e o `tenant_id` vem do pedido pelo gatilho.
 - Políticas: leitura para todos da empresa; inserção e alteração para `buyer`, `coordinator`, `admin` e `assistente`; cancelar para `coordinator` e `admin`.
 - O acompanhamento semanal com foto é item da etapa `producao` do manual (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 5).
 - Casos do teste: pedido com data prometida 10/03/2027 e linha com `data_pronta_informada` 17/03/2027 dá `atraso_dias = 7` e deixa `pedido_exterior.data_carga_pronta_atual` em 17/03/2027, mesmo lançado por assistente (feliz); cancelar esse andamento devolve a data anterior; sem `data_pronta_informada`, `atraso_dias` nulo; `pct_concluido = 120` (recusa `23514`); `marco` fora do domínio (recusa); assistente insere (aceita); leitor insere (recusa `42501`); inserção como `service_role` sem `tenant_id` herda o do pedido.
@@ -592,7 +592,7 @@ select tgname from pg_trigger
 **Não fazer**
 - Não mudar `pedido_exterior.status` por gatilho.
 - Não abrir o alerta `PRODUCAO_ATRASADA`: regras de alerta são da E191 e da E217.
-- Não criar a função de borda `pedido-publico`: é a E280.
+- Não criar a função de borda `pedido-publico`: é a E287.
 
 ### E121 — Criar processo_documento
 - **Fase:** F07 · **Tipo:** banco
@@ -614,7 +614,7 @@ select tgname from pg_trigger
 - O arquivo fica no Storage e em `anexo`; aqui ficam tipo, número, situação, versão e o resultado das conferências.
 - Leitura por IA nunca vale sem revisão (decisão DEC-13): documento com `extraido_por = 'ia'` não pode ser aprovado. Depois da revisão, a tela grava `ia_revisada`. A função de borda `documento-extrair` só grava `dados_extraidos` e `extraido_por`.
 - Aprovar exige quem conferiu e quando.
-- Versão nova é linha nova com `versao` maior; a linha anterior passa a `substituido`. A troca é feita pela tela da aba Documentos (E361); a tabela só guarda.
+- Versão nova é linha nova com `versao` maior; a linha anterior passa a `substituido`. A troca é feita pela tela da aba Documentos (E368); a tabela só guarda.
 - `original_recebido` serve aos documentos com via física, como o BL original (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 8).
 - `divergencias` recebe o resumo da conferência cruzada (E179). O detalhe campo a campo fica em `conferencia_cruzada` (E122).
 - Políticas: leitura para todos da empresa; inserção e alteração para `buyer`, `coordinator`, `admin` e `assistente`; cancelar para `coordinator` e `admin`. A função de borda `pedido-publico` grava com `service_role`.
@@ -637,7 +637,7 @@ select conname from pg_constraint
 ```
 
 **Não fazer**
-- Não criar as funções de borda `documento-extrair` (E272) e `documento-conferir` (E273).
+- Não criar as funções de borda `documento-extrair` (E279) e `documento-conferir` (E280).
 - Não criar `vw_documento_pendente`: é a E195.
 - Não criar a chave de `embarque_id` nem a de `processo_checklist_item.documento_id`: são da E167.
 
@@ -820,7 +820,7 @@ select count(*) from pg_constraint
 ```
 
 **Não fazer**
-- Não criar a tela (aba Qualidade, E371) nem redigir mensagem ao fornecedor (E277).
+- Não criar a tela (aba Qualidade, E378) nem redigir mensagem ao fornecedor (E284).
 - Não recalcular a nota do fornecedor: é da E189 e da E196.
 - Não abrir ocorrência por gatilho.
 
@@ -842,7 +842,7 @@ select count(*) from pg_constraint
 **Detalhes que não podem faltar**
 - `rastreio_evento` e `alerta` ainda não existem. A E129 e a E164 acrescentam cada uma a sua tabela, com o mesmo bloco `DO` do passo 2, na migração da própria tabela.
 - **RLS decide quem recebe.** O Realtime só entrega a mudança de uma linha ao assinante que passa na política de `SELECT` daquela tabela. Tabela publicada sem política de leitura não entrega nada; política frouxa entrega dado de outra empresa. Por isso a prova confere as políticas.
-- **O aviso leva a linha inteira.** Quem passa na política recebe a linha como está na tabela. A tela usa o aviso só como sinal e busca o dado na visão (E310 e E329).
+- **O aviso leva a linha inteira.** Quem passa na política recebe a linha como está na tabela. A tela usa o aviso só como sinal e busca o dado na visão (E317 e E336).
 - **Sem exclusão.** Aviso de `DELETE` não passa por RLS e leva só a chave. Como nada é apagado, as telas assinam só `INSERT` e `UPDATE`.
 - **Identidade de réplica padrão.** Com o padrão, o aviso de `UPDATE` não leva os valores antigos. Não troque para `FULL`.
 - **Custo.** Cada mudança é conferida contra a política de cada assinante. Publique só as seis tabelas da lista.
@@ -879,11 +879,11 @@ Prova manual, depois da F21: dois navegadores em `/processos`; mover um cartão 
 **Não fazer**
 - Não publicar tabela fora da lista, nem "todas as tabelas".
 - Não criar nem mudar política de `notifications`: são as do molde.
-- Não criar os canais nem os ganchos do front: são da E310 e da E329.
+- Não criar os canais nem os ganchos do front: são da E317 e da E336.
 - Não aplicar em banco de produção: vale a regra de produção de `docs/banco/padrao_de_migracao.md`.
 
 ## Anotações de quem escreveu a fase
 
 Só o que segue em aberto; o executor relata na PR.
 
-- E121: o contrato não define restrição única nem função para a troca de versão de `processo_documento`. A troca é feita pela tela da E361 em dois comandos: linha nova com `versao` maior e a anterior em `substituido`.
+- E121: o contrato não define restrição única nem função para a troca de versão de `processo_documento`. A troca é feita pela tela da E368 em dois comandos: linha nova com `versao` maior e a anterior em `substituido`.

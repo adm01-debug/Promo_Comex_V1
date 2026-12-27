@@ -1,6 +1,6 @@
 # F25 — Front: financeiro, simuladores e ferramentas
 
-Objetivo da fase: entregar as telas do financeiro (pagamentos ao exterior com a liberação travada, câmbio, numerários, despesas de parceiros, custos, fluxo de caixa e limite do Radar), o simulador de custo de importação com o comparador de porto, estado e modalidade, as ferramentas (cubagem, prazos, NCM, amostragem e incoterms) e o plano de importação. Antes desta fase precisam estar prontos: o banco com as tabelas de aduana e de financeiro (F09 e F10), as funções `liberar_pagamento`, `vincular_cambio_pagamento`, `gravar_resultado_simulacao` e `radar_saldo` e as visões financeiras (F12); o motor de custo e as funções de borda `calcular-custo` e `comparar-cenarios` (F14); a fundação do front (F19); e as abas Financeiro e Custos do processo (E367 a E370). No fim da fase: o financeiro só libera pagamento quando as travas caem, e vê o motivo escrito enquanto elas existem; qualquer comprador calcula quanto custa trazer um produto, lê a memória de cálculo com a base legal e compara cenários sempre contra o cenário de referência. Como conferir a fase inteira: `supabase db reset && npm run verificar` verde; como financeiro, abrir `/financeiro/pagamentos` e tentar liberar um pagamento de fornecedor com conta não verificada (botão travado, motivo escrito), e ver um pagamento sem trava passar primeiro a "aguardando segunda aprovação" e só sair depois da aprovação de um diretor; como comprador, criar uma simulação em `/simulador/nova`, abrir o resultado, gerar uma comparação de porto e estado e ver o cenário de referência na primeira coluna.
+Objetivo da fase: entregar as telas do financeiro (pagamentos ao exterior com a liberação travada, câmbio, numerários, despesas de parceiros, custos, fluxo de caixa e limite do Radar), o simulador de custo de importação com o comparador de porto, estado e modalidade, as ferramentas (cubagem, prazos, NCM, amostragem e incoterms) e o plano de importação. Antes desta fase precisam estar prontos: o banco com as tabelas de aduana e de financeiro (F09 e F10), as funções `liberar_pagamento`, `vincular_cambio_pagamento`, `gravar_resultado_simulacao` e `radar_saldo` e as visões financeiras (F12); o motor de custo e as funções de borda `calcular-custo` e `comparar-cenarios` (F14); a fundação do front (F19); e as abas Financeiro e Custos do processo (E374 a E377). No fim da fase: o financeiro só libera pagamento quando as travas caem, e vê o motivo escrito enquanto elas existem; qualquer comprador calcula quanto custa trazer um produto, lê a memória de cálculo com a base legal e compara cenários sempre contra o cenário de referência. Como conferir a fase inteira: `supabase db reset && npm run verificar` verde; como financeiro, abrir `/financeiro/pagamentos` e tentar liberar um pagamento de fornecedor com conta não verificada (botão travado, motivo escrito), e ver um pagamento sem trava passar primeiro a "aguardando segunda aprovação" e só sair depois da aprovação de um diretor; como comprador, criar uma simulação em `/simulador/nova`, abrir o resultado, gerar uma comparação de porto e estado e ver o cenário de referência na primeira coluna.
 
 Contrato desta fase: `plano/contrato/telas_3_financeiro_simuladores_cadastros.md` (seções Financeiro e Simuladores e ferramentas), `plano/contrato/telas_1_acesso_inicio_processos.md` (regras válidas para todas as telas), `plano/contrato/motor_de_custo.md`, `plano/contrato/dados_09_financeiro_custos.md`, `plano/contrato/dados_08_aduana_fiscal.md`, `plano/contrato/dados_02_referencia.md`, `plano/contrato/dados_03_empresas_parceiros_produtos.md`, `plano/contrato/dados_11_visoes_e_funcoes.md`, `plano/contrato/integracoes.md`, `plano/contrato/permissoes.md` e `plano/05_MANUAL_DA_IMPORTACAO.md` (seções 1 e 7). Pesquisa: `pesquisa/05_portos_estados_incentivos.md` (seção 7), `pesquisa/09_tributos_reforma_e_apis_oficiais.md` (seções 5 e 11) e `pesquisa/04_plataformas_globais.md` (seção C).
 
@@ -9,22 +9,22 @@ Contrato desta fase: `plano/contrato/telas_3_financeiro_simuladores_cadastros.md
 Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha "Contrato".
 
 1. **Nomes vêm dos tipos gerados.** Coluna de visão e de tabela e argumento de função são os de `src/integrations/supabase/types.ts`. Chave de JSON devolvido por função de borda é a do `schema.ts` da função. O contrato descreve as visões em texto: se faltar na visão um campo que a tela precisa, pare, registre em `PROGRESSO.md` (seção "Achados") e não crie visão, coluna nem função.
-2. **A casca da página já existe.** A E301 criou uma página para cada rota do contrato. Os caminhos de página citados aqui seguem o padrão `src/pages/<rota>/<Nome>.tsx`; se a casca estiver em outro caminho, edite a que existe, mantenha a linha da rota em `src/routes/AppRoutes.tsx` e não crie arquivo duplicado.
-3. **Reutilize a fundação.** Estados de carregando, vazio, erro e sem permissão (E303); `TabelaDados` (E304); formulário e campos de moeda, data, NCM, CNPJ, percentual e markdown (E305); seletores de fornecedor, produto, parceiro, NCM, local, moeda e usuário (E306); envio de arquivo e visualizadores (E307); dicas e glossário (E312); gráficos e indicadores (E314). O nome de cada peça é o que está no código da etapa citada.
+2. **A casca da página já existe.** A E308 criou uma página para cada rota do contrato. Os caminhos de página citados aqui seguem o padrão `src/pages/<rota>/<Nome>.tsx`; se a casca estiver em outro caminho, edite a que existe, mantenha a linha da rota em `src/routes/AppRoutes.tsx` e não crie arquivo duplicado.
+3. **Reutilize a fundação.** Estados de carregando, vazio, erro e sem permissão (E310); `TabelaDados` (E311); formulário e campos de moeda, data, NCM, CNPJ, percentual e markdown (E312); seletores de fornecedor, produto, parceiro, NCM, local, moeda e usuário (E313); envio de arquivo e visualizadores (E314); dicas e glossário (E319); gráficos e indicadores (E321). O nome de cada peça é o que está no código da etapa citada.
 4. **Componentes.** Componente com nome no contrato fica em `src/features/<domínio>/components/<Nome>.tsx`. Diálogo ou formulário que o contrato não nomeia fica dentro do arquivo do componente que o abre, com o esquema zod em `schemas/`. Não crie componente de nome novo fora disso.
 5. **Papéis.** Use os valores do enum `app_role`: `admin` (administrador), `diretor`, `coordinator` (coordenador), `buyer` (comprador), `finance` (financeiro), `assistente`, `viewer` (leitor). A tela só esconde o que o papel não pode; quem decide é o banco. Erro de permissão do banco vira mensagem.
 6. **Regra de negócio fica no banco e no motor.** A tela não recalcula o que a visão, a função ou o motor de custo já devolve. Conta feita na tela só para exibir é dita na etapa.
-7. **Exportar.** Nenhum botão de exportar, baixar em lote ou imprimir, salvo onde a etapa disser. Lista usa o `BotaoExportar` (E304); PDF fica atrás de `usuario_pode_exportar('<rota da tela>')`.
+7. **Exportar.** Nenhum botão de exportar, baixar em lote ou imprimir, salvo onde a etapa disser. Lista usa o `BotaoExportar` (E311); PDF fica atrás de `usuario_pode_exportar('<rota da tela>')`.
 8. **Nada é apagado.** Nenhuma tela chama `delete`. "Excluir" é cancelar com motivo.
 9. **Parâmetro fiscal velho.** Alíquota, tarifa, benefício ou parâmetro com `conferido_em` vazio ou com mais de 90 dias aparece em amarelo, com a dica "sem conferência recente".
 10. **Textos, domínios e testes.** Textos em `src/locales/pt/<módulo>.json`; valores de domínio de `src/dominio/valores.ts`; testes em pastas `__tests__`, com o cliente Supabase simulado; cada tela testa o fluxo principal e o estado de erro.
 11. **Verificação manual.** `supabase db reset`, `npm run dev` e entrada com o usuário do papel indicado, das sementes da E031.
 
-### E415 — Criar a agenda de pagamentos ao exterior
+### E422 — Criar a agenda de pagamentos ao exterior
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E147, E182, E195, E301, E303, E304, E307
+- **Depende de:** E147, E182, E195, E308, E310, E311, E314
 - **Contrato:** tela `/financeiro/pagamentos` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); visão `vw_pagamento_agenda` e funções `liberar_pagamento`, `registrar_envio_pagamento`, `cumprir_condicao_pagamento`, `confirmar_pagamento_fornecedor` e `cancelar_pagamento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); códigos de trava (`plano/contrato/regras_complementares.md`); tabela `pagamento_exterior` (`plano/contrato/dados_09_financeiro_custos.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/financeiro/pagamentos/Pagamentos.tsx`, `src/features/financeiro/components/AgendaPagamentos.tsx`, `src/features/financeiro/components/TabelaPagamentos.tsx`, `src/features/financeiro/components/SeloTrava.tsx`, `src/features/financeiro/hooks/usePagamentosAgenda.ts`, `src/features/financeiro/hooks/useRegistrarEnvioPagamento.ts`, `src/features/financeiro/schemas/pagamento.ts` (criado na E367), `src/locales/pt/financeiro.json`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/AgendaPagamentos.test.tsx`
+- **Arquivos:** `src/pages/financeiro/pagamentos/Pagamentos.tsx`, `src/features/financeiro/components/AgendaPagamentos.tsx`, `src/features/financeiro/components/TabelaPagamentos.tsx`, `src/features/financeiro/components/SeloTrava.tsx`, `src/features/financeiro/hooks/usePagamentosAgenda.ts`, `src/features/financeiro/hooks/useRegistrarEnvioPagamento.ts`, `src/features/financeiro/schemas/pagamento.ts` (criado na E374), `src/locales/pt/financeiro.json`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/AgendaPagamentos.test.tsx`
 
 **O que fazer**
 1. Em `src/routes/papeisPorRota.ts`, confira que `/financeiro/pagamentos` aceita `finance`, `coordinator`, `diretor`, `admin` e `buyer` (o comprador só lê).
@@ -32,9 +32,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 3. Crie `SeloTrava`: recebe o código da trava e mostra ícone e texto: `CONTA_NAO_VERIFICADA` ("conta não verificada"), `TITULAR_DIVERGENTE` ("titular diferente do contrato: falta a exceção de um diretor"), `CONDICAO_NAO_CUMPRIDA` ("condição não cumprida: <gatilho>"), `INSPECAO_REPROVADA` ("inspeção reprovada sem decisão") e `FALTA_SEGUNDA_APROVACAO` ("falta a aprovação de um diretor"). São os códigos de `vw_pagamento_agenda.travas` e de `liberar_pagamento`; `SEM_PAPEL` só vem da função e vira a mensagem "Liberar é ato de financeiro, diretor ou administrador".
 4. Crie `AgendaPagamentos`: agrupa os pagamentos por semana do vencimento, com os vencidos em um grupo no topo. Cada semana mostra o total por moeda e o total em reais pela taxa do dia, que a visão já traz.
 5. Crie `TabelaPagamentos` sobre a `TabelaDados`: código, processo (ligação para `/processos/:id/financeiro`), favorecido, tipo, valor e moeda, valor em reais, vencimento, status e os selos de trava.
-6. Ações por linha: "Liberar" (nesta etapa o botão só existe; o diálogo é da E416). Ele fica desabilitado, com o motivo escrito ao lado, quando há trava de conta, titular, condição ou inspeção. `FALTA_SEGUNDA_APROVACAO` não desabilita a primeira aprovação: ela diz que, depois da primeira, falta um diretor. Em `aguardando_segunda_aprovacao`, o botão vira "Dar a segunda aprovação" e só habilita para diretor diferente de `liberado_por`; "Pedir cotação de câmbio" (navega para `/financeiro/cambio?pagamento=<id>&acao=cotar`) e "Vincular contrato" (navega para `/financeiro/cambio?pagamento=<id>&acao=vincular`); "Anexar comprovante"; "Registrar confirmação do fornecedor".
-7. "Anexar comprovante" (`useRegistrarEnvioPagamento`): envia o arquivo pelo componente da E307 (bucket `documentos`, `entidade_tipo = 'pagamento_exterior'`) pede a data do pagamento e chama `supabase.rpc('registrar_envio_pagamento', { pagamento_id, pago_em, swift_anexo_id })`, que confere a conta de novo na hora. A recusa `CX084` mostra a mensagem da função e recarrega a linha. "Registrar confirmação do fornecedor" pede a data e chama `supabase.rpc('confirmar_pagamento_fornecedor', { pagamento_id, confirmado_em })`. "Marcar condição como cumprida", em pagamento `previsto`, pede o documento que prova (cópia do BL, inspeção aprovada ou pedido confirmado) e chama `supabase.rpc('cumprir_condicao_pagamento', { pagamento_id, documento_id })`, que passa o pagamento a `a_liberar`. "Cancelar pagamento" pede o motivo e chama `supabase.rpc('cancelar_pagamento', { pagamento_id, motivo })`; só antes do envio.
-8. Monte a página com alternância entre agenda e tabela (`?visao=agenda|tabela`) e os estados da E303.
+6. Ações por linha: "Liberar" (nesta etapa o botão só existe; o diálogo é da E423). Ele fica desabilitado, com o motivo escrito ao lado, quando há trava de conta, titular, condição ou inspeção. `FALTA_SEGUNDA_APROVACAO` não desabilita a primeira aprovação: ela diz que, depois da primeira, falta um diretor. Em `aguardando_segunda_aprovacao`, o botão vira "Dar a segunda aprovação" e só habilita para diretor diferente de `liberado_por`; "Pedir cotação de câmbio" (navega para `/financeiro/cambio?pagamento=<id>&acao=cotar`) e "Vincular contrato" (navega para `/financeiro/cambio?pagamento=<id>&acao=vincular`); "Anexar comprovante"; "Registrar confirmação do fornecedor".
+7. "Anexar comprovante" (`useRegistrarEnvioPagamento`): envia o arquivo pelo componente da E314 (bucket `documentos`, `entidade_tipo = 'pagamento_exterior'`) pede a data do pagamento e chama `supabase.rpc('registrar_envio_pagamento', { pagamento_id, pago_em, swift_anexo_id })`, que confere a conta de novo na hora. A recusa `CX084` mostra a mensagem da função e recarrega a linha. "Registrar confirmação do fornecedor" pede a data e chama `supabase.rpc('confirmar_pagamento_fornecedor', { pagamento_id, confirmado_em })`. "Marcar condição como cumprida", em pagamento `previsto`, pede o documento que prova (cópia do BL, inspeção aprovada ou pedido confirmado) e chama `supabase.rpc('cumprir_condicao_pagamento', { pagamento_id, documento_id })`, que passa o pagamento a `a_liberar`. "Cancelar pagamento" pede o motivo e chama `supabase.rpc('cancelar_pagamento', { pagamento_id, motivo })`; só antes do envio.
+8. Monte a página com alternância entre agenda e tabela (`?visao=agenda|tabela`) e os estados da E310.
 9. Escreva o teste de componente.
 
 **Detalhes que não podem faltar**
@@ -66,30 +66,30 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não mudar `status` por `update`, para nenhum valor.
-- Não implementar a liberação nem a conferência contra a proforma: é a E416.
-- Não criar cotação nem vínculo de câmbio aqui: são a E417 e a E418.
+- Não implementar a liberação nem a conferência contra a proforma: é a E423.
+- Não criar cotação nem vínculo de câmbio aqui: são a E424 e a E425.
 - Não chamar `fornecedor_dado_bancario_ler` na lista: cada leitura é auditada e só acontece dentro do diálogo.
 
-### E416 — Criar o diálogo de liberação de pagamento, com as travas
+### E423 — Criar o diálogo de liberação de pagamento, com as travas
 - **Fase:** F25 · **Tipo:** front
-- **Depende de:** E075, E121, E147, E182, E272, E299, E307, E367, E415
+- **Depende de:** E075, E121, E147, E182, E279, E306, E314, E374, E422
 - **Contrato:** componente `DialogoLiberarPagamento` e regra da tela `/financeiro/pagamentos` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); funções `liberar_pagamento` e `fornecedor_dado_bancario_ler` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `fornecedor_dado_bancario` (`plano/contrato/dados_05_sourcing.md`); grupos G08 e G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
-- **Arquivos:** `src/features/financeiro/components/DialogoLiberarPagamento.tsx`, `src/features/financeiro/hooks/useLiberarPagamento.ts` (criado na E367), `src/features/financeiro/hooks/useDadoBancarioParaConferencia.ts`, `src/features/financeiro/lib/conferenciaProforma.ts`, `src/features/financeiro/components/TabelaPagamentos.tsx`, `src/features/financeiro/components/CartaoPagamento.tsx` (criado na E367), `src/features/financeiro/__tests__/DialogoLiberarPagamento.test.tsx`
+- **Arquivos:** `src/features/financeiro/components/DialogoLiberarPagamento.tsx`, `src/features/financeiro/hooks/useLiberarPagamento.ts` (criado na E374), `src/features/financeiro/hooks/useDadoBancarioParaConferencia.ts`, `src/features/financeiro/lib/conferenciaProforma.ts`, `src/features/financeiro/components/TabelaPagamentos.tsx`, `src/features/financeiro/components/CartaoPagamento.tsx` (criado na E374), `src/features/financeiro/__tests__/DialogoLiberarPagamento.test.tsx`
 
 **O que fazer**
-1. `useDadoBancarioParaConferencia(dadoBancarioId)`: chama a função `fornecedor_dado_bancario_ler` só quando o diálogo abre. Sem cache: `staleTime: 0`, `gcTime: 0` e fora da persistência configurada na E299.
+1. `useDadoBancarioParaConferencia(dadoBancarioId)`: chama a função `fornecedor_dado_bancario_ler` só quando o diálogo abre. Sem cache: `staleTime: 0`, `gcTime: 0` e fora da persistência configurada na E306.
 2. Monte o diálogo em três blocos. Bloco "Pagamento": código, processo, favorecido, tipo, valor, moeda, vencimento, gatilho e a evidência da condição (`condicao_evidencia_id`, com ligação para o documento).
-3. Bloco "Conferência contra a proforma": à esquerda, a conta cadastrada (beneficiário, banco, SWIFT, país do banco, conta mascarada com o botão "Mostrar", quem verificou, quando e por qual método); à direita, o PDF da proforma do pedido (o `processo_documento` de tipo `PI`), no visualizador da E307.
-4. `conferenciaProforma.ts`: função pura que compara, sem diferença de maiúsculas, acentos e espaços, o beneficiário com o nome do exportador e o valor do pagamento com o valor total vezes o `percentual`, lidos de `processo_documento.dados_extraidos` (`{ campos: { nome: { valor, confianca } }, itens }`, com os nomes de campo da E272). Devolve `igual`, `diferente` ou `sem_dado` para cada um. Saldo com `valor_base_invoice` preenchido foi recalculado pela invoice: o valor devolve `sem_dado`, com a nota "saldo pela invoice de <valor>", e a pessoa confere contra a invoice.
+3. Bloco "Conferência contra a proforma": à esquerda, a conta cadastrada (beneficiário, banco, SWIFT, país do banco, conta mascarada com o botão "Mostrar", quem verificou, quando e por qual método); à direita, o PDF da proforma do pedido (o `processo_documento` de tipo `PI`), no visualizador da E314.
+4. `conferenciaProforma.ts`: função pura que compara, sem diferença de maiúsculas, acentos e espaços, o beneficiário com o nome do exportador e o valor do pagamento com o valor total vezes o `percentual`, lidos de `processo_documento.dados_extraidos` (`{ campos: { nome: { valor, confianca } }, itens }`, com os nomes de campo da E279). Devolve `igual`, `diferente` ou `sem_dado` para cada um. Saldo com `valor_base_invoice` preenchido foi recalculado pela invoice: o valor devolve `sem_dado`, com a nota "saldo pela invoice de <valor>", e a pessoa confere contra a invoice.
 5. Quatro caixas de marcação obrigatórias, uma por linha: beneficiário, banco, SWIFT e valor. Beneficiário e valor mostram o resultado da comparação automática; banco e SWIFT são conferidos pela pessoa, lendo o PDF ao lado.
-6. Bloco "Travas": uma linha por trava, com o motivo e a ligação para resolver: conta não verificada ("A conta do favorecido não está verificada. Quem verifica é um financeiro ou administrador diferente de quem incluiu ou alterou.", aba Banco do fornecedor); titular diferente ("O titular da conta não é a empresa do contrato: falta a exceção escrita de um diretor.", mesma aba); condição não cumprida (cita o gatilho; botão "Marcar condição como cumprida", que pede o documento e chama `cumprir_condicao_pagamento`, como na E415); inspeção reprovada sem decisão (tela da inspeção); falta da segunda aprovação ("Depois da primeira aprovação, um diretor, que não seja a mesma pessoa, precisa aprovar."). Esta última informa o passo seguinte e não desabilita a primeira aprovação.
+6. Bloco "Travas": uma linha por trava, com o motivo e a ligação para resolver: conta não verificada ("A conta do favorecido não está verificada. Quem verifica é um financeiro ou administrador diferente de quem incluiu ou alterou.", aba Banco do fornecedor); titular diferente ("O titular da conta não é a empresa do contrato: falta a exceção escrita de um diretor.", mesma aba); condição não cumprida (cita o gatilho; botão "Marcar condição como cumprida", que pede o documento e chama `cumprir_condicao_pagamento`, como na E422); inspeção reprovada sem decisão (tela da inspeção); falta da segunda aprovação ("Depois da primeira aprovação, um diretor, que não seja a mesma pessoa, precisa aprovar."). Esta última informa o passo seguinte e não desabilita a primeira aprovação.
 7. Quando é o primeiro pagamento ao fornecedor, ou a conta mudou desde o último pagamento enviado, mostre o aviso correspondente e exija mais uma caixa: "Confirmei estes dados por outro canal (ligação para número já conhecido ou videochamada)".
-8. Liberação: use o `useLiberarPagamento` que a E367 criou (não crie outro), que chama `liberar_pagamento(pagamento_id)`. Se a resposta trouxer travas, mostre-as no diálogo, sem fechar. A primeira aprovação devolve `situacao = 'aguardando_segunda_aprovacao'`: feche e avise "Primeira aprovação registrada. Falta a de um diretor." Com `situacao = 'liberado'`, avise "Pagamento liberado". Nos dois casos, invalide as consultas de `vw_pagamento_agenda`, dos pagamentos do processo, de `vw_minhas_pendencias` e de `vw_painel_contadores`.
-9. Ligue o diálogo ao botão "Liberar" da `TabelaPagamentos` e troque por ele a confirmação simples do `CartaoPagamento` da aba Financeiro (E367), para existir um só caminho de liberação.
+8. Liberação: use o `useLiberarPagamento` que a E374 criou (não crie outro), que chama `liberar_pagamento(pagamento_id)`. Se a resposta trouxer travas, mostre-as no diálogo, sem fechar. A primeira aprovação devolve `situacao = 'aguardando_segunda_aprovacao'`: feche e avise "Primeira aprovação registrada. Falta a de um diretor." Com `situacao = 'liberado'`, avise "Pagamento liberado". Nos dois casos, invalide as consultas de `vw_pagamento_agenda`, dos pagamentos do processo, de `vw_minhas_pendencias` e de `vw_painel_contadores`.
+9. Ligue o diálogo ao botão "Liberar" da `TabelaPagamentos` e troque por ele a confirmação simples do `CartaoPagamento` da aba Financeiro (E374), para existir um só caminho de liberação.
 10. Escreva os testes.
 
 **Detalhes que não podem faltar**
-- O botão "Liberar pagamento" (ou "Dar a segunda aprovação") fica desabilitado enquanto houver trava de conta, titular, condição ou inspeção, ou caixa desmarcada, e o motivo aparece por extenso abaixo dele. Marque os dois com `data-testid="botao-liberar-pagamento"` e `data-testid="motivo-trava"`: o teste de ponta a ponta da E466 usa.
+- O botão "Liberar pagamento" (ou "Dar a segunda aprovação") fica desabilitado enquanto houver trava de conta, titular, condição ou inspeção, ou caixa desmarcada, e o motivo aparece por extenso abaixo dele. Marque os dois com `data-testid="botao-liberar-pagamento"` e `data-testid="motivo-trava"`: o teste de ponta a ponta da E473 usa.
 - A tela não decide a liberação: quem decide é `liberar_pagamento`. A tela só antecipa o motivo.
 - A leitura de documento por IA não extrai dado bancário (regra da F17). Por isso banco e SWIFT não têm comparação automática. Sem `dados_extraidos`, as quatro linhas ficam só com a conferência visual.
 - `coordinator` e `buyer` abrem o diálogo em leitura, veem pagamento e travas, não veem dados bancários (G08) e não liberam: "Liberar é ato do financeiro".
@@ -112,17 +112,17 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] A aba Financeiro do processo abre este mesmo diálogo.
 
 **Como verificar**
-`npm run test -- src/features/financeiro/__tests__/DialogoLiberarPagamento.test.tsx` verde, com os casos: travado por conta, travado por condição, beneficiário divergente, primeiro pagamento, primeira aprovação, segunda aprovação e recusa do banco. Roteiro no banco local: como financeiro, dar a primeira aprovação em um pagamento sem trava; como diretor, dar a segunda. Conferência: `select status, liberado_por <> segundo_aprovador_id from pagamento_exterior where codigo = '<código>';` devolve `liberado | t`. Depois, como comprador, propor outra conta para um fornecedor com pagamento em aberto (E402) e, como financeiro, abrir esse pagamento: botão travado, com "A conta do favorecido não está verificada".
+`npm run test -- src/features/financeiro/__tests__/DialogoLiberarPagamento.test.tsx` verde, com os casos: travado por conta, travado por condição, beneficiário divergente, primeiro pagamento, primeira aprovação, segunda aprovação e recusa do banco. Roteiro no banco local: como financeiro, dar a primeira aprovação em um pagamento sem trava; como diretor, dar a segunda. Conferência: `select status, liberado_por <> segundo_aprovador_id from pagamento_exterior where codigo = '<código>';` devolve `liberado | t`. Depois, como comprador, propor outra conta para um fornecedor com pagamento em aberto (E409) e, como financeiro, abrir esse pagamento: botão travado, com "A conta do favorecido não está verificada".
 
 **Não fazer**
 - Não reescrever na tela as regras de `liberar_pagamento`.
-- Não verificar a conta por este diálogo: a verificação é da aba Banco do fornecedor (E402).
+- Não verificar a conta por este diálogo: a verificação é da aba Banco do fornecedor (E409).
 - Não mostrar dados bancários a quem `comex_ve_dado_bancario()` nega.
 - Não pedir à IA a leitura de banco, SWIFT ou conta.
 
-### E417 — Criar a tela de câmbio: contratos e vínculos
+### E424 — Criar a tela de câmbio: contratos e vínculos
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E148, E149, E168, E183, E301, E303, E304, E305, E306, E307, E415
+- **Depende de:** E148, E149, E168, E183, E308, E310, E311, E312, E313, E314, E422
 - **Contrato:** tela `/financeiro/cambio` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `contrato_cambio` e `contrato_cambio_vinculo` (`plano/contrato/dados_09_financeiro_custos.md`); função `vincular_cambio_pagamento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/financeiro/cambio/Cambio.tsx`, `src/features/financeiro/components/TabelaContratosCambio.tsx`, `src/features/financeiro/components/SaldoAVincular.tsx`, `src/features/financeiro/hooks/useContratosCambio.ts`, `src/features/financeiro/hooks/useVincularCambio.ts`, `src/features/financeiro/schemas/contratoCambio.ts`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/TabelaContratosCambio.test.tsx`
 
@@ -134,7 +134,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 5. `SaldoAVincular`: para o contrato escolhido na tabela, mostra `saldo_a_vincular`, os vínculos já feitos (`contrato_cambio_vinculo`, com o código do pagamento e o valor) e o botão "Vincular a pagamento".
 6. "Vincular a pagamento": diálogo com os pagamentos da mesma moeda em status `liberado`, lidos de `vw_pagamento_agenda`, e o campo de valor. Confirma por `vincular_cambio_pagamento(contrato_id, pagamento_id, valor)`.
 7. Com `?pagamento=<id>&acao=vincular` na URL, abra o diálogo de vínculo com o pagamento já escolhido.
-8. "Anexar contrato" e "Anexar comprovante": componente da E307, `entidade_tipo = 'contrato_cambio'`, gravando `contrato_anexo_id` ou `swift_anexo_id`.
+8. "Anexar contrato" e "Anexar comprovante": componente da E314, `entidade_tipo = 'contrato_cambio'`, gravando `contrato_anexo_id` ou `swift_anexo_id`.
 9. Escreva o teste de componente.
 
 **Detalhes que não podem faltar**
@@ -158,13 +158,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/financeiro/__tests__/TabelaContratosCambio.test.tsx` verde. Roteiro, como financeiro: registrar um contrato de US$ 10.000,00; vincular US$ 3.000,00 a um pagamento liberado. Conferência: `select saldo_a_vincular from contrato_cambio where codigo = '<código>';` devolve `7000.00`.
 
 **Não fazer**
-- Não criar o gráfico de PTAX, o comparador de cotações nem o cartão de exposição: são da E418.
+- Não criar o gráfico de PTAX, o comparador de cotações nem o cartão de exposição: são da E425.
 - Não calcular diferença contra a PTAX nem saldo na tela.
 - Não apagar vínculo nem contrato.
 
-### E418 — Completar a tela de câmbio: taxas, cotações e exposição
+### E425 — Completar a tela de câmbio: taxas, cotações e exposição
 - **Fase:** F25 · **Tipo:** front
-- **Depende de:** E042, E054, E150, E151, E195, E314, E417
+- **Depende de:** E042, E054, E150, E151, E195, E321, E424
 - **Contrato:** componentes `GraficoPTAX`, `ComparadorCotacoesCambio` e `CartaoExposicao` da tela `/financeiro/cambio` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `cotacao_cambio_instituicao` e `exposicao_cambial` (`plano/contrato/dados_09_financeiro_custos.md`); tabela `cotacao_moeda` (`plano/contrato/dados_02_referencia.md`); visão `vw_exposicao_cambial_atual` (`plano/contrato/dados_11_visoes_e_funcoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/financeiro/components/GraficoPTAX.tsx`, `src/features/financeiro/components/ComparadorCotacoesCambio.tsx`, `src/features/financeiro/components/CartaoExposicao.tsx`, `src/features/financeiro/hooks/useCotacoesMoeda.ts`, `src/features/financeiro/hooks/useCotacoesCambio.ts`, `src/features/financeiro/hooks/useExposicaoCambial.ts`, `src/features/financeiro/schemas/cotacaoCambio.ts`, `src/pages/financeiro/cambio/Cambio.tsx`, `src/features/financeiro/__tests__/CambioCotacoesExposicao.test.tsx`
 
@@ -173,10 +173,10 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 2. `useCotacoesCambio(pagamentoId?)`: lê `cotacao_cambio_instituicao` com a instituição.
 3. `ComparadorCotacoesCambio`: agrupa as cotações por pagamento. Colunas: instituição, valor na moeda, taxa ofertada, tarifas, IOF, custo efetivo (`vet`), PTAX de referência, diferença contra a PTAX em percentual, total em reais, cotada em e válida até. Destaque a de menor custo efetivo.
 4. "Registrar cotação": diálogo no arquivo do comparador, com `instituicao_id`, `moeda_id`, `valor_moeda`, `taxa_ofertada`, `tarifas_brl`, `iof_brl`, `cotada_em`, `valida_ate` e `pagamento_id`. Não envie `vet` nem `ptax_referencia`: o gatilho da E150 preenche os dois. O formulário mostra a prévia do custo efetivo: (valor × taxa + tarifas + IOF) ÷ valor.
-5. "Escolher": marca `escolhida = true` na cotação e `false` nas outras do mesmo pagamento. "Virar contrato": abre o formulário de contrato da E417 com instituição, moeda, valor, taxa, tarifas e IOF preenchidos.
+5. "Escolher": marca `escolhida = true` na cotação e `false` nas outras do mesmo pagamento. "Virar contrato": abre o formulário de contrato da E424 com instituição, moeda, valor, taxa, tarifas e IOF preenchidos.
 6. `CartaoExposicao`: um cartão por moeda de `vw_exposicao_cambial_atual`, com valor em aberto, valor protegido (câmbio fechado), taxa média orçada, taxa do dia, variação em reais e a frase "cada R$ 0,10 de variação custa R$ X", com X = (em aberto − protegido) × 0,10. Abaixo, a série dos últimos 30 dias de `exposicao_cambial`.
-7. Com `?pagamento=<id>&acao=cotar` na URL, abra "Registrar cotação" com o pagamento escolhido: é assim que chega a ação "Pedir cotação de câmbio" da E415.
-8. Monte a página na ordem: exposição, gráfico, comparador e contratos (E417).
+7. Com `?pagamento=<id>&acao=cotar` na URL, abra "Registrar cotação" com o pagamento escolhido: é assim que chega a ação "Pedir cotação de câmbio" da E422.
+8. Monte a página na ordem: exposição, gráfico, comparador e contratos (E424).
 9. Escreva o teste.
 
 **Detalhes que não podem faltar**
@@ -192,7 +192,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] O gráfico mostra as quatro moedas e troca de período pela URL.
 - [ ] Duas cotações do mesmo pagamento aparecem lado a lado, com a de menor custo efetivo destacada.
 - [ ] Escolher uma cotação desmarca as outras do mesmo pagamento.
-- [ ] "Virar contrato" abre o formulário da E417 preenchido.
+- [ ] "Virar contrato" abre o formulário da E424 preenchido.
 - [ ] O cartão de exposição calcula o efeito dos dez centavos sobre o valor não protegido.
 - [ ] O teste cobre comparador, exposição, estado vazio e estado de erro.
 
@@ -204,18 +204,18 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não gravar `exposicao_cambial`: é da rotina `rotina_atualizar_exposicao_cambial`.
 - Não fechar câmbio: o sistema registra o que foi fechado no banco ou na corretora.
 
-### E419 — Criar numerários e prestação de contas
+### E426 — Criar numerários e prestação de contas
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E142, E143, E144, E183, E301, E303, E304, E307, E368
+- **Depende de:** E142, E143, E144, E183, E308, E310, E311, E314, E375
 - **Contrato:** tela `/financeiro/numerarios` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `numerario`, `prestacao_contas` e `despesa_parceiro` (`plano/contrato/dados_08_aduana_fiscal.md`); funções `aprovar_numerario`, `registrar_pagamento_numerario`, `conferir_prestacao_contas` e `aprovar_despesa_parceiro` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/financeiro/numerarios/Numerarios.tsx`, `src/features/financeiro/components/TabelaNumerarios.tsx`, `src/features/financeiro/components/ConferenciaPrestacao.tsx`, `src/features/financeiro/components/SaldoPrestacao.tsx`, `src/features/financeiro/hooks/useNumerarios.ts` e `src/features/financeiro/hooks/usePrestacaoContas.ts` (criados na E368), `src/features/financeiro/hooks/useDecidirNumerario.ts`, `src/features/financeiro/hooks/useDecidirDespesaParceiro.ts`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/Numerarios.test.tsx`
+- **Arquivos:** `src/pages/financeiro/numerarios/Numerarios.tsx`, `src/features/financeiro/components/TabelaNumerarios.tsx`, `src/features/financeiro/components/ConferenciaPrestacao.tsx`, `src/features/financeiro/components/SaldoPrestacao.tsx`, `src/features/financeiro/hooks/useNumerarios.ts` e `src/features/financeiro/hooks/usePrestacaoContas.ts` (criados na E375), `src/features/financeiro/hooks/useDecidirNumerario.ts`, `src/features/financeiro/hooks/useDecidirDespesaParceiro.ts`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/Numerarios.test.tsx`
 
 **O que fazer**
 1. Confira os papéis da rota: `finance`, `coordinator`, `diretor`, `admin` e `buyer` (comprador só lê).
-2. `useNumerarios` e `usePrestacaoContas` já existem (E368) e leem por processo: acrescente a eles o modo de lista geral, com filtros e paginação no servidor, sem mudar o uso na aba Financeiro. Se as gravações de aprovar, recusar, registrar pagamento, aprovar despesa e glosar já estiverem nos hooks da E368, use-as; só crie `useDecidirNumerario` e `useDecidirDespesaParceiro` para o que faltar.
+2. `useNumerarios` e `usePrestacaoContas` já existem (E375) e leem por processo: acrescente a eles o modo de lista geral, com filtros e paginação no servidor, sem mudar o uso na aba Financeiro. Se as gravações de aprovar, recusar, registrar pagamento, aprovar despesa e glosar já estiverem nos hooks da E375, use-as; só crie `useDecidirNumerario` e `useDecidirDespesaParceiro` para o que faltar.
 3. `TabelaNumerarios`: código, processo, parceiro e tipo do parceiro, solicitado em, valor solicitado, valor estimado pelo sistema, diferença percentual (`diferenca_pct`), vencimento, status e aprovado por. A linha abre os itens de `previsao_itens`.
-4. Ações do numerário (`useDecidirNumerario`): "Aprovar" e "Recusar" chamam `aprovar_numerario(numerario_id, decisao, observacao)`, com o motivo da recusa em `observacao`; "Registrar pagamento" envia o comprovante (E307) e chama `registrar_pagamento_numerario(numerario_id, pago_em, valor, anexo_id)`, só para numerário aprovado. `decisao` aceita `aprovar` ou `recusar`.
-5. `ConferenciaPrestacao`: para uma `prestacao_contas`, o cabeçalho (recebida em, total de despesas informado, soma das despesas ligadas, com a diferença destacada, e total adiantado) e a lista das `despesa_parceiro` com aquele `prestacao_id`: descrição, categoria, valor, data, documento, comprovante (visualizador da E307), valor da tabela do parceiro e a marca de acima da tabela.
+4. Ações do numerário (`useDecidirNumerario`): "Aprovar" e "Recusar" chamam `aprovar_numerario(numerario_id, decisao, observacao)`, com o motivo da recusa em `observacao`; "Registrar pagamento" envia o comprovante (E314) e chama `registrar_pagamento_numerario(numerario_id, pago_em, valor, anexo_id)`, só para numerário aprovado. `decisao` aceita `aprovar` ou `recusar`.
+5. `ConferenciaPrestacao`: para uma `prestacao_contas`, o cabeçalho (recebida em, total de despesas informado, soma das despesas ligadas, com a diferença destacada, e total adiantado) e a lista das `despesa_parceiro` com aquele `prestacao_id`: descrição, categoria, valor, data, documento, comprovante (visualizador da E314), valor da tabela do parceiro e a marca de acima da tabela.
 6. Por despesa (`useDecidirDespesaParceiro`): "Aprovar" e "Contestar item" chamam `aprovar_despesa_parceiro(despesa_id, decisao, motivo)`, com `decisao` igual a `aprovar` ou `glosar` (motivo obrigatório); aprovada, a função cria o custo realizado e devolve o id dele. Na prestação: "Iniciar conferência" grava `status = 'em_conferencia'`; "Aprovar prestação" e "Contestar prestação" chamam `conferir_prestacao_contas(prestacao_id, decisao, observacao)`, com `decisao` igual a `aprovar` ou `contestar`, que na aprovação encerra o numerário e registra o saldo.
 7. `SaldoPrestacao`: mostra `saldo` com o sentido escrito ("a devolver pelo parceiro" quando positivo, "a complementar" quando negativo) e o botão "Registrar devolução ou complemento", que grava `saldo_liquidado_em` e `status = 'encerrada'`.
 8. Página com duas abas na URL (`?aba=numerarios|prestacoes`) e filtros por processo, parceiro, status e vencimento.
@@ -229,7 +229,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - "Aprovar prestação" só habilita com todas as despesas decididas.
 - Ao aprovar uma despesa, o lançamento em `custo_lancamento` é da função. A tela não cria o lançamento, e nenhuma decisão desta tela é `update` direto.
 - Glosa, recusa e contestação exigem motivo de 10 caracteres ou mais.
-- Não há criação de numerário nesta tela: ele nasce na aba Financeiro do processo (E368).
+- Não há criação de numerário nesta tela: ele nasce na aba Financeiro do processo (E375).
 - Em conta e ordem e em encomenda o numerário é o pagamento principal à trading: por isso a coluna do tipo do parceiro.
 
 **Pronto quando**
@@ -245,24 +245,24 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 
 **Não fazer**
 - Não pagar pelo sistema: o Comex aprova e registra; quem paga é o Finance.
-- Não publicar evento pela tela: `numerario.aprovado` sai do banco, na aprovação (E183 e E286).
-- Não criar a fila geral de despesas: é da E420.
+- Não publicar evento pela tela: `numerario.aprovado` sai do banco, na aprovação (E183 e E293).
+- Não criar a fila geral de despesas: é da E427.
 
-### E420 — Criar a aprovação de despesas de parceiros
+### E427 — Criar a aprovação de despesas de parceiros
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E144, E183, E301, E303, E304, E307, E368, E419
+- **Depende de:** E144, E183, E308, E310, E311, E314, E375, E426
 - **Contrato:** tela `/financeiro/despesas` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabela `despesa_parceiro` (`plano/contrato/dados_08_aduana_fiscal.md`); função `aprovar_despesa_parceiro` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/financeiro/despesas/Despesas.tsx`, `src/features/financeiro/components/FilaDespesasParaAprovar.tsx`, `src/features/financeiro/components/SeloAcimaDaTabela.tsx`, `src/features/financeiro/hooks/useDespesasParceiro.ts` (criado na E368), `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/FilaDespesasParaAprovar.test.tsx`
+- **Arquivos:** `src/pages/financeiro/despesas/Despesas.tsx`, `src/features/financeiro/components/FilaDespesasParaAprovar.tsx`, `src/features/financeiro/components/SeloAcimaDaTabela.tsx`, `src/features/financeiro/hooks/useDespesasParceiro.ts` (criado na E375), `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/FilaDespesasParaAprovar.test.tsx`
 
 **O que fazer**
 1. Confira os papéis da rota: `finance`, `coordinator`, `diretor`, `admin` e `buyer` (comprador só lê e lança).
-2. `useDespesasParceiro` já existe (E368) e lê as despesas de um processo: acrescente o modo de lista geral, que lê `despesa_parceiro` com processo, parceiro, categoria e moeda, com paginação no servidor e filtros na URL: `status` (padrão `lancada` e `em_aprovacao`), `processo`, `parceiro`, `categoria`, `acima_da_tabela` e período de `data`.
+2. `useDespesasParceiro` já existe (E375) e lê as despesas de um processo: acrescente o modo de lista geral, que lê `despesa_parceiro` com processo, parceiro, categoria e moeda, com paginação no servidor e filtros na URL: `status` (padrão `lancada` e `em_aprovacao`), `processo`, `parceiro`, `categoria`, `acima_da_tabela` e período de `data`.
 3. `SeloAcimaDaTabela`: aparece quando `acima_da_tabela` é verdadeiro. O texto traz o valor da tabela e a diferença em reais e em percentual.
-4. `FilaDespesasParaAprovar`, sobre a `TabelaDados`, com seleção de linhas: processo (ligação para `/processos/:id/financeiro`), parceiro, categoria, descrição, valor e moeda, data, documento, comprovante (abre no visualizador da E307), valor da tabela, selo, status e origem (link público quando `created_by` é nulo; usuário nos demais).
-5. Ações por linha, com o `useDecidirDespesaParceiro` da E419 (`aprovar_despesa_parceiro`): "Aprovar" (`decisao = 'aprovar'`) e "Glosar" (`decisao = 'glosar'`, motivo obrigatório). No topo, "Lançar despesa" abre o formulário que a E368 criou, com a escolha do processo, para `buyer`, `coordinator`, `finance` e `admin`.
+4. `FilaDespesasParaAprovar`, sobre a `TabelaDados`, com seleção de linhas: processo (ligação para `/processos/:id/financeiro`), parceiro, categoria, descrição, valor e moeda, data, documento, comprovante (abre no visualizador da E314), valor da tabela, selo, status e origem (link público quando `created_by` é nulo; usuário nos demais).
+5. Ações por linha, com o `useDecidirDespesaParceiro` da E426 (`aprovar_despesa_parceiro`): "Aprovar" (`decisao = 'aprovar'`) e "Glosar" (`decisao = 'glosar'`, motivo obrigatório). No topo, "Lançar despesa" abre o formulário que a E375 criou, com a escolha do processo, para `buyer`, `coordinator`, `finance` e `admin`.
 6. "Aprovar em lote": a confirmação mostra a quantidade, a soma por moeda e, se houver, quantas despesas estão acima da tabela e a soma da diferença. Nesse caso exige marcar "Estou ciente das despesas acima da tabela".
 7. O lote é processado uma despesa por vez, com o andamento na tela. No fim, mostre quantas foram aprovadas e quais falharam, com o motivo de cada falha.
-8. Ligue os estados da E303 e escreva o teste.
+8. Ligue os estados da E310 e escreva o teste.
 
 **Detalhes que não podem faltar**
 - Só `finance` e `admin` decidem (G19). `coordinator` e `buyer` leem a fila e lançam; `diretor` só lê.
@@ -286,13 +286,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/financeiro/__tests__/FilaDespesasParaAprovar.test.tsx` verde. Roteiro, como financeiro: abrir `/financeiro/despesas`, marcar duas despesas e aprovar em lote. Conferência: `select status, aprovada_por is not null from despesa_parceiro where id in ('<id1>','<id2>');` devolve duas linhas `aprovada | t`.
 
 **Não fazer**
-- Não criar a tela pública de lançamento de despesa: é da E456.
+- Não criar a tela pública de lançamento de despesa: é da E463.
 - Não alterar `valor_tabela` nem `acima_da_tabela` na aprovação: o primeiro vem de quem lançou e o segundo é calculado pelo gatilho da E144.
 - Não registrar pagamento de despesa aqui.
 
-### E421 — Criar os custos por processo
+### E428 — Criar os custos por processo
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E112, E152, E154, E163, E195, E301, E303, E304, E314
+- **Depende de:** E112, E152, E154, E163, E195, E308, E310, E311, E321
 - **Contrato:** tela `/financeiro/custos` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); visão `vw_custo_previsto_realizado` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `fechamento_processo` (`plano/contrato/dados_09_financeiro_custos.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/financeiro/custos/Custos.tsx`, `src/features/custos/components/TabelaCustosProcessos.tsx`, `src/features/custos/components/GraficoVariacaoPorCategoria.tsx`, `src/features/custos/hooks/useCustosProcessos.ts`, `src/features/custos/hooks/useCustoPorCategoria.ts`, `src/locales/pt/custos.json`, `src/routes/papeisPorRota.ts`, `src/features/custos/__tests__/TabelaCustosProcessos.test.tsx`
 
@@ -303,7 +303,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 4. `TabelaCustosProcessos`: processo, status, previsto, realizado, variação em reais e em percentual, fator de nacionalização, custos extras e economia contra o nacional. A linha leva a `/processos/:id/custos`.
 5. `GraficoVariacaoPorCategoria` (`useCustoPorCategoria`): barras de previsto e realizado por categoria de custo do processo selecionado na tabela, com as linhas da visão.
 6. Rodapé com os totais da página visível, com o texto "Totais desta página".
-7. Ligue os estados da E303 e escreva o teste.
+7. Ligue os estados da E310 e escreva o teste.
 
 **Detalhes que não podem faltar**
 - Variação percentual = (realizado − previsto) ÷ previsto × 100 (`pesquisa/04_plataformas_globais.md`, seção C, item 19). Use a coluna da visão; não recalcule.
@@ -326,13 +326,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/custos/__tests__/TabelaCustosProcessos.test.tsx` verde. Roteiro, como financeiro: abrir `/financeiro/custos`; os números de um processo batem com `select sum(valor_brl) filter (where tipo = 'previsto'), sum(valor_brl) filter (where tipo = 'realizado') from custo_lancamento where processo_id = '<id>';`.
 
 **Não fazer**
-- Não lançar custo, ratear nem fechar processo aqui: é da aba Custos (E369 e E370).
+- Não lançar custo, ratear nem fechar processo aqui: é da aba Custos (E376 e E377).
 - Não somar na tela valores de todas as páginas.
-- Não criar relatório de custo: é da E449.
+- Não criar relatório de custo: é da E456.
 
-### E422 — Criar o fluxo de caixa das importações
+### E429 — Criar o fluxo de caixa das importações
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E042, E195, E301, E303, E304, E314
+- **Depende de:** E042, E195, E308, E310, E311, E321
 - **Contrato:** tela `/financeiro/fluxo-de-caixa` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); visão `vw_fluxo_caixa_previsto` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `cotacao_moeda` (`plano/contrato/dados_02_referencia.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/financeiro/fluxo-de-caixa/FluxoDeCaixa.tsx`, `src/features/financeiro/components/GraficoDesembolsoSemanal.tsx`, `src/features/financeiro/components/TabelaDesembolsos.tsx`, `src/features/financeiro/components/SeletorDeTaxaDeCambio.tsx`, `src/features/financeiro/hooks/useFluxoCaixa.ts`, `src/features/financeiro/lib/simularTaxa.ts`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/FluxoDeCaixa.test.tsx`
 
@@ -371,16 +371,16 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não buscar taxa de câmbio fora de `cotacao_moeda`.
 - Não incluir contas que não são de importação: a visão é o limite.
 
-### E423 — Criar o painel do limite do Radar
+### E430 — Criar o painel do limite do Radar
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E033, E061, E145, E163, E185, E195, E301, E303, E304, E322
+- **Depende de:** E033, E061, E145, E163, E185, E195, E308, E310, E311, E329
 - **Contrato:** tela `/financeiro/radar` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); visão `vw_radar_uso` e função `radar_saldo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `radar_movimento` (`plano/contrato/dados_08_aduana_fiscal.md`); tabela `empresa` e domínio `radar_modalidade` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); `pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 5; regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/financeiro/radar/Radar.tsx`, `src/features/financeiro/components/LinhaDoTempoJanelaMovel.tsx`, `src/features/financeiro/components/TabelaMovimentos.tsx`, `src/features/financeiro/components/SimuladorNovoPedido.tsx`, o `MedidorRadar` criado na E322, `src/features/financeiro/hooks/useRadarUso.ts`, `src/features/financeiro/hooks/useRadarSaldo.ts`, `src/features/financeiro/hooks/useRadarMovimentos.ts`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/PainelRadar.test.tsx`
+- **Arquivos:** `src/pages/financeiro/radar/Radar.tsx`, `src/features/financeiro/components/LinhaDoTempoJanelaMovel.tsx`, `src/features/financeiro/components/TabelaMovimentos.tsx`, `src/features/financeiro/components/SimuladorNovoPedido.tsx`, o `MedidorRadar` criado na E329, `src/features/financeiro/hooks/useRadarUso.ts`, `src/features/financeiro/hooks/useRadarSaldo.ts`, `src/features/financeiro/hooks/useRadarMovimentos.ts`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/PainelRadar.test.tsx`
 
 **O que fazer**
 1. Confira os papéis da rota: `finance`, `coordinator`, `diretor` e `admin`.
 2. Seletor de empresa (`?empresa=`), com as empresas que o usuário alcança; padrão, a empresa atual.
-3. `MedidorRadar`: use o componente da E322, sem criar outro. Ele mostra limite, usado na janela de seis meses, comprometido e saldo, lidos de `vw_radar_uso`, e a margem de segurança (`radar_margem_seguranca_pct`, que `radar_saldo` devolve) como uma faixa antes do limite. Se o componente só aceitar o formato do painel, acrescente propriedades opcionais, sem mudar o uso no painel.
+3. `MedidorRadar`: use o componente da E329, sem criar outro. Ele mostra limite, usado na janela de seis meses, comprometido e saldo, lidos de `vw_radar_uso`, e a margem de segurança (`radar_margem_seguranca_pct`, que `radar_saldo` devolve) como uma faixa antes do limite. Se o componente só aceitar o formato do painel, acrescente propriedades opcionais, sem mudar o uso no painel.
 4. `LinhaDoTempoJanelaMovel`: eixo dos seis meses passados aos seis meses seguintes; cada `radar_movimento` como barra na `data_referencia` (previsto e registrado com estilos diferentes); a janela de seis meses marcada; e a curva do saldo no primeiro dia de cada um dos próximos seis meses, obtida por `radar_saldo(empresa_id, na_data)`.
 5. `TabelaMovimentos`: `radar_movimento` paginado no servidor: data, processo, declaração, valor em dólar, previsto ou registrado, "sai da janela em" (a data mais seis meses) e observação.
 6. `SimuladorNovoPedido`: campos de valor aduaneiro estimado em dólar e de data prevista do registro. Chama `radar_saldo` na data: saldo menos a margem de segurança maior ou igual ao valor mostra "Cabe"; saldo maior ou igual ao valor, mas dentro da margem, "Cabe, dentro da margem de segurança: peça a revisão antes"; menor, "Não cabe". Para dizer quando passa a caber, chama `radar_saldo` nas datas em que os movimentos saem da janela, em ordem, até 12 chamadas.
@@ -414,11 +414,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não calcular a janela de seis meses na tela: use `vw_radar_uso` e `radar_saldo`.
 - Não gravar `radar_movimento` por esta tela.
-- Não editar o limite aqui: é do cadastro da empresa (E443).
+- Não editar o limite aqui: é do cadastro da empresa (E450).
 
-### E424 — Criar a lista de simulações e o início da nova simulação: itens e condições
+### E431 — Criar a lista de simulações e o início da nova simulação: itens e condições
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E042, E043, E050, E052, E056, E057, E068, E083, E084, E155, E156, E157, E234, E301, E303, E304, E305, E306
+- **Depende de:** E042, E043, E050, E052, E056, E057, E068, E083, E084, E155, E156, E157, E234, E308, E310, E311, E312, E313
 - **Contrato:** telas `/simulador` e `/simulador/nova` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `simulacao_custo` e `simulacao_item` (`plano/contrato/dados_09_financeiro_custos.md`); tabelas `ncm_aliquota`, `ncm_exigencia`, `medida_defesa_comercial`, `incoterm` e `cotacao_moeda` (`plano/contrato/dados_02_referencia.md`); função de borda `comparar-cenarios` (`plano/contrato/integracoes.md`); grupo G20 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/simulador/Simulador.tsx`, `src/pages/simulador/NovaSimulacao.tsx`, `src/features/simulador/components/TabelaSimulacoes.tsx`, `src/features/simulador/components/BotaoNovaSimulacao.tsx`, `src/features/simulador/components/BotaoCompararSelecionadas.tsx`, `src/features/simulador/components/FormularioSimulacao.tsx`, `src/features/simulador/components/formulario/BlocoItens.tsx`, `src/features/simulador/components/formulario/BlocoCondicoes.tsx`, `src/features/simulador/hooks/useSimulacoes.ts`, `src/features/simulador/hooks/useNcmTratamento.ts`, `src/features/simulador/schemas/simulacao.ts`, `src/locales/pt/simulador.json`, `src/features/simulador/__tests__/ListaENovaSimulacao.test.tsx`
 
@@ -427,8 +427,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 2. `TabelaSimulacoes` (lê `simulacao_custo`, paginação no servidor, seleção de linhas): código, nome, status, modalidade, modal, incoterm, origem e destino, estado de desembaraço, data de referência, custo total, fator de nacionalização, prazo total e criada em. Filtros na URL: `status`, `modalidade`, `fornecedor`, período e `q`.
 3. `BotaoNovaSimulacao` leva a `/simulador/nova`. `BotaoCompararSelecionadas` habilita com uma a cinco simulações marcadas, chama a função de borda `comparar-cenarios` com os ids, no formato de `supabase/functions/comparar-cenarios/schema.ts` (E234), e navega para `/simulador/comparar/<id devolvido>`.
 4. Ações da linha: abrir, duplicar (`/simulador/nova?duplicar=<id>`) e descartar. Descartar pede o motivo e grava `status = 'descartada'`, `cancelado_em`, `cancelado_por` e `motivo_cancelamento` no mesmo `update`.
-5. `FormularioSimulacao`: um formulário só (react-hook-form, com o esquema zod de `schemas/simulacao.ts`), em blocos numerados que abrem e fecham. Esta etapa cria o campo do nome da simulação, o bloco 1 (itens) e o bloco 2 (condições). A E425 cria os outros.
-6. `BlocoItens`: linhas com produto (seletor da E306, opcional), descrição, NCM, quantidade, preço unitário na moeda da simulação, peso bruto total (kg), peso líquido total (kg), volume total (m³), preço nacional de referência (R$) e preço de venda sugerido (R$). Escolher o produto preenche descrição, NCM e preço nacional e, pela embalagem do cadastro, peso e volume: caixas = quantidade ÷ `unidades_por_caixa`, arredondado para cima; peso bruto = caixas × `caixa_peso_bruto_kg`; peso líquido = quantidade × `peso_unit_g` ÷ 1.000; volume = caixas × `caixa_cbm`.
+5. `FormularioSimulacao`: um formulário só (react-hook-form, com o esquema zod de `schemas/simulacao.ts`), em blocos numerados que abrem e fecham. Esta etapa cria o campo do nome da simulação, o bloco 1 (itens) e o bloco 2 (condições). A E432 cria os outros.
+6. `BlocoItens`: linhas com produto (seletor da E313, opcional), descrição, NCM, quantidade, preço unitário na moeda da simulação, peso bruto total (kg), peso líquido total (kg), volume total (m³), preço nacional de referência (R$) e preço de venda sugerido (R$). Escolher o produto preenche descrição, NCM e preço nacional e, pela embalagem do cadastro, peso e volume: caixas = quantidade ÷ `unidades_por_caixa`, arredondado para cima; peso bruto = caixas × `caixa_peso_bruto_kg`; peso líquido = quantidade × `peso_unit_g` ÷ 1.000; volume = caixas × `caixa_cbm`.
 7. `useNcmTratamento(ncmCodigo, dataReferencia)`: devolve as linhas vigentes de `ncm_aliquota` por tributo, as de `ncm_exigencia` e as de `medida_defesa_comercial` ativas e vigentes. Exigência e medida casam por prefixo: consulte `ncm_prefixo` contra a lista dos prefixos do código, de 8 a 2 dígitos.
 8. Ao informar o NCM de um item, mostre abaixo da linha o painel com: alíquotas (tributo, percentual, vigência e fonte); licenças e exigências (órgão, tipo, momento e se bloqueia o embarque); antidumping (país, direito, unidade e ato).
 9. `BlocoCondicoes`: incoterm (marca os de `recomendado` e mostra `orientacao_md`), moeda da mercadoria (padrão USD; aceita yuan, euro e as demais de `moeda`) e um quadro "Taxas de câmbio", com uma linha por moeda usada em qualquer valor da simulação (mercadoria, frete, seguro, despesas), cada uma com a `taxa_venda` mais recente de `cotacao_moeda`, a data ao lado e edição. O quadro vira `taxas_cambio`; moeda sem taxa trava o cálculo, dizendo qual falta. Botão "Copiar de cotação": escolhe uma `cotacao_fornecedor` e preenche itens, moeda, incoterm e fornecedor, a partir de `cotacao_fornecedor_item` e de `rfq_item`.
@@ -460,18 +460,18 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/simulador/__tests__/ListaENovaSimulacao.test.tsx` verde. Roteiro, como comprador: abrir `/simulador/nova`, informar um NCM que tenha linha em `ncm_exigencia` (por exemplo, um com exigência da carga E213): o painel mostra o órgão e o momento. Conferência do que o painel deve mostrar: `select t.codigo, a.aliquota_pct from ncm_aliquota a join tributo t on t.id = a.tributo_id join ncm n on n.id = a.ncm_id where n.codigo = '<código>' and a.vigencia_inicio <= current_date and (a.vigencia_fim is null or a.vigencia_fim >= current_date);`.
 
 **Não fazer**
-- Não criar os blocos de rota, modalidade, despesas e data de referência nem o botão de calcular: são da E425.
+- Não criar os blocos de rota, modalidade, despesas e data de referência nem o botão de calcular: são da E432.
 - Não calcular tributo na tela.
-- Não gravar `simulacao_custo` nesta etapa: a gravação é do botão "Calcular", da E425.
+- Não gravar `simulacao_custo` nesta etapa: a gravação é do botão "Calcular", da E432.
 
-### E425 — Completar a nova simulação: rota, modalidade, estados, benefício e despesas
+### E432 — Completar a nova simulação: rota, modalidade, estados, benefício e despesas
 - **Fase:** F25 · **Tipo:** front
-- **Depende de:** E033, E042, E043, E046, E047, E048, E053, E055, E058, E060, E061, E065, E067, E109, E155, E156, E233, E234, E424
+- **Depende de:** E033, E042, E043, E046, E047, E048, E053, E055, E058, E060, E061, E065, E067, E109, E155, E156, E233, E234, E431
 - **Contrato:** tela `/simulador/nova` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); entradas, ICMS por estado, modalidades e despesas do motor (`plano/contrato/motor_de_custo.md`, seções 2, 3.4, 3.5 e 3.6); função de borda `calcular-custo` (`plano/contrato/integracoes.md`); tabelas `rota_logistica`, `tarifa_local`, `tipo_conteiner`, `icms_uf`, `beneficio_fiscal_uf`, `regime_tributario` e `custo_categoria` (`plano/contrato/dados_02_referencia.md`); tabelas `parceiro_tabela_preco`, `trading_contrato` e `empresa` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/simulador/components/formulario/BlocoRota.tsx`, `src/features/simulador/components/formulario/BlocoModalidade.tsx`, `src/features/simulador/components/formulario/BlocoDespesas.tsx`, `src/features/simulador/components/formulario/BlocoDataReferencia.tsx`, `src/features/simulador/components/FormularioSimulacao.tsx`, `src/features/simulador/lib/ocupacao.ts`, `src/features/simulador/lib/preencherDespesas.ts`, `src/features/simulador/lib/montarCenario.ts`, `src/features/simulador/hooks/useCalcularCusto.ts`, `src/features/simulador/__tests__/FormularioSimulacao.test.tsx`, `src/features/simulador/__tests__/libSimulador.test.ts`
 
 **O que fazer**
-1. `BlocoRota` (bloco 3): modal (`maritimo_fcl`, `maritimo_lcl`, `aereo` ou `courier`), origem e destino (seletor de local da E306), tipo e quantidade de contêiner no FCL, frete internacional, seguro internacional e despesas no exterior até o destino, cada um com a sua moeda (padrão do frete: dólar). Mostre o trânsito de `rota_logistica` (mínimo, típico, máximo e `conferido_em`).
+1. `BlocoRota` (bloco 3): modal (`maritimo_fcl`, `maritimo_lcl`, `aereo` ou `courier`), origem e destino (seletor de local da E313), tipo e quantidade de contêiner no FCL, frete internacional, seguro internacional e despesas no exterior até o destino, cada um com a sua moeda (padrão do frete: dólar). Mostre o trânsito de `rota_logistica` (mínimo, típico, máximo e `conferido_em`).
 2. `ocupacao.ts`: função pura que soma peso e volume dos itens e devolve, por contêiner, a ocupação em volume (contra `volume_util_m3`) e em peso (contra `carga_max_kg`). O bloco mostra as duas barras; abaixo de 70% sugere avaliar carga fracionada; acima de 100% avisa que não cabe.
 3. Incoterm com `frete_por_conta = 'vendedor'` (CFR, CIF, CPT, CIP e os de entrega): o frete continua obrigatório. O campo mostra "Já está no preço. Informe o frete real mesmo assim: o AFRMM incide sobre ele", e o cenário leva `preco_inclui_frete` verdadeiro, para o motor não somar de novo. Com `seguro_por_conta = 'vendedor'`, vai `preco_inclui_seguro` verdadeiro, do mesmo jeito. Nos outros casos o seguro pode ficar vazio: o motor estima pelo parâmetro e avisa. Frete zero ou vazio não calcula: "Informe o frete."
 4. No mesmo bloco, o calendário: data do pedido, percentual de sinal, prazo de produção, trânsito (da rota) e despacho (padrão: `sla_dias` da etapa `despacho` em `kanban_etapa`), todos editáveis.
@@ -514,12 +514,12 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não escrever fórmula de tributo na tela: o cálculo é do motor, pela função `calcular-custo`.
 - Não gravar `simulacao_custo` nem `simulacao_item` pela tela: quem grava é `calcular-custo`.
 - Não inventar valor padrão de despesa, de frete ou de seguro.
-- Não criar a tela de resultado: é da E426.
+- Não criar a tela de resultado: é da E433.
 - Não ler alíquota de ICMS para calcular: `icms_uf` aparece só como informação do estado escolhido.
 
-### E426 — Criar o resultado da simulação: resumo, cascata e tributos
+### E433 — Criar o resultado da simulação: resumo, cascata e tributos
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E051, E156, E157, E192, E233, E234, E283, E301, E303, E314, E345, E406, E425
+- **Depende de:** E051, E156, E157, E192, E233, E234, E290, E308, E310, E321, E352, E413, E432
 - **Contrato:** tela `/simulador/:id` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); saída do motor e tributos recuperáveis (`plano/contrato/motor_de_custo.md`, seções 3.7 e 4); tabela `simulacao_custo` e domínio `status_simulacao` (`plano/contrato/dados_09_financeiro_custos.md`); funções de borda `calcular-custo` e `gerar-pdf` (`plano/contrato/integracoes.md`); função `usuario_pode_exportar` (`plano/contrato/dados_11_visoes_e_funcoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/simulador/SimulacaoResultado.tsx`, `src/features/simulador/components/ResumoCusto.tsx`, `src/features/simulador/components/CascataDeCusto.tsx`, `src/features/simulador/components/TabelaTributos.tsx`, `src/features/simulador/hooks/useSimulacao.ts`, `src/features/simulador/hooks/useAcoesSimulacao.ts`, `src/locales/pt/simulador.json`, `src/features/simulador/__tests__/ResultadoSimulacao.test.tsx`
 
@@ -529,9 +529,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 3. `ResumoCusto`: desembolso total, tributos recuperáveis, custo líquido total, custo por unidade e custo líquido por unidade (com um item só; com vários, a ligação "ver por item"), fator de nacionalização e prazo total em dias. Os números vêm de `totais`, `custo_total_brl`, `fator_nacionalizacao` e `prazo_total_dias`.
 4. `CascataDeCusto`: gráfico em cascata, do preço na origem ao custo no estoque, nesta ordem: mercadoria, frete, seguro, valor aduaneiro (subtotal), II, IPI, PIS e COFINS ou CBS e IBS, Imposto Seletivo, antidumping, Taxa Siscomex, AFRMM, ICMS e FCP, despesas, taxa da trading, ganho fiscal (o do benefício próprio ou o repassado pela trading; negativo, porque diminui o custo; se for perda, positivo), desembolso (subtotal), recuperáveis (negativo) e custo líquido. Só desenhe barra com valor diferente de zero.
 5. `TabelaTributos`: uma linha por tributo e taxa do regime, com base de cálculo, alíquota, valor, se é recuperável para o regime da empresa e a base legal de `tributo`. Rodapé com o total de tributos e taxas.
-6. Ações (`useAcoesSimulacao`): "Duplicar com outro cenário" (`/simulador/nova?duplicar=<id>`); "Aprovar" (`status = 'aprovada'`, com confirmação); "Abrir cotação" (vai para `/cotacoes/nova?produtos=<ids dos produtos dos itens>`, E406; sem produto no cadastro, abre vazia); "Abrir processo" (só com status `aprovada`; vai para `/processos/novo?simulacao=<id>`, caminho da E345); "Recalcular" (chama `calcular-custo` com `{ simulacao_id }`).
+6. Ações (`useAcoesSimulacao`): "Duplicar com outro cenário" (`/simulador/nova?duplicar=<id>`); "Aprovar" (`status = 'aprovada'`, com confirmação); "Abrir cotação" (vai para `/cotacoes/nova?produtos=<ids dos produtos dos itens>`, E413; sem produto no cadastro, abre vazia); "Abrir processo" (só com status `aprovada`; vai para `/processos/novo?simulacao=<id>`, caminho da E352); "Recalcular" (chama `calcular-custo` com `{ simulacao_id }`).
 7. "Exportar em PDF": o botão só é desenhado quando `usuario_pode_exportar('/simulador/:id')` devolve verdadeiro. Chama `gerar-pdf` com `{ tipo: 'simulacao', id }` e abre o endereço devolvido.
-8. Organize a página em seções, com a seção aberta na URL (`?secao=resumo|cascata|tributos`). A E427 acrescenta as outras. Escreva o teste.
+8. Organize a página em seções, com a seção aberta na URL (`?secao=resumo|cascata|tributos`). A E434 acrescenta as outras. Escreva o teste.
 
 **Detalhes que não podem faltar**
 - Mostre sempre os dois custos: desembolso e custo líquido (seção 3.7 do motor).
@@ -554,23 +554,23 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] O teste cobre os dois regimes, o status `rascunho` e o estado de erro.
 
 **Como verificar**
-`npm run test -- src/features/simulador/__tests__/ResultadoSimulacao.test.tsx` verde. Roteiro, como comprador: abrir a simulação criada na E425. O desembolso da tela é igual a `select totais->>'desembolso_total' from simulacao_custo where id = '<id>';`. Aprovar e conferir: `select status from simulacao_custo where id = '<id>';` devolve `aprovada`.
+`npm run test -- src/features/simulador/__tests__/ResultadoSimulacao.test.tsx` verde. Roteiro, como comprador: abrir a simulação criada na E432. O desembolso da tela é igual a `select totais->>'desembolso_total' from simulacao_custo where id = '<id>';`. Aprovar e conferir: `select status from simulacao_custo where id = '<id>';` devolve `aprovada`.
 
 **Não fazer**
 - Não somar nem recalcular tributo na tela: os números são os gravados pelo motor.
-- Não criar a tabela por item, a memória, o calendário e os avisos: são da E427.
+- Não criar a tabela por item, a memória, o calendário e os avisos: são da E434.
 - Não gerar PDF no navegador.
 
-### E427 — Completar o resultado: por item, memória de cálculo, desembolso e avisos
+### E434 — Completar o resultado: por item, memória de cálculo, desembolso e avisos
 - **Fase:** F25 · **Tipo:** front
-- **Depende de:** E233, E370, E426
+- **Depende de:** E233, E377, E433
 - **Contrato:** componentes `TabelaPorItem`, `MemoriaDeCalculo`, `CalendarioDesembolso` e `ListaAvisos` da tela `/simulador/:id` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); `plano/contrato/motor_de_custo.md`, seções 1 (item 4), 3.8, 3.9 e 3.10; tabela `simulacao_item` e colunas `memoria`, `desembolso_caixa` e `avisos` de `simulacao_custo` (`plano/contrato/dados_09_financeiro_custos.md`); regras comuns no topo deste arquivo
-- **Arquivos:** `src/features/simulador/components/TabelaPorItem.tsx`, `src/features/simulador/components/CalendarioDesembolso.tsx`, `src/features/simulador/components/ListaAvisos.tsx`, `src/features/custos/components/MemoriaDeCalculo.tsx` (criado na E370), `src/pages/simulador/SimulacaoResultado.tsx`, `src/features/simulador/__tests__/ResultadoDetalhes.test.tsx`
+- **Arquivos:** `src/features/simulador/components/TabelaPorItem.tsx`, `src/features/simulador/components/CalendarioDesembolso.tsx`, `src/features/simulador/components/ListaAvisos.tsx`, `src/features/custos/components/MemoriaDeCalculo.tsx` (criado na E377), `src/pages/simulador/SimulacaoResultado.tsx`, `src/features/simulador/__tests__/ResultadoDetalhes.test.tsx`
 
 **O que fazer**
 1. `TabelaPorItem` (lê `simulacao_item`): descrição, NCM, quantidade, preço unitário, valor aduaneiro, cada tributo do regime, despesas rateadas, custo total, custo por unidade, custo líquido por unidade, preço nacional de referência, economia, preço de venda sugerido e margem. Esconda as colunas de tributo que o regime não tem.
 2. No cabeçalho das colunas, a fórmula em dica: economia = (preço nacional − custo líquido por unidade) ÷ preço nacional; margem = (preço de venda − custo líquido por unidade) ÷ preço de venda (seção 3.8 do motor).
-3. `MemoriaDeCalculo`: use o componente da E370, sem criar outro. Ele recebe só `memoria` e não busca dados; passe `simulacao_custo.memoria`. Cada linha mostra descrição, fórmula escrita, valores usados, resultado, parâmetro de origem com a vigência e a base legal.
+3. `MemoriaDeCalculo`: use o componente da E377, sem criar outro. Ele recebe só `memoria` e não busca dados; passe `simulacao_custo.memoria`. Cada linha mostra descrição, fórmula escrita, valores usados, resultado, parâmetro de origem com a vigência e a base legal.
 4. O componente já tem busca e recolhe por bloco. Acrescente o filtro por tributo, por propriedade opcional, sem mudar o uso na aba Custos do processo.
 5. `CalendarioDesembolso` (lê `desembolso_caixa`): linha do tempo e tabela com data, descrição e valor, mais o acumulado. A ordem esperada: sinal na data do pedido; saldo na cópia do conhecimento; frete e seguro no embarque; tributos e Taxa Siscomex no registro; ICMS no desembaraço; despesas de destino e transporte na retirada.
 6. `ListaAvisos` (lê `avisos`): um cartão por aviso, com gravidade e a ligação para agir: exigência de órgão e antidumping (`/ferramentas/ncm?codigo=<ncm>`); Radar (`/financeiro/radar`); parâmetro sem conferência (`/cadastros/fiscal`); ocupação do contêiner (`/ferramentas/cubagem`); regime diferente do atual; opção "CBS e IBS na base do ICMS" que muda o resultado em mais de 1%; seguro estimado; valor de saída estimado, no benefício sem preço de venda (`/simulador/nova?duplicar=<id>`); benefício com risco.
@@ -603,14 +603,14 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não reordenar nem agrupar desembolsos de um jeito que mude as datas devolvidas pelo motor.
 - Não esconder aviso: todo aviso devolvido aparece.
 
-### E428 — Criar o comparador de cenários: gerador
+### E435 — Criar o comparador de cenários: gerador
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E033, E058, E067, E155, E156, E234, E301, E303, E424, E426
+- **Depende de:** E033, E058, E067, E155, E156, E234, E308, E310, E431, E433
 - **Contrato:** tela `/simulador/comparar/:id` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabela `simulacao_comparacao` e domínio `tipo_cenario` (`plano/contrato/dados_09_financeiro_custos.md`); função de borda `comparar-cenarios` (`plano/contrato/integracoes.md`); `plano/contrato/motor_de_custo.md`, seções 3.4 e 3.5; `pesquisa/05_portos_estados_incentivos.md`, seção 7; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/simulador/CompararCenarios.tsx`, `src/features/simulador/components/GeradorDeCenarios.tsx`, `src/features/simulador/hooks/useComparacao.ts`, `src/features/simulador/hooks/useGerarCenarios.ts`, `src/features/simulador/schemas/gerarCenarios.ts`, `src/features/simulador/__tests__/GeradorDeCenarios.test.tsx`
 
 **O que fazer**
-1. Confira os papéis da rota: `buyer`, `coordinator`, `finance`, `diretor` e `admin`, como na E424.
+1. Confira os papéis da rota: `buyer`, `coordinator`, `finance`, `diretor` e `admin`, como na E431.
 2. `useComparacao(id)`: lê `simulacao_comparacao` e as `simulacao_custo` com `comparacao_id = id`.
 3. Cabeçalho: código, nome, tipo, critério e, se houver, quem decidiu e quando.
 4. `GeradorDeCenarios`: escolhe a simulação base, entre as da comparação, e o que variar: porto e estado, modalidade, modal, incoterm, quantidade, câmbio ou data. A primeira dimensão escolhida é a principal e grava em `tipo`; aceita uma segunda, que aparece na descrição da comparação.
@@ -643,13 +643,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/simulador/__tests__/GeradorDeCenarios.test.tsx` verde. Roteiro, como comprador: em `/simulador`, marcar uma simulação e clicar em comparar; no gerador, variar porto e estado com dois portos e gerar. Conferência: `select count(*) from simulacao_custo where comparacao_id = '<id>';` devolve 3 ou mais, e uma delas tem `modalidade = 'direta'` e `uf_desembaraco_id` igual ao estado da sede.
 
 **Não fazer**
-- Não criar a tabela lado a lado, o gráfico, a recomendação nem o registro de decisão: são da E429.
+- Não criar a tabela lado a lado, o gráfico, a recomendação nem o registro de decisão: são da E436.
 - Não duplicar simulação por `insert` na tela: quem cria cenário é `comparar-cenarios`.
 - Não permitir comparação sem o cenário de referência.
 
-### E429 — Completar o comparador: lado a lado, recomendação e decisão
+### E436 — Completar o comparador: lado a lado, recomendação e decisão
 - **Fase:** F25 · **Tipo:** front
-- **Depende de:** E033, E165, E168, E185, E314, E428
+- **Depende de:** E033, E165, E168, E185, E321, E435
 - **Contrato:** componentes `TabelaCenariosLadoALado`, `GraficoComparativo`, `TextoRecomendacao` e `RegistrarDecisao` e regras da tela `/simulador/comparar/:id` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabela `simulacao_comparacao` (`plano/contrato/dados_09_financeiro_custos.md`); função `registrar_decisao` (`plano/contrato/dados_11_visoes_e_funcoes.md`); parâmetro `margem_erro_cenarios_pct` (`plano/contrato/regras_complementares.md`); tabela `decisao_registro` (`plano/contrato/dados_10_conhecimento_riscos.md`); grupos G20 e G22 (`plano/contrato/permissoes.md`); `plano/contrato/motor_de_custo.md`, seção 3.5; `pesquisa/05_portos_estados_incentivos.md`, seção 7; regras comuns no topo deste arquivo
 - **Arquivos:** `src/features/simulador/components/TabelaCenariosLadoALado.tsx`, `src/features/simulador/components/GraficoComparativo.tsx`, `src/features/simulador/components/TextoRecomendacao.tsx`, `src/features/simulador/components/RegistrarDecisao.tsx`, `src/features/simulador/hooks/useRegistrarDecisao.ts`, `src/locales/pt/simulador.json`, `src/features/simulador/__tests__/ComparadorCenarios.test.tsx`
 
@@ -683,7 +683,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] O teste cobre a tabela, o selo de margem, a decisão feita e o erro da função.
 
 **Como verificar**
-`npm run test -- src/features/simulador/__tests__/ComparadorCenarios.test.tsx` verde. Roteiro, como coordenador: abrir a comparação da E428, registrar a decisão. Conferência: `select c.vencedora_id is not null, d.codigo from simulacao_comparacao c join decisao_registro d on d.entidade_id = c.id and d.entidade_tipo = 'simulacao_comparacao' where c.id = '<id>';` devolve `t` e um código `DEC-`.
+`npm run test -- src/features/simulador/__tests__/ComparadorCenarios.test.tsx` verde. Roteiro, como coordenador: abrir a comparação da E435, registrar a decisão. Conferência: `select c.vencedora_id is not null, d.codigo from simulacao_comparacao c join decisao_registro d on d.entidade_id = c.id and d.entidade_tipo = 'simulacao_comparacao' where c.id = '<id>';` devolve `t` e um código `DEC-`.
 
 **Não fazer**
 - Não escrever a recomendação na tela: o texto vem de `recomendacao_md`, gerado por `comparar-cenarios`.
@@ -691,9 +691,9 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - Não esconder o cenário de referência nem a frase de validar com o contador.
 - Não tratar o comparador como apuração fiscal: é modelo de comparação.
 
-### E430 — Criar a calculadora de contêiner
+### E437 — Criar a calculadora de contêiner
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E046, E068, E301, E303, E305, E306, E425
+- **Depende de:** E046, E068, E308, E310, E312, E313, E432
 - **Contrato:** tela `/ferramentas/cubagem` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabela `tipo_conteiner` (`plano/contrato/dados_02_referencia.md`); tabela `produto`, colunas de embalagem (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); `pesquisa/05_portos_estados_incentivos.md`, seções 5 e 6; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/ferramentas/cubagem/Cubagem.tsx`, `src/features/simulador/components/ferramentas/FormularioCaixas.tsx`, `src/features/simulador/components/ferramentas/ResultadoPorConteiner.tsx`, `src/features/simulador/components/ferramentas/ComparativoLCLxFCL.tsx`, `src/features/simulador/lib/ocupacao.ts`, `src/features/simulador/lib/cubagem.ts`, `src/locales/pt/simulador.json`, `src/features/simulador/__tests__/Cubagem.test.tsx`
 
@@ -701,7 +701,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 1. Rota aberta a todos os papéis.
 2. `cubagem.ts`: funções puras. `calcularCarga(linhas)` devolve, por linha e no total: caixas = quantidade ÷ unidades por caixa, arredondado para cima; volume = comprimento × largura × altura ÷ 1.000.000 × caixas (m³); peso = caixas × peso bruto da caixa. `pesoTaxavelAereo(volumeM3, pesoKg)` devolve o maior entre o peso real e o volumétrico (cm³ ÷ 6.000).
 3. `FormularioCaixas`: linhas com produto (opcional; preenche embalagem pelo cadastro), descrição, quantidade de unidades, unidades por caixa, comprimento, largura e altura da caixa (cm) e peso bruto da caixa (kg). Campo opcional "folga de arrumação (%)", padrão zero.
-4. `ResultadoPorConteiner`: para cada linha de `tipo_conteiner` com `volume_util_m3`, use `ocupacao.ts` (E425) e mostre ocupação em volume e em peso, qual limite estoura primeiro, quantos contêineres são precisos, quanto sobra em m³ e em kg e, com uma linha só, quantas caixas cabem em um contêiner.
+4. `ResultadoPorConteiner`: para cada linha de `tipo_conteiner` com `volume_util_m3`, use `ocupacao.ts` (E432) e mostre ocupação em volume e em peso, qual limite estoura primeiro, quantos contêineres são precisos, quanto sobra em m³ e em kg e, com uma linha só, quantas caixas cabem em um contêiner.
 5. Recomendação: o menor tipo em que as duas ocupações ficam em 100% ou menos. Abaixo de 70% de ocupação, mostre "avaliar carga fracionada".
 6. `ComparativoLCLxFCL`: campos de frete do contêiner cheio, taxas de destino do contêiner cheio, frete da carga fracionada por m³ e taxas de destino da fracionada. Resultado: custo de cada opção para o volume informado e o ponto de equilíbrio em m³ = custo total do contêiner ÷ custo total da fracionada por m³.
 7. Para o modal aéreo, mostre o peso taxável de `pesoTaxavelAereo`.
@@ -730,11 +730,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não desenhar arrumação de caixas em três dimensões: a conta é por volume e por peso.
 - Não buscar frete em `cotacao_frete`: a ferramenta é aberta a papéis que não leem essa tabela.
-- Não duplicar a função de ocupação criada na E425.
+- Não duplicar a função de ocupação criada na E432.
 
-### E431 — Criar o planejador de prazos
+### E438 — Criar o planejador de prazos
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E047, E049, E109, E112, E196, E301, E303, E305, E306
+- **Depende de:** E047, E049, E109, E112, E196, E308, E310, E312, E313
 - **Contrato:** tela `/ferramentas/prazos` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `rota_logistica` e `feriado` (`plano/contrato/dados_02_referencia.md`); visão `vw_lead_time_etapa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `kanban_etapa` (`plano/contrato/dados_06_processo.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2; regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/ferramentas/prazos/Prazos.tsx`, `src/features/simulador/components/ferramentas/LinhaDoTempoReversa.tsx`, `src/features/simulador/components/ferramentas/AvisoFeriados.tsx`, `src/features/simulador/components/ferramentas/FolgaDeSeguranca.tsx`, `src/features/simulador/hooks/usePrazosBase.ts`, `src/features/simulador/lib/prazos.ts`, `src/features/simulador/__tests__/PlanejadorPrazos.test.tsx`
 
@@ -770,21 +770,21 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/simulador/__tests__/PlanejadorPrazos.test.tsx` verde. Roteiro, com qualquer papel: abrir `/ferramentas/prazos`, escolher uma rota da carga E210 e uma data de necessidade logo depois da maior parada de fábrica em `select nome, data_inicio, data_fim from feriado where tipo = 'parada_fabrica' order by data_inicio;`. A tela mostra o aviso com o nome da parada e a data limite do pedido recua pelos dias da parada.
 
 **Não fazer**
-- Não gravar o plano: quem guarda item planejado é a tela `/planejamento` (E434).
+- Não gravar o plano: quem guarda item planejado é a tela `/planejamento` (E441).
 - Não mudar outra coluna do processo.
 - Não calcular dia útil por conta própria: use só as datas de `feriado`.
 - Não fixar "30 dias de trânsito" nem outro número de exemplo.
 
-### E432 — Criar o verificador de NCM
+### E439 — Criar o verificador de NCM
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E050, E052, E056, E057, E104, E275, E301, E303, E387, E424
+- **Depende de:** E050, E052, E056, E057, E104, E282, E308, E310, E394, E431
 - **Contrato:** tela `/ferramentas/ncm` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `ncm`, `ncm_aliquota`, `ncm_exigencia` e `medida_defesa_comercial` (`plano/contrato/dados_02_referencia.md`); tabela `preco_referencia_ncm` (`plano/contrato/dados_04_inteligencia.md`); função de borda `ia-sugerir-ncm` (`plano/contrato/integracoes.md`); regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/ferramentas/ncm/VerificadorNcm.tsx`, `src/features/cadastros/components/ncm/FichaNCM.tsx`, `src/features/cadastros/components/ncm/SugestaoDeNCM.tsx`, `src/components/BuscaNCM.tsx` (criado na E387), `src/features/cadastros/hooks/useNcm.ts`, `src/features/cadastros/hooks/useSugerirNcm.ts`, `src/locales/pt/cadastros.json`, `src/features/cadastros/__tests__/VerificadorNCM.test.tsx`
+- **Arquivos:** `src/pages/ferramentas/ncm/VerificadorNcm.tsx`, `src/features/cadastros/components/ncm/FichaNCM.tsx`, `src/features/cadastros/components/ncm/SugestaoDeNCM.tsx`, `src/components/BuscaNCM.tsx` (criado na E394), `src/features/cadastros/hooks/useNcm.ts`, `src/features/cadastros/hooks/useSugerirNcm.ts`, `src/locales/pt/cadastros.json`, `src/features/cadastros/__tests__/VerificadorNCM.test.tsx`
 
 **O que fazer**
 1. Rota aberta a todos os papéis. O código escolhido fica na URL (`?codigo=<8 dígitos>&data=<AAAA-MM-DD>`).
-2. `BuscaNCM`: use o componente da E387 (`src/components/BuscaNCM.tsx`), sem criar outro. Ele busca por código ou por descrição e devolve o código de 8 dígitos.
-3. `FichaNCM`, com as propriedades `ncmCodigo`, `dataReferencia` e `modo` (`leitura` ou `edicao`; a edição é ligada na E441). Dados pelo `useNcmTratamento` da E424.
+2. `BuscaNCM`: use o componente da E394 (`src/components/BuscaNCM.tsx`), sem criar outro. Ele busca por código ou por descrição e devolve o código de 8 dígitos.
+3. `FichaNCM`, com as propriedades `ncmCodigo`, `dataReferencia` e `modo` (`leitura` ou `edicao`; a edição é ligada na E448). Dados pelo `useNcmTratamento` da E431.
 4. Seção "Identificação": código no formato `0000.00.00`, descrição, capítulo, posição, subposição, unidade estatística, vigência e se está ativo.
 5. Seção "Alíquotas": por tributo, a alíquota vigente na data, com tipo, `ex_codigo`, vigência, fonte e conferência; abaixo, o histórico das vigências anteriores. Mostre o regime de `regime_tributario` que vale na data.
 6. Seção "Exigências de órgãos": órgão, tipo, descrição, condição, momento, prazo e custo típicos, se bloqueia o embarque e a base legal. Seção "Antidumping e defesa comercial": tipo, país, produto, direito e unidade, exceções por exportador, ato e vigência.
@@ -813,19 +813,19 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 `npm run test -- src/features/cadastros/__tests__/VerificadorNCM.test.tsx` verde. Roteiro, com qualquer papel: abrir `/ferramentas/ncm`, buscar um NCM da carga E213 que tenha medida de defesa comercial; a ficha lista a medida com país e ato. Conferência: `select tipo, valor, unidade, ato_normativo from medida_defesa_comercial where '<código>' like ncm_prefixo || '%' and ativo;` devolve as mesmas linhas.
 
 **Não fazer**
-- Não gravar NCM em produto nem criar parecer de classificação: é da ficha do produto (E440).
-- Não editar alíquota aqui: é da E441.
+- Não gravar NCM em produto nem criar parecer de classificação: é da ficha do produto (E447).
+- Não editar alíquota aqui: é da E448.
 - Não mostrar alíquota vinda da IA: alíquota só de `ncm_aliquota`.
 
-### E433 — Criar a tabela de amostragem e o comparador de incoterms
+### E440 — Criar a tabela de amostragem e o comparador de incoterms
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E043, E161, E190, E301, E303, E411
+- **Depende de:** E043, E161, E190, E308, E310, E418
 - **Contrato:** telas `/ferramentas/aql` e `/ferramentas/incoterms` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); função `tamanho_amostra_aql` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `incoterm` (`plano/contrato/dados_02_referencia.md`); `plano/05_MANUAL_DA_IMPORTACAO.md`, etapas Pedido e Inspeção; regras comuns no topo deste arquivo
-- **Arquivos:** `src/pages/ferramentas/aql/Aql.tsx`, `src/pages/ferramentas/incoterms/Incoterms.tsx`, o `CalculadoraAQL` criado na E411, `src/features/simulador/components/ferramentas/ExplicacaoAQL.tsx`, `src/features/simulador/components/ferramentas/MatrizResponsabilidades.tsx`, `src/features/simulador/components/ferramentas/RecomendacaoIncoterm.tsx`, `src/features/simulador/hooks/useIncoterms.ts`, `src/locales/pt/simulador.json`, `src/features/simulador/__tests__/AqlEIncoterms.test.tsx`
+- **Arquivos:** `src/pages/ferramentas/aql/Aql.tsx`, `src/pages/ferramentas/incoterms/Incoterms.tsx`, o `CalculadoraAQL` criado na E418, `src/features/simulador/components/ferramentas/ExplicacaoAQL.tsx`, `src/features/simulador/components/ferramentas/MatrizResponsabilidades.tsx`, `src/features/simulador/components/ferramentas/RecomendacaoIncoterm.tsx`, `src/features/simulador/hooks/useIncoterms.ts`, `src/locales/pt/simulador.json`, `src/features/simulador/__tests__/AqlEIncoterms.test.tsx`
 
 **O que fazer**
 1. As duas rotas são abertas a todos os papéis.
-2. `/ferramentas/aql`: use o `CalculadoraAQL` da E411, sem criar outro. Campos: tamanho do lote, nível de inspeção (padrão II) e os limites crítico (padrão 0), maior (padrão 2,5) e menor (padrão 4,0). Resultado, por `tamanho_amostra_aql(lote, nivel, aql)`: letra de código, tamanho da amostra e números de aceite e de rejeição de cada classe.
+2. `/ferramentas/aql`: use o `CalculadoraAQL` da E418, sem criar outro. Campos: tamanho do lote, nível de inspeção (padrão II) e os limites crítico (padrão 0), maior (padrão 2,5) e menor (padrão 4,0). Resultado, por `tamanho_amostra_aql(lote, nivel, aql)`: letra de código, tamanho da amostra e números de aceite e de rejeição de cada classe.
 3. Se o `CalculadoraAQL` depender de uma inspeção, acrescente um modo avulso por propriedade opcional, sem mudar o uso em `/inspecoes/:id`.
 4. `ExplicacaoAQL`: texto que explica o que é a amostragem, as três classes de defeito, como ler aceite e rejeição e quando inspecionar (produção concluída e 80% embalada). Traz a definição do termo AQL de `glossario_termo` e a ligação para o artigo do termo.
 5. `/ferramentas/incoterms`: `useIncoterms` lê `incoterm`, ordenado por `ordem`.
@@ -856,11 +856,11 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não guardar tabela de amostragem no front: o número vem da função.
 - Não criar outro componente de calculadora.
-- Não editar `incoterm` aqui: é da tela `/cadastros/tabelas` (E445).
+- Não editar `incoterm` aqui: é da tela `/cadastros/tabelas` (E452).
 
-### E434 — Criar o plano de importação
+### E441 — Criar o plano de importação
 - **Fase:** F25 · **Tipo:** tela
-- **Depende de:** E042, E049, E158, E163, E185, E195, E301, E303, E304, E305, E306, E406, E431
+- **Depende de:** E042, E049, E158, E163, E185, E195, E308, E310, E311, E312, E313, E413, E438
 - **Contrato:** tela `/planejamento` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabela `plano_importacao` (`plano/contrato/dados_09_financeiro_custos.md`); visão `vw_radar_uso` e função `radar_saldo` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabela `feriado` (`plano/contrato/dados_02_referencia.md`); grupo G20 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/planejamento/Planejamento.tsx`, `src/features/simulador/components/planejamento/CalendarioAnualCompras.tsx`, `src/features/simulador/components/planejamento/BarraVerbaERadarPorMes.tsx`, `src/features/simulador/components/planejamento/ListaItensPlanejados.tsx`, `src/features/simulador/hooks/usePlanoImportacao.ts`, `src/features/simulador/hooks/useRadarPorMes.ts`, `src/features/simulador/schemas/planoImportacao.ts`, `src/routes/papeisPorRota.ts`, `src/features/simulador/__tests__/PlanoImportacao.test.tsx`
 
@@ -871,8 +871,8 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 4. "Planejar item": formulário em diálogo, no arquivo da lista, com `empresa_id`, `ano`, `mes`, `produto_id` ou `descricao`, `quantidade`, `valor_usd_estimado`, `verba_brl`, `data_necessidade` e `prazo_total_dias` (opcional; vazio, o banco busca o da simulação mais recente do produto). Grava por `insert`. Editar usa o mesmo formulário.
 5. `CalendarioAnualCompras`: grade de 12 meses. Cada item aparece no mês planejado, com marcas na data limite do pedido e na data de necessidade. Os períodos de `feriado` do país de origem com `tipo` igual a `parada_fabrica` ou `alta_temporada` aparecem sombreados, com o nome.
 6. `BarraVerbaERadarPorMes` (`useRadarPorMes`): por mês, duas barras. Verba: soma de `valor_usd_estimado` convertida pela `taxa_venda` mais recente do dólar em `cotacao_moeda`, contra a soma de `verba_brl`. Radar: soma planejada na janela de seis meses que termina no mês (só itens `planejado` e `em_cotacao`, sem `processo_id`), contra o saldo de `radar_saldo(empresa_id, último dia do mês)`.
-7. "Transformar em cotação": confirma e navega para `/cotacoes/nova?plano=<id>`. O assistente da E406 abre com o produto e, ao salvar o rascunho, grava `rfq_id` e `status = 'em_cotacao'` no item do plano. Item com `rfq_id` mostra a ligação "ver cotação" no lugar do botão. "Cancelar item" pede o motivo e grava `status = 'cancelado'`, `cancelado_em`, `cancelado_por` e `motivo_cancelamento` no mesmo `update`.
-8. Com `?data_necessidade=<data>&prazo=<dias>` na URL (vindo da E431), abra "Planejar item" com a data e o prazo preenchidos. Escreva o teste.
+7. "Transformar em cotação": confirma e navega para `/cotacoes/nova?plano=<id>`. O assistente da E413 abre com o produto e, ao salvar o rascunho, grava `rfq_id` e `status = 'em_cotacao'` no item do plano. Item com `rfq_id` mostra a ligação "ver cotação" no lugar do botão. "Cancelar item" pede o motivo e grava `status = 'cancelado'`, `cancelado_em`, `cancelado_por` e `motivo_cancelamento` no mesmo `update`.
+8. Com `?data_necessidade=<data>&prazo=<dias>` na URL (vindo da E438), abra "Planejar item" com a data e o prazo preenchidos. Escreva o teste.
 
 **Detalhes que não podem faltar**
 - `data_limite_pedido` é mantida pelo gatilho da E158 (data de necessidade menos `prazo_total_dias`): a tela não envia. Item sem data limite mostra "—" e a ligação "calcular no planejador de prazos" (`/ferramentas/prazos`).
@@ -899,13 +899,13 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não calcular `data_limite_pedido` na tela.
 - Não gravar movimento do Radar a partir do plano: o Radar só conta processo.
-- Não criar pedido de cotação aqui: a tela só leva ao assistente da E406.
+- Não criar pedido de cotação aqui: a tela só leva ao assistente da E413.
 
 ## Anotações de quem escreveu a fase
 
 Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- E416: a leitura por IA não extrai dado bancário (regra da F17). Banco e SWIFT ficam para conferência visual no PDF.
-- E417: não há função para cancelar contrato de câmbio que já tem vínculo nem para desfazer vínculo.
-- E421: `vw_custo_previsto_realizado` é por processo e categoria. A etapa pagina por `processo_importacao`, que não está na linha "Dados" da tela.
-- E423: o texto que explica as modalidades de habilitação não tem lugar no banco; a etapa o deixa em `src/locales/pt/financeiro.json`.
+- E423: a leitura por IA não extrai dado bancário (regra da F17). Banco e SWIFT ficam para conferência visual no PDF.
+- E424: não há função para cancelar contrato de câmbio que já tem vínculo nem para desfazer vínculo.
+- E428: `vw_custo_previsto_realizado` é por processo e categoria. A etapa pagina por `processo_importacao`, que não está na linha "Dados" da tela.
+- E430: o texto que explica as modalidades de habilitação não tem lugar no banco; a etapa o deixa em `src/locales/pt/financeiro.json`.

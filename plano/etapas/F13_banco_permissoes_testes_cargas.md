@@ -16,11 +16,11 @@ Contrato desta fase: `plano/contrato/permissoes.md`, `plano/contrato/dados_00_co
 **Regras comuns das cargas (E210 a E220)**
 - Arquivo `supabase/seeds/e<número>_<assunto>.sql`, aplicado pelo `supabase db reset` na ordem alfabética. `sql_paths` já está certo (E005): base de desenvolvimento, depois `./seeds/*.sql`, depois a demonstração. Não mude `supabase/config.toml`.
 - Formato: um comando por tabela, `INSERT INTO <tabela> (...) SELECT ... FROM jsonb_to_recordset($dados$[ ... ]$dados$::jsonb) AS d(...)`, com junção pelos códigos (`sigla`, `codigo`, `codigo_iso2`, `unlocode`) para achar cada `id`. Idempotência por `ON CONFLICT (<chave única>) DO NOTHING`; onde a tabela não tem chave única, `WHERE NOT EXISTS (...)` com as colunas ditas na etapa. Rodar duas vezes não duplica nem altera.
-- Tabelas com `tenant_id` (`kanban_etapa`, `kanban_etapa_item_modelo`, `regra_alerta`, `verificacao_modelo`, `verificacao_modelo_item`, `modelo_mensagem`): grave para uma empresa por vez, a **empresa da carga**: `current_setting('comex.carga_tenant_id', true)`, se preenchida; senão, a da chave `empresa_padrao_rotinas` de `configuracao_sistema` (a importadora); senão, a mais antiga de `tenants`. `codigo` é único por empresa: a idempotência é `ON CONFLICT (tenant_id, codigo) DO NOTHING`, e as contagens da prova e do teste filtram pela empresa da carga. Empresa nova recebe a sua cópia rodando os mesmos arquivos com `comex.carga_tenant_id` preenchida. Sem nenhuma empresa, o bloco termina com `RAISE NOTICE` e não grava; a carga é repetida quando a empresa real existir (E491).
+- Tabelas com `tenant_id` (`kanban_etapa`, `kanban_etapa_item_modelo`, `regra_alerta`, `verificacao_modelo`, `verificacao_modelo_item`, `modelo_mensagem`): grave para uma empresa por vez, a **empresa da carga**: `current_setting('comex.carga_tenant_id', true)`, se preenchida; senão, a da chave `empresa_padrao_rotinas` de `configuracao_sistema` (a importadora); senão, a mais antiga de `tenants`. `codigo` é único por empresa: a idempotência é `ON CONFLICT (tenant_id, codigo) DO NOTHING`, e as contagens da prova e do teste filtram pela empresa da carga. Empresa nova recebe a sua cópia rodando os mesmos arquivos com `comex.carga_tenant_id` preenchida. Sem nenhuma empresa, o bloco termina com `RAISE NOTICE` e não grava; a carga é repetida quando a empresa real existir (E498).
 - "A conferir": o que a pesquisa marca NÃO VERIFICADO, fonte secundária, inferência ou cálculo próprio nunca entra como fato. A linha entra com `conferido_em = NULL` e com o texto `A CONFERIR: <o que falta>` no início da coluna de texto livre indicada na etapa; o que nem número tem fica fora e é listado no cabeçalho do arquivo. Quando o executor abre a fonte oficial e confirma, grava `conferido_em` com a data da conferência.
 - Cabeçalho do arquivo, em comentário: fonte de cada bloco (arquivo e seção), data da pesquisa (27/12/2026), contagem esperada e o que ficou de fora. No fim, bloco `DO $prova$` que levanta exceção se a contagem mínima não for atingida.
 - Cada carga tem teste em `supabase/tests/carga_e<número>.test.sql` com a contagem e duas ou três linhas-chave.
-- A aplicação das cargas em produção não é desta fase: acontece pelo fluxo aprovado pelo dono (E484 e E490).
+- A aplicação das cargas em produção não é desta fase: acontece pelo fluxo aprovado pelo dono (E491 e E497).
 
 ### E197 — Criar a auditoria de RLS no molde do Supply e confrontar pg_policies com a matriz de permissões
 - **Fase:** F13 · **Tipo:** teste
@@ -62,7 +62,7 @@ Contrato desta fase: `plano/contrato/permissoes.md`, `plano/contrato/dados_00_co
 `supabase db reset && npm run auditoria:rls` → última linha "0 pendências". Prova de que a auditoria falha quando deve: rode `psql "$SUPABASE_DB_URL" -c "ALTER TABLE public.etiqueta DISABLE ROW LEVEL SECURITY"` e depois `npm run auditoria:rls` → sai com código 1 e uma linha `RLS01 etiqueta`. Desfaça com `supabase db reset`.
 
 **Não fazer**
-- Não mexer em `.github/`: ligar a auditoria na integração contínua é da E468.
+- Não mexer em `.github/`: ligar a auditoria na integração contínua é da E475.
 - Não afrouxar a matriz nem criar exceção no script para fazer a auditoria passar.
 - Não testar comportamento por papel aqui: isso é das etapas E198 a E203.
 
@@ -142,7 +142,7 @@ SELECT grantee, privilege_type FROM information_schema.column_privileges
 ```
 
 **Não fazer**
-- Não testar aqui a trava de pagamento por troca de conta: é da E208 (banco) e da E466 (ponta a ponta).
+- Não testar aqui a trava de pagamento por troca de conta: é da E208 (banco) e da E473 (ponta a ponta).
 - Não escrever dado bancário real nem chave de cifragem em arquivo de teste.
 
 ### E200 — Testar por papel as permissões da inteligência
@@ -343,7 +343,7 @@ SELECT count(*) FROM pg_policies WHERE schemaname = 'storage'
 
 **Não fazer**
 - Não criar bucket novo nem mudar limite de tamanho e tipos aceitos: isso é da E030.
-- Não gerar URL assinada aqui: quem gera é o front (E307) e as funções de borda.
+- Não gerar URL assinada aqui: quem gera é o front (E314) e as funções de borda.
 
 ### E205 — Ligar a trilha de auditoria nas tabelas sensíveis
 - **Fase:** F13 · **Tipo:** banco
@@ -384,7 +384,7 @@ SELECT count(DISTINCT event_object_table) FROM information_schema.triggers
 
 **Não fazer**
 - Não auditar tabela de volume alto e sem dado sensível (`rastreio_evento`, `embarque_registro`, `fonte_item_bruto`, `atividade`): a linha do tempo delas é a tabela `atividade`.
-- Não criar tela nem visão de auditoria: a tela `/config/auditoria` é da E454.
+- Não criar tela nem visão de auditoria: a tela `/config/auditoria` é da E461.
 
 ### E206 — Rodar os assessores de segurança e de desempenho do Supabase e corrigir cada apontamento
 - **Fase:** F13 · **Tipo:** banco
@@ -405,7 +405,7 @@ SELECT count(DISTINCT event_object_table) FROM information_schema.triggers
 - Apontamento aceito por desenho: "tabela com RLS ligada e sem política" nas tabelas do grupo G13 e nas tabelas de infraestrutura do molde e do kit. É a regra de `permissoes.md`; registre como aceito e cite a regra.
 - Várias políticas permissivas para o mesmo papel e ação só são unidas se o resultado continuar igual para os sete papéis: prove rodando os testes E198 a E203 depois da mudança.
 - Nenhuma correção pode afrouxar permissão. Se a única forma de zerar um aviso for abrir acesso, o aviso fica aceito com justificativa.
-- Índice "sem uso" não é removido nesta etapa: o banco ainda não tem carga real; a revisão é da E489.
+- Índice "sem uso" não é removido nesta etapa: o banco ainda não tem carga real; a revisão é da E496.
 - A cópia do kit e as tabelas dele não são alteradas: apontamento em objeto do kit vira pedido de mudança no repositório do kit, com a PR aberta para o dono.
 
 **Pronto quando**
@@ -421,7 +421,7 @@ SELECT count(DISTINCT event_object_table) FROM information_schema.triggers
 **Não fazer**
 - Não rodar os assessores contra o banco de produção nesta etapa.
 - Não editar migração antiga: toda correção entra em migração nova.
-- Não mexer em `.github/`: ligar esta checagem na integração contínua é da E468.
+- Não mexer em `.github/`: ligar esta checagem na integração contínua é da E475.
 
 ### E207 — Testar no banco as funções do processo: criar, mover etapa, checklist, marcos e saúde
 - **Fase:** F13 · **Tipo:** teste
@@ -463,7 +463,7 @@ SELECT count(DISTINCT event_object_table) FROM information_schema.triggers
 
 **Não fazer**
 - Não corrigir função aqui: defeito achado vira correção na migração de origem (E170 a E177), em PR própria, e achado em `PROGRESSO.md`.
-- Não afirmar nada sobre evento publicado no barramento: os gatilhos de evento são da E286.
+- Não afirmar nada sobre evento publicado no barramento: os gatilhos de evento são da E293.
 
 ### E208 — Testar no banco as funções financeiras: liberar pagamento, câmbio, rateio, fechamento e Radar
 - **Fase:** F13 · **Tipo:** teste
@@ -575,7 +575,7 @@ SELECT normalizar_nome_empresa('Ningbo Exemplo Imp. & Exp. Co., Ltd.') = normali
 - Tarifas: 14 de capatazia (coluna THC, `servico = 'capatazia'`, `base = 'por_conteiner'`, `vigencia_inicio = 2026-11-01`; Suape é da ONE, `vigencia_inicio = 2026-08-21`); armazenagem de Itapoá (4 faixas), Tecon Imbituba (2), Ecoporto Santos (5: o 1º período com mínimo para `20DV`, `40DV` e `40HC`, mais o 2º e o 3º) e Viracopos (3 faixas mais R$ 0,0675 por quilo, gravado como 67,50 em `base = 'por_tonelada'`); escaneamento em Itapoá, Tecon Imbituba e Ecoporto (3); desova para vistoria em Itapoá (1); remoção por DTA em Tecon Imbituba e Ecoporto (2).
 - Armazenagem em percentual do CIF usa `base = 'pct_cif'`, uma linha por faixa, com `ordem_periodo` e `periodo_dias` igual à duração da faixa. Faixa cobrada pelo período inteiro usa `servico = 'armazenagem'`; faixa cobrada por dia usa `servico = 'armazenagem_dia'`. A última faixa, sem fim, fica com `periodo_dias` nulo.
 - `vigencia_inicio` de cada tarifa é a data do documento da fonte; se a pesquisa não der e a fonte não abrir, use 2026-12-27 e deixe `conferido_em` nulo. Idempotência por `WHERE NOT EXISTS` em local, serviço, base, `ordem_periodo`, tipo de contêiner e `vigencia_inicio`.
-- Ficam fora, listados no cabeçalho: armazenagem de BTP, Tecon Santos, DP World, Portonave e TCP; tarifas de porto seco; trânsito para Itaguaí e a partir de Xiamen e de Mundra; remoção por DTA de Itapoá (valor a confirmar); posicionamento para vistoria (a pesquisa não diz o terminal). Taxas de armador (liberação de BL, ISPS, sobreestadia) não são de `tarifa_local`: entram com os parceiros reais na E491.
+- Ficam fora, listados no cabeçalho: armazenagem de BTP, Tecon Santos, DP World, Portonave e TCP; tarifas de porto seco; trânsito para Itaguaí e a partir de Xiamen e de Mundra; remoção por DTA de Itapoá (valor a confirmar); posicionamento para vistoria (a pesquisa não diz o terminal). Taxas de armador (liberação de BL, ISPS, sobreestadia) não são de `tarifa_local`: entram com os parceiros reais na E498.
 
 **Pronto quando**
 - [ ] `local_logistico` tem pelo menos 40 linhas desta carga: 14 portos, 12 terminais, 12 origens e 2 aeroportos.
@@ -597,7 +597,7 @@ Linha-chave: a rota de Xangai para Santos tem mínimo 34, típico 37 e máximo 4
 **Não fazer**
 - Não carregar a lista completa de portos do UN/LOCODE: é do conector `fonte-unlocode` (E244).
 - Não inventar tempo de trânsito, tarifa ou código para preencher lacuna.
-- Não cadastrar armadores em `parceiro` para ligar `armador_parceiro_id`: fica nulo até a E491.
+- Não cadastrar armadores em `parceiro` para ligar `armador_parceiro_id`: fica nulo até a E498.
 
 ### E211 — Carregar parâmetros fiscais e regimes tributários com vigência e base legal
 - **Fase:** F13 · **Tipo:** dados
@@ -891,7 +891,7 @@ SELECT count(*) AS total,
 
 **Não fazer**
 - Não criar categoria genérica de "outros".
-- Não gravar valor de despesa aqui: os valores padrão do simulador vêm de `tarifa_local` (E210) e de `parceiro_tabela_preco` (E491).
+- Não gravar valor de despesa aqui: os valores padrão do simulador vêm de `tarifa_local` (E210) e de `parceiro_tabela_preco` (E498).
 
 ### E216 — Carregar as etapas do Kanban, os marcos e a lista de verificação de cada etapa
 - **Fase:** F13 · **Tipo:** dados
@@ -1026,7 +1026,7 @@ SELECT (SELECT count(*) FROM kanban_etapa WHERE ativo)                         A
 
 **Não fazer**
 - Não criar item que o manual não traz, nem item próprio para aéreo.
-- Não criar regra de tarefa nem quadro do kit: é da E294.
+- Não criar regra de tarefa nem quadro do kit: é da E301.
 - Não alterar `validar_saida_etapa` para aceitar um tipo novo.
 
 ### E217 — Carregar a biblioteca de riscos e as regras de alerta
@@ -1182,7 +1182,7 @@ SELECT categoria, count(*) FROM glossario_termo GROUP BY 1 ORDER BY 1;          
 **Não fazer**
 - Não copiar para os artigos os relatórios de `pesquisa/` inteiros: o artigo é o texto do manual, com a fonte citada.
 - Não traduzir os artigos para outro idioma.
-- Não criar tela nem componente: o leitor de artigos e as dicas na tela são da E312 e da F26.
+- Não criar tela nem componente: o leitor de artigos e as dicas na tela são da E319 e da F26.
 
 ### E219 — Carregar os modelos de lista de verificação e os modelos de mensagem em inglês e chinês
 - **Fase:** F13 · **Tipo:** dados
@@ -1231,7 +1231,7 @@ SELECT count(*) AS total, count(DISTINCT finalidade) AS finalidades, count(DISTI
 **Não fazer**
 - Não enviar mensagem a ninguém: aqui só se grava o modelo.
 - Não criar modelo em português ou espanhol nesta carga.
-- Não chamar IA para redigir: a função `ia-redigir-mensagem` é da E277.
+- Não chamar IA para redigir: a função `ia-redigir-mensagem` é da E284.
 
 ### E220 — Carregar feriados e paradas de 2027 e os dados de demonstração para desenvolvimento
 - **Fase:** F13 · **Tipo:** dados
