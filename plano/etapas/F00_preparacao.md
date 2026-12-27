@@ -27,7 +27,7 @@ Contrato desta fase: `plano/README.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seç�
 - Se a raiz do repositório tiver algo além de `README.md`, `HISTORICO.md`, `dados/`, `plano/` e `pesquisa/`, registre na PR e não apague nada.
 
 **Pronto quando**
-- [ ] O validador imprime os totais do contrato (na revisão do plano: 187 tabelas, 100 domínios, 28 visões, 99 funções, 57 funções de borda e 115 telas) e termina com `OK`. Total diferente quer dizer que o contrato mudou depois: vale o que o validador imprime.
+- [ ] O validador imprime os totais do contrato (na revisão do plano: 187 tabelas, 100 domínios, 28 visões, 100 funções, 57 funções de borda e 115 telas) e termina com `OK`. Total diferente quer dizer que o contrato mudou depois: vale o que o validador imprime.
 - [ ] `docs/agentes/pre_requisitos.md` existe com as três seções.
 - [ ] As sete ferramentas respondem e as versões estão na PR.
 - [ ] Os três repositórios foram acessados e a evidência está na PR.
@@ -479,7 +479,7 @@ Na aba de verificações da PR: quatro tarefas concluídas com sucesso. `grep -c
 - Se o roteador da E301 declarar rota filha com caminho relativo, o ajuste da leitura de rotas é feito lá ou na E469, nunca afrouxando a regra dos outros tipos.
 
 **Pronto quando**
-- [ ] `npm run verificar:contrato` imprime os cinco resumos com os mesmos totais que `validar_plano.py` imprime (na revisão do plano: 187 tabelas, 28 visões, 99 funções, 57 funções de borda e 115 telas) e sai com 0.
+- [ ] `npm run verificar:contrato` imprime os cinco resumos com os mesmos totais que `validar_plano.py` imprime (na revisão do plano: 187 tabelas, 28 visões, 100 funções, 57 funções de borda e 115 telas) e sai com 0.
 - [ ] Nesta etapa a saída tem uma linha `PENDENTE` por item do contrato: a soma dos cinco totais (484, com os totais acima).
 - [ ] `node scripts/verificar-contrato.mjs --estrito` sai com 1.
 - [ ] O teste cobre: item pronto, item pendente, nome parecido que não casa, função com parênteses no contrato e saída `--json`.

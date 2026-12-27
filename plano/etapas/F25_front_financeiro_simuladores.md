@@ -123,7 +123,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 ### E417 — Criar a tela de câmbio: contratos e vínculos
 - **Fase:** F25 · **Tipo:** tela
 - **Depende de:** E148, E149, E168, E183, E301, E303, E304, E305, E306, E307, E415
-- **Contrato:** tela `/financeiro/cambio` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `contrato_cambio` e `contrato_cambio_vinculo` (`plano/contrato/dados_09_financeiro_custos.md`); função `vincular_cambio_pagamento` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
+- **Contrato:** tela `/financeiro/cambio` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `contrato_cambio` e `contrato_cambio_vinculo` (`plano/contrato/dados_09_financeiro_custos.md`); funções `vincular_cambio_pagamento` e `desfazer_vinculo_cambio` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupo G19 (`plano/contrato/permissoes.md`); regras comuns no topo deste arquivo
 - **Arquivos:** `src/pages/financeiro/cambio/Cambio.tsx`, `src/features/financeiro/components/TabelaContratosCambio.tsx`, `src/features/financeiro/components/SaldoAVincular.tsx`, `src/features/financeiro/hooks/useContratosCambio.ts`, `src/features/financeiro/hooks/useVincularCambio.ts`, `src/features/financeiro/schemas/contratoCambio.ts`, `src/routes/papeisPorRota.ts`, `src/features/financeiro/__tests__/TabelaContratosCambio.test.tsx`
 
 **O que fazer**
@@ -134,15 +134,16 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 5. `SaldoAVincular`: para o contrato escolhido na tabela, mostra `saldo_a_vincular`, os vínculos já feitos (`contrato_cambio_vinculo`, com o código do pagamento e o valor) e o botão "Vincular a pagamento".
 6. "Vincular a pagamento": diálogo com os pagamentos da mesma moeda em status `liberado`, lidos de `vw_pagamento_agenda`, e o campo de valor. Confirma por `vincular_cambio_pagamento(contrato_id, pagamento_id, valor)`.
 7. Com `?pagamento=<id>&acao=vincular` na URL, abra o diálogo de vínculo com o pagamento já escolhido.
-8. "Anexar contrato" e "Anexar comprovante": componente da E307, `entidade_tipo = 'contrato_cambio'`, gravando `contrato_anexo_id` ou `swift_anexo_id`.
-9. Escreva o teste de componente.
+8. "Desfazer vínculo", em cada vínculo ativo de `SaldoAVincular`, só para `finance` e `admin`: pede o motivo, avisa que o saldo volta ao contrato e que o pagamento volta a `liberado`, e chama `supabase.rpc('desfazer_vinculo_cambio', { vinculo_id, motivo })`. Vínculo de pagamento enviado mostra o botão travado, com o motivo.
+9. "Anexar contrato" e "Anexar comprovante": componente da E307, `entidade_tipo = 'contrato_cambio'`, gravando `contrato_anexo_id` ou `swift_anexo_id`.
+10. Escreva o teste de componente.
 
 **Detalhes que não podem faltar**
 - `codigo`, `valor_brl`, `spread_pct`, `ptax_do_dia`, `vet` e `saldo_a_vincular` não são enviados pela tela: o banco gera ou preenche (E148, E168 e E183). `spread_pct` já vem em percentual: 1,25 quer dizer 1,25%.
 - O formulário mostra, só para conferência, a prévia do custo efetivo: (valor na moeda × taxa + IOF + tarifas) ÷ valor na moeda.
 - Contrato sem PTAX gravada na data mostra "sem PTAX do dia" no lugar da diferença.
 - Erro de `vincular_cambio_pagamento` (saldo insuficiente, moeda diferente) e do gatilho da E148 (instituição que não é banco nem corretora) aparece no diálogo com a mensagem do banco.
-- Cancelar contrato, só para `finance` e `admin`: grava `status = 'cancelado'`, `cancelado_em`, `cancelado_por` e `motivo_cancelamento` no mesmo `update`. Contrato com vínculo não é cancelado pela tela.
+- Cancelar contrato, só para `finance` e `admin`: grava `status = 'cancelado'`, `cancelado_em`, `cancelado_por` e `motivo_cancelamento` no mesmo `update`. Contrato com vínculo ativo não é cancelado (`CX115`): a tela manda desfazer os vínculos antes.
 - Só `finance` e `admin` gravam (G19). `diretor`, `coordinator` e `buyer` leem; não registram, não vinculam e não anexam.
 - Vazio: "Nenhum contrato de câmbio. Registre o primeiro fechamento.", com o botão.
 
@@ -150,6 +151,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 - [ ] Contrato registrado aparece na tabela com código gerado e saldo igual ao valor.
 - [ ] Vincular parte do contrato reduz o saldo mostrado.
 - [ ] Vincular acima do saldo mostra o erro do banco e não muda nada.
+- [ ] Desfazer vínculo pede motivo, devolve o saldo e tira o pagamento de `cambio_fechado`.
 - [ ] `?pagamento=<id>&acao=vincular` abre o vínculo com o pagamento escolhido.
 - [ ] `diretor`, `coordinator` e `buyer` não veem os botões de registrar, vincular e anexar.
 - [ ] O teste cobre a tabela, o formulário com erro por campo e o estado de erro.
@@ -160,7 +162,7 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 **Não fazer**
 - Não criar o gráfico de PTAX, o comparador de cotações nem o cartão de exposição: são da E418.
 - Não calcular diferença contra a PTAX nem saldo na tela.
-- Não apagar vínculo nem contrato.
+- Não apagar vínculo nem contrato: desfazer é cancelar, pela função.
 
 ### E418 — Completar a tela de câmbio: taxas, cotações e exposição
 - **Fase:** F25 · **Tipo:** front
@@ -906,6 +908,5 @@ Valem para todas as etapas deste arquivo. Cada etapa cita esta seção na linha 
 Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
 - E416: a leitura por IA não extrai dado bancário (regra da F17). Banco e SWIFT ficam para conferência visual no PDF.
-- E417: não há função para cancelar contrato de câmbio que já tem vínculo nem para desfazer vínculo.
 - E421: `vw_custo_previsto_realizado` é por processo e categoria. A etapa pagina por `processo_importacao`, que não está na linha "Dados" da tela.
 - E423: o texto que explica as modalidades de habilitação não tem lugar no banco; a etapa o deixa em `src/locales/pt/financeiro.json`.
