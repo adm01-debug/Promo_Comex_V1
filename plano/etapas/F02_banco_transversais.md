@@ -41,7 +41,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 | `remetente_email` | texto | `null` | A conferir com o dono |
 
 - `alcada_pagamento_usd` nasce `0`, e nunca `null`: zero exige a segunda aprovação em todo pagamento ao exterior, e `null` a desligaria. Não confunda com `teto_ia_usd_mes`, em que zero quer dizer desligado.
-- `empresa_padrao_rotinas` guarda o `id` de `tenants` em texto e tem o mesmo valor em todas as empresas do grupo: `comex_configuracao_inicial` copia o valor já gravado em outra empresa do mesmo `organization_id`; não havendo, usa a empresa de menor `created_at` do grupo. O dono confirma qual é a matriz na E498.
+- `empresa_padrao_rotinas` guarda o `id` de `tenants` em texto e tem o mesmo valor em todas as empresas do grupo: `comex_configuracao_inicial` copia o valor já gravado em outra empresa do mesmo `organization_id`; não havendo, usa a empresa de menor `created_at` do grupo. O dono confirma qual é a matriz na E491.
 - Parâmetro não é cancelado: muda de valor. Exceção de exportação não é cancelada: é revogada (`revogada_em`). Por isso nenhuma das duas tabelas recebe as colunas de cancelamento da seção 3 das convenções; registre na PR.
 - `valor` é `jsonb` obrigatório: "sem valor" é o `null` do JSON, não `NULL` do SQL.
 - `excecao_exportacao.evidencia_anexo_id` nasce sem chave estrangeira: `anexo` só existe na E035 e a restrição entra na E167 (`plano/contrato/fks_tardias.md`).
@@ -61,9 +61,9 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 `npx supabase db reset && npm run teste:banco` → verde. Consulta: `select count(*) from configuracao_sistema c join tenants t on t.id = c.tenant_id group by t.id;` → `14` por empresa. Consulta: `select distinct valor from configuracao_sistema where chave = 'alcada_pagamento_usd';` → `0`. Consulta: `select count(*) from pg_constraint where conrelid = 'public.excecao_exportacao'::regclass and contype = 'f' and conname like '%anexo%';` → `0`.
 
 **Não fazer**
-- Não criar `usuario_pode_exportar` (E192) nem a função de borda `exportar-relatorio` (E289).
+- Não criar `usuario_pode_exportar` (E192) nem a função de borda `exportar-relatorio` (E282).
 - Não criar chave de parâmetro fora das 14 nomeadas no contrato.
-- Não criar a tela de parâmetros (E460).
+- Não criar a tela de parâmetros (E453).
 
 ### E034 — Criar link_publico (token com hash, validade e revogação)
 - **Fase:** F02 · **Tipo:** banco
@@ -102,7 +102,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 
 **Não fazer**
 - Não criar `criar_link_publico`, `validar_link_publico` nem `revogar_link_publico` (E192).
-- Não criar função de borda nem tela pública (E286 a E288, E462, E463).
+- Não criar função de borda nem tela pública (E279 a E281, E455, E456).
 - Não calcular hash nem ler `LINK_PUBLICO_PEPPER` aqui: é da E192.
 
 ### E035 — Criar anexo, com versão, hash e ligação a qualquer entidade
@@ -144,7 +144,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 `npx supabase db reset && npm run teste:banco` → verde. Consulta: `select count(*) from information_schema.columns where table_name = 'anexo' and table_schema = 'public';` → `24` (16 do contrato, 2 de cancelamento e 6 padrão). Consulta: `select count(*) from pg_policies where tablename = 'anexo';` → `4`.
 
 **Não fazer**
-- Não criar política de Storage (E204) nem componente de envio (E314).
+- Não criar política de Storage (E204) nem componente de envio (E307).
 - Não criar a chave estrangeira de `excecao_exportacao.evidencia_anexo_id` (E167).
 - Não criar `delete` nem rotina que remova arquivo.
 
@@ -172,7 +172,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 - `titulo` e `detalhe` de `atividade` são lidos por todos os papéis da empresa: escreva no comentário das colunas que valor financeiro e dado bancário não entram ali. `ator_id` é o usuário; `ator_externo` é o nome do contato quando a ação veio por link público.
 - Os valores dos dois domínios são copiados do contrato para o `CHECK`, na mesma ordem. Não redigite de memória.
 - Cancelar comentário é preencher `cancelado_em` e o motivo; o texto continua no banco. Regra de gatilho desta tabela (campo que não muda, vínculo inválido, linha já encerrada) levanta `22023` com mensagem em português; falta de papel, `42501`. Código `CX` é só das funções de `plano/contrato/codigos_de_erro.md`.
-- Menção: não avisa o próprio autor, nem quem não é do mesmo grupo de empresas (`profiles.current_organization_id`), nem duas vezes a mesma pessoa. A notificação leva título, quem comentou e a entidade (`entidade_tipo` e `entidade_id`), nas colunas que a E027 copiou do molde; não leva o texto do comentário. O envio por e-mail ou WhatsApp é da E275; o campo de citar pessoa é da E315. A publicação no Realtime é da E126.
+- Menção: não avisa o próprio autor, nem quem não é do mesmo grupo de empresas (`profiles.current_organization_id`), nem duas vezes a mesma pessoa. A notificação leva título, quem comentou e a entidade (`entidade_tipo` e `entidade_id`), nas colunas que a E027 copiou do molde; não leva o texto do comentário. O envio por e-mail ou WhatsApp é da E268; o campo de citar pessoa é da E308. A publicação no Realtime é da E126.
 - Casos de `comentario`: assistente comenta e responde; comentário que cita duas pessoas do grupo cria duas notificações; citar a si mesmo ou alguém de outro grupo não cria nenhuma; editar acrescentando uma terceira pessoa cria só a dela; leitor recebe `42501`; texto só com espaços levanta `23514`; resposta a comentário de outra entidade dá erro; outro usuário não altera o texto; comprador não cancela comentário alheio; coordenador cancela com motivo, e sem motivo recebe `23514`; o autor cancela sem motivo e o texto padrão é gravado; usuário de outro grupo lê 0 linhas.
 - Casos de `atividade`: como `authenticated`, inserir levanta `42501`; `service_role` insere; `update` e `delete` falham até para `service_role`; `tipo` fora do domínio levanta `23514`; sem `origem`, o valor é `tela`; leitor lê as do próprio grupo e 0 do outro.
 
@@ -189,7 +189,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 
 **Não fazer**
 - Não criar `registrar_atividade` nem gatilho de atividade em outra tabela (E169).
-- Não criar componente de comentário nem linha do tempo (E315).
+- Não criar componente de comentário nem linha do tempo (E308).
 
 ### E037 — Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario
 - **Fase:** F02 · **Tipo:** banco
@@ -213,7 +213,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 - A política restritiva de empresa vale nas quatro tabelas. Visão compartilhada é lida por todos do mesmo grupo, mas só o dono altera ou apaga.
 - `visao_salva.tela` guarda a rota da tela (começa com `/`); `filtros`, `colunas` e `ordenacao` são `jsonb` com os padrões do contrato (`{}`, `[]`, `[]`).
 - `preferencia_usuario.chave` é texto livre (exemplos do contrato: `tema`, `densidade`, `visao_inicial_processos`, `resumo_diario_hora`); o front grava com `upsert` pela restrição única.
-- A cor da etiqueta é texto; a validação do formato fica no formulário (E316). Regra de gatilho desta tabela (campo que não muda, vínculo inválido, linha já encerrada) levanta `22023` com mensagem em português; falta de papel, `42501`. Código `CX` é só das funções de `plano/contrato/codigos_de_erro.md`.
+- A cor da etiqueta é texto; a validação do formato fica no formulário (E309). Regra de gatilho desta tabela (campo que não muda, vínculo inválido, linha já encerrada) levanta `22023` com mensagem em português; falta de papel, `42501`. Código `CX` é só das funções de `plano/contrato/codigos_de_erro.md`.
 - Casos de `etiquetas`: coordenador cria etiqueta; comprador recebe `42501`; nome repetido no mesmo escopo levanta `23505`; comprador etiqueta um processo; leitor recebe `42501`; vínculo repetido levanta `23505`; etiqueta de escopo `fornecedor` ligada a `processo_importacao` dá erro; assistente apaga um vínculo; leitor que tenta apagar atinge 0 linhas; coordenador que cancela etiqueta recebe `42501` e administrador cancela com motivo; `delete` em `etiqueta` levanta `42501`.
 - Casos de `preferencias_usuario`: usuário A cria visão privada e B não a lê; visão compartilhada de A é lida por B, que não a altera (0 linhas); marcar a segunda visão como padrão desmarca a primeira; A apaga a própria visão; A grava e lê a própria preferência; B não lê a de A; chave repetida levanta `23505`.
 
@@ -228,7 +228,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 `npx supabase db reset && npm run teste:banco` → verde. Consulta: `select string_agg(c.relname, ',' order by c.relname) from pg_class c where c.relname in ('etiqueta','etiqueta_vinculo','visao_salva','preferencia_usuario') and has_table_privilege('authenticated', c.oid, 'DELETE');` → `etiqueta_vinculo,preferencia_usuario,visao_salva`.
 
 **Não fazer**
-- Não criar os componentes de etiqueta, visão salva e preferência (E316).
+- Não criar os componentes de etiqueta, visão salva e preferência (E309).
 - Não criar chave estrangeira de `entidade_id`: a referência é polimórfica.
 - Não carregar etiquetas de exemplo (os dados de demonstração são da E220).
 
@@ -253,7 +253,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 - A legenda `CK dom(x)` de `dados_02_referencia.md` não é domínio: só conta bloco que começa com `### dominio:`.
 - As listas embutidas em coluna (`CK in ('a','b')`) não viram constante: o gerador cobre só os domínios nomeados.
 - O arquivo gerado não importa nada: só assim serve ao front e ao Deno sem mudança.
-- Front e funções de borda importam os valores daqui e nunca redigitam uma lista. Os rótulos de tela de cada valor ficam em `src/locales/pt/dominios.json`, criado na E320.
+- Front e funções de borda importam os valores daqui e nunca redigitam uma lista. Os rótulos de tela de cada valor ficam em `src/locales/pt/dominios.json`, criado na E313.
 - A saída é determinística: rodar duas vezes não muda nenhum byte.
 - A integração contínua já chama `npm run gerar:dominios -- --conferir` (E011): contrato alterado sem regenerar reprova a PR.
 - Casos do teste, com uma pasta de contrato de mentira: domínio simples; dois arquivos em ordem; valor repetido (erro); domínio repetido (erro); valor com maiúscula (erro); bloco que não é domínio é ignorado. E, sobre o contrato real: `TIPO_ATIVIDADE` tem 18 valores, `ORIGEM_ATIVIDADE` 7, `TIPO_LINK_PUBLICO` 4 e `SISTEMA_EXTERNO` 11.
@@ -269,7 +269,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 `npm run gerar:dominios && npm run gerar:dominios -- --conferir; echo $?` → `0`. `grep -c '^export const [A-Z_0-9]* = \[' src/dominio/valores.ts` → o mesmo número de domínios. `diff src/dominio/valores.ts supabase/functions/_shared/dominio_valores.ts` → sem diferença. `npm run test -- scripts/gerar-dominios.test.mjs` → todos passam.
 
 **Não fazer**
-- Não criar `src/locales/pt/dominios.json` (E320).
+- Não criar `src/locales/pt/dominios.json` (E313).
 - Não gerar SQL nem alterar `CHECK` de tabela a partir deste script.
 - Não editar à mão os arquivos gerados nem o contrato.
 
@@ -311,7 +311,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 
 **Não fazer**
 - Não criar a chave estrangeira de `execucao_id` (E167).
-- Não criar visão nem função para a tela `/config/integracoes` ler estas tabelas (E461 e etapas de função).
+- Não criar visão nem função para a tela `/config/integracoes` ler estas tabelas (E454 e etapas de função).
 - Não criar o módulo de registro de chamadas (E223).
 
 ### E040 — Criar o gerador de fks_tardias.md e do dicionário de dados a partir do contrato
@@ -334,7 +334,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 - Tabela do molde ou do kit não tem bloco de colunas no contrato: no dicionário ela aparece com a frase de origem do contrato e a nota "estrutura da origem".
 - Recebem `[PADRAO SEM TENANT]` as tabelas de `dados_02_referencia.md` e mais `risco_catalogo`, `conhecimento_artigo`, `glossario_termo`, `dica_contextual`, `fonte_dados`, `marco_tipo`, `indice_frete` e `escala_navio` (seção 3 de `plano/contrato/dados_00_convencoes.md`). Recebe `[SEM PADRAO]` a tabela cujo bloco traz essa marca.
 - Os totais do topo são os que `validar_plano.py` imprime (na revisão do plano: 187 tabelas, 100 domínios e 33 chaves tardias).
-- O dicionário desta etapa vem do contrato. A versão conferida contra o banco real, com diagrama, é da E481.
+- O dicionário desta etapa vem do contrato. A versão conferida contra o banco real, com diagrama, é da E474.
 - A saída é determinística e a integração contínua já tem o passo condicional `node scripts/gerar-dicionario.mjs --conferir` e a conferência de `fks_tardias.md` (E011).
 - Não altere `plano/ferramentas/validar_plano.py` nem os arquivos de `plano/contrato/` (fora o caso do passo 2).
 - Se uma linha do contrato não couber nas regras do passo 5, o script não adivinha: sai com 1 e cita arquivo, tabela e linha. Registre o caso em "Achados".
@@ -352,7 +352,7 @@ Contrato desta fase: `plano/contrato/dados_01_base_e_transversais.md` (parte B),
 
 **Não fazer**
 - Não criar as chaves estrangeiras tardias no banco (E167).
-- Não gerar o dicionário a partir do banco nem o diagrama (E481).
+- Não gerar o dicionário a partir do banco nem o diagrama (E474).
 - Não escrever outro gerador de `fks_tardias.md`: o que vale é `plano/ferramentas/validar_plano.py --gerar-fks`.
 
 ## Anotações de quem escreveu a fase

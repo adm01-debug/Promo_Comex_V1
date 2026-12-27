@@ -34,7 +34,7 @@ Valem para toda etapa. Cada etapa descreve só o que é próprio dela.
 5. **Trava e atividade.** Quem confere saldo, quantidade ou situação lê a linha com `SELECT ... FOR UPDATE` antes de conferir. Quem grava chama `registrar_atividade` (E169).
 6. **Variáveis de sessão**, sempre com `set_config(<nome>, 'on', true)` antes do `UPDATE` e `'off'` depois: `comex.mover_etapa` (muda `etapa_id` e `etapa_desde`, E112), `comex.calcular_saude` (`saude` e `saude_motivos`, E112), `comex.decidir_financeiro` (situação de numerário, prestação, despesa e pagamento, E142 e E182).
 7. **Alerta por evento.** Quando a etapa diz "abra o alerta X", chame a função interna `abrir_alerta` (E169). `regra_alerta` só é carregada na E217: sem a regra, ou com ela desligada, a função devolve nulo e nada quebra. O teste insere a regra de que precisa. O mesmo vale para `custo_categoria`, `documento_tipo`, `kanban_etapa` e `marco_tipo`: o teste cria as próprias linhas.
-8. **Evento do ecossistema.** Só seis tipos saem das funções, por `eventos_publicar(<tipo>, 'comex', <dados>, <ids>, <chave>, 1)`, na mesma transação; os outros saem por gatilho na E293. `ids` leva `comex_processo_id` (e `comex_pagamento_id` ou `comex_numerario_id`); `dados`, só códigos, datas e números sem valor em dinheiro nem conta. Sem destino ativo a função devolve `sem_destino_ativo` e nada quebra.
+8. **Evento do ecossistema.** Só seis tipos saem das funções, por `eventos_publicar(<tipo>, 'comex', <dados>, <ids>, <chave>, 1)`, na mesma transação; os outros saem por gatilho na E286. `ids` leva `comex_processo_id` (e `comex_pagamento_id` ou `comex_numerario_id`); `dados`, só códigos, datas e números sem valor em dinheiro nem conta. Sem destino ativo a função devolve `sem_destino_ativo` e nada quebra.
 
 | Tipo | Função | Chave (`plano/contrato/integracoes.md`, seção 5.3) |
 | --- | --- | --- |
@@ -566,7 +566,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, envie a sequê
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, monte invoice com 1.000 e packing list com 980 unidades e confira a linha `quantidade` com `confere = false`.
 
 **Não fazer**
-- Não extraia texto de documento aqui (E279).
+- Não extraia texto de documento aqui (E272).
 
 ### E180 — Criar verificar_conformidade_produto e verificar_conformidade_processo
 - **Fase:** F12 · **Tipo:** banco
@@ -657,7 +657,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, reprove uma in
 6. Crie `registrar_envio_pagamento`: confira de novo a conta e só então grave `enviado`.
 7. Crie `cumprir_condicao_pagamento`, `confirmar_pagamento_fornecedor` e `cancelar_pagamento`, e os gatilhos que chamam a primeira sozinhos ("Detalhes").
 8. Crie `registrar_excecao_titular` e `desativar_dado_bancario` ("Detalhes").
-9. Publique `pagamento_exterior.suspenso` quando um liberado voltar ou for cancelado (`pagamento_exterior.solicitado` sai do gatilho da E293) e crie o gatilho `trg_pagamento_exterior_guarda`, descrito em "Detalhes".
+9. Publique `pagamento_exterior.suspenso` quando um liberado voltar ou for cancelado (`pagamento_exterior.solicitado` sai do gatilho da E286) e crie o gatilho `trg_pagamento_exterior_guarda`, descrito em "Detalhes".
 
 **Detalhes que não podem faltar**
 - `UPDATE` direto de `conta`, `swift`, `banco` ou `beneficiario` é recusado: alterar é propor de novo.
@@ -709,7 +709,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 ### E183 — Criar vincular_cambio_pagamento, aprovar_numerario, aprovar_despesa_parceiro e os gatilhos de saldo do contrato de câmbio
 - **Fase:** F12 · **Tipo:** banco
 - **Depende de:** E025, E060, E067, E142, E143, E144, E147, E148, E149, E152, E167, E168, E169, E182
-- **Contrato:** `vincular_cambio_pagamento`, `aprovar_numerario`, `aprovar_despesa_parceiro`, `conferir_prestacao_contas`, `registrar_pagamento_numerario` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
+- **Contrato:** `vincular_cambio_pagamento`, `desfazer_vinculo_cambio`, `aprovar_numerario`, `aprovar_despesa_parceiro`, `conferir_prestacao_contas`, `registrar_pagamento_numerario` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_vincular_cambio_pagamento.sql`, `supabase/rollbacks/<carimbo>_revert_vincular_cambio_pagamento.sql`, `supabase/tests/vincular_cambio_pagamento.test.sql`
 
 **O que fazer**
@@ -719,6 +719,8 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 4. Crie `aprovar_numerario`, `registrar_pagamento_numerario` e `conferir_prestacao_contas`.
 5. Crie `aprovar_despesa_parceiro`: aprove ou glose; aprovada, crie o custo realizado e grave `custo_lancamento_id`.
 6. Publique `numerario.aprovado` na aprovação.
+7. Crie `desfazer_vinculo_cambio(vinculo_id, motivo)`: trave o contrato e depois o pagamento, na mesma ordem de `vincular_cambio_pagamento`; confira papel, motivo e situação; cancele o vínculo e os lançamentos de custo com `origem_id` dele; se não restar vínculo ativo, passe o pagamento de `cambio_fechado` para `liberado`.
+8. Crie o gatilho `contrato_cambio_conferir_cancelamento`: recusa cancelar contrato com vínculo ativo.
 
 **Detalhes que não podem faltar**
 - Glosa, recusa e contestação exigem motivo. Valores de `decisao`: numerário, `aprovar` ou `recusar`; prestação, `aprovar` ou `contestar`; despesa, `aprovar` ou `glosar`.
@@ -728,12 +730,15 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 - `conferir_prestacao_contas`: aprovar passa a prestação a `aprovada` (ou `encerrada`, com saldo zero) e o numerário a `encerrado`; o saldo vai na atividade só como sentido (devolver ou complementar), sem valor. Contestar deixa o numerário em `prestado_contas`.
 - Custo da despesa aprovada: `realizado`, origem `despesa_parceiro`, categoria e moeda da despesa, taxa do dia, `data_competencia` igual à data dela. Categoria inexistente: erro `22023`.
 - A despesa acima da tabela do parceiro mostra a diferença antes da aprovação.
-- Contrato com vínculo não é cancelado sem desfazer o vínculo; vínculo de pagamento enviado não se desfaz.
-- Erros: `CX085` em `vincular_cambio_pagamento` ("O valor passa do saldo do contrato de câmbio."); `CX086` em `vincular_cambio_pagamento` ("A moeda do contrato é diferente da moeda do pagamento."); `CX087` em `aprovar_numerario` ("Este numerário já foi decidido."); `CX088` em `aprovar_despesa_parceiro` ("A glosa exige motivo.").
+- Contrato com vínculo não é cancelado sem desfazer o vínculo; vínculo de pagamento enviado não se desfaz. Desfazer não mexe em `liberado_por` nem em `segundo_aprovador_id`: valor, favorecido e conta são os mesmos. Vincular de novo o mesmo par reativa a linha cancelada (E149) e cria lançamentos novos.
+- Erros: `CX085` em `vincular_cambio_pagamento` ("O valor passa do saldo do contrato de câmbio."); `CX086` em `vincular_cambio_pagamento` ("A moeda do contrato é diferente da moeda do pagamento."); `CX087` em `aprovar_numerario` ("Este numerário já foi decidido."); `CX088` em `aprovar_despesa_parceiro` ("A glosa exige motivo."); `CX113` e `CX114` em `desfazer_vinculo_cambio`; `CX115` no gatilho de cancelamento do contrato.
 
 **Pronto quando**
 - [ ] Vincular acima do saldo é recusado.
 - [ ] Moeda diferente é recusada.
+- [ ] Desfazer um vínculo devolve o saldo, cancela os custos dele e volta o pagamento a `liberado` com as aprovações; com pagamento enviado ou processo fechado dá `CX113`; sem motivo, `CX114`.
+- [ ] Pagamento com dois câmbios só volta a `liberado` quando o segundo vínculo é desfeito.
+- [ ] Cancelar contrato com vínculo ativo dá `CX115`.
 - [ ] Aprovar a mesma despesa duas vezes não duplica o custo.
 - [ ] Prestação aprovada encerra o numerário com o saldo.
 - [ ] Financeiro sozinho aprova numerário de qualquer valor; comprador e diretor recebem `CX000`.
@@ -742,7 +747,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, contrato de US$ 10.000 com dois pagamentos de US$ 6.000: o segundo vínculo é recusado.
 
 **Não fazer**
-- Não escreva no Finance: o caminho é a E297.
+- Não escreva no Finance: o caminho é a E290.
 
 ### E184 — Criar ratear_custos_processo e fechar_processo
 - **Fase:** F12 · **Tipo:** banco
@@ -1030,7 +1035,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, use os fornece
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, crie um pedido de cotação com três propostas em duas moedas e confira a ordem pela nota.
 
 **Não fazer**
-- Não envie e-mail nem mensagem aqui (E275 e E276).
+- Não envie e-mail nem mensagem aqui (E268 e E269).
 
 ### E191 — Criar rotina_avaliar_alertas, reconhecer_alerta, resolver_alerta, rotina_atualizar_exposicao_cambial e rotina_limpar_infra
 - **Fase:** F12 · **Tipo:** banco
@@ -1115,7 +1120,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, crie um pedido
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a rotina duas vezes seguidas: a segunda não cria alerta novo.
 
 **Não fazer**
-- Não envie e-mail nem WhatsApp aqui (E275 e E276).
+- Não envie e-mail nem WhatsApp aqui (E268 e E269).
 
 ### E192 — Criar criar_link_publico, validar_link_publico e usuario_pode_exportar
 - **Fase:** F12 · **Tipo:** banco
@@ -1156,7 +1161,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a rotina 
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, crie um link, valide, revogue e valide de novo: o último resultado é nulo. No segundo arquivo, o caso feliz de `enviar_rfq` (E190).
 
 **Não fazer**
-- Não crie rota pública aqui (E286 a E288).
+- Não crie rota pública aqui (E279 a E281).
 
 ### E193 — Criar busca_global e painel_indicadores
 - **Fase:** F12 · **Tipo:** banco
@@ -1207,7 +1212,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, crie um link, 
 Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, busque por código, contêiner com hífen e nome com erro de uma letra.
 
 **Não fazer**
-- Não crie tela (E332 e E454).
+- Não crie tela (E325 e E447).
 
 ### E194 — Criar as visões de processo e de início
 - **Fase:** F12 · **Tipo:** banco

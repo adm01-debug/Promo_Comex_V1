@@ -12,7 +12,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 2. **Arquivos de toda função:** `index.ts`, `schema.ts` (zod de entrada e de saída) e `index.test.ts`, mais a pasta `fixtures/`. Só módulos de `supabase/functions/_shared` (E221 a E226). Os nomes do molde estão em `pesquisa/08_padroes_do_ecossistema.md`, seção 1.5 (`buildCorsHeaders`, `verifyCronSecret`, `getAuthUser`, `EdgeLogger`, `validateBody`, `errorResponse`, `withIdempotency`, `fetchWithTimeout`, `recordCronHeartbeat`); se as etapas E221 a E226 gravaram outro nome, vale o que está no repositório. Ler `_shared/fonte` e `_shared/http` antes de codificar, para usar as assinaturas reais.
 3. **Executor de fonte (E226):** toda execução abre uma linha em `fonte_execucao` para o `codigo` da fonte, conta `itens_lidos`, `itens_novos`, `itens_atualizados`, `itens_duplicados` e `itens_com_erro`, e fecha com a situação do domínio `status_execucao`. Só grava em `fonte_item_bruto` a etapa que disser. Item bruto que não é embarque é gravado com `ja_processado: true` (E226), que preenche `processado_em`, para não ficar na fila de `processar_itens_brutos`.
 4. **Fonte desligada:** se `fonte_dados.ativa = false` para o código, a função não chama a fonte e responde 200 com `{ ignorada: true, motivo: 'fonte desligada' }` (rotina) ou 409 `FONTE_DESLIGADA` (usuário). A tradução é da função: o executor devolve `situacao = 'cancelada'` com o motivo. Rotina grava o batimento mesmo assim.
-5. **Autenticação:** rotina manda `x-cron-secret` igual a `CRON_SECRET`; a função é declarada em `supabase/config.toml` com `verify_jwt = false` e um comentário dizendo "rotina: confere x-cron-secret". Quando o contrato diz "rotina e manual" ou "usuário e rotina", a função aceita também JWT de usuário e confere o papel indicado na etapa.
+5. **Autenticação:** rotina manda `x-cron-secret` igual a `CRON_SECRET`; a função é declarada em `supabase/config.toml` com `verify_jwt = false` e um comentário dizendo "rotina: confere x-cron-secret". Quando o contrato diz "rotina e manual" ou "usuário e rotina", a função aceita também JWT de usuário e confere o papel indicado na etapa. Na execução manual, a função abre a execução com `gatilho = 'manual'` e `solicitada_por`, corpo vazio usa o período padrão da rotina, e ela responde 409 `JA_EM_ANDAMENTO` se houver execução da mesma fonte em andamento há menos de 30 minutos e 429 se a última manual tiver menos de 10 minutos. Todo teste de função "rotina e manual" cobre: segredo certo, administrador, outro papel (403) e sem nenhum dos dois (401).
 6. **Erros da fonte, por padrão:** 401 ou 403: não repetir; fechar a execução como `falhou` com `erro_resumo` "fonte recusou o acesso" (em fonte sem chave, costuma ser bloqueio de origem). 429: esperar o `Retry-After`, ou 60 segundos se não vier, e repetir até 3 vezes; persistindo, fechar `concluida_com_avisos` com o que já foi gravado. 5xx, tempo esgotado ou corpo que não é o formato esperado: até 3 tentativas com espera crescente, pelo `_shared/http`; persistindo, `falhou`. A próxima rodada agendada tenta de novo.
 7. **Idempotência:** toda gravação é upsert pela chave única do contrato. Rodar duas vezes com a mesma resposta não cria linha nem muda `updated_at`.
 8. **Rotina não tem usuário:** tabela com `tenant_id` recebe a empresa que o executor de fonte usou na execução (`fonte_execucao.tenant_id`), que em rotina é a do parâmetro `empresa_padrao_rotinas`. Nunca deixar o gatilho `a_fill_tenant_id` resolver, porque rotina não tem perfil.
@@ -45,7 +45,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 - Dia sem expediente: PTAX devolve `"value":[]` e o arquivo devolve 404. Não é erro e não aciona a reserva. Às 13h30 o fechamento pode ainda não ter saído: a rodada das 19h completa.
 - Montar a URL da PTAX como texto: o espaço do `$filter` vai como `%20` e os nomes `@parametro` não podem ser codificados pelo cliente HTTP (devolve 400). A fonte às vezes responde "Request Rejected" em HTML: tratar como erro passageiro e repetir.
 - Se a PTAX falhar para dólar ou euro e o arquivo do dia existir, gravar essas duas moedas a partir do arquivo, com `fonte = 'bcb_fechamento'`. Linha oficial nunca é sobrescrita por linha de reserva: são fontes diferentes na chave única.
-- Agenda (ligada na E250): dias úteis, 13h30 e 19h de Brasília. Variáveis: só `CRON_SECRET`. Autenticação: rotina. Erros da fonte: 401 ou 403, não repetir e passar à fonte seguinte da cadeia (PTAX, arquivo, reserva); 429, esperar o `Retry-After` (ou 60 segundos) e repetir até 3 vezes; 5xx ou tempo esgotado, até 3 tentativas com espera crescente.
+- Agenda (ligada na E250): dias úteis, 13h30 e 19h de Brasília. Variáveis: só `CRON_SECRET`. Autenticação: rotina, ou JWT de administrador ("Executar agora", regra 5). Erros da fonte: 401 ou 403, não repetir e passar à fonte seguinte da cadeia (PTAX, arquivo, reserva); 429, esperar o `Retry-After` (ou 60 segundos) e repetir até 3 vezes; 5xx ou tempo esgotado, até 3 tentativas com espera crescente.
 
 **Pronto quando**
 - [ ] As seis fixtures vieram de chamada real e a PR lista as divergências em relação à pesquisa, ou diz "nenhuma".
@@ -54,7 +54,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 - [ ] Sábado, domingo e feriado terminam em `concluida` com zero itens e sem linha de reserva.
 - [ ] Com PTAX e arquivo simulando erro 500, a linha gravada tem `fonte = 'frankfurter'` e `tipo_boletim = 'referencia'`.
 - [ ] `HKD` existe em `moeda`, com `codigo_bcb` preenchido pelo arquivo de fechamento; os códigos de USD (220), CNY (795), INR (860) e EUR (978) continuam os da carga da E042.
-- [ ] Chamada sem `x-cron-secret` responde 401 no contrato único de erro.
+- [ ] Chamada sem `x-cron-secret` e sem JWT responde 401; com JWT que não é de administrador, 403; no contrato único de erro.
 
 **Como verificar**
 `deno test supabase/functions/fonte-bcb-ptax` passa. Com o banco local no ar e a função servida, `curl -X POST http://127.0.0.1:54321/functions/v1/fonte-bcb-ptax -H "x-cron-secret: $CRON_SECRET" -H "content-type: application/json" -d '{"data_inicial":"2026-12-21","data_final":"2026-12-23"}'` responde 200. No banco: `select m.codigo, c.taxa_venda, c.fonte from cotacao_moeda c join moeda m on m.id = c.moeda_id where c.data = '2026-12-23' order by 1;` devolve CNY 0.843800 `bcb_fechamento`, EUR 6.035800 `bcb_ptax`, INR 0.060930 `bcb_fechamento`, USD 5.656800 `bcb_ptax`, mais a linha de HKD.
@@ -63,7 +63,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 - Não calcular a taxa fiscal (PTAX de venda do dia útil anterior): isso é da `calcular-custo` (E234).
 - Não ligar o agendamento aqui: é da E250.
 - Não gravar boletins de abertura nem intermediários.
-- Não desenhar gráfico de câmbio: é da tela `/financeiro/cambio` (E425).
+- Não desenhar gráfico de câmbio: é da tela `/financeiro/cambio` (E418).
 
 ### E236 — Criar o conector da tabela NCM pública do Portal Único
 - **Fase:** F15 · **Tipo:** borda
@@ -81,7 +81,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 7. Declarar a função em `supabase/config.toml` e escrever os testes.
 
 **Detalhes que não podem faltar**
-- Código da fonte em `fonte_dados`: `siscomex_ncm`. Sem autenticação e sem variável nova. Autenticação da função: rotina. Agenda (E250): semanal.
+- Código da fonte em `fonte_dados`: `siscomex_ncm`. Sem autenticação e sem variável nova. Autenticação da função: rotina, ou JWT de administrador ("Executar agora", regra 5). Agenda (E250): semanal.
 - Mapeamento: `Codigo` (vem com pontos, `4202.92.00`) → `codigo` sem pontos; `Descricao` → `descricao`, sem os hifens do começo; `descricao_completa` = descrições do capítulo, da posição, da subposição e do item, nessa ordem, separadas por ` > `; `capitulo` = 2 primeiros dígitos; `posicao` = 4 primeiros; `subposicao` = 6 primeiros; `Data_Inicio` (DD/MM/AAAA) → `vigencia_inicio`; `Data_Fim` → `vigencia_fim`, com `31/12/9999` gravado como nulo; `ativo` = verdadeiro quando `vigencia_fim` é nulo ou futuro. `Tipo_Ato_Ini`, `Numero_Ato_Ini` e `Ano_Ato_Ini` não têm coluna: não gravar.
 - Não tocar em `gifts_ncm_id` nem em `unidade_estatistica`. A coluna `busca` é mantida pelo gatilho da E050.
 - Trava contra arquivo truncado: se o arquivo tiver menos de 9.000 códigos de 8 dígitos (em 27/12/2026 eram 10.516 de 15.157 entradas), fechar `falhou` sem encerrar nenhuma NCM.
@@ -104,7 +104,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 **Não fazer**
 - Não gravar alíquota: é da E238.
 - Não gravar atributo nem exigência: é da E237.
-- Não apagar linha de `ncm` nem alterar `gifts_ncm_id` (integração com o Gifts, E296).
+- Não apagar linha de `ncm` nem alterar `gifts_ncm_id` (integração com o Gifts, E289).
 
 ### E237 — Criar o conector dos atributos por NCM do Portal Único, que alimenta exigências e o catálogo de produtos
 - **Fase:** F15 · **Tipo:** borda
@@ -122,7 +122,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 7. Declarar a função em `supabase/config.toml` e escrever os testes.
 
 **Detalhes que não podem faltar**
-- Código da fonte: `siscomex_atributos`. Sem autenticação e sem variável nova (só `CRON_SECRET`). Autenticação da função: rotina. Agenda (E250): semanal. O arquivo é gerado todo dia e a versão muda toda semana.
+- Código da fonte: `siscomex_atributos`. Sem autenticação e sem variável nova (só `CRON_SECRET`). Autenticação da função: rotina, ou JWT de administrador ("Executar agora", regra 5). Agenda (E250): semanal. O arquivo é gerado todo dia e a versão muda toda semana.
 - Mapeamento para `ncm_exigencia`: `ncm_prefixo` = `codigoNcm` sem pontos; `orgao_id` = `orgao_anuente` cuja `sigla` é o texto de `orgaos` (`INMETRO`, `ANVISA`, `IBAMA`, `MAPA`, `DECEX`, `SECEX`, `RECEITA` e outros), convertido para a grafia de `orgao_anuente`: `MIN.DEFESA` vira `MIN_DEFESA`; `tipo = 'cadastro'`; `descricao` = "Atributo obrigatório no Catálogo de Produtos: " + nomes dos atributos e códigos entre parênteses + ". Indica dado a declarar; não quer dizer licença. Confirmar pela simulação de tratamento administrativo."; `momento = 'antes_do_registro'`; `bloqueia_embarque = false`; `fonte_url` = o endereço do arquivo; `vigencia_inicio` = a menor `dataInicioVigencia` dos atributos; `conferido_em` = data da execução.
 - A linha do conector é achada pela chave única de `ncm_exigencia`: `ncm_prefixo`, `orgao_id`, `tipo = 'cadastro'` e `fonte_url` igual ao endereço do arquivo. Linha criada por carga manual (E213), com outro `fonte_url`, nunca é alterada.
 - Órgão do arquivo sem linha em `orgao_anuente`: inserir com `sigla` (em maiúsculas, ponto e espaço trocados por `_`) e `nome` igual ao texto do arquivo e `orientacao_md = 'Criado pelo conector de atributos. A conferir.'`.
@@ -145,7 +145,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 
 **Não fazer**
 - Não chamar a API de atributos que exige login (`/ext/atributo-ncm/{ncm}`): o arquivo público basta.
-- Não preencher `produto_catalogo_pu.atributos`: é da ficha do produto (E447), que lê este dicionário.
+- Não preencher `produto_catalogo_pu.atributos`: é da ficha do produto (E440), que lê este dicionário.
 - Não criar linha em `licenca` nem em `produto_conformidade`: é de `verificar_conformidade_produto` (E180).
 
 ### E238 — Criar o conector das alíquotas por NCM: planilha da tarifa externa comum e planilha da TIPI
@@ -328,7 +328,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 8. Se o tempo da função estiver acabando, fechar o lote, gravar a linha atual em `fonte_execucao.parametros.proxima_linha` e chamar a si mesma com `continuar_de`. Declarar em `supabase/config.toml` e testar.
 
 **Detalhes que não podem faltar**
-- Código da fonte: `anatel`. Sem autenticação e sem variável nova. Autenticação da função: rotina. Agenda (E250): semanal.
+- Código da fonte: `anatel`. Sem autenticação e sem variável nova. Autenticação da função: rotina, ou JWT de administrador ("Executar agora", regra 5). Agenda (E250): semanal.
 - Mapeamento: `Número de Homologação` → `numero_homologacao`; `Data da Homologação` → `data_homologacao`; `Nome do Solicitante` → `solicitante_nome`; `CNPJ do Solicitante` → `solicitante_cnpj` (só letras e números, 14 posições); `Nome do Fabricante` → `fabricante_nome`; `País do Fabricante` → `fabricante_pais`; `Modelo` → `modelo`; `Nome Comercial` → `nome_comercial`; `Tipo do Produto` → `tipo_produto`; `execucao_id` = execução atual. `Situação do Requerimento` não tem coluna; `validade` e `categoria` não existem no arquivo e ficam nulas.
 - Linha sem CNPJ do solicitante ou sem nome do fabricante: não gravar; contar em `itens_com_erro`.
 - Se o número de homologação se repetir com modelos diferentes, manter uma linha por número e juntar os modelos distintos em `modelo`, separados por `; `. Relatar na PR.
@@ -369,7 +369,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 7. Gravar em `feriado` por upsert na chave `(pais_id, data_inicio, nome)`. Declarar em `supabase/config.toml` e testar.
 
 **Detalhes que não podem faltar**
-- Códigos em `fonte_dados`: `brasilapi_feriados`, `holiday_cn`, `nager_date` e `google_calendario_india`. Nenhum pede chave nem variável nova. Autenticação da função: rotina. Agenda (E250): mensal.
+- Códigos em `fonte_dados`: `brasilapi_feriados`, `holiday_cn`, `nager_date` e `google_calendario_india`. Nenhum pede chave nem variável nova. Autenticação da função: rotina, ou JWT de administrador ("Executar agora", regra 5). Agenda (E250): mensal.
 - Mapeamento: `pais_id` do país; `uf_id` nulo; `data_inicio` e `data_fim` (iguais em feriado de um dia); `nome`; `tipo = 'feriado'`; `fonte` = código da fonte.
 - Dias de compensação da China (`isOffDay = false`: dia de fim de semana trabalhado): não viram linha. Entram em `impacto_md` do feriado de mesmo `name`, no texto "Dias de compensação trabalhados: AAAA-MM-DD, AAAA-MM-DD".
 - Índia: gravar em `impacto_md` "Os feriados da Índia variam por estado. Confirmar com o fornecedor."
@@ -447,8 +447,8 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 7. Abrir um alerta de revisão por mudança e por empresa. Declarar a função em `supabase/config.toml` e testar.
 
 **Detalhes que não podem faltar**
-- Código da fonte: `mdic_defesa_comercial`. Sem autenticação e sem variável nova. Autenticação da função: rotina. Agenda (E250): semanal.
-- **Mudança não vale no cálculo antes de uma pessoa revisar.** O motor de custo e o verificador só leem medida com `ativo = true`. O conector nunca liga `ativo`, nunca altera valor de medida ativa e nunca encerra medida. Quem revisa confere na página oficial, corrige os campos e marca `ativo = true` e `conferido_em` no cadastro de NCM (tela `/cadastros/ncm`, E448), com papel administrador ou financeiro (grupo G02).
+- Código da fonte: `mdic_defesa_comercial`. Sem autenticação e sem variável nova. Autenticação da função: rotina, ou JWT de administrador ("Executar agora", regra 5). Agenda (E250): semanal.
+- **Mudança não vale no cálculo antes de uma pessoa revisar.** O motor de custo e o verificador só leem medida com `ativo = true`. O conector nunca liga `ativo`, nunca altera valor de medida ativa e nunca encerra medida. Quem revisa confere na página oficial, corrige os campos e marca `ativo = true` e `conferido_em` no cadastro de NCM (tela `/cadastros/ncm`, E441), com papel administrador ou financeiro (grupo G02).
 - Campos da candidata: `tipo` (pelo texto de `MEDIDA`: antidumping, compensatória ou salvaguarda); `ncm_prefixo` (uma linha por NCM da página, sem pontos); `produto_descricao`; `pais_origem_id` (uma linha por país de `ORIGEM`); `tipo_direito`, `valor` e `unidade` (do direito aplicado: `ad_valorem` com `unidade = 'pct'`; `especifica` com dinheiro por unidade física, como `USD/kg`); `ato_normativo`; `vigencia_inicio` e `vigencia_fim` (de `PRAZO DE VIGÊNCIA`); `fonte_url` = página do produto. Faltou qualquer campo obrigatório: não inserir; só o alerta.
 - Alerta: regra `PARAMETRO_FISCAL_SEM_CONFERENCIA` de `regra_alerta` (carga E217); `entidade_tipo = 'medida_defesa_comercial'` e `entidade_id` = a candidata ou a medida ativa atingida; quando não houver nenhuma das duas, `entidade_tipo = 'fonte_item_bruto'` e `entidade_id` = o item bruto; `severidade = 'alta'`; `titulo` "Medida de defesa comercial nova, alterada ou removida: <produto> (<origem>)"; `dados` com o tipo da mudança, o endereço e o `item_bruto_id`; `chave_dedup = 'PARAMETRO_FISCAL_SEM_CONFERENCIA|medida_defesa:<id_externo>:<hash>|<tenant_id>'`. Uma linha por empresa de `tenants`, com `tenant_id` explícito. `ON CONFLICT (chave_dedup) DO NOTHING`.
 - Removida: só alerta "saiu da página oficial: conferir se a medida acabou". A medida continua ativa até a pessoa encerrar.
@@ -577,14 +577,14 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 6. Declarar a função em `supabase/config.toml` e escrever os testes.
 
 **Detalhes que não podem faltar**
-- Código da fonte: `sse_frete`. Sem autenticação e sem variável nova. Autenticação da função: rotina. Agenda (E250): semanal, aos sábados (o índice é semanal).
+- Código da fonte: `sse_frete`. Sem autenticação e sem variável nova. Autenticação da função: rotina, ou JWT de administrador ("Executar agora", regra 5). Agenda (E250): semanal, aos sábados (o índice é semanal).
 - Códigos gravados em `indice_frete.codigo`: `CCFI` (composto), `SCFI` (composto) e `CCFI_<ROTA>` para cada rota, com o nome da rota em maiúsculas, sem acento e com `_` no lugar de espaço. A rota da América do Sul fica `CCFI_AMERICA_DO_SUL`.
 - Mapeamento: data do índice → `data`; valor → `valor`; `unidade = 'pontos'`; nome da rota como veio → `rota`; `fonte_id` da fonte.
 - O endereço é o que a própria página da bolsa usa: não tem documentação nem termos publicados (`pesquisa/07`, seção 12). Por isso: uma chamada por índice por semana; formato inesperado fecha `falhou` com `erro_resumo = 'formato inesperado'`, sem gravar parcial.
 - Só existe o valor corrente: o histórico se forma semana a semana. Não há carga retroativa.
 - Rota vazia ou valor nulo: não gravar a linha.
 - A rota Xangai–Santos do SCFI não é pública: o sistema usa `CCFI_AMERICA_DO_SUL` como tendência de frete para o Brasil.
-- Erros da fonte: 401 ou 403, não repetir e fechar `falhou`; 429, esperar o `Retry-After` (ou 60 segundos) e repetir até 3 vezes; 5xx ou tempo esgotado, até 3 tentativas com espera crescente e, persistindo, `falhou`. Três execuções seguidas com falha acionam a regra `FONTE_FALHANDO` pela rotina de alertas (E274); este conector não abre alerta.
+- Erros da fonte: 401 ou 403, não repetir e fechar `falhou`; 429, esperar o `Retry-After` (ou 60 segundos) e repetir até 3 vezes; 5xx ou tempo esgotado, até 3 tentativas com espera crescente e, persistindo, `falhou`. Três execuções seguidas com falha acionam a regra `FONTE_FALHANDO` pela rotina de alertas (E267); este conector não abre alerta.
 
 **Pronto quando**
 - [ ] As fixtures vêm de chamada real e a PR descreve a estrutura da resposta.
@@ -670,7 +670,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 - **Grupo D, classe `depois`, sem conector neste plano (15):** `anvisa_produtos` (conformidade, dados_abertos, A15) · `rfb_cnpj_dados_abertos` (cadastro_empresa, dados_abertos, A11) · `bcb_sgs` (cambio, api, A10) · `porto_santos_navios` e `porto_paranagua_navios` (logistica, dados_abertos, A18) · `portais_armadores` (rastreio, api, D1; os 11 portais em `configuracao.portais`) · `qichacha` (cadastro_empresa, api, paga, B2 e B3) · `india_mca_dados_abertos` (cadastro_empresa, api, B7) · `inpi_rpi` (conformidade, dados_abertos, F7) · `antaq` (estatistica, dados_abertos, A17) · `awesomeapi`, `bce_cambio`, `currency_api` e `cfets_paridade` (cambio, seção 9) · `calendarific` (calendario, api, D7).
 - **Grupo E, classe `manual`, só link, `tipo = 'manual'` (24):** `siscomex_habilitacao` (cadastro_empresa, A12: a consulta de habilitação no comércio exterior, com captcha) · `siscomex_simulador_ta` (conformidade, A4) · `rfb_simulador_tributos` (tributos, A5) · `inmetro_consulta` (conformidade, A16) · `porto_itapoa_navios` e `portonave_navios` (logistica, A18) · `terminais_outros_navios` (logistica, A18: Suape, BTP, Santos Brasil, DP World Santos, TCP e Tecon Rio Grande, sem endereço confirmado: `url_base` nulo e "a conferir" em `cobertura_md`) · `gsxt` (cadastro_empresa, B1: o registro empresarial chinês) · `tianyancha` (cadastro_empresa, B3) · `alfandega_china` (estatistica, C3) · `india_iec`, `india_gstin` e `india_mca` (cadastro_empresa, B7) · `india_tradestat` (estatistica, C5) · `importyeti` (embarques, C1) · `alibaba`, `made_in_china`, `global_sources`, `c1688`, `indiamart` e `tradeindia` (marketplace, seção 7; gravar em `termos_uso_md` a restrição de coleta automática de cada um) · `fbx` e `drewry_wci` (frete, D6) · `searates` (rastreio, D3).
 - Fontes da classe "descartar" da pesquisa não entram na tabela: listar os nomes e o motivo em comentário no topo do arquivo de sementes. O padrão DCSA também não entra: é modelo de eventos, não fonte de dado. Custos conhecidos: `wondev` com `custo_por_consulta_usd = 0.008` (por registro) e `rastreio_agregador` com `2.00` (por embarque), os dois marcados "a conferir" em `cobertura_md`. Os demais ficam nulos.
-- Agenda, em UTC (Brasília = UTC−3), a mesma da tabela da E228 mais `fonte-comtrade`: `fonte-bcb-ptax` `30 16 * * 1-5` e `0 22 * * 1-5` (13h30 e 19h); `fonte-siscomex-ncm` `0 8 * * 1`; `fonte-siscomex-atributos` `30 8 * * 1`; `fonte-anatel` `0 9 * * 1`; `fonte-defesa-comercial` `30 9 * * 1`; `fonte-sancoes` `0 10 * * 1`; `fonte-indice-frete` `0 12 * * 6`; `fonte-feriados` `0 8 1 * *`; `fonte-aliquotas-ncm` `0 8 2 * *`; `fonte-comexstat` `0 8 21 * *`; `fonte-comtrade` `0 9 21 * *`. Nenhuma cai entre 01:00 e 03:00 de Brasília, a parada do Portal Único. A migração de agenda é infraestrutura: em produção só entra por PR aprovada pelo dono; a PR fica aberta. Ligar as fontes em produção é da E502.
+- Agenda, em UTC (Brasília = UTC−3), a mesma da tabela da E228 mais `fonte-comtrade`: `fonte-bcb-ptax` `30 16 * * 1-5` e `0 22 * * 1-5` (13h30 e 19h); `fonte-siscomex-ncm` `0 8 * * 1`; `fonte-siscomex-atributos` `30 8 * * 1`; `fonte-anatel` `0 9 * * 1`; `fonte-defesa-comercial` `30 9 * * 1`; `fonte-sancoes` `0 10 * * 1`; `fonte-indice-frete` `0 12 * * 6`; `fonte-feriados` `0 8 1 * *`; `fonte-aliquotas-ncm` `0 8 2 * *`; `fonte-comexstat` `0 8 21 * *`; `fonte-comtrade` `0 9 21 * *`. Nenhuma cai entre 01:00 e 03:00 de Brasília, a parada do Portal Único. A migração de agenda é infraestrutura: em produção só entra por PR aprovada pelo dono; a PR fica aberta. Ligar as fontes em produção é da E495.
 - Nenhum segredo na tabela: `variavel_segredo` guarda só o nome da variável, e todo nome tem de existir em `.env.example`.
 
 **Pronto quando**
@@ -687,7 +687,7 @@ Valem para toda etapa de conector abaixo. Cada etapa repete só o que é própri
 `supabase db reset` e `npm run teste:banco` passam. `select configuracao->>'classificacao' as classe, count(*) from fonte_dados group by 1 order by 1;` devolve `arquivo | 1`, `depois | 17`, `manual | 24`, `mvp | 27` e `paga | 9`. `select codigo, ultima_situacao from fonte_dados where ativa order by 1;` no banco de desenvolvimento, depois da primeira carga, mostra as 27 fontes abertas (as de reserva e as sob demanda podem estar sem execução). Contagens esperadas da primeira carga (valores de 27/12/2026): `ncm` ativos perto de 10.516; itens `atributo_pu` perto de 1.310; itens `medida_defesa` 97; `cotacao_moeda` com USD, EUR, CNY, INR e HKD do último dia útil.
 
 **Não fazer**
-- Não ligar fonte paga nem dar orçamento: depende de contratação (decisão D-11 do dono) e é da E503.
+- Não ligar fonte paga nem dar orçamento: depende de contratação (decisão D-11 do dono) e é da E496.
 - Não agendar as rotinas da F16 (`processar-itens-brutos`, `consolidar-inteligencia`, `monitoramentos-rodar`, `rastreio-atualizar`): são da E264 e da E266.
 - Não criar conector para as fontes dos grupos D e E.
 - Não automatizar consulta com captcha: entra só como link.

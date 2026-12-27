@@ -197,6 +197,9 @@ Só antes do envio. Quem pode: financeiro e administrador. Se estava liberado, p
 ### funcao: vincular_cambio_pagamento(contrato_id uuid, pagamento_id uuid, valor numeric) → void
 Vincula parte do contrato de câmbio ao pagamento, confere saldo e moeda, grava o custo de câmbio no processo.
 
+### funcao: desfazer_vinculo_cambio(vinculo_id uuid, motivo text) → void
+Conserta câmbio ligado ao pagamento errado. Só financeiro e administrador, com motivo. Cancela o vínculo (nunca apaga), devolve o valor a `contrato_cambio.saldo_a_vincular`, cancela os lançamentos de custo que o vínculo criou (tarifa, diferença de taxa e IOF) e, se o pagamento ficar sem nenhum câmbio, volta de `cambio_fechado` para `liberado`, com as duas aprovações mantidas. Recusa se o pagamento já foi enviado ou se o processo já foi fechado. Registra atividade.
+
 ### funcao: registrar_alteracao_dado_bancario() → trigger
 Ao inserir conta em `fornecedor_dado_bancario`, ou ao tentar alterar uma existente: a alteração vira linha nova, com a anterior inativa; a conta nasce não verificada; abre alerta crítico; e todo pagamento do favorecido ainda não enviado (`previsto`, `a_liberar`, `aguardando_segunda_aprovacao`, `liberado`, `cambio_fechado`) volta para `a_liberar`, com as aprovações apagadas; o que já estava liberado publica `pagamento_exterior.suspenso`. Atualiza `fornecedor_exterior.tem_conta_verificada`.
 

@@ -96,7 +96,7 @@ Nome: Fontes de dados · Módulo: inteligência · Papéis: coordenador, adminis
 Objetivo: ver e operar todas as fontes: situação, última execução, cobertura, gasto e orçamento.
 Dados: `fonte_dados`, `fonte_execucao`, `fonte_consumo`, `vw_fonte_saude`.
 Componentes: `TabelaFontes`, `GavetaFonte` (configuração, execuções, erros, consumo no mês contra o teto), `BotaoExecutarAgora`, `GraficoConsumo`.
-Regras: nunca mostra segredo, só o nome da variável e se ela está configurada; fonte paga para sozinha ao bater o teto mensal.
+Regras: nunca mostra segredo, só o nome da variável e se ela está configurada; fonte paga para sozinha ao bater o teto mensal. Câmbio, NCM, atributos, Anatel, feriados, defesa comercial e índice de frete têm "Executar agora" só para administrador.
 
 ## Fornecedores e compra
 

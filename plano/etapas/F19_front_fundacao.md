@@ -1,6 +1,6 @@
 # F19 — Front: fundação
 
-Objetivo da fase: montar o esqueleto do front no molde do `Promo_Supply_V2` e os componentes que todas as telas reutilizam. Antes desta fase precisam estar prontos: o repositório com Vite, lint e testes (F00); o banco com os tipos gerados, as sementes de um usuário por papel e as cargas do conhecimento (F01 a F13); a cópia do kit em `src/vendor/promo-tarefas/` (E020); e a função de borda `exportar-relatorio` (E289). No fim da fase: as 115 rotas do contrato existem e cada uma abre uma página provisória com os três estados; cliente Supabase, consultas, autenticação, layout, estados, tabela, formulários, seletores, arquivos, comentários, etiquetas, visões salvas, notificações, busca, dicas, idiomas, gráficos, mapa e tratamento de erros estão prontos para as fases F20 a F26. Como conferir a fase inteira: `npm run verificar` verde; `npm run build` gera um arquivo por página; o teste `src/routes/__tests__/rotasDoContrato.test.ts` conta 115 rotas; `/publico/cotacao/abc` abre sem login e sem menu; `/processos` sem sessão vai para `/entrar?redirect=%2Fprocessos`. A conferência visual com usuário real é feita na E324, primeira etapa em que existe tela de entrada: até lá, cada etapa prova o comportamento por teste com sessão simulada.
+Objetivo da fase: montar o esqueleto do front no molde do `Promo_Supply_V2` e os componentes que todas as telas reutilizam. Antes desta fase precisam estar prontos: o repositório com Vite, lint e testes (F00); o banco com os tipos gerados, as sementes de um usuário por papel e as cargas do conhecimento (F01 a F13); a cópia do kit em `src/vendor/promo-tarefas/` (E020); e a função de borda `exportar-relatorio` (E282). No fim da fase: as 115 rotas do contrato existem e cada uma abre uma página provisória com os três estados; cliente Supabase, consultas, autenticação, layout, estados, tabela, formulários, seletores, arquivos, comentários, etiquetas, visões salvas, notificações, busca, dicas, idiomas, gráficos, mapa e tratamento de erros estão prontos para as fases F20 a F26. Como conferir a fase inteira: `npm run verificar` verde; `npm run build` gera um arquivo por página; o teste `src/routes/__tests__/rotasDoContrato.test.ts` conta 115 rotas; `/publico/cotacao/abc` abre sem login e sem menu; `/processos` sem sessão vai para `/entrar?redirect=%2Fprocessos`. A conferência visual com usuário real é feita na E317, primeira etapa em que existe tela de entrada: até lá, cada etapa prova o comportamento por teste com sessão simulada.
 
 Contrato desta fase: `plano/contrato/telas_1_acesso_inicio_processos.md` (regras válidas para todas as telas e os 42 blocos `### tela:`), `plano/contrato/telas_2_inteligencia_fornecedores.md` (28 telas), `plano/contrato/telas_3_financeiro_simuladores_cadastros.md` (45 telas), `plano/contrato/dados_01_base_e_transversais.md`, `plano/contrato/dados_11_visoes_e_funcoes.md`, `plano/contrato/permissoes.md`, `plano/contrato/integracoes.md` (seções 1 e 6) e `plano/00_VISAO_E_ARQUITETURA.md` (seções 5 e 6). Molde: `pesquisa/08_padroes_do_ecossistema.md`, seções 1, 2.1, 4, 9.2 e 9.9.
 
@@ -12,12 +12,12 @@ Valem para todas as etapas deste arquivo.
 2. **Versões.** As da seção 1.1 da pesquisa 08 são as lidas em 27/12/2026. Instale a versão que o `package.json` do molde declarar no dia. Só npm: nada de `bun.lock`.
 3. **Nomes.** Componente que o contrato nomeia usa o nome do contrato. Componente de base que o contrato não nomeia usa o nome dado nesta fase; não troque, porque as fases F20 a F26 chamam por esse nome.
 4. **Nomes de banco vêm dos tipos gerados.** Coluna, visão, função e enum são os de `src/integrations/supabase/types.ts`. Faltou campo: pare, registre em `PROGRESSO.md` (seção "Achados") e não crie nada no banco.
-5. **Textos.** Todo texto de tela fica em `src/locales/pt/<namespace>.json`. Até a E320, o componente importa o JSON direto; a E320 troca por `useTranslation`. Valores de domínio vêm de `src/dominio/valores.ts`.
-6. **Testes.** Com Vitest e Testing Library, em pasta `__tests__` ao lado do código ou em arquivo `.test.tsx` ao lado da página; nenhum teste chama rede nem banco. A sessão é simulada por `src/test/renderComProvedores.tsx` (E307) e o banco por `src/test/supabaseSimulado.ts` (E305).
+5. **Textos.** Todo texto de tela fica em `src/locales/pt/<namespace>.json`. Até a E313, o componente importa o JSON direto; a E313 troca por `useTranslation`. Valores de domínio vêm de `src/dominio/valores.ts`.
+6. **Testes.** Com Vitest e Testing Library, em pasta `__tests__` ao lado do código ou em arquivo `.test.tsx` ao lado da página; nenhum teste chama rede nem banco. A sessão é simulada por `src/test/renderComProvedores.tsx` (E300) e o banco por `src/test/supabaseSimulado.ts` (E298).
 7. **Kit.** Nada em `src/vendor/promo-tarefas/` é editado, formatado, testado ou analisado pelo lint.
 8. **Permissão.** A tela só esconde. Quem decide é o banco (RLS e funções). Exportar, baixar em lote e imprimir relatório não existem sem exceção vigente em `excecao_exportacao`.
 
-### E302 — Alinhar dependências, versões e scripts do front com o molde do Supply
+### E295 — Alinhar dependências, versões e scripts do front com o molde do Supply
 - **Fase:** F19 · **Tipo:** front
 - **Depende de:** E004, E006, E007, E008, E020
 - **Contrato:** `plano/00_VISAO_E_ARQUITETURA.md`, seção 5 (tecnologia e diferenças em relação ao molde); `pesquisa/08_padroes_do_ecossistema.md`, seções 1.1 (versões) e 1.2 (scripts)
@@ -59,13 +59,13 @@ ls bun.lock yarn.lock pnpm-lock.yaml 2>/dev/null | wc -l
 Esperado: uma versão de cada pacote em `npm ls`; os quatro comandos sem erro; `0` na conferência do kit; `0` arquivos de trava alheios.
 
 **Não fazer**
-- Não configurar Tailwind nem copiar componentes do shadcn (E303).
-- Não mexer em `.github/` (a integração contínua é da E475).
+- Não configurar Tailwind nem copiar componentes do shadcn (E296).
+- Não mexer em `.github/` (a integração contínua é da E468).
 - Não editar `src/vendor/promo-tarefas/` para fazer o build passar.
 
-### E303 — Configurar Tailwind, shadcn/ui, os tokens de design e os temas claro e escuro
+### E296 — Configurar Tailwind, shadcn/ui, os tokens de design e os temas claro e escuro
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E020, E302
+- **Depende de:** E020, E295
 - **Contrato:** `pesquisa/08_padroes_do_ecossistema.md`, seções 1.1 (Tailwind e shadcn), 4.4 (o que o hospedeiro do kit precisa ter) e 9.2 (item 5); `plano/README.md`, seção 5, critérios de front e tela
 - **Arquivos:** `postcss.config.js`, `components.json`, `src/styles/index.css`, `src/lib/utils.ts`, `src/components/ui/*`, `src/components/tema/ProvedorDeTema.tsx`, `src/components/tema/AlternadorDeTema.tsx`, `src/components/tema/__tests__/ProvedorDeTema.test.tsx`, `public/tema-inicial.js`, `index.html`, `src/main.tsx`
 
@@ -78,10 +78,10 @@ Esperado: uma versão de cada pacote em `npm ls`; os quatro comandos sem erro; `
 6. Crie `ProvedorDeTema` com três escolhas (`claro`, `escuro`, `sistema`): grava em `localStorage` na chave `comex.tema` e põe ou tira a classe `dark` em `<html>`. Monte o provedor em `src/main.tsx`, em volta de tudo. Crie `AlternadorDeTema` (botão com menu das três escolhas).
 7. Crie `public/tema-inicial.js`, carregado por `<script src="/tema-inicial.js">` no `<head>` de `index.html`: lê `comex.tema` e aplica a classe antes da primeira pintura.
 8. Densidade: atributo `data-densidade` em `<html>`, com os valores `confortavel` (padrão) e `compacta`; `compacta` reduz as variáveis de altura de linha de tabela e de espaçamento de formulário.
-9. Acrescente à página de estado da E006, abaixo do que ela já mostra, uma amostra com botão, campo, cartão, diálogo e os treze tokens novos, nos dois temas. Não tire o que `src/App.test.tsx` confere. A amostra sai na E308.
+9. Acrescente à página de estado da E006, abaixo do que ela já mostra, uma amostra com botão, campo, cartão, diálogo e os treze tokens novos, nos dois temas. Não tire o que `src/App.test.tsx` confere. A amostra sai na E301.
 
 **Detalhes que não podem faltar**
-- Script escrito dentro do `index.html` é proibido: a política de segurança de conteúdo do `vercel.json` (E490) barra. Por isso o arquivo em `public/`.
+- Script escrito dentro do `index.html` é proibido: a política de segurança de conteúdo do `vercel.json` (E483) barra. Por isso o arquivo em `public/`.
 - Contraste mínimo de 4,5:1 para texto e de 3:1 para ícone e borda de campo, nos dois temas, em cada token novo. Confira com a ferramenta de contraste do navegador e cole os números na PR.
 - Cor nunca é o único sinal: saúde, severidade e faixa aparecem sempre com ícone ou texto.
 - Não carregue fonte de endereço externo. Use a pilha de fontes do molde e acrescente no fim `"PingFang SC", "Microsoft YaHei", "Noto Sans SC"`, para o chinês das telas públicas.
@@ -101,19 +101,19 @@ Esperado: uma versão de cada pacote em `npm ls`; os quatro comandos sem erro; `
 `npm run test -- src/components/tema`, `npm run typecheck` e `npm run build` sem erro. `grep -c "<script>" index.html` devolve `0`. Roteiro: `npm run dev`, abrir `http://localhost:8080`, trocar o tema pelo `AlternadorDeTema`, recarregar e ver o mesmo tema; reduzir a janela para 360 px e ver a amostra sem barra horizontal.
 
 **Não fazer**
-- Não criar menu, cabeçalho ou layout (E309).
-- Não gravar tema e densidade no banco (E316).
+- Não criar menu, cabeçalho ou layout (E302).
+- Não gravar tema e densidade no banco (E309).
 - Não recriar componente do shadcn com `@apply`.
 
-### E304 — Criar a estrutura de pastas por funcionalidade e o alias de importação
+### E297 — Criar a estrutura de pastas por funcionalidade e o alias de importação
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E002, E006, E007, E302
+- **Depende de:** E002, E006, E007, E295
 - **Contrato:** `plano/00_VISAO_E_ARQUITETURA.md`, seção 6 (estrutura do repositório); `pesquisa/08_padroes_do_ecossistema.md`, seções 1.3 (pastas e alias) e 9.2 (item 5)
 - **Arquivos:** `src/features/<domínio>/{components,hooks,schemas,types}/.gitkeep`, `src/features/layout/.gitkeep`, `src/features/README.md`, `src/components/`, `src/pages/`, `src/routes/`, `src/hooks/`, `src/dominio/`, `src/lib/`, `src/stores/`, `src/i18n/`, `src/locales/{pt,en,zh}/`, `src/styles/`, `src/test/`, `tsconfig.json`, `tsconfig.app.json`, `vite.config.ts`, `eslint.config.js`
 
 **O que fazer**
 1. Crie em `src/features/` as vinte pastas de domínio da seção 6 de `plano/00_VISAO_E_ARQUITETURA.md`: `acesso`, `inicio`, `processos`, `pedidos`, `embarques`, `documentos`, `aduana`, `financeiro`, `custos`, `simulador`, `inteligencia`, `fornecedores`, `cotacoes`, `amostras`, `inspecoes`, `conhecimento`, `cadastros`, `config`, `publico` e `tarefas`. Cada uma com `components/`, `hooks/`, `schemas/` e `types/`, com um `.gitkeep`.
-2. Crie também `src/features/layout/`, que existe no molde (`SUP:src/features/layout/`) e é usada na E309.
+2. Crie também `src/features/layout/`, que existe no molde (`SUP:src/features/layout/`) e é usada na E302.
 3. Crie as pastas que faltarem: `src/components/` (compartilhados), `src/pages/`, `src/routes/`, `src/hooks/`, `src/dominio/`, `src/lib/`, `src/stores/`, `src/i18n/`, `src/locales/pt/`, `src/locales/en/`, `src/locales/zh/`, `src/styles/` e `src/test/`.
 4. Configure o alias único `@/*` → `./src/*`, copiando de `SUP:tsconfig.json` (`baseUrl` e `paths`, postos em `tsconfig.app.json`) e de `SUP:vite.config.ts` (`resolve.alias`). O bloco `test` do Vitest fica no mesmo `vite.config.ts` (E008) e herda o alias.
 5. Em `tsconfig.app.json`, exclua os testes do kit (`src/vendor/promo-tarefas/**/*.test.*` e pastas `__tests__` dele). No ESLint, ignore `src/vendor/**` e `src/integrations/supabase/types.ts`. Confira que o `exclude` do Vitest (E008) continua com `src/vendor/**`.
@@ -145,12 +145,12 @@ Esperado: `21`; os comandos sem erro; nenhum caminho de `src/vendor/` na saída 
 
 **Não fazer**
 - Não mover nem reformatar a cópia do kit.
-- Não criar página, rota ou componente (E308 em diante).
+- Não criar página, rota ou componente (E301 em diante).
 - Não criar um segundo alias além de `@/`.
 
-### E305 — Criar o cliente Supabase com sessão protegida e identificador de requisição, e ligar os tipos gerados
+### E298 — Criar o cliente Supabase com sessão protegida e identificador de requisição, e ligar os tipos gerados
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E012, E031, E302, E304
+- **Depende de:** E012, E031, E295, E297
 - **Contrato:** `pesquisa/08_padroes_do_ecossistema.md`, seção 1.4 (cliente Supabase e variáveis); `plano/contrato/integracoes.md`, seções 1 (erro em formato único) e 6 (variáveis públicas); `plano/contrato/dados_11_visoes_e_funcoes.md`, bloco "Padrões" (erro com código próprio `CX…`)
 - **Arquivos:** `src/integrations/supabase/client.ts`, `src/integrations/supabase/types.ts` (gerado), `src/integrations/supabase/atalhos.ts`, `src/lib/secureStorage.ts`, `src/lib/requestId.ts`, `src/lib/api/erros.ts`, `src/lib/api/chamarFuncao.ts`, `src/lib/api/chamarBorda.ts`, `src/pages/_estado/PaginaDeEstado.tsx`, `src/main.tsx`, `src/App.tsx`, `src/App.test.tsx`, `src/test/supabaseSimulado.ts`, `src/lib/api/__tests__/erros.test.ts`, `src/integrations/supabase/__tests__/client.test.ts`
 
@@ -172,7 +172,7 @@ Esperado: `21`; os comandos sem erro; nenhum caminho de `src/vendor/` na saída 
 - Leitura por visão e escrita por função. Gravação direta em tabela só nas pessoais e simples: `visao_salva`, `preferencia_usuario`, `comentario`, `anexo`, `etiqueta_vinculo` e as que a etapa da tela citar.
 - O `requestId` acompanha o erro até a tela, para o suporte achar o log.
 - Nunca use `console.log` com sessão, token ou corpo de erro.
-- As fases seguintes testam com `supabaseSimulado.ts`; a E468 completa o arquivo, não cria outro.
+- As fases seguintes testam com `supabaseSimulado.ts`; a E461 completa o arquivo, não cria outro.
 
 **Pronto quando**
 - [ ] Com o banco local no ar, um `select` em `moeda` devolve linhas tipadas por `Linha<'moeda'>`
@@ -192,13 +192,13 @@ grep -RIn "service_role\|SERVICE_ROLE" src/ | wc -l
 Esperado: testes verdes, tipos sem erro e `0` no `grep`.
 
 **Não fazer**
-- Não criar provedor de autenticação nem guarda de rota (E307).
-- Não configurar o TanStack Query (E306).
+- Não criar provedor de autenticação nem guarda de rota (E300).
+- Não configurar o TanStack Query (E299).
 - Não editar `types.ts` à mão.
 
-### E306 — Configurar o TanStack Query: chaves, erro padrão, invalidação e persistência
+### E299 — Configurar o TanStack Query: chaves, erro padrão, invalidação e persistência
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E302, E303, E305
+- **Depende de:** E295, E296, E298
 - **Contrato:** `plano/README.md`, seção 5 ("Dados por TanStack Query"); `plano/contrato/telas_1_acesso_inicio_processos.md`, regras válidas para todas as telas ("toda ação que grava mostra confirmação de sucesso ou o motivo da falha"); `pesquisa/08_padroes_do_ecossistema.md`, seção 1.1
 - **Arquivos:** `src/lib/query/clienteDeConsulta.ts`, `src/lib/query/chaves.ts`, `src/lib/query/invalidar.ts`, `src/lib/query/persistencia.ts`, `src/lib/avisos.ts`, `src/App.tsx`, `src/lib/query/__tests__/clienteDeConsulta.test.ts`, `src/lib/query/__tests__/persistencia.test.ts`
 
@@ -210,7 +210,7 @@ Esperado: testes verdes, tipos sem erro e `0` no `grep`.
 5. Em `chaves.ts`, crie a fábrica de chaves. Toda chave é `[domínio, recurso, parâmetros]`, com `domínio` igual ao nome da pasta em `src/features/` (ou `referencia` para tabelas de referência). Exemplos: `chaves.processos.lista(filtros)` devolve `['processos','lista',filtros]`; `chaves.referencia('moeda')` devolve `['referencia','moeda']`. Parâmetros entram normalizados: chaves em ordem alfabética e sem `undefined`.
 6. Em `invalidar.ts`, crie `invalidarDominio(dominio)`, `invalidarRecurso(dominio, recurso)` e `aoGravar(dominios)`, para usar em `onSuccess` das mutações.
 7. Em `persistencia.ts`, crie o provedor de consultas com persistência (`PersistQueryClientProvider`), montado em `src/App.tsx` em volta do conteúdo, com armazenamento em `localStorage`, validade de 24 horas e `buster` formado por `__APP_VERSION__` (E006) e pelo id do usuário. `shouldDehydrateQuery` só deixa passar consulta com `meta: { persistir: true }`.
-8. Crie `limparCacheDeConsultas()`: `queryClient.clear()` e remoção da chave persistida. A E307 chama ao sair.
+8. Crie `limparCacheDeConsultas()`: `queryClient.clear()` e remoção da chave persistida. A E300 chama ao sair.
 9. Escreva os testes: regra de repetição, aviso de erro e de sucesso por `meta`, o que entra e o que não entra na persistência, e a limpeza.
 
 **Detalhes que não podem faltar**
@@ -219,7 +219,7 @@ Esperado: testes verdes, tipos sem erro e `0` no `grep`.
 - Listas paginadas usam `placeholderData: keepPreviousData`, para a tabela não piscar ao trocar de página.
 - O `signal` do `queryFn` é repassado ao Supabase com `abortSignal`, para cancelar consulta velha.
 - Atualização otimista só onde a etapa da tela pedir, sempre com desfazer em caso de erro.
-- Tempo real invalida a consulta; não escreve no cache (regra da E317).
+- Tempo real invalida a consulta; não escreve no cache (regra da E310).
 - Chave escrita à mão em `useQuery` é proibida: sempre pela fábrica.
 
 **Pronto quando**
@@ -239,12 +239,12 @@ Esperado: testes verdes e `0` chaves escritas à mão.
 
 **Não fazer**
 - Não criar hooks de domínio: cada fase cria os seus.
-- Não ligar Realtime (E317).
+- Não ligar Realtime (E310).
 - Não persistir consulta que não esteja na lista de referência.
 
-### E307 — Criar a autenticação: sessão, empresa atual, papéis e guarda de rota
+### E300 — Criar a autenticação: sessão, empresa atual, papéis e guarda de rota
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E018, E019, E025, E030, E031, E305, E306
+- **Depende de:** E018, E019, E025, E030, E031, E298, E299
 - **Contrato:** função `perfil_atual` (`plano/contrato/dados_11_visoes_e_funcoes.md`) e o formato do retorno dela (`plano/contrato/regras_complementares.md`, "Formatos trocados entre funções"); papéis e tabela "Funções de autorização" (`plano/contrato/permissoes.md`); nomes dos papéis e funções do molde (`plano/contrato/dados_00_convencoes.md`, seção 5); `pesquisa/08_padroes_do_ecossistema.md`, seções 2.1, 2.4 e 9.9
 - **Arquivos:** `src/features/acesso/types/authRoles.ts`, `src/features/acesso/schemas/perfilAtual.ts`, `src/features/acesso/hooks/useAuth.tsx`, `src/features/acesso/hooks/usePermissoes.ts`, `src/features/acesso/components/ProtectedRoute.tsx`, `src/stores/empresaAtual.ts`, `src/test/renderComProvedores.tsx`, `src/features/acesso/__tests__/ProtectedRoute.test.tsx`, `src/features/acesso/__tests__/useAuth.test.tsx`
 
@@ -255,7 +255,7 @@ Esperado: testes verdes e `0` chaves escritas à mão.
 4. `useAuth()` expõe: `loading`, `session`, `user`, `perfil`, `papeis`, `empresas`, `empresaAtual`, `hasRole(papeis)`, `trocarEmpresa(id)`, `entrar(email, senha)` (chama `supabase.auth.signInWithPassword`) e `sair()`.
 5. Em `src/stores/empresaAtual.ts` (`zustand` `^5.1.0`, com `persist`), guarde o `tenant_id` escolhido. Valor inicial: o `tenant_id` de `perfil_atual()`. Se o valor salvo não estiver em `empresas`, volte ao inicial.
 6. Em `usePermissoes.ts`, chame uma vez por sessão, com `staleTime` infinito, as cinco funções do banco `comex_ve_financeiro`, `comex_edita_financeiro`, `comex_ve_dado_bancario`, `comex_pode_forcar_etapa` e `comex_pode_configurar`, e devolva `{ veFinanceiro, editaFinanceiro, veDadoBancario, podeForcarEtapa, podeConfigurar }`. Enquanto carrega, todas valem falso.
-7. Adapte `SUP:src/features/auth/components/ProtectedRoute.tsx`, com a prop `requiredRole?: AppRole[]`. Ordem: carregando sessão ou perfil, mostra esqueleto; sem sessão, `<Navigate to="/entrar?redirect=<rota atual codificada>" replace />`; sessão sem nenhum papel, vai para `/sem-acesso` (salvo se já está nela); com `requiredRole` e sem `hasRole`, mostra "Seu papel não alcança esta tela." no lugar da página (a E310 troca pelo componente de estado); nos demais casos, mostra os filhos.
+7. Adapte `SUP:src/features/auth/components/ProtectedRoute.tsx`, com a prop `requiredRole?: AppRole[]`. Ordem: carregando sessão ou perfil, mostra esqueleto; sem sessão, `<Navigate to="/entrar?redirect=<rota atual codificada>" replace />`; sessão sem nenhum papel, vai para `/sem-acesso` (salvo se já está nela); com `requiredRole` e sem `hasRole`, mostra "Seu papel não alcança esta tela." no lugar da página (a E303 troca pelo componente de estado); nos demais casos, mostra os filhos.
 8. `sair()`: `supabase.auth.signOut()`, `limparCacheDeConsultas()`, limpeza do `empresaAtual` e recarga em `/entrar` com `window.location.assign`, para não sobrar dado em memória.
 9. Crie `src/test/renderComProvedores.tsx`: desenha um componente com `QueryClient` novo, `MemoryRouter` e um `AuthProvider` de teste que recebe `papeis`, `empresas` e `sessao`. Escreva os testes dos cinco caminhos do `ProtectedRoute`, de `hasRole`, da troca de empresa e de `sair()`.
 
@@ -277,16 +277,16 @@ Esperado: testes verdes e `0` chaves escritas à mão.
 - [ ] O `ProtectedRoute` não tem código de segundo fator nem o papel `supplier`
 
 **Como verificar**
-`npm run test -- src/features/acesso` verde; `npm run typecheck` e `npm run lint` sem erro. No banco local: `select perfil_atual();` com um usuário das sementes da E031 devolve o JSON que o esquema zod aceita (cole o JSON e o resultado do `parse` na PR). A conferência pela tela fica para a E324.
+`npm run test -- src/features/acesso` verde; `npm run typecheck` e `npm run lint` sem erro. No banco local: `select perfil_atual();` com um usuário das sementes da E031 devolve o JSON que o esquema zod aceita (cole o JSON e o resultado do `parse` na PR). A conferência pela tela fica para a E317.
 
 **Não fazer**
-- Não criar as telas de entrada, senha e sem acesso (E324 a E326).
-- Não criar o roteador (E308).
+- Não criar as telas de entrada, senha e sem acesso (E317 a E319).
+- Não criar o roteador (E301).
 - Não criar papel novo nem tabela de permissão no front.
 
-### E308 — Criar o roteador com todas as rotas do contrato, carregadas sob demanda, e os papéis por rota
+### E301 — Criar o roteador com todas as rotas do contrato, carregadas sob demanda, e os papéis por rota
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E013, E303, E304, E307
+- **Depende de:** E013, E296, E297, E300
 - **Contrato:** os 115 blocos `### tela:` de `plano/contrato/telas_1_acesso_inicio_processos.md` (42), `plano/contrato/telas_2_inteligencia_fornecedores.md` (28) e `plano/contrato/telas_3_financeiro_simuladores_cadastros.md` (45), campos rota, "Nome" e "Papéis"; `pesquisa/08_padroes_do_ecossistema.md`, seção 9.9
 - **Arquivos:** `src/routes/AppRoutes.tsx`, `src/routes/papeisPorRota.ts`, `src/routes/tituloDaRota.ts`, `src/locales/pt/rotas.json`, `src/components/RouteSkeleton.tsx`, `src/pages/_provisoria/PaginaProvisoria.tsx`, as 115 páginas da tabela abaixo, `src/features/layout/components/LayoutAutenticado.tsx`, `src/features/layout/components/LayoutPublico.tsx`, `src/App.tsx`, `src/App.test.tsx`, `src/routes/__tests__/rotasDoContrato.test.ts`
 
@@ -296,10 +296,10 @@ Esperado: testes verdes e `0` chaves escritas à mão.
 3. Copie do molde o `RouteSkeleton` (procure `RouteSkeleton` em `SUP:src/`): um `Suspense` com esqueleto nas variantes `table`, `kanban`, `form` e `dashboard`.
 4. Crie `PaginaProvisoria`, com a prop `rota`. Ela mostra o título da rota e os três estados: com `?estado=carregando`, um esqueleto; com `?estado=erro`, a mensagem "Não foi possível carregar <título>." e o botão "Tentar de novo", que tira o parâmetro; sem parâmetro, o estado vazio com a frase "A tela <título> ainda não foi construída." e o botão "Voltar ao painel".
 5. Para cada linha da tabela, crie o arquivo da página em `src/pages/`, com `export default` de um componente que desenha `<PaginaProvisoria rota="<rota>" />`.
-6. Crie `LayoutAutenticado` e `LayoutPublico` só com `<Outlet />` dentro de `<main>` (a E309 completa o primeiro).
-7. Adapte `SUP:src/routes/AppRoutes.tsx` (`react-router-dom` `^7.18.8`): um `lazy(() => import("@/pages/..."))` por página e uma linha `<Route>` por rota, com o `path` escrito por inteiro (`path="/processos/:id/resumo"`, nunca caminho relativo: o script `verificar-contrato` da E013 procura a rota como texto literal). Em rota com lista: `<ProtectedRoute requiredRole={LISTA}><RouteSkeleton variant="…"><Pagina /></RouteSkeleton></ProtectedRoute>`. Em rota pública: só `RouteSkeleton`. Em `/sem-acesso`: `ProtectedRoute` sem `requiredRole`. O `ModuleErrorBoundary` do molde entra entre os dois invólucros na E323.
+6. Crie `LayoutAutenticado` e `LayoutPublico` só com `<Outlet />` dentro de `<main>` (a E302 completa o primeiro).
+7. Adapte `SUP:src/routes/AppRoutes.tsx` (`react-router-dom` `^7.18.8`): um `lazy(() => import("@/pages/..."))` por página e uma linha `<Route>` por rota, com o `path` escrito por inteiro (`path="/processos/:id/resumo"`, nunca caminho relativo: o script `verificar-contrato` da E013 procura a rota como texto literal). Em rota com lista: `<ProtectedRoute requiredRole={LISTA}><RouteSkeleton variant="…"><Pagina /></RouteSkeleton></ProtectedRoute>`. Em rota pública: só `RouteSkeleton`. Em `/sem-acesso`: `ProtectedRoute` sem `requiredRole`. O `ModuleErrorBoundary` do molde entra entre os dois invólucros na E316.
 8. Estrutura das rotas: `/entrar`, `/recuperar-senha`, `/definir-senha` e `/sem-acesso` soltas; as quatro `/publico/...` filhas de `<Route element={<LayoutPublico />}>`; todas as outras filhas de `<Route element={<LayoutAutenticado />}>`. `/processos/:id` é rota-mãe das doze abas: a página provisória dela desenha `<Outlet />`, e a rota `index` redireciona para `resumo`. A rota `*` mostra a página de `/nao-encontrada`, com `ROLES_TODOS`.
-9. Exporte de `AppRoutes.tsx` a função `elementosDeRota()`, que devolve a árvore de `<Route>`. Em `src/App.tsx`, monte `BrowserRouter` com `AppRoutes` dentro do provedor de consultas (E306) e do `AuthProvider` (E307), e tire a amostra da E303. Reescreva `src/App.test.tsx`: `App` em `/publico/cotacao/abc` desenha a página provisória com o título da rota; a `PaginaDeEstado` continua testada no arquivo dela.
+9. Exporte de `AppRoutes.tsx` a função `elementosDeRota()`, que devolve a árvore de `<Route>`. Em `src/App.tsx`, monte `BrowserRouter` com `AppRoutes` dentro do provedor de consultas (E299) e do `AuthProvider` (E300), e tire a amostra da E296. Reescreva `src/App.test.tsx`: `App` em `/publico/cotacao/abc` desenha a página provisória com o título da rota; a `PaginaDeEstado` continua testada no arquivo dela.
 10. Escreva `rotasDoContrato.test.ts`: lê os três arquivos do contrato, extrai as linhas `### tela: <rota>` e, para cada uma, troca `:id` por um UUID, `:token` por `abc`, `:slug` e `:codigo` por `exemplo`, e confere com `matchRoutes(createRoutesFromElements(elementosDeRota()), caminho)` que casa com uma rota diferente de `*`. Confere também que a soma de `PAPEIS_POR_HREF`, `ROTAS_PUBLICAS` e `ROTAS_SO_SESSAO` é 115 e que `rotas.json` tem as 115 chaves.
 
 Tabela das 115 rotas: rota do contrato, arquivo da página dentro de `src/pages/`, lista de papéis e variante do `RouteSkeleton`. A pasta segue a rota, sem os segmentos de parâmetro; as páginas de processos, de pedidos e do simulador ficam juntas na pasta do módulo, que é o caminho que as fases F21 e F25 citam.
@@ -423,13 +423,13 @@ Tabela das 115 rotas: rota do contrato, arquivo da página dentro de `src/pages/
 | `/perfil` | `perfil/Perfil.tsx` | `ROLES_TODOS` | `form` |
 
 **Detalhes que não podem faltar**
-- A lista de cada rota vem da linha "Papéis" da tela. Onde a linha tem parênteses ("todos (edição: comprador, coordenador, administrador)"), a rota usa o que vem antes do parêntese; a restrição de edição é da tela. Papel citado com "só lê" entra na lista: o comprador abre pagamentos, câmbio, numerários, despesas, custos, tradings e as abas Financeiro e Custos do processo, e a tela esconde dele os botões de gravar. Tela sem linha "Papéis" (abas e detalhes) herda a da tela-mãe (`/simulador/:id` herda a de `/simulador`). `/cotacoes/nova` usa a lista de edição de `/cotacoes`. `/relatorios/:codigo` fica com `ROLES_TODOS`; o controle por relatório é da E454.
+- A lista de cada rota vem da linha "Papéis" da tela. Onde a linha tem parênteses ("todos (edição: comprador, coordenador, administrador)"), a rota usa o que vem antes do parêntese; a restrição de edição é da tela. Papel citado com "só lê" entra na lista: o comprador abre pagamentos, câmbio, numerários, despesas, custos, tradings e as abas Financeiro e Custos do processo, e a tela esconde dele os botões de gravar. Tela sem linha "Papéis" (abas e detalhes) herda a da tela-mãe (`/simulador/:id` herda a de `/simulador`). `/cotacoes/nova` usa a lista de edição de `/cotacoes`. `/relatorios/:codigo` fica com `ROLES_TODOS`; o controle por relatório é da E447.
 - Segmento fixo tem prioridade sobre parâmetro. O teste confere que `/processos/novo`, `/fornecedores/comparar`, `/fornecedores/listas`, `/cotacoes/nova`, `/simulador/nova`, `/simulador/comparar/<id>`, `/conhecimento/glossario`, `/conhecimento/riscos`, `/conhecimento/assistente`, `/conhecimento/decisoes` e `/conhecimento/licoes` não caem na rota com parâmetro.
 - As rotas `/publico/...` ficam fora do `LayoutAutenticado` e do `ProtectedRoute`: sem menu e sem chamada a `perfil_atual()`.
 - O título da aba do navegador é `<Nome da tela> · <VITE_APP_NAME>`.
 - Cada página vira um arquivo separado no `build`. O `LayoutAutenticado` não importa página nenhuma.
 - As fases F20 a F26 editam a página que esta etapa criou. Se a etapa da tela citar outro caminho de arquivo, edite a página existente e mantenha a linha em `AppRoutes.tsx`; não crie arquivo duplicado.
-- A reescrita `/(.*)` para `/index.html` do `vercel.json` é da E490. Em desenvolvimento o Vite já devolve o `index.html`.
+- A reescrita `/(.*)` para `/index.html` do `vercel.json` é da E483. Em desenvolvimento o Vite já devolve o `index.html`.
 
 **Pronto quando**
 - [ ] `rotasDoContrato.test.ts` passa e relata 115 rotas casadas
@@ -451,14 +451,14 @@ npm run build && ls dist/assets | wc -l
 Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arquivos em `dist/assets`. Roteiro sem login, com `supabase start` e o `.env.local` apontando para o banco local: `npm run dev`; abrir `http://localhost:8080/publico/cotacao/abc` (página provisória, sem menu); abrir `/publico/pedido/abc?estado=erro` (mensagem e botão "Tentar de novo"); abrir `/processos` (a URL vira `/entrar?redirect=%2Fprocessos`).
 
 **Não fazer**
-- Não criar menu, cabeçalho nem trilha (E309).
+- Não criar menu, cabeçalho nem trilha (E302).
 - Não escrever o conteúdo real de nenhuma tela (F20 a F26).
-- Não criar nem alterar `vercel.json` (E490) e não criar rota fora do contrato.
-- Não envolver as rotas em `ModuleErrorBoundary` (E323).
+- Não criar nem alterar `vercel.json` (E483) e não criar rota fora do contrato.
+- Não envolver as rotas em `ModuleErrorBoundary` (E316).
 
-### E309 — Criar o layout: menu lateral por módulo, cabeçalho, trilha e comportamento em tela estreita
+### E302 — Criar o layout: menu lateral por módulo, cabeçalho, trilha e comportamento em tela estreita
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E303, E307, E308
+- **Depende de:** E296, E300, E301
 - **Contrato:** campo "Módulo" dos blocos `### tela:` dos três arquivos de telas; componente `LogoSistema` (tela `/entrar`, `plano/contrato/telas_1_acesso_inicio_processos.md`); `plano/README.md`, seção 5 (teclado, rótulos e largura de 360 px); `pesquisa/08_padroes_do_ecossistema.md`, seção 9.9 (o menu lê `papeisPorRota.ts`)
 - **Arquivos:** `src/features/layout/menu.ts`, `src/features/layout/components/LayoutAutenticado.tsx`, `src/features/layout/components/MenuLateral.tsx`, `src/features/layout/components/Cabecalho.tsx`, `src/features/layout/components/Trilha.tsx`, `src/features/layout/components/SeletorDeEmpresa.tsx`, `src/features/layout/components/MenuDoUsuario.tsx`, `src/features/layout/hooks/useTituloDaPagina.ts`, `src/features/acesso/components/LogoSistema.tsx`, `src/hooks/useTelaEstreita.ts`, `src/locales/pt/layout.json`, `src/features/layout/__tests__/menuPapeisCasamComRotas.test.ts`, `src/features/layout/__tests__/MenuLateral.test.tsx`
 
@@ -478,7 +478,7 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 2. No mesmo arquivo, declare `FORA_DO_MENU` com as doze rotas sem parâmetro que não entram no menu: `/busca`, `/notificacoes`, `/perfil`, `/nao-encontrada`, `/processos/lista`, `/processos/calendario`, `/processos/linha-do-tempo`, `/processos/mapa`, `/processos/novo`, `/cotacoes/nova`, `/simulador/nova` e `/fornecedores/comparar`.
 3. Crie `MenuLateral`: grupos por módulo, que abrem e fecham; mostra só o item em que `hasRole(PAPEIS_POR_HREF[href])` é verdadeiro; módulo sem item visível some; o item da rota atual leva `aria-current="page"` (as rotas `/processos/...` marcam o item `/processos`); botão para recolher o menu em faixa de ícones, com o estado em `localStorage` (`comex.menu.recolhido`). No topo, `LogoSistema`.
 4. Crie `LogoSistema` em `src/features/acesso/components/`: o nome de `VITE_APP_NAME` em texto, com um ícone. Não há arquivo de logotipo no repositório; registre em `PROGRESSO.md` ("Decisões pendentes do dono") que o dono pode mandar a imagem.
-5. Crie `Cabecalho`: botão que abre o menu em tela estreita, `Trilha`, um ponto de encaixe para a busca (preenchido na E318), um ponto de encaixe para o sino (E317), `SeletorDeEmpresa`, `AlternadorDeTema` e `MenuDoUsuario` (nome, papéis por extenso, "Minha conta" para `/perfil` e "Sair").
+5. Crie `Cabecalho`: botão que abre o menu em tela estreita, `Trilha`, um ponto de encaixe para a busca (preenchido na E311), um ponto de encaixe para o sino (E310), `SeletorDeEmpresa`, `AlternadorDeTema` e `MenuDoUsuario` (nome, papéis por extenso, "Minha conta" para `/perfil` e "Sair").
 6. Crie `Trilha`: Módulo › tela-mãe › tela atual, montada do caminho com `tituloDaRota`. Segmento de parâmetro mostra o texto que a página registrar com `useTituloDaPagina(texto)` (por exemplo, o código do processo) e, enquanto não registrar, "…".
 7. Complete `LayoutAutenticado`: ligação "Pular para o conteúdo" como primeiro elemento; `<nav aria-label="Menu principal">`; `<header>`; `<main id="conteudo">` com `<Outlet />`. Só o `main` rola.
 8. Crie `src/hooks/useTelaEstreita.ts` com `matchMedia('(max-width: 767px)')`. Em tela estreita o menu vira gaveta (`Sheet`), que fecha ao navegar e com Esc, e a trilha mostra só "‹ tela-mãe". De 768 a 1023 px o menu começa recolhido em ícones.
@@ -490,8 +490,8 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 - Para `viewer` e para `assistente` somem os módulos Financeiro, Simulador, Planejamento e Configurações inteiros e, nos demais, os itens fora de `ROLES_TODOS`.
 - Nomes dos módulos em `src/locales/pt/layout.json`: Início, Processos, Inteligência, Fornecedores, Compra, Financeiro, Simulador, Ferramentas, Planejamento, Conhecimento, Cadastros, Relatórios e Configurações.
 - Quando a gaveta fecha, o foco volta para o botão que abriu.
-- O menu não mostra contadores e o layout não cria atalho de teclado (o Ctrl+K é da E318).
-- Um erro de página não pode derrubar menu e cabeçalho (a E323 isola a página).
+- O menu não mostra contadores e o layout não cria atalho de teclado (o Ctrl+K é da E311).
+- Um erro de página não pode derrubar menu e cabeçalho (a E316 isola a página).
 - Com 360 px de largura, cabeçalho e gaveta não geram rolagem horizontal.
 
 **Pronto quando**
@@ -503,28 +503,28 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 - [ ] A tecla Tab chega primeiro em "Pular para o conteúdo"
 
 **Como verificar**
-`npm run test -- src/features/layout` verde; `npm run typecheck` e `npm run lint` sem erro. A conferência visual com usuário real (menu por papel, gaveta em 360 px, trilha) entra no roteiro da E324.
+`npm run test -- src/features/layout` verde; `npm run typecheck` e `npm run lint` sem erro. A conferência visual com usuário real (menu por papel, gaveta em 360 px, trilha) entra no roteiro da E317.
 
 **Não fazer**
-- Não criar o sino (E317) nem a busca (E318): deixe só os pontos de encaixe.
+- Não criar o sino (E310) nem a busca (E311): deixe só os pontos de encaixe.
 - Não gravar o estado do menu no banco.
 - Não criar item de menu para rota com parâmetro nem para rota pública.
 
-### E310 — Criar os componentes de estado: carregando, vazio, erro e sem permissão
+### E303 — Criar os componentes de estado: carregando, vazio, erro e sem permissão
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E303, E306, E307, E308
+- **Depende de:** E296, E299, E300, E301
 - **Contrato:** regras válidas para todas as telas, primeiro e sexto itens (`plano/contrato/telas_1_acesso_inicio_processos.md`); `plano/README.md`, seção 5 ("Três estados... mais o estado sem permissão quando o papel não alcança")
 - **Arquivos:** `src/components/estado/EstadoCarregando.tsx`, `src/components/estado/EstadoVazio.tsx`, `src/components/estado/EstadoErro.tsx`, `src/components/estado/EstadoSemPermissao.tsx`, `src/components/estado/ConteudoComEstados.tsx`, `src/components/estado/index.ts`, `src/locales/pt/comum.json`, `src/components/estado/__tests__/ConteudoComEstados.test.tsx`, `src/pages/_provisoria/PaginaProvisoria.tsx`, `src/features/acesso/components/ProtectedRoute.tsx`
 
 **O que fazer**
-1. Sem arquivo de origem no molde: componentes novos, sobre o `skeleton`, o `button` e o `alert` copiados na E303.
+1. Sem arquivo de origem no molde: componentes novos, sobre o `skeleton`, o `button` e o `alert` copiados na E296.
 2. `EstadoCarregando`: prop `formato`, com os valores `tabela`, `lista`, `cartoes`, `formulario`, `detalhe`, `kanban` e `painel`. Desenha um esqueleto com a forma do conteúdo, com `role="status"`, `aria-busy="true"` e o texto oculto "Carregando <o quê>".
 3. `EstadoVazio`: props `titulo`, `descricao` (a frase que diz o que aparece ali), `acao` (rótulo e destino ou função: o botão da primeira ação), `acaoSecundaria` e `icone`.
 4. `EstadoErro`: props `erro` (`ErroDeApi`), `oQueFalhou` (por exemplo, "a lista de processos") e `aoTentarDeNovo`. Mostra "Não foi possível carregar <oQueFalhou>.", a mensagem de `traduzirErro`, o botão "Tentar de novo" e, em letra menor, "Código para o suporte: <requestId>". Usa `role="alert"`.
 5. `EstadoSemPermissao`: prop `papeisQuePodem`. Mostra "Seu papel não alcança esta tela.", "Quem pode: <rótulos dos papéis>", "Peça a liberação ao administrador." e o botão "Voltar ao painel".
 6. `ConteudoComEstados`: props `consulta` (resultado de `useQuery`), `formato`, `vazio` (props do `EstadoVazio`), `estaVazio` (função; o padrão trata nulo e lista sem itens como vazio), `oQueFalhou` e `children` (função que recebe os dados). Ordem de decisão: pendente, mostra carregando; erro com código `42501` ou HTTP 401 ou 403, mostra sem permissão; outro erro, mostra `EstadoErro` com `refetch`; vazio, mostra `EstadoVazio`; senão, os filhos. Quando há dado anterior e nova busca em andamento, mantém o conteúdo e marca `aria-busy`.
 7. Todos aceitam a prop `compacto`, para caber em cartão de painel e em gaveta.
-8. Troque os estados escritos à mão na `PaginaProvisoria` (E308) e a mensagem de papel insuficiente do `ProtectedRoute` (E307) por estes componentes; o `ProtectedRoute` passa `requiredRole` em `papeisQuePodem`.
+8. Troque os estados escritos à mão na `PaginaProvisoria` (E301) e a mensagem de papel insuficiente do `ProtectedRoute` (E300) por estes componentes; o `ProtectedRoute` passa `requiredRole` em `papeisQuePodem`.
 9. Ponha os textos em `src/locales/pt/comum.json`, sob `estado.*`, e escreva os testes dos cinco caminhos do `ConteudoComEstados`.
 
 **Detalhes que não podem faltar**
@@ -539,31 +539,31 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 - [ ] Os quatro componentes e o `ConteudoComEstados` estão exportados por `src/components/estado/index.ts`
 - [ ] O teste cobre: pendente, erro comum com nova tentativa, erro `42501` virando sem permissão, vazio e conteúdo
 - [ ] `EstadoErro` mostra o `requestId` do `ErroDeApi`
-- [ ] A `PaginaProvisoria` e o `ProtectedRoute` usam os componentes novos, e os testes das E307 e E308 continuam verdes
+- [ ] A `PaginaProvisoria` e o `ProtectedRoute` usam os componentes novos, e os testes das E300 e E301 continuam verdes
 - [ ] O `vitest-axe` não aponta violação em nenhum dos quatro estados
 
 **Como verificar**
 `npm run test -- src/components/estado src/routes src/features/acesso` verde. Roteiro sem login, com o `.env.local` apontando para o banco local: `npm run dev`; `/publico/processo/abc?estado=carregando` mostra o esqueleto; `?estado=erro` mostra a mensagem, o botão e o código de suporte; sem parâmetro, o estado vazio com o botão.
 
 **Não fazer**
-- Não criar tela de erro de aplicação inteira nem limite de erro (E323).
+- Não criar tela de erro de aplicação inteira nem limite de erro (E316).
 - Não pôr frase de vazio genérica ("Nenhum dado") em tela nenhuma.
 
-### E311 — Criar a TabelaDados: paginação no servidor, ordenação, filtros na URL e seletor de colunas
+### E304 — Criar a TabelaDados: paginação no servidor, ordenação, filtros na URL e seletor de colunas
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E192, E289, E305, E306, E307, E310
+- **Depende de:** E192, E282, E298, E299, E300, E303
 - **Contrato:** regras válidas para todas as telas, segundo e terceiro itens (lista com busca, filtros na URL, ordenação e paginação no servidor; exportação desligada por padrão), em `plano/contrato/telas_1_acesso_inicio_processos.md`; componente `SeletorDeColunas` (telas `/processos/lista` e `/inteligencia/embarques`); função `usuario_pode_exportar` (`plano/contrato/dados_11_visoes_e_funcoes.md`); borda `exportar-relatorio` (`plano/contrato/integracoes.md`); tabela `excecao_exportacao` (`plano/contrato/dados_01_base_e_transversais.md`)
 - **Arquivos:** `src/components/tabela/TabelaDados.tsx`, `src/components/tabela/tipos.ts`, `src/components/tabela/useEstadoDaTabelaNaUrl.ts`, `src/components/tabela/useConsultaPaginada.ts`, `src/components/tabela/BarraDeFiltros.tsx`, `src/components/tabela/SeletorDeColunas.tsx`, `src/components/tabela/Paginacao.tsx`, `src/components/tabela/BotaoExportar.tsx`, `src/components/tabela/usePodeExportar.ts`, `src/components/tabela/__tests__/TabelaDados.test.tsx`, `src/locales/pt/tabela.json`
 
 **O que fazer**
-1. Sem arquivo de origem no molde. Use o `table` do shadcn copiado na E303; não instale biblioteca de tabela.
+1. Sem arquivo de origem no molde. Use o `table` do shadcn copiado na E296; não instale biblioteca de tabela.
 2. Em `tipos.ts`: `ColunaDaTabela<T>` (`id`, `cabecalho`, `celula(linha)`, `ordenavel`, `colunaNoBanco`, `visivelPorPadrao`, `fixa`, `alinhamento`, `somenteParaQuemVeFinanceiro`); `FiltroDaTabela` (`id`, `rotulo`, `tipo` entre `texto`, `selecao`, `multipla`, `data`, `periodo`, `numero` e `booleano`, `opcoes`, `obrigatorio`), em que o `id` é livre e vira o nome do parâmetro na URL (a lista de processos, por exemplo, usa `macrofase`, `etapa` e `situacao`); `EstadoDaTabela` (`filtros`, `colunas`, `ordenacao`, `agrupamento`), com os mesmos quatro campos de `visao_salva`.
-3. `useEstadoDaTabelaNaUrl(padrao)`: lê e grava em `useSearchParams` os parâmetros `q` (busca), `pagina` (começa em 1), `tamanho` (25, 50 ou 100; padrão 25), `ordem` (`coluna.asc` ou `coluna.desc`; mais de uma separada por vírgula), `colunas` (ids separados por vírgula, só quando difere do padrão), `agrupar`, e um parâmetro por filtro, com o `id` do filtro (valores múltiplos separados por vírgula; período em dois parâmetros, `<id>_de` e `<id>_ate`). Mudar `q`, filtro ou `ordem` volta `pagina` para 1. Devolve também `estadoAtual` e `aplicarEstado(estado)`, que as visões salvas da E316 usam.
+3. `useEstadoDaTabelaNaUrl(padrao)`: lê e grava em `useSearchParams` os parâmetros `q` (busca), `pagina` (começa em 1), `tamanho` (25, 50 ou 100; padrão 25), `ordem` (`coluna.asc` ou `coluna.desc`; mais de uma separada por vírgula), `colunas` (ids separados por vírgula, só quando difere do padrão), `agrupar`, e um parâmetro por filtro, com o `id` do filtro (valores múltiplos separados por vírgula; período em dois parâmetros, `<id>_de` e `<id>_ate`). Mudar `q`, filtro ou `ordem` volta `pagina` para 1. Devolve também `estadoAtual` e `aplicarEstado(estado)`, que as visões salvas da E309 usam.
 4. `useConsultaPaginada({ chave, origem, selecionar, aplicarFiltros, contagem, estado })`: monta `supabase.from(origem).select(selecionar, { count })`, aplica os filtros, `.order()` e `.range((pagina - 1) * tamanho, pagina * tamanho - 1)`. `contagem` é `'exact'` por padrão e `'estimated'` para origem grande. Usa `placeholderData: keepPreviousData` e devolve a consulta com `{ linhas, total }`.
 5. `TabelaDados`: props `tela` (a rota, sem parâmetros), `colunas`, `filtros`, `estado` (de `useEstadoDaTabelaNaUrl`), `consulta` (de `useConsultaPaginada` ou de um hook próprio da tela que devolva `{ linhas, total }`), `vazio`, `oQueFalhou`, `aoClicarLinha`, `acoesDeLinha`, `acoesEmLote`, `barraExtra` e `exportavel` (padrão falso; a tela liga onde o contrato dela diz "exportar"). Desenha: campo de busca, `BarraDeFiltros`, `barraExtra`, `SeletorDeColunas`, `BotaoExportar`, a tabela com cabeçalho que ordena (`aria-sort`), caixas de seleção quando há `acoesEmLote`, e `Paginacao` ("1–25 de 312"), tudo dentro de `ConteudoComEstados` com `formato="tabela"`.
 6. `SeletorDeColunas`: liga, desliga e reordena colunas; coluna `fixa` não sai; "Restaurar padrão". Coluna com `somenteParaQuemVeFinanceiro` nem aparece no seletor quando `usePermissoes().veFinanceiro` é falso.
 7. `usePodeExportar(escopo)`: consulta `usuario_pode_exportar(escopo)` com `staleTime` de 5 minutos; em erro, devolve falso.
-8. `BotaoExportar`: não desenha nada enquanto `usePodeExportar(tela)` não for verdadeiro. Ao clicar, pergunta o formato (`csv` ou `xlsx`) e chama `chamarBorda('exportar-relatorio', { escopo: tela, formato, filtros, colunas, ordenacao })`, com os ids das colunas visíveis, no formato de `supabase/functions/exportar-relatorio/schema.ts` (E289). A resposta `{ anexo_id, url, linhas, expira_em }` vira a ligação do arquivo, com o número de linhas e a hora em que o endereço vence. Resposta 403 (`EXPORTACAO_DESLIGADA`) vira "Você não tem exceção de exportação vigente."; 422 com `LIMITE_DE_LINHAS` mostra a mensagem da função e pede para estreitar os filtros.
+8. `BotaoExportar`: não desenha nada enquanto `usePodeExportar(tela)` não for verdadeiro. Ao clicar, pergunta o formato (`csv` ou `xlsx`) e chama `chamarBorda('exportar-relatorio', { escopo: tela, formato, filtros, colunas, ordenacao })`, com os ids das colunas visíveis, no formato de `supabase/functions/exportar-relatorio/schema.ts` (E282). A resposta `{ anexo_id, url, linhas, expira_em }` vira a ligação do arquivo, com o número de linhas e a hora em que o endereço vence. Resposta 403 (`EXPORTACAO_DESLIGADA`) vira "Você não tem exceção de exportação vigente."; 422 com `LIMITE_DE_LINHAS` mostra a mensagem da função e pede para estreitar os filtros.
 9. Escreva os testes: ida e volta entre URL e estado; trocar de página pede o intervalo certo ao servidor; ordenar e filtrar voltam para a página 1; seletor de colunas; os estados; botão de exportar ausente com falso e presente com verdadeiro.
 
 **Detalhes que não podem faltar**
@@ -588,18 +588,18 @@ Esperado: testes verdes com "115"; `tela: 115 de 115 prontas`; mais de 115 arqui
 `npm run test -- src/components/tabela` verde; `npm run typecheck` sem erro. No banco local: `select usuario_pode_exportar('/processos/lista');` com um usuário das sementes devolve `false`; depois de inserir uma linha vigente em `excecao_exportacao` para ele, devolve `true`.
 
 **Não fazer**
-- Não criar o componente `VisoesSalvas` (E316): deixe só `estadoAtual` e `aplicarEstado`.
+- Não criar o componente `VisoesSalvas` (E309): deixe só `estadoAtual` e `aplicarEstado`.
 - Não montar arquivo de exportação no navegador.
 - Não criar tabela de domínio (`TabelaProcessos`, `TabelaFornecedores` e as demais são das fases de tela).
 
-### E312 — Criar a base de formulários e os campos padrão: moeda, data, NCM, CNPJ, contêiner, percentual e markdown
+### E305 — Criar a base de formulários e os campos padrão: moeda, data, NCM, CNPJ, contêiner, percentual e markdown
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E042, E050, E061, E128, E303, E305, E306
+- **Depende de:** E042, E050, E061, E128, E296, E298, E299
 - **Contrato:** `plano/README.md`, seção 5 ("Formulário com react-hook-form e zod; mensagens de erro em português por campo"); coluna `empresa.cnpj` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); coluna `ncm.codigo` e tabela `moeda` (`plano/contrato/dados_02_referencia.md`); coluna `conteiner.numero` (`plano/contrato/dados_07_logistica.md`); função `validar_numero_conteiner` (`plano/contrato/dados_11_visoes_e_funcoes.md`); sufixo `_md` (`plano/contrato/dados_00_convencoes.md`, seção 9); componente `LeitorMarkdown` (tela `/conhecimento/:slug`, `plano/contrato/telas_3_financeiro_simuladores_cadastros.md`)
 - **Arquivos:** `src/lib/validacao/cnpj.ts`, `src/lib/validacao/ncm.ts`, `src/lib/validacao/conteiner.ts`, `src/lib/validacao/numero.ts`, `src/lib/validacao/data.ts`, `src/lib/validacao/esquemas.ts`, `src/components/formulario/Formulario.tsx`, `src/components/formulario/RotuloCampo.tsx`, `src/components/formulario/CampoTexto.tsx`, `src/components/formulario/CampoMoeda.tsx`, `src/components/formulario/CampoPercentual.tsx`, `src/components/formulario/CampoData.tsx`, `src/components/formulario/CampoNCM.tsx`, `src/components/formulario/CampoCNPJ.tsx`, `src/components/formulario/CampoConteiner.tsx`, `src/components/formulario/CampoMarkdown.tsx`, `src/components/markdown/LeitorMarkdown.tsx`, `src/locales/pt/validacao.json`, `src/lib/validacao/__tests__/validacao.test.ts`, `src/components/formulario/__tests__/campos.test.tsx`
 
 **O que fazer**
-1. Sem arquivo de origem no molde para os campos; a base é o `form` do shadcn copiado na E303, com `react-hook-form` `^7.93.0`, `@hookform/resolvers` `^7.0.22`, `zod` `^4.6.7`, `react-day-picker` `^10.0.3` e `date-fns` `4.4.0`.
+1. Sem arquivo de origem no molde para os campos; a base é o `form` do shadcn copiado na E296, com `react-hook-form` `^7.93.0`, `@hookform/resolvers` `^7.0.22`, `zod` `^4.6.7`, `react-day-picker` `^10.0.3` e `date-fns` `4.4.0`.
 2. `cnpj.ts`: `limparCNPJ` tira ponto, barra, hífen e espaço e põe em maiúsculas; `validarCNPJ` exige 14 posições, as doze primeiras `[0-9A-Z]` e as duas últimas dígitos, recusa catorze caracteres iguais e confere os dois dígitos verificadores. A referência do projeto é a função `validar_cnpj` do banco (E061): leia a migração dela e reproduza a mesma regra. Regra a conferir na página da Receita Federal sobre o CNPJ alfanumérico antes de usar: módulo 11; valor de cada caractere igual ao código ASCII menos 48; pesos 5,4,3,2,9,8,7,6,5,4,3,2 no primeiro dígito e 6,5,4,3,2,9,8,7,6,5,4,3,2 no segundo; resto menor que 2 dá dígito 0, senão 11 menos o resto.
 3. `ncm.ts`: `limparNCM`, `validarNCM` (exatamente 8 dígitos) e `formatarNCM` (`0000.00.00`).
 4. `conteiner.ts`: `limparConteiner` (maiúsculas, sem espaço e sem hífen) e `validarConteiner`: formato `^[A-Z]{4}[0-9]{7}$` e dígito verificador da ISO 6346, a mesma regra de `validar_numero_conteiner` (E128): cada letra vale um número a partir de A=10, pulando os múltiplos de 11 (B=12, K=21, L=23, U=32, V=34, Z=38); cada um dos dez primeiros caracteres é multiplicado por 2 elevado à posição (de 0 a 9); soma, resto da divisão por 11, e resto 10 vira 0; o resultado tem de ser igual ao décimo primeiro caractere.
@@ -636,12 +636,12 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 
 **Não fazer**
 - Não criar formulário de tela (cada fase cria os seus).
-- Não criar seletor de entidade com busca (E313).
+- Não criar seletor de entidade com busca (E306).
 - Não fazer conta de imposto, câmbio ou rateio em campo de formulário.
 
-### E313 — Criar os seletores de entidade com busca: fornecedor, produto, parceiro, NCM, local, moeda e usuário
+### E306 — Criar os seletores de entidade com busca: fornecedor, produto, parceiro, NCM, local, moeda e usuário
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E019, E038, E042, E045, E050, E063, E068, E071, E305, E306, E312
+- **Depende de:** E019, E038, E042, E045, E050, E063, E068, E071, E298, E299, E305
 - **Contrato:** tabelas `fornecedor_exterior` (`plano/contrato/dados_05_sourcing.md`), `produto` e `parceiro` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`), `ncm`, `local_logistico` e `moeda` (`plano/contrato/dados_02_referencia.md`), `profiles` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.1); grupos G01, G04, G06 e G07 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `src/components/seletores/SeletorDeEntidade.tsx`, `src/components/seletores/SeletorFornecedor.tsx`, `src/components/seletores/SeletorProduto.tsx`, `src/components/seletores/SeletorParceiro.tsx`, `src/components/seletores/SeletorNCM.tsx`, `src/components/seletores/SeletorLocal.tsx`, `src/components/seletores/SeletorMoeda.tsx`, `src/components/seletores/SeletorUsuario.tsx`, `src/components/seletores/buscaSegura.ts`, `src/components/seletores/__tests__/seletores.test.tsx`
 
@@ -653,7 +653,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 5. `SeletorProduto`: origem `produto`; busca em `codigo`, `sku_promo` e `nome`; mostra nome, código e NCM. `SeletorParceiro`: origem `parceiro` com `ativo`; busca em `razao_social`, `nome_fantasia` e `documento`; prop obrigatória `tipo` (lista de valores do domínio `tipo_parceiro`).
 6. `SeletorNCM`: origem `ncm` com `ativo`; termo só de dígitos busca pelo começo de `codigo`; outro termo busca em `busca`; mostra `0000.00.00` e a descrição. `SeletorLocal`: origem `local_logistico` com `ativo`; busca em `nome`, `unlocode`, `cidade` e `nome_alternativos`; props `tipo` (domínio `tipo_local_logistico`) e `paisId`; mostra nome, UN/LOCODE e país.
 7. `SeletorMoeda`: lista inteira de `moeda` com `ativo`, em cache de 1 hora com `meta.persistir`, em `select` simples; mostra `codigo` e `nome`. `SeletorUsuario`: origem `profiles`; busca em `full_name`, `display_name` e `email`; mostra nome e avatar; tem a opção "Eu" no topo quando a prop `comOpcaoEu` vem ligada.
-8. Ligue todos ao `Formulario` da E312 (valor, erro, obrigatório e `RotuloCampo`) e escreva os testes: busca com espera, cancelamento, escolha, limpeza, carga por id, escape de termo com vírgula e parênteses, e o filtro de cada seletor.
+8. Ligue todos ao `Formulario` da E305 (valor, erro, obrigatório e `RotuloCampo`) e escreva os testes: busca com espera, cancelamento, escolha, limpeza, carga por id, escape de termo com vírgula e parênteses, e o filtro de cada seletor.
 
 **Detalhes que não podem faltar**
 - Valores de domínio (`classe_fornecedor`, `tipo_parceiro`, `tipo_local_logistico`, `status_fornecedor`) vêm de `src/dominio/valores.ts`; rótulos, de `src/locales/pt/dominios.json`.
@@ -680,9 +680,9 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - Não criar seletor de entidade fora das sete do título; os demais nascem na fase da tela que precisar.
 - Não buscar no navegador em lista carregada inteira, salvo `SeletorMoeda`.
 
-### E314 — Criar o envio de arquivos e os visualizadores de PDF e imagem
+### E307 — Criar o envio de arquivos e os visualizadores de PDF e imagem
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E030, E035, E204, E305, E306, E307, E310
+- **Depende de:** E030, E035, E204, E298, E299, E300, E303
 - **Contrato:** tabela `anexo` (`plano/contrato/dados_01_base_e_transversais.md`); grupo G24 e as observações de G08 e G19 (`plano/contrato/permissoes.md`); tipos e tamanho de anexo (`plano/contrato/regras_complementares.md`, "Limites das rotas públicas e dos arquivos"); "arquivo nunca vai no banco" (`plano/contrato/dados_00_convencoes.md`, seção 9); componentes `EnvioAnexo`, `EnvioArrastarSoltar` e `VisualizadorPDF` e a regra de baixar em lote desligado (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `src/components/arquivos/calcularHash.ts`, `src/components/arquivos/caminhoDoAnexo.ts`, `src/components/arquivos/useEnvioDeArquivo.ts`, `src/components/arquivos/useAnexos.ts`, `src/components/arquivos/EnvioAnexo.tsx`, `src/components/arquivos/EnvioArrastarSoltar.tsx`, `src/components/arquivos/ListaDeAnexos.tsx`, `src/components/arquivos/VisualizadorPDF.tsx`, `src/components/arquivos/VisualizadorImagem.tsx`, `src/locales/pt/arquivos.json`, `src/components/arquivos/__tests__/envio.test.tsx`
 
@@ -699,12 +699,12 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 **Detalhes que não podem faltar**
 - Os buckets são os do `CHECK` de `anexo.bucket`: `documentos`, `fotos`, `importacoes`, `relatorios` e `publico`. Anexo aceita PDF, JPG, PNG, WEBP, XLSX e DOCX, até 20 MB; `fotos` aceita só imagem, e `importacoes` só CSV e XLSX (E030). O componente recusa antes de enviar e diz o limite.
 - Mesmo hash já anexado à mesma entidade: mostre "Este arquivo já foi anexado" e não envie de novo.
-- Se o registro em `anexo` falhar depois do envio, mostre o erro e registre o caminho na telemetria. Não apague nada: a limpeza de arquivo órfão é da E495.
+- Se o registro em `anexo` falhar depois do envio, mostre o erro e registre o caminho na telemetria. Não apague nada: a limpeza de arquivo órfão é da E488.
 - Ver um arquivo de cada vez é permitido. Não existe baixar em lote nem compactar tudo.
 - A URL assinada vale 5 minutos e nunca é gravada em banco, em log nem na URL da página.
 - Anexo de dado bancário e de câmbio segue G08 e G19: quem barra de fato é a política do Storage (E204); a tela nem lista para quem `usePermissoes()` nega.
 - O nome do arquivo é texto do usuário: mostre como texto, nunca como HTML.
-- O `<iframe>` do PDF pede o endereço do Storage em `frame-src` da política de segurança de conteúdo: anote em `PROGRESSO.md` para a E490.
+- O `<iframe>` do PDF pede o endereço do Storage em `frame-src` da política de segurança de conteúdo: anote em `PROGRESSO.md` para a E483.
 
 **Pronto quando**
 - [ ] Enviar um arquivo cria o objeto no bucket e uma linha em `anexo` com hash de 64 caracteres e o caminho no formato do contrato
@@ -715,22 +715,22 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - [ ] O `VisualizadorPDF` usa URL assinada de 300 segundos
 
 **Como verificar**
-`npm run test -- src/components/arquivos` verde. No banco local: `select count(*) from storage.buckets where id in ('documentos','fotos','importacoes','relatorios','publico');` devolve `5`. A prova com arquivo real é feita na primeira tela que anexa (E368): `select bucket, caminho, length(hash_sha256), versao from anexo order by created_at desc limit 1;` devolve o caminho com quatro partes e `64`.
+`npm run test -- src/components/arquivos` verde. No banco local: `select count(*) from storage.buckets where id in ('documentos','fotos','importacoes','relatorios','publico');` devolve `5`. A prova com arquivo real é feita na primeira tela que anexa (E361): `select bucket, caminho, length(hash_sha256), versao from anexo order by created_at desc limit 1;` devolve o caminho com quatro partes e `64`.
 
 **Não fazer**
 - Não instalar biblioteca de leitura de PDF.
-- Não criar `EnvioFotos` nem `CameraAnexo` (E381 e E463) nem a grade de documentos do processo (E368).
+- Não criar `EnvioFotos` nem `CameraAnexo` (E374 e E456) nem a grade de documentos do processo (E361).
 - Não criar botão de baixar vários arquivos.
 
-### E315 — Criar os componentes de comentário, linha de atividades e menção
+### E308 — Criar os componentes de comentário, linha de atividades e menção
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E036, E038, E169, E306, E307, E310, E313
+- **Depende de:** E036, E038, E169, E299, E300, E303, E306
 - **Contrato:** tabelas `comentario` e `atividade` e domínios `tipo_atividade` e `origem_atividade` (`plano/contrato/dados_01_base_e_transversais.md`); grupos G15 e G24 (`plano/contrato/permissoes.md`); componentes `LinhaDeAtividades` e `CaixaDeComentario` (tela `/processos/:id/historico`, `plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `src/components/colaboracao/useComentarios.ts`, `src/components/colaboracao/CampoComMencao.tsx`, `src/components/colaboracao/CaixaDeComentario.tsx`, `src/components/colaboracao/useAtividades.ts`, `src/components/colaboracao/LinhaDeAtividades.tsx`, `src/locales/pt/colaboracao.json`, `src/components/colaboracao/__tests__/colaboracao.test.tsx`
 
 **O que fazer**
 1. Sem arquivo de origem no molde. `useComentarios(entidadeTipo, entidadeId)`: lê `comentario` com `cancelado_em` nulo, fixados primeiro e depois por `created_at`, com nome e avatar do autor. Mutações: criar (`texto`, `mencoes`, `respondendo_a_id`); editar o próprio texto, gravando `editado_em`; fixar e desafixar (`fixado`); cancelar, preenchendo `cancelado_em` e `motivo_cancelamento`, obrigatório quando quem cancela não é o autor.
-2. `CampoComMencao`: área de texto. Ao digitar `@`, abre a lista de usuários com a mesma busca do `SeletorUsuario` (E313); escolher insere `@Nome` e guarda o id. No envio, `mencoes` leva os ids dos nomes que continuam no texto.
+2. `CampoComMencao`: área de texto. Ao digitar `@`, abre a lista de usuários com a mesma busca do `SeletorUsuario` (E306); escolher insere `@Nome` e guarda o id. No envio, `mencoes` leva os ids dos nomes que continuam no texto.
 3. `CaixaDeComentario`: props `entidadeTipo` e `entidadeId`. Mostra a conversa (resposta recuada um nível), o `CampoComMencao` e o botão "Comentar"; Ctrl+Enter envia. Comentário alterado mostra "editado". Comentário cancelado que tem respostas vira "Comentário removido".
 4. `useAtividades(alvo)`, em que `alvo` é `{ entidadeTipo, entidadeId }` ou `{ processoId }`: lê `atividade` por `ocorrido_em` decrescente, 30 por página, com `useInfiniteQuery`, e filtro por `tipo`.
 5. `LinhaDeAtividades`: lista agrupada por dia. Cada linha tem o ícone do `tipo`, o `titulo`, quem fez (`ator_id` vira nome; sem ele, `ator_externo`; sem os dois, "Sistema"), o selo da `origem` quando não é `tela`, e a hora. Tem filtro por tipo, com várias escolhas, e o botão "Carregar mais". Abrir a linha mostra `detalhe` em pares de nome e valor.
@@ -755,16 +755,16 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - [ ] Nenhuma chamada grava em `atividade` nem em `notifications` (teste)
 
 **Como verificar**
-`npm run test -- src/components/colaboracao` verde. No banco local: `select count(*) from information_schema.columns where table_name = 'comentario' and column_name in ('mencoes','respondendo_a_id','fixado','editado_em','cancelado_em');` devolve `5`. A prova pela tela é feita na E380: `select texto, mencoes from comentario order by created_at desc limit 1;` mostra o texto e o id mencionado.
+`npm run test -- src/components/colaboracao` verde. No banco local: `select count(*) from information_schema.columns where table_name = 'comentario' and column_name in ('mencoes','respondendo_a_id','fixado','editado_em','cancelado_em');` devolve `5`. A prova pela tela é feita na E373: `select texto, mencoes from comentario order by created_at desc limit 1;` mostra o texto e o id mencionado.
 
 **Não fazer**
-- Não montar a aba Histórico do processo (E380).
+- Não montar a aba Histórico do processo (E373).
 - Não criar editor de texto rico.
 - Não enviar e-mail nem aviso a partir do navegador.
 
-### E316 — Criar etiquetas, visões salvas e preferências do usuário
+### E309 — Criar etiquetas, visões salvas e preferências do usuário
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E037, E303, E306, E307, E309, E311
+- **Depende de:** E037, E296, E299, E300, E302, E304
 - **Contrato:** tabelas `etiqueta`, `etiqueta_vinculo`, `visao_salva` e `preferencia_usuario` (`plano/contrato/dados_01_base_e_transversais.md`); grupos G10, G24 e G25 (`plano/contrato/permissoes.md`); componente `VisoesSalvas` (tela `/processos/lista`, `plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `src/components/etiquetas/useEtiquetas.ts`, `src/components/etiquetas/Etiqueta.tsx`, `src/components/etiquetas/SeletorDeEtiquetas.tsx`, `src/components/tabela/useVisoesSalvas.ts`, `src/components/tabela/VisoesSalvas.tsx`, `src/lib/preferencias/usePreferencia.ts`, `src/lib/preferencias/SincronizarPreferencias.tsx`, `src/features/layout/components/LayoutAutenticado.tsx`, `src/components/etiquetas/__tests__/etiquetas.test.tsx`, `src/components/tabela/__tests__/VisoesSalvas.test.tsx`, `src/lib/preferencias/__tests__/usePreferencia.test.ts`
 
@@ -773,7 +773,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 2. `Etiqueta`: selo com `nome` e `cor`; a cor do texto (clara ou escura) é calculada para dar contraste.
 3. `SeletorDeEtiquetas`: lista com busca. Marcar insere em `etiqueta_vinculo` (`etiqueta_id`, `entidade_tipo`, `entidade_id`); desmarcar apaga a linha de `etiqueta_vinculo` com `delete` (permitido em G24). "Criar etiqueta <nome>" só aparece para coordenador e administrador (G10), com escolha entre dez cores e do escopo.
 4. `useVisoesSalvas(tela)`: lê as visões do usuário e as marcadas `compartilhada`. Mutações: salvar (`nome`, `filtros`, `colunas`, `ordenacao`, `agrupamento`), renomear, atualizar com o estado atual, marcar `padrao`, compartilhar e excluir.
-5. `VisoesSalvas`: props `tela`, `estadoAtual` e `aoAplicar(estado)`. Menu com a lista de visões e as ações "Salvar visão atual", "Atualizar <nome>", "Definir como padrão", "Compartilhar com a empresa" e "Excluir". Funciona com a `TabelaDados` (recebe `estadoAtual` e `aplicarEstado` da E311) e com qualquer tela que guarde filtros na URL, como o Kanban.
+5. `VisoesSalvas`: props `tela`, `estadoAtual` e `aoAplicar(estado)`. Menu com a lista de visões e as ações "Salvar visão atual", "Atualizar <nome>", "Definir como padrão", "Compartilhar com a empresa" e "Excluir". Funciona com a `TabelaDados` (recebe `estadoAtual` e `aplicarEstado` da E304) e com qualquer tela que guarde filtros na URL, como o Kanban.
 6. Ao abrir uma tela sem nenhum parâmetro na URL, `VisoesSalvas` aplica a visão `padrao` do usuário, se houver.
 7. `usePreferencia(chave, padrao)`: lê `preferencia_usuario` e grava com `upsert` em (`usuario_id`, `chave`); a tela muda na hora, e o erro desfaz a mudança.
 8. `SincronizarPreferencias`, montado no `LayoutAutenticado`: ao entrar, aplica no `ProvedorDeTema` as chaves `tema` e `densidade` do banco; mudança feita na tela é gravada no banco.
@@ -800,13 +800,13 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 `npm run test -- src/components/etiquetas src/components/tabela src/lib/preferencias` verde. No banco local: `select tela, nome, padrao from visao_salva where usuario_id = '<id do usuário>' and padrao;` devolve no máximo uma linha por tela; `select chave, valor from preferencia_usuario where usuario_id = '<id do usuário>';` mostra `tema` depois da troca.
 
 **Não fazer**
-- Não criar a tela de preferências (E335).
+- Não criar a tela de preferências (E328).
 - Não guardar visão nem preferência em `localStorage` como fonte principal.
 - Não criar tela de cadastro de etiquetas.
 
-### E317 — Criar as notificações em tempo real e os avisos na tela
+### E310 — Criar as notificações em tempo real e os avisos na tela
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E027, E126, E305, E306, E307, E309
+- **Depende de:** E027, E126, E298, E299, E300, E302
 - **Contrato:** tabelas `notifications` e `notification_preferences` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.1); tela `/notificacoes` e regras válidas para todas as telas, quinto item ("toda ação que grava mostra confirmação de sucesso ou o motivo da falha; ação destrutiva pede confirmação"), em `plano/contrato/telas_1_acesso_inicio_processos.md`
 - **Arquivos:** `src/lib/tempoReal.ts`, `src/components/notificacoes/useNotificacoes.ts`, `src/components/notificacoes/SinoDeNotificacoes.tsx`, `src/components/notificacoes/ItemDeNotificacao.tsx`, `src/components/DialogoDeConfirmacao.tsx`, `src/lib/avisos.ts`, `src/features/layout/components/Cabecalho.tsx`, `src/features/acesso/hooks/useAuth.tsx`, `src/locales/pt/notificacoes.json`, `src/lib/__tests__/tempoReal.test.ts`, `src/components/notificacoes/__tests__/notificacoes.test.tsx`
 
@@ -817,12 +817,12 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 4. `ItemDeNotificacao`: título, texto, tempo relativo e marca de não lida. Clicar marca como lida e navega para o destino que a notificação traz.
 5. `SinoDeNotificacoes`, no ponto de encaixe do `Cabecalho`: ícone com o contador (acima de 99 mostra "99+") e rótulo acessível "Notificações, N não lidas". Abre um painel com as 10 mais recentes, "Marcar todas como lidas" e "Ver todas", para `/notificacoes`.
 6. Notificação nova com a aba visível gera um aviso com o título e a ação "Abrir".
-7. Complete `src/lib/avisos.ts` (E306): `avisar.comDesfazer(texto, aoDesfazer)`; duração de 5 segundos, e de 8 nos erros; região `aria-live`; avisos iguais em sequência viram um só.
+7. Complete `src/lib/avisos.ts` (E299): `avisar.comDesfazer(texto, aoDesfazer)`; duração de 5 segundos, e de 8 nos erros; região `aria-live`; avisos iguais em sequência viram um só.
 8. Crie `DialogoDeConfirmacao` sobre o `alert-dialog`: props `titulo`, `descricao`, `rotuloConfirmar`, `destrutivo` e `pedirMotivo` (campo de texto obrigatório, com mínimo de caracteres). É o diálogo de "cancelar com motivo" de todas as telas.
 9. Escreva os testes: canal simulado invalidando a consulta, reconexão, contador, marcar lida, marcar todas, aviso de notificação nova e o diálogo com motivo obrigatório.
 
 **Detalhes que não podem faltar**
-- A tela só lê e marca como lida. Quem cria notificação é o servidor (`notificacoes-enviar`, E275).
+- A tela só lê e marca como lida. Quem cria notificação é o servidor (`notificacoes-enviar`, E268).
 - Tempo real invalida a consulta; não escreve dado do canal no cache nem na tela. O conteúdo do aviso serve só de sinal.
 - Visão não emite aviso: assine a tabela de base e invalide a consulta da visão.
 - Um canal por tabela e filtro, reaproveitado entre componentes. Em `sair()`, chame `supabase.removeAllChannels()`.
@@ -842,13 +842,13 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 `npm run test -- src/lib src/components/notificacoes` verde. No banco local: `select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'notifications';` devolve `1`.
 
 **Não fazer**
-- Não criar a tela `/notificacoes` (E334) nem as preferências de notificação (E335).
+- Não criar a tela `/notificacoes` (E327) nem as preferências de notificação (E328).
 - Não enviar notificação a partir do navegador.
-- Não assinar aqui as tabelas do Kanban (E336) nem as do painel (E327).
+- Não assinar aqui as tabelas do Kanban (E329) nem as do painel (E320).
 
-### E318 — Criar a paleta de comandos e a busca global
+### E311 — Criar a paleta de comandos e a busca global
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E193, E306, E307, E308, E309, E310
+- **Depende de:** E193, E299, E300, E301, E302, E303
 - **Contrato:** tela `/busca`, componentes `PaletaDeComandos` e `ResultadosAgrupados` e o atalho Ctrl+K (`plano/contrato/telas_1_acesso_inicio_processos.md`); função `busca_global` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/components/busca/useBuscaGlobal.ts`, `src/components/busca/ResultadosAgrupados.tsx`, `src/components/busca/comandos.ts`, `src/components/busca/PaletaDeComandos.tsx`, `src/components/busca/BotaoDeBusca.tsx`, `src/features/layout/components/Cabecalho.tsx`, `src/locales/pt/busca.json`, `src/components/busca/__tests__/busca.test.tsx`
 
@@ -856,7 +856,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 1. Sem arquivo de origem no molde. Base: `command` do shadcn sobre `cmdk` `^1.1.1`.
 2. `useBuscaGlobal(termo)`: chama `busca_global(termo)` depois de 250 ms sem digitação, com mínimo de 2 caracteres e `staleTime` de 30 segundos. Devolve as linhas com `tipo`, `id`, `titulo`, `subtitulo` e `rota`.
 3. `ResultadosAgrupados`: agrupa as linhas por `tipo`, na ordem em que a função devolve. O rótulo de cada tipo vem de `src/locales/pt/busca.json`; tipo sem rótulo mostra o próprio valor. Cada item mostra o título com o trecho encontrado em destaque e o subtítulo. Prop `limitePorGrupo` (na paleta, 5).
-4. `comandos.ts`: navegação com os itens de `menu.ts` (E309), filtrados pelo papel; e as ações "Novo processo" (`/processos/novo`), "Nova simulação" (`/simulador/nova`), "Nova cotação" (`/cotacoes/nova`), "Minha conta" (`/perfil`), "Alternar tema" e "Sair". Cada ação com rota só aparece se `hasRole(PAPEIS_POR_HREF[rota])`.
+4. `comandos.ts`: navegação com os itens de `menu.ts` (E302), filtrados pelo papel; e as ações "Novo processo" (`/processos/novo`), "Nova simulação" (`/simulador/nova`), "Nova cotação" (`/cotacoes/nova`), "Minha conta" (`/perfil`), "Alternar tema" e "Sair". Cada ação com rota só aparece se `hasRole(PAPEIS_POR_HREF[rota])`.
 5. `PaletaDeComandos`: diálogo que abre com Ctrl+K, com Cmd+K e pelo `BotaoDeBusca` do cabeçalho. Sem termo, mostra navegação e ações; com termo, mostra os comandos que casam e os `ResultadosAgrupados`. Enter navega para a `rota` do item e fecha. O último item é "Ver todos os resultados", que leva a `/busca?q=<termo>`.
 6. Estados dentro da paleta: linhas de esqueleto enquanto busca; "Nada encontrado para <termo>. Tente o código do processo, o BL ou o contêiner."; e o erro, com "Tentar de novo".
 7. Ponha `BotaoDeBusca` no ponto de encaixe do `Cabecalho` (campo falso com o texto "Buscar…" e a dica "Ctrl K").
@@ -883,13 +883,13 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 `npm run test -- src/components/busca` verde. No banco local, com os dados de demonstração da E220: `select tipo, titulo, rota from busca_global('IMP') limit 5;` devolve processos com `rota` começada por `/processos/`.
 
 **Não fazer**
-- Não criar a página `/busca` (E334).
+- Não criar a página `/busca` (E327).
 - Não buscar em tabela direto pela tela: só por `busca_global`.
 - Não criar atalhos de teclado além do Ctrl+K.
 
-### E319 — Criar as dicas contextuais e o glossário ao passar o mouse
+### E312 — Criar as dicas contextuais e o glossário ao passar o mouse
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E161, E162, E218, E303, E306, E312
+- **Depende de:** E161, E162, E218, E296, E299, E305
 - **Contrato:** tabelas `dica_contextual` e `glossario_termo` (`plano/contrato/dados_10_conhecimento_riscos.md`); grupo G21 (`plano/contrato/permissoes.md`); regra da tela `/conhecimento/glossario` ("termos do glossário viram dica ao passar o mouse em qualquer tela do sistema"), em `plano/contrato/telas_3_financeiro_simuladores_cadastros.md`
 - **Arquivos:** `src/components/ajuda/useDicas.ts`, `src/components/ajuda/DicaContextual.tsx`, `src/components/ajuda/useGlossario.ts`, `src/components/ajuda/TermoGlossario.tsx`, `src/components/ajuda/marcarTermos.tsx`, `src/components/formulario/RotuloCampo.tsx`, `src/components/markdown/LeitorMarkdown.tsx`, `src/components/ajuda/__tests__/ajuda.test.tsx`
 
@@ -900,7 +900,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 4. `useGlossario()`: lê todos os `glossario_termo` (`termo`, `sigla`, `termo_en`, `definicao`, `exemplo`), com o mesmo cache, e monta um índice por termo e por sigla.
 5. `TermoGlossario`: envolve um texto e o sublinha com pontilhado. Ao passar o mouse, ao receber foco e ao toque, abre um cartão com sigla, termo, nome em inglês, definição, exemplo e a ligação `/conhecimento/glossario?termo=<termo>`. Fecha com Esc.
 6. `marcarTermos(texto)`: devolve o texto com a primeira ocorrência de cada termo conhecido envolvida em `TermoGlossario`. Sigla casa por palavra inteira e respeita maiúsculas (BL, ETA, DUIMP); termo de mais de uma palavra casa sem diferenciar maiúsculas.
-7. Ligue: `RotuloCampo` (E312) passa a aceitar a prop `dica` (uma chave) e passa o rótulo por `marcarTermos`; `LeitorMarkdown` marca os termos nos parágrafos, com a prop `marcarGlossario` ligada por padrão.
+7. Ligue: `RotuloCampo` (E305) passa a aceitar a prop `dica` (uma chave) e passa o rótulo por `marcarTermos`; `LeitorMarkdown` marca os termos nos parágrafos, com a prop `marcarGlossario` ligada por padrão.
 8. Escreva os testes: dica ausente, dica presente com artigo, cartão por foco e por toque, `marcarTermos` com sigla, com termo composto, sem marcar dentro de ligação e sem marcar duas vezes.
 
 **Detalhes que não podem faltar**
@@ -908,7 +908,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - Não marque termo dentro de ligação, de código, de campo de entrada nem dentro de outro `TermoGlossario`.
 - Passar o mouse não basta: o cartão tem de abrir por foco de teclado e por toque.
 - As duas tabelas são pequenas (carga da E218): leia tudo de uma vez; nada de consulta por termo.
-- Leitura para todos os autenticados (G21). Editar dica e termo não é desta etapa (E442 e E443).
+- Leitura para todos os autenticados (G21). Editar dica e termo não é desta etapa (E435 e E436).
 - Chave de dica que não existe não é erro em produção. Em desenvolvimento, escreva um aviso no console com a chave, para a carga ser completada.
 - As rotas `/publico/...` não usam dica nem glossário: sem sessão não há leitura.
 
@@ -923,21 +923,21 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 `npm run test -- src/components/ajuda src/components/formulario src/components/markdown` verde. No banco local: `select count(*) from glossario_termo;` e `select count(*) from dica_contextual where ativo;` devolvem os totais carregados na E218, maiores que zero.
 
 **Não fazer**
-- Não criar as telas de glossário e de manual (E442 e E443).
+- Não criar as telas de glossário e de manual (E435 e E436).
 - Não criar texto de dica no código: toda dica vem de `dica_contextual`.
 
-### E320 — Configurar idiomas e formatação: português no sistema, inglês e chinês nas telas públicas
+### E313 — Configurar idiomas e formatação: português no sistema, inglês e chinês nas telas públicas
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E038, E302, E304, E308, E310, E312
+- **Depende de:** E038, E295, E297, E301, E303, E305
 - **Contrato:** `plano/README.md`, seção 5 ("Textos em `src/locales/pt/`; valores de domínio vindos de `src/dominio/valores.ts`"); `plano/contrato/dados_00_convencoes.md`, seção 4 (rótulos em `src/locales/pt/dominios.json`); tela `/publico/cotacao/:token` ("interface em inglês com alternância para chinês") e coluna `link_publico.idioma` (`plano/contrato/telas_1_acesso_inicio_processos.md` e `plano/contrato/dados_01_base_e_transversais.md`); `pesquisa/08_padroes_do_ecossistema.md`, seção 1.1
 - **Arquivos:** `src/i18n/index.ts`, `src/i18n/usarIdiomaPublico.ts`, `src/main.tsx`, `src/locales/pt/*.json`, `src/locales/pt/dominios.json`, `src/locales/pt/publico.json`, `src/locales/en/publico.json`, `src/locales/zh/publico.json`, `src/lib/formato/numero.ts`, `src/lib/formato/moeda.ts`, `src/lib/formato/data.ts`, `src/lib/formato/documento.ts`, `src/lib/formato/medida.ts`, `src/i18n/__tests__/locales.test.ts`, `src/lib/formato/__tests__/formato.test.ts`
 
 **O que fazer**
 1. Adapte a configuração do molde em `SUP:src/i18n/` (`i18next` `^27.2.15`, `react-i18next` `^17.1.13`) para `src/i18n/index.ts`: `lng: 'pt'`, `fallbackLng: 'pt'`, `supportedLngs: ['pt', 'en', 'zh']`, sem detector de idioma do navegador. O molde tem `pt`, `en` e `es`; o Comex tem `pt`, `en` e `zh`. Importe `src/i18n` uma vez, em `src/main.tsx`, antes de desenhar.
 2. Namespaces: `comum`, `validacao`, `dominios`, `layout`, `tabela`, `arquivos`, `colaboracao`, `notificacoes`, `busca`, `publico` e um por pasta de `src/features/`. O `pt` é carregado junto com a aplicação; `en` e `zh` são carregados sob demanda, só pelas rotas `/publico/...`.
-3. Troque por `useTranslation(<namespace>)` todas as importações diretas de JSON de texto feitas nas E308 a E319 (ache com `grep -RIn "locales/pt" src --include=*.tsx`). `rotas.json` continua lido por `tituloDaRota`.
+3. Troque por `useTranslation(<namespace>)` todas as importações diretas de JSON de texto feitas nas E301 a E312 (ache com `grep -RIn "locales/pt" src --include=*.tsx`). `rotas.json` continua lido por `tituloDaRota`.
 4. Complete `src/locales/pt/dominios.json` com um rótulo para cada valor de cada domínio de `src/dominio/valores.ts`.
-5. Crie `publico.json` em `pt`, `en` e `zh` (chinês simplificado), com as mesmas chaves: os textos comuns das telas públicas (cabeçalho, envio, sucesso, link inválido ou vencido, prazo encerrado). As E462 e E463 acrescentam os textos de cada tela nos três arquivos.
+5. Crie `publico.json` em `pt`, `en` e `zh` (chinês simplificado), com as mesmas chaves: os textos comuns das telas públicas (cabeçalho, envio, sucesso, link inválido ou vencido, prazo encerrado). As E455 e E456 acrescentam os textos de cada tela nos três arquivos.
 6. `usarIdiomaPublico({ rota, idiomaDoLink })`: nas rotas `/publico/...`, o parâmetro `?lang=` (`pt`, `en` ou `zh`) vale sobre tudo. Sem ele, os links de fornecedor (`/publico/cotacao` e `/publico/pedido`) abrem em `en`, ou em `zh` quando o `idioma` do `link_publico` é `zh`; os links de parceiro (`/publico/processo` e `/publico/despesa`) abrem no `idioma` do link e, na falta, em `pt`. O padrão `pt` da coluna não vale para link de fornecedor. A alternância grava `?lang=`, define o atributo `lang` de `<html>` e, ao sair da rota pública, o idioma volta para `pt`.
 7. Em `src/lib/formato/`, crie as funções: `formatarNumero`, `formatarPercentual`, `formatarMoeda(valor, codigoDaMoeda)` (com `Intl.NumberFormat` e as casas de `moeda.casas_decimais`), `formatarData` (`dd/MM/aaaa`), `formatarDataHora`, `formatarTempoRelativo`, `formatarDias`, `formatarCNPJ`, `formatarNCM`, `formatarConteiner` (`MSKU 123456-5`), `formatarPeso` (kg) e `formatarVolume` (m³). Todas recebem o idioma como último argumento opcional, com `pt` por padrão.
 8. Escreva `locales.test.ts`: os três `publico.json` têm as mesmas chaves; todo valor de `valores.ts` tem rótulo em `pt/dominios.json`. Escreva `formato.test.ts` com um caso por função e o caso de valor nulo.
@@ -958,7 +958,7 @@ No banco local: `select validar_numero_conteiner('CSQU3054383'), validar_numero_
 - [ ] `/publico/cotacao/abc?lang=zh` põe `lang="zh"` em `<html>`; voltar para `/entrar` devolve `lang="pt"` (teste)
 - [ ] `formatarMoeda('1234.5', 'BRL')` devolve `R$ 1.234,50` e `formatarData('2027-03-01')` devolve `01/03/2027` nos fusos `America/Sao_Paulo` e `Asia/Shanghai`; `formatarDataHora('2027-03-10T01:00:00Z')` devolve `09/03/2027 22:00` nos dois
 - [ ] Todas as funções de formato devolvem "—" para nulo
-- [ ] Os testes das E308 a E319 continuam verdes depois da troca para `useTranslation`
+- [ ] Os testes das E301 a E312 continuam verdes depois da troca para `useTranslation`
 
 **Como verificar**
 ```
@@ -971,17 +971,17 @@ Esperado: tudo verde nas duas zonas de tempo.
 **Não fazer**
 - Não instalar detector de idioma nem criar seletor de idioma no sistema autenticado.
 - Não traduzir para espanhol (o molde tem; o Comex não).
-- Não escrever os textos das telas públicas de cotação, pedido, processo e despesa (E462 e E463).
+- Não escrever os textos das telas públicas de cotação, pedido, processo e despesa (E455 e E456).
 
-### E321 — Criar os componentes de gráfico e de indicador
+### E314 — Criar os componentes de gráfico e de indicador
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E302, E303, E306, E310, E320
+- **Depende de:** E295, E296, E299, E303, E313
 - **Contrato:** `plano/00_VISAO_E_ARQUITETURA.md`, seção 5 (recharts 3); `plano/README.md`, seção 5 (teclado, contraste e rótulos); regras válidas para todas as telas, terceiro item (imprimir e exportar desligados), em `plano/contrato/telas_1_acesso_inicio_processos.md`
 - **Arquivos:** `src/components/graficos/cores.ts`, `src/components/graficos/GraficoBase.tsx`, `src/components/graficos/TabelaAlternativa.tsx`, `src/components/graficos/GraficoDeBarras.tsx`, `src/components/graficos/GraficoDeLinhas.tsx`, `src/components/graficos/GraficoDeArea.tsx`, `src/components/graficos/GraficoDeRosca.tsx`, `src/components/graficos/Medidor.tsx`, `src/components/graficos/Minigrafico.tsx`, `src/components/graficos/CartaoIndicador.tsx`, `src/components/graficos/__tests__/graficos.test.tsx`
 
 **O que fazer**
 1. Sem arquivo de origem no molde. Biblioteca: `recharts` `^3.11.3`.
-2. `cores.ts`: lê as variáveis CSS `--chart-1` a `--chart-5` e os tokens de saúde e de severidade da E303; `corDaSerie(i)` devolve a cor da série.
+2. `cores.ts`: lê as variáveis CSS `--chart-1` a `--chart-5` e os tokens de saúde e de severidade da E296; `corDaSerie(i)` devolve a cor da série.
 3. `GraficoBase`: moldura comum, com título, descrição, área de tamanho ajustável, os estados (carregando com `formato="painel"`, vazio e erro, todos compactos) e o botão "Ver como tabela", que troca o desenho por `TabelaAlternativa` (os mesmos dados em `<table>`). O desenho leva `role="img"` e um `aria-label` que resume o gráfico.
 4. `GraficoDeBarras` (vertical ou horizontal, empilhado ou não), `GraficoDeLinhas`, `GraficoDeArea` e `GraficoDeRosca`: props `dados`, `series` (lista com `chave`, `rotulo` e `cor`), `eixoX`, `formatoDoValor` (função de `src/lib/formato`) e `aoClicar`.
 5. `Medidor`: semicírculo com `valor`, `maximo`, `faixas` (lista com limite e cor), texto central e legenda. Serve ao limite do Radar.
@@ -990,7 +990,7 @@ Esperado: tudo verde nas duas zonas de tempo.
 8. Escreva os testes, com a área ajustável simulada em tamanho fixo: cada gráfico desenha as séries; a alternância para tabela mostra os mesmos números; o `CartaoIndicador` cobre valor, erro e ligação; o `Medidor` cobre valor acima do máximo.
 
 **Detalhes que não podem faltar**
-- Eixos e dicas do gráfico usam os formatos da E320 (pt-BR).
+- Eixos e dicas do gráfico usam os formatos da E313 (pt-BR).
 - Cor nunca é o único sinal: toda série tem rótulo direto ou legenda; estado de saúde leva ícone.
 - Sem dados, mostre `EstadoVazio` compacto, e não um eixo vazio.
 - O gráfico não calcula indicador: recebe os números prontos de visão ou de função do banco.
@@ -1015,14 +1015,14 @@ Esperado: tudo verde nas duas zonas de tempo.
 - Não instalar outra biblioteca de gráfico.
 - Não buscar dados dentro do componente de gráfico.
 
-### E322 — Criar o componente de mapa
+### E315 — Criar o componente de mapa
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E012, E302, E303, E310, E320
+- **Depende de:** E012, E295, E296, E303, E313
 - **Contrato:** `plano/00_VISAO_E_ARQUITETURA.md`, seção 5 ("Mapa: MapLibre GL, com estilo aberto"); variável `VITE_MAPA_ESTILO_URL` (`plano/contrato/integracoes.md`, seção 6); colunas `local_logistico.latitude` e `longitude` (`plano/contrato/dados_02_referencia.md`) e `embarque.ultima_latitude` e `ultima_longitude` (`plano/contrato/dados_07_logistica.md`); telas que usam: `/processos/mapa`, `/processos/:id/embarque`, `/cadastros/locais` e `/`
 - **Arquivos:** `src/components/mapa/tipos.ts`, `src/components/mapa/estiloDoMapa.ts`, `src/components/mapa/MapaBase.tsx`, `src/components/mapa/MapaBaseInterno.tsx`, `src/components/mapa/ListaDePontos.tsx`, `src/locales/pt/mapa.json`, `src/components/mapa/__tests__/MapaBase.test.tsx`
 
 **O que fazer**
-1. Sem arquivo de origem no molde: o Supply não tem mapa. Biblioteca: `maplibre-gl`, na versão fixada na E302.
+1. Sem arquivo de origem no molde: o Supply não tem mapa. Biblioteca: `maplibre-gl`, na versão fixada na E295.
 2. `tipos.ts`: `PontoNoMapa` (`id`, `latitude`, `longitude`, `rotulo`, `descricao`, `tom`, `href`) e `LinhaNoMapa` (`id`, `pontos` como lista de pares `[longitude, latitude]`, `tracejada`, `tom`).
 3. `estiloDoMapa.ts`: lê `VITE_MAPA_ESTILO_URL` com `lerAmbiente()` de `src/lib/env.ts` (E012) e devolve a URL ou nulo.
 4. `MapaBaseInterno`, o único arquivo que importa `maplibre-gl` e `maplibre-gl/dist/maplibre-gl.css`: cria o mapa em um efeito, com `style` igual à URL; liga os controles de zoom e de atribuição; cria uma fonte GeoJSON de pontos com `cluster: true` e uma camada de linhas; o clique em um ponto chama `aoClicarPonto(id)` e abre um balão com rótulo e descrição; `ajustarAosPontos` enquadra todos com `fitBounds` e margem; mudança em `pontos` ou em `linhas` atualiza a fonte com `setData`, sem recriar o mapa; ao desmontar, chama `map.remove()`.
@@ -1036,7 +1036,7 @@ Esperado: tudo verde nas duas zonas de tempo.
 - Ponto sem coordenada não vai ao mapa: aparece só na lista, com "sem posição".
 - O endereço do estilo não está em nenhum arquivo de `pesquisa/`: nenhuma URL de estilo é escrita no código nem no `.env.example`. O dono escolhe o provedor de estilo aberto e preenche a variável; registre em `PROGRESSO.md`, em "Decisões pendentes do dono". Os testes usam um estilo mínimo em objeto (`{ version: 8, sources: {}, layers: [] }`).
 - A atribuição do mapa fica sempre visível.
-- O estilo, os blocos do mapa e as fontes pedem os domínios do provedor em `connect-src` e `img-src`, e `worker-src blob:`, na política de segurança de conteúdo: anote em `PROGRESSO.md` para a E490.
+- O estilo, os blocos do mapa e as fontes pedem os domínios do provedor em `connect-src` e `img-src`, e `worker-src blob:`, na política de segurança de conteúdo: anote em `PROGRESSO.md` para a E483.
 - Não envie endereço nem nome de fornecedor a serviço externo de geocodificação: o mapa só desenha coordenadas que já estão no banco.
 - O mini mapa (`interativo={false}`) não captura a rolagem da página.
 - `maplibre-gl` não pode entrar no arquivo principal do `build`.
@@ -1050,16 +1050,16 @@ Esperado: tudo verde nas duas zonas de tempo.
 - [ ] Nenhum endereço `http` aparece em `src/components/mapa/`, fora da pasta de testes
 
 **Como verificar**
-`npm run test -- src/components/mapa` verde; `npm run build` sem o `maplibre-gl` no arquivo de entrada; `grep -RIn "https\?://" src/components/mapa --exclude-dir=__tests__ | wc -l` devolve `0`. Com `VITE_MAPA_ESTILO_URL` preenchida pelo dono no `.env` local, a conferência visual é feita na E350 (mapa de embarques).
+`npm run test -- src/components/mapa` verde; `npm run build` sem o `maplibre-gl` no arquivo de entrada; `grep -RIn "https\?://" src/components/mapa --exclude-dir=__tests__ | wc -l` devolve `0`. Com `VITE_MAPA_ESTILO_URL` preenchida pelo dono no `.env` local, a conferência visual é feita na E343 (mapa de embarques).
 
 **Não fazer**
-- Não criar `MapaEmbarques`, `MarcadorEmbarque`, `MapaRota`, `MapaLocais` nem `MiniMapaEmbarques`: são das E350, E366, E451 e E329.
+- Não criar `MapaEmbarques`, `MarcadorEmbarque`, `MapaRota`, `MapaLocais` nem `MiniMapaEmbarques`: são das E343, E359, E444 e E322.
 - Não escolher provedor de mapa nem gravar chave de provedor.
 - Não criar camada de navios ao vivo.
 
-### E323 — Criar o tratamento global de erros, o limite de erro por rota e a telemetria
+### E316 — Criar o tratamento global de erros, o limite de erro por rota e a telemetria
 - **Fase:** F19 · **Tipo:** front
-- **Depende de:** E012, E305, E306, E307, E308, E310
+- **Depende de:** E012, E298, E299, E300, E301, E303
 - **Contrato:** `plano/00_VISAO_E_ARQUITETURA.md`, seção 5 (observabilidade: Sentry e identificador de requisição); variáveis `VITE_SENTRY_DSN`, `VITE_APP_ENV` e `VITE_ENABLE_DEBUG` (`plano/contrato/integracoes.md`, seção 6); `pesquisa/08_padroes_do_ecossistema.md`, seções 6 e 9.9 (ordem dos invólucros de rota)
 - **Arquivos:** `src/lib/telemetria.ts`, `src/lib/erroGlobal.ts`, `src/components/ModuleErrorBoundary.tsx`, `src/components/estado/ErroDeAplicacao.tsx`, `src/routes/AppRoutes.tsx`, `src/lib/query/clienteDeConsulta.ts`, `src/features/acesso/hooks/useAuth.tsx`, `src/main.tsx`, `vite.config.ts`, `src/lib/__tests__/telemetria.test.ts`, `src/components/__tests__/ModuleErrorBoundary.test.tsx`, `src/routes/__tests__/rotasDoContrato.test.ts`
 
@@ -1070,7 +1070,7 @@ Esperado: tudo verde nas duas zonas de tempo.
 4. Em `AppRoutes.tsx`, ponha o limite em todas as rotas, na ordem do molde: `ProtectedRoute` → `ModuleErrorBoundary module="…"` → `RouteSkeleton` → página. Nas rotas públicas: `ModuleErrorBoundary module="publico"` → `RouteSkeleton` → página. O valor de `module` é o campo "Módulo" da tela, sem acento: `acesso`, `publico`, `inicio`, `processos`, `inteligencia`, `fornecedores`, `compra`, `financeiro`, `simulador`, `ferramentas`, `planejamento`, `conhecimento`, `cadastros`, `relatorios` ou `configuracoes`.
 5. Trate a falha ao baixar o arquivo de uma página (acontece depois de publicação nova): recarregue a página uma vez, marcando em `sessionStorage` para não repetir; se falhar de novo, mostre "Há uma versão nova do sistema. Recarregue a página."
 6. `erroGlobal.ts`: escuta `error` e `unhandledrejection` da janela e chama `registrarErro`. Em `src/main.tsx`, ponha um limite de erro de topo com `ErroDeAplicacao` (tela inteira: "Algo deu errado", botão "Recarregar" e o código de suporte).
-7. Ligue o `QueryCache` e o `MutationCache` (E306) a `registrarErro`, com `requestId`, código e chave da consulta. Códigos `42501`, 401, 403, 404 e 422 não são erro: vão como evento informativo.
+7. Ligue o `QueryCache` e o `MutationCache` (E299) a `registrarErro`, com `requestId`, código e chave da consulta. Códigos `42501`, 401, 403, 404 e 422 não são erro: vão como evento informativo.
 8. Em `vite.config.ts`, use `build.sourcemap: 'hidden'`. Chame `identificarUsuario` quando a sessão começa e limpe ao sair.
 9. Amplie `rotasDoContrato.test.ts`: toda `<Route>` com página tem `ModuleErrorBoundary`. Escreva os testes do limite (captura, nova tentativa, reinício ao trocar de rota) e do `beforeSend` (cada item do passo 2).
 
@@ -1079,8 +1079,8 @@ Esperado: tudo verde nas duas zonas de tempo.
 - Nunca saem do navegador: token de link público, sessão, senha, dado bancário e corpo de formulário.
 - Um erro em uma página não derruba o menu nem o cabeçalho: o limite fica dentro do `LayoutAutenticado`.
 - Erro mostrado ao usuário é sempre em português, com o código de suporte (`requestId` ou o identificador do evento).
-- O domínio de recebimento do Sentry entra em `connect-src` da política de segurança de conteúdo na E490: anote em `PROGRESSO.md`.
-- O envio dos mapas de código ao Sentry e os alertas ao time são da E493.
+- O domínio de recebimento do Sentry entra em `connect-src` da política de segurança de conteúdo na E483: anote em `PROGRESSO.md`.
+- O envio dos mapas de código ao Sentry e os alertas ao time são da E486.
 
 **Pronto quando**
 - [ ] As 115 rotas têm `ModuleErrorBoundary` com o módulo certo (teste)
@@ -1095,15 +1095,15 @@ Esperado: tudo verde nas duas zonas de tempo.
 
 **Não fazer**
 - Não gravar o DSN nem chave do Sentry no repositório: só o nome da variável.
-- Não criar `vercel.json` nem fluxo em `.github/` (E490 e E493).
+- Não criar `vercel.json` nem fluxo em `.github/` (E483 e E486).
 - Não registrar na telemetria o conteúdo de campos de formulário.
 
 ## Anotações de quem escreveu a fase
 
 Pontos ainda abertos. O executor relata na PR o que encontrar.
 
-- E312: a regra do dígito verificador do CNPJ alfanumérico e o algoritmo da ISO 6346 não estão em `pesquisa/`: a conferir; a etapa manda seguir as funções do banco (E061 e E128). A biblioteca de markdown não está na tabela de tecnologia.
-- E313: não há visão nem função para listar usuários com o papel de cada um; por isso `SeletorUsuario` não filtra por papel.
-- E317: as colunas de `notifications` e de `notification_preferences` vêm do molde e são lidas em `types.ts`.
-- E322: nenhum arquivo de `pesquisa/` traz o endereço de um estilo aberto para `VITE_MAPA_ESTILO_URL`.
+- E305: a regra do dígito verificador do CNPJ alfanumérico e o algoritmo da ISO 6346 não estão em `pesquisa/`: a conferir; a etapa manda seguir as funções do banco (E061 e E128). A biblioteca de markdown não está na tabela de tecnologia.
+- E306: não há visão nem função para listar usuários com o papel de cada um; por isso `SeletorUsuario` não filtra por papel.
+- E310: as colunas de `notifications` e de `notification_preferences` vêm do molde e são lidas em `types.ts`.
+- E315: nenhum arquivo de `pesquisa/` traz o endereço de um estilo aberto para `VITE_MAPA_ESTILO_URL`.
 

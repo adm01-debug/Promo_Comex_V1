@@ -8,8 +8,8 @@ Contrato desta fase: `plano/contrato/integracoes.md` (seções 1, 2.3, 3, 4 e 6)
 
 Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md` (arquivos da função, executor de fonte, autenticação, idempotência, rotina sem usuário, registro de chamada, teste sem rede). Além delas:
 
-1. **Fonte paga nasce desligada.** A linha de `fonte_dados` tem `ativa = false` e `orcamento_mensal_usd = 0` (E250). Ligar depende de contratação: é a decisão D-11 do dono (`plano/00_VISAO_E_ARQUITETURA.md`, seção 8) e acontece na E503. Com a fonte desligada ou sem a variável de ambiente, a função responde 409 `FONTE_DESLIGADA` ou `FONTE_NAO_CONFIGURADA` antes de qualquer chamada externa, e a tela de fontes mostra "não configurada".
-2. **Chamada real de conferência.** É o primeiro passo de toda etapa. A conta atual da Logcomex não tem a API liberada e as outras fontes pagas não têm conta: nesses casos a etapa é desenvolvida contra respostas montadas da especificação citada, cada fixture começa com o comentário "montada da especificação, não de chamada real", e a conferência real fica registrada em `PROGRESSO.md`, seção "Decisões pendentes do dono", para a E503. Havendo chave, vale a resposta real, e a divergência vai para a PR.
+1. **Fonte paga nasce desligada.** A linha de `fonte_dados` tem `ativa = false` e `orcamento_mensal_usd = 0` (E250). Ligar depende de contratação: é a decisão D-11 do dono (`plano/00_VISAO_E_ARQUITETURA.md`, seção 8) e acontece na E496. Com a fonte desligada ou sem a variável de ambiente, a função responde 409 `FONTE_DESLIGADA` ou `FONTE_NAO_CONFIGURADA` antes de qualquer chamada externa, e a tela de fontes mostra "não configurada".
+2. **Chamada real de conferência.** É o primeiro passo de toda etapa. A conta atual da Logcomex não tem a API liberada e as outras fontes pagas não têm conta: nesses casos a etapa é desenvolvida contra respostas montadas da especificação citada, cada fixture começa com o comentário "montada da especificação, não de chamada real", e a conferência real fica registrada em `PROGRESSO.md`, seção "Decisões pendentes do dono", para a E496. Havendo chave, vale a resposta real, e a divergência vai para a PR.
 3. **Teto de gasto.** Toda consulta paga grava `fonte_consumo` (operação, créditos, custo, resultados, usuário). O executor de fonte para a execução quando o gasto do mês alcança `orcamento_mensal_usd`, e a função responde 402 `TETO_DA_FONTE_ATINGIDO`.
 4. **Item bruto de embarque.** Toda fonte de embarques grava em `fonte_item_bruto` com `tipo_item = 'embarque'` e `payload = { "original": <registro como veio>, "mapeado": <campos com o nome das colunas de `embarque_registro`> }`, e nada além dessas duas chaves. `mapeado` só leva nome de coluna que existe. O `hash_conteudo` é o sha256 do `mapeado` com as chaves em ordem alfabética, informado ao executor em `ItemBruto.hash_conteudo` (E226). Nome de importador ou de exportador que a fonte só infere entra em `campos_ausentes` como `provavel_importador` ou `provavel_exportador`: é o que a tela usa para o selo "provável". Quem leva para `embarque_registro` é `processar_itens_brutos` (E186), que lê só `mapeado`. O texto bruto nunca é sobrescrito.
 5. **Evento de rastreio.** Só por `registrar_evento_rastreio(evento jsonb)` (E178), no formato de `plano/contrato/regras_complementares.md`: `embarque_id`, `conteiner_id?`, `codigo` (domínio `evento_rastreio`), `descricao_original?`, `local_bruto?`, `local_id?`, `navio?`, `viagem?`, `ocorrido_em`, `e_previsao`, `eta?`, `fonte_id?`, `item_bruto_id?` e `id_externo?`. `fonte_id` vai sempre, porque a data do marco depende da prioridade da fonte. O conector resolve antes o contêiner (número dentro do embarque) e o local (`unlocode` em `local_logistico`); o que não achar vai só em `descricao_original` e `local_bruto`. O hash é do banco. Em `eta_alterada`, a nova data vai na chave `eta` e `ocorrido_em` é o instante em que a fonte informou a mudança: assim a previsão que volta a uma data já avisada não é descartada como repetida. Confira na migração da E178 que a função lê `eta`.
@@ -118,7 +118,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 **O que fazer**
 1. Conferência: regra comum 2. Montar as fixtures com o corpo descrito em `pesquisa/01b_logcomex_api_referencia.md`, seção 2.8: `modal` (1 marítimo, 2 aéreo, 3 rodoviário), `token`, `common` e `custom`.
 2. **Confirmar com a Logcomex, na contratação, três pontos que a documentação não informa:** como se cadastra a URL do receptor, se o aviso vem assinado (cabeçalho e algoritmo) e se há reenvio em caso de falha. Registrar a pergunta em `PROGRESSO.md`, "Decisões pendentes do dono". Ao ter a resposta, trocar a proteção provisória abaixo pela oficial.
-3. Proteção provisória: aceitar o segredo `LOGCOMEX_WEBHOOK_SECRET` no cabeçalho `x-webhook-secret` ou como último trecho do caminho (`/functions/v1/webhook-logcomex/<segredo>`), comparado em tempo constante. Sem segredo, com segredo errado ou sem a variável configurada: 401, sem gravar. Preferir sempre o cabeçalho: o registro de chamadas da própria plataforma guarda o caminho da URL, e com ele o segredo. O caminho só fica ligado se a Logcomex não permitir cabeçalho próprio; nesse caso, o segredo é trocado na revisão de segurança (E494).
+3. Proteção provisória: aceitar o segredo `LOGCOMEX_WEBHOOK_SECRET` no cabeçalho `x-webhook-secret` ou como último trecho do caminho (`/functions/v1/webhook-logcomex/<segredo>`), comparado em tempo constante. Sem segredo, com segredo errado ou sem a variável configurada: 401, sem gravar. Preferir sempre o cabeçalho: o registro de chamadas da própria plataforma guarda o caminho da URL, e com ele o segredo. O caminho só fica ligado se a Logcomex não permitir cabeçalho próprio; nesse caso, o segredo é trocado na revisão de segurança (E487).
 4. Validar o corpo com zod (`modal`, `token` e `common` obrigatórios) e limitar o tamanho a 2 MB (413 acima disso).
 5. Validar o token contra o banco: tem de existir um `embarque` com `rastreio_id_externo` igual ao `token` e `rastreio_fonte_id` da fonte `logcomex_rastreio`.
 6. Idempotência com `withIdempotency` em `webhook_events`: chave = sha256 de `token`, `common.multimodalStatusId`, `common.lastStatusUpdatedAt`, `common.eta`, `common.etd` e `common.updatedAt`.
@@ -195,7 +195,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 - Não alterar `pedido_exterior`, `pedido_item` nem `licenca`.
 - Não ligar `enviar_pedidos`: é decisão do dono.
 - Não usar colunas personalizadas, envolvidos nem programação de navios da Logcomex.
-- Não criar tela: o bloco "Achados automaticamente" é da E355.
+- Não criar tela: o bloco "Achados automaticamente" é da E348.
 
 ### E255 — Criar o conector de embarques por empresa da Logcomex
 - **Fase:** F16 · **Tipo:** borda
@@ -240,7 +240,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 - Não gravar direto em `embarque_registro` nem em `relacao_comercial`.
 - Não contornar o limite de linhas do plano com consultas fatiadas além do pedido.
 - Não usar o autocomplete de filtros para listar exportadores em massa.
-- Não ligar a fonte nem dar orçamento: é da E503.
+- Não ligar a fonte nem dar orçamento: é da E496.
 
 ### E256 — Criar o conector de importações por NCM da Logcomex
 - **Fase:** F16 · **Tipo:** borda
@@ -281,7 +281,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 `deno test supabase/functions/fonte-logcomex-ncm` passa. No banco local, depois do teste: `select payload->'mapeado'->>'ncm_codigo' ncm, payload->'mapeado'->>'exportador_nome_bruto' exportador from fonte_item_bruto b join fonte_dados f on f.id = b.fonte_id where f.codigo = 'logcomex_ncm' limit 5;` mostra os campos mapeados.
 
 **Não fazer**
-- Não tratar o exportador provável como fato: a tela mostra o selo de estimado (E390).
+- Não tratar o exportador provável como fato: a tela mostra o selo de estimado (E383).
 - Não gravar em `preco_referencia_ncm`.
 - Não usar os produtos de outros países nem o Export Intel.
 
@@ -416,7 +416,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 
 **O que fazer**
 1. Conferência: o 52wmb não tem API e a entrada é arquivo exportado pelo usuário. Não há chamada externa nesta etapa. Montar as três fixtures com dados fictícios.
-2. Em `campos_destino.ts`, exportar a lista fechada dos campos que um arquivo pode preencher (abaixo), com tipo e obrigatoriedade. A E262 e a tela E399 leem daqui.
+2. Em `campos_destino.ts`, exportar a lista fechada dos campos que um arquivo pode preencher (abaixo), com tipo e obrigatoriedade. A E262 e a tela E392 leem daqui.
 3. Em `schema.ts`, as ações desta etapa: `analisar` e `mapear`.
 4. `analisar`, entrada `{ anexo_id, fonte_id, layout_id?, alvo_importador_id?, periodo_inicio?, periodo_fim? }`: baixar o arquivo do bucket `importacoes` pelo `anexo`; conferir o hash; criar `importacao_arquivo` com `status = 'enviado'`; ler o arquivo; passar a `status = 'mapeando'`; devolver `{ importacao_id, formato, colunas, amostra (20 linhas), layout_sugerido, campos_destino }`.
 5. Em `leitura.ts`: CSV com separador detectado (`;`, `,` ou tabulação), codificação UTF-8 ou Latin-1 e linha de cabeçalho configurável; XLSX pelo `_shared/planilha.ts` (E238); JSON como lista de objetos. Devolver cabeçalho e linhas como texto.
@@ -450,7 +450,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 - Não validar linha a linha nem gravar na camada bronze: é da E261.
 - Não criar os layouts prontos: é da E262.
 - Não aceitar endereço de arquivo fora do Storage.
-- Não criar tela: são as E398 e E399.
+- Não criar tela: são as E391 e E392.
 
 ### E261 — Completar a importação de arquivo: validação, gravação na camada bronze, relatório de erros e desfazer
 - **Fase:** F16 · **Tipo:** borda
@@ -521,7 +521,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 - Volza, visão padrão (`pesquisa/03`, seção 3): `Date` → `data_registro`; `HSN Code` → `codigo_hs`; `Quantity` → `quantidade`; `Quantity Unit` → `unidade_bruta`; `Value FC` → `valor_total`; `Value` → `valor_usd`; `Exporter` → `exportador_nome_bruto`; `Importer` → `importador_nome_bruto`. `HSN Description` fica sem destino.
 - Volza, visão BL: `Reporting Country` → `pais_reportante`; `Product Description` → `descricao_produto`; `Shipper` → `exportador_nome_bruto`; `Consignee` → `importador_nome_bruto`; `Shipper Country` → `pais_origem`; `Std. Unit` → `unidade_bruta`; `Std. Quantity` → `quantidade`; `Estimated FOB Value $` → `valor_usd`; `Currency` → `moeda_codigo`. Valores fixos: `origem_valor = 'estimado_pela_fonte'` e `dado_espelho = true` (para o Brasil, a Volza entrega registro reportado por outros países).
 - A Volza fala em 72 campos e a pesquisa lista só estes; formato do arquivo e moeda de `Value` são "a conferir". Os dois layouts nascem com `padrao = false` e `_a_conferir`.
-- 52wmb: a pesquisa não publica os nomes das colunas do arquivo exportado nem o formato (Excel ou CSV está NÃO VERIFICADO). O layout nasce como rascunho, com `mapeamento` vazio, `padrao = false` e `_observacao` = "Ajustar com o primeiro arquivo real; a tela mostra data, fornecedor, porto, peso, valor e NCM". Não inventar nome de coluna. Com o rascunho, a tela obriga o passo de mapeamento, e o usuário salva o layout verdadeiro na E503.
+- 52wmb: a pesquisa não publica os nomes das colunas do arquivo exportado nem o formato (Excel ou CSV está NÃO VERIFICADO). O layout nasce como rascunho, com `mapeamento` vazio, `padrao = false` e `_observacao` = "Ajustar com o primeiro arquivo real; a tela mostra data, fornecedor, porto, peso, valor e NCM". Não inventar nome de coluna. Com o rascunho, a tela obriga o passo de mapeamento, e o usuário salva o layout verdadeiro na E496.
 - Carga repetível: rodar duas vezes mantém 6 linhas. O conflito não sobrescreve layout que o usuário editou e salvou com outro nome.
 
 **Pronto quando**
@@ -563,7 +563,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 - Consumo: `fonte_consumo` com `operacao = 'registrar_embarque'`, `creditos = 1` e `custo_usd` = `fonte_dados.custo_por_consulta_usd`. Consulta e aviso não gastam crédito no ShipsGo (seção 9 da pesquisa). Teto: regra comum 3.
 - Marcos do ShipsGo citados na pesquisa e o destino previsto: reservado → `reserva_confirmada`; embarcado → `embarcado`; navegando → `partida`; chegou → `chegada_destino`; descarregado → `descarregado`; saída do portão → `saida_do_terminal`; não liberado → `bloqueio`. Os códigos reais vêm da documentação; o teste exige que todo código conhecido tenha destino, e código desconhecido vira `outro`.
 - Preço e limites na pesquisa: 500 créditos por US$ 1.000, com validade de um ano, e uma taxa única de API de valor não publicado; limite de requisições NÃO VERIFICADO. Usar 30 chamadas por minuto, em `fonte_dados.configuracao`, "a conferir".
-- Sem fonte de rastreio ativa o sistema continua: o usuário digita os eventos, e a tela desliga o botão (E355). Erros da fonte: 401 ou 403, não repetir e fechar `falhou` ("credencial recusada ou produto não contratado"); 402 ou cota do plano, não repetir e fechar `concluida_com_avisos`; 429 de taxa, esperar e repetir até 3 vezes; 5xx, uma nova tentativa e depois `falhou`.
+- Sem fonte de rastreio ativa o sistema continua: o usuário digita os eventos, e a tela desliga o botão (E348). Erros da fonte: 401 ou 403, não repetir e fechar `falhou` ("credencial recusada ou produto não contratado"); 402 ou cota do plano, não repetir e fechar `concluida_com_avisos`; 429 de taxa, esperar e repetir até 3 vezes; 5xx, uma nova tentativa e depois `falhou`.
 
 **Pronto quando**
 - [ ] A PR traz os caminhos, o cabeçalho da chave e os códigos de marco lidos na documentação do provedor.
@@ -602,7 +602,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 **Detalhes que não podem faltar**
 - Se o provedor não assinar o aviso, usar a mesma proteção da E253: segredo no cabeçalho ou no último trecho do caminho, comparado em tempo constante. A forma escolhida fica dentro de `validarAssinatura` do provedor, não na função. Aviso de embarque desconhecido, ou com a fonte desligada: 200, registro em `webhook_events` como ignorado, sem processar.
 - **Verificando:** `rastreio_situacao = 'verificando'`: rastreio ligado e nenhum evento de fonte. Dura até 10 dias contados de `rastreio_ativado_em` (`pesquisa/01_logcomex_e_52wmb.md`, "Atualização").
-- **Não encontrado:** passados os 10 dias sem evento, gravar `rastreio_situacao = 'nao_encontrado'` e `rastreio_ativo = false`, manter `rastreio_id_externo` e chamar `registrar_atividade('embarque', id, 'evento_rastreio', 'Embarque não encontrado na fonte de rastreio', { fonte, dias: 10 })`. A tela mostra "não encontrado" e oferece nova tentativa com outro armador (E355).
+- **Não encontrado:** passados os 10 dias sem evento, gravar `rastreio_situacao = 'nao_encontrado'` e `rastreio_ativo = false`, manter `rastreio_id_externo` e chamar `registrar_atividade('embarque', id, 'evento_rastreio', 'Embarque não encontrado na fonte de rastreio', { fonte, dias: 10 })`. A tela mostra "não encontrado" e oferece nova tentativa com outro armador (E348).
 - **Concluído:** quando todos os contêineres têm `data_devolucao_vazio`, ou passados 90 dias de `embarque.data_descarga`, gravar `rastreio_situacao = 'concluido'`, `rastreio_ativo = false` e a atividade "Rastreio concluído". Até lá o embarque é seguido atrás da devolução do vazio.
 - A situação mora em `embarque.rastreio_situacao`, que a tela e `vw_embarque_rastreio` leem. A passagem de `verificando` para `ativo` é de `registrar_evento_rastreio`; a rotina só grava `nao_encontrado` e o `concluido` por prazo.
 - `rastreio_ultima_mudanca` só muda quando chega evento novo ou muda ETA, navio ou posição: é ela que diz "sem aviso nas últimas horas".
@@ -624,7 +624,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 
 **Não fazer**
 - Não registrar embarque novo na rotina: registro é da `rastreio-registrar`.
-- Não abrir alerta de atraso, de ETA ou de free time aqui: `registrar_evento_rastreio` e a rotina de alertas (E274) cuidam disso.
+- Não abrir alerta de atraso, de ETA ou de free time aqui: `registrar_evento_rastreio` e a rotina de alertas (E267) cuidam disso.
 - Não calcular free time: é de `calcular_free_time`.
 
 ### E265 — Criar o conector de listas de fábricas em marketplaces
@@ -667,7 +667,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 - Não ligar o serviço de terceiro nem liberar plataforma: é decisão do dono.
 - Não raspar marketplace direto da função.
 - Não criar fornecedor, perfil de plataforma nem oferta a partir dos itens.
-- Não fazer a carga real da lista de 100 fábricas: é da E500.
+- Não fazer a carga real da lista de 100 fábricas: é da E493.
 
 ### E266 — Criar as rotinas de inteligência: processar bruto, consolidar e rodar monitoramentos
 - **Fase:** F16 · **Tipo:** borda
@@ -692,7 +692,7 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 - Alvo do retrato por `tipo`: `importador` (embarques do `importador_id`); `fornecedor` (do `fornecedor_id`); `ncm` (por `ncm_codigo`, como prefixo); `palavra_chave` (busca em `descricao_produto`); `par_importador_fornecedor` (os dois). Conteúdo do retrato, na janela dos 3 últimos meses fechados: lista de fornecedores (pelo `fornecedor_id` ou, sem vínculo, pelo nome normalizado), contagem de embarques e peso por mês, lista de NCM, lista de portos de origem, preço médio por quilo e números de homologação.
 - Achados, com os valores do domínio `tipo_achado`: `fornecedor_novo` e `fornecedor_sumiu` (entrou ou saiu da lista); `volume_subiu` e `volume_caiu` (variação de embarques acima de 30%); `ncm_novo`; `porto_novo`; `preco_caiu` e `preco_subiu` (variação do preço médio por quilo acima de 15%); `primeira_homologacao`. Os limiares ficam como constantes em `schema.ts`. A primeira rodada de um monitoramento só grava o retrato: sem retrato anterior, tudo pareceria novo.
 - `monitoramento_achado` não tem chave única: antes de inserir, conferir se já existe achado do mesmo monitoramento, tipo e `dados->>'chave'` (fornecedor, NCM ou porto) sem `visto_em`; se existir, não repetir.
-- Alerta: só para `fornecedor_novo`, pela regra `FORNECEDOR_NOVO_DETECTADO` (carga E217): `entidade_tipo = 'monitoramento_achado'`, `entidade_id` = o achado, `tenant_id` do monitoramento, `chave_dedup = 'FORNECEDOR_NOVO_DETECTADO|monitoramento:<id>|<chave do fornecedor>'`. Os outros achados aparecem no feed da tela (E396). Entregar notificação é da E275.
+- Alerta: só para `fornecedor_novo`, pela regra `FORNECEDOR_NOVO_DETECTADO` (carga E217): `entidade_tipo = 'monitoramento_achado'`, `entidade_id` = o achado, `tenant_id` do monitoramento, `chave_dedup = 'FORNECEDOR_NOVO_DETECTADO|monitoramento:<id>|<chave do fornecedor>'`. Os outros achados aparecem no feed da tela (E389). Entregar notificação é da E268.
 - Fonte paga desligada, sem variável ou no teto: pular e listar em `resumo_ultima_rodada.fontes_puladas`. O monitoramento continua, comparando o que já está em `embarque_registro` (por exemplo, o que entrou por arquivo). Não consultar mês aberto nas fontes pagas: o mês fechado só é confiável depois do dia 20 do mês seguinte. Limite por rodada: 20 monitoramentos; o resto fica para a hora seguinte.
 
 **Pronto quando**
@@ -710,8 +710,8 @@ Valem as regras comuns do topo de `plano/etapas/F15_conectores_fontes_abertas.md
 
 **Não fazer**
 - Não reescrever em TypeScript a regra de `processar_itens_brutos`, de consolidação ou de classe: as funções de borda só chamam o banco.
-- Não enviar e-mail nem WhatsApp: é da E275.
-- Não criar monitoramento nem tela: são da E396.
+- Não enviar e-mail nem WhatsApp: é da E268.
+- Não criar monitoramento nem tela: são da E389.
 - Não ligar fonte paga para o monitoramento rodar.
 
 ## Anotações de quem escreveu a fase

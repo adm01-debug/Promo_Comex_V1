@@ -1,6 +1,6 @@
 # F11 — Banco: conhecimento, riscos e alertas
 
-Objetivo da fase: criar as 9 tabelas que fazem o sistema carregar a experiência do setor e avisar a tempo: a biblioteca de riscos, o manual em artigos, o glossário, as dicas no ponto de uso, as regras do motor de alertas, os alertas gerados, as lições aprendidas, as decisões registradas e as consultas ao assistente. Antes desta fase precisam estar prontas a F01 (base de segurança e funções de autorização da E025), a F05 (`fornecedor_exterior`) e a F07 (`processo_importacao`, `ocorrencia`, `kanban_etapa_item_modelo` e a publicação no Realtime da E126). No fim, cada tabela tem RLS, as políticas do seu grupo (G10, G21, G22 ou G23), gatilhos e teste pgTAP, e `alerta` está publicada no Realtime. Não entram aqui: as cargas de riscos, regras, glossário, artigos e dicas (E217 e E218), a rotina que avalia as regras e as funções de reconhecer e resolver alerta (E191), a sugestão de riscos por processo (E181), a chave tardia de `risco_catalogo.regra_alerta_id` (E167) e o assistente (E285). Para conferir a fase inteira: `supabase db reset` sem erro, `npm run teste:banco` verde e a consulta abaixo devolvendo 9.
+Objetivo da fase: criar as 9 tabelas que fazem o sistema carregar a experiência do setor e avisar a tempo: a biblioteca de riscos, o manual em artigos, o glossário, as dicas no ponto de uso, as regras do motor de alertas, os alertas gerados, as lições aprendidas, as decisões registradas e as consultas ao assistente. Antes desta fase precisam estar prontas a F01 (base de segurança e funções de autorização da E025), a F05 (`fornecedor_exterior`) e a F07 (`processo_importacao`, `ocorrencia`, `kanban_etapa_item_modelo` e a publicação no Realtime da E126). No fim, cada tabela tem RLS, as políticas do seu grupo (G10, G21, G22 ou G23), gatilhos e teste pgTAP, e `alerta` está publicada no Realtime. Não entram aqui: as cargas de riscos, regras, glossário, artigos e dicas (E217 e E218), a rotina que avalia as regras e as funções de reconhecer e resolver alerta (E191), a sugestão de riscos por processo (E181), a chave tardia de `risco_catalogo.regra_alerta_id` (E167) e o assistente (E278). Para conferir a fase inteira: `supabase db reset` sem erro, `npm run teste:banco` verde e a consulta abaixo devolvendo 9.
 
 ```sql
 select count(*) from pg_tables
@@ -28,7 +28,7 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
 8. **Busca textual.** Coluna `busca tsvector` mantida por gatilho, configuração `portuguese` com `unaccent`, índice GIN (`dados_00_convencoes.md`, seção 9). Siga o padrão da E050 (`ncm_preparar()`, em `plano/etapas/F03_banco_referencia.md`): `unaccent` não é imutável, por isso é gatilho e não coluna gerada; chame `unaccent` com o esquema em que a E016 instalou a extensão. Consulta padrão: `busca @@ plainto_tsquery('portuguese', unaccent(<termo>))`.
 9. **Erros de gatilho.** `ERRCODE '42501'` para falta de permissão e `'22023'` para dado inválido, com mensagem em português.
 10. **Teste pgTAP.** Um arquivo por etapa, dentro de `begin` e `rollback`, criando os próprios dados e trocando de usuário com `testes.entrar_como` (`supabase/tests/00000_auxiliares.sql`, E010). Cobre estrutura, RLS ligada, número de políticas, um caso feliz e as recusas da etapa. Na recusa por RLS, `INSERT` levanta `42501`; `UPDATE` não levanta erro: confira que a linha não mudou.
-11. **Fecho.** `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E491), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E491, PR com migração fica aberta para o dono.
+11. **Fecho.** `supabase db reset`, o gerador de tipos da E031 e `npm run teste:banco`. A migração roda só no banco local. Até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
 
 ### E159 — Criar risco_catalogo
 - **Fase:** F11 · **Tipo:** banco
@@ -130,7 +130,7 @@ select indexname from pg_indexes where tablename = 'conhecimento_artigo' and ind
 
 **Detalhes que não podem faltar**
 - Pesos da busca: `termo` e `sigla` com peso A; `termo_en` e `termo_zh` com peso B; `definicao` e `exemplo` com peso C. Para `termo_en`, monte também com a configuração `simple`, para a palavra em inglês não ser cortada pelas regras do português.
-- O glossário vira dica ao passar o mouse em qualquer tela (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 8) e é uma das fontes da `busca_global` (E193) e do assistente (E285).
+- O glossário vira dica ao passar o mouse em qualquer tela (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 8) e é uma das fontes da `busca_global` (E193) e do assistente (E278).
 - `ver_tambem` é lista de outros termos, em texto. Não há chave estrangeira: a carga (E218) confere se existem.
 - A unicidade de `termo` é a do contrato, exata (diferencia maiúsculas). A carga (E218) confere repetição com outra caixa antes de gravar; não crie índice único a mais.
 - Casos do teste: coordenador insere o termo "Conhecimento de embarque", sigla "BL", `termo_en` "Bill of Lading" (feliz); a busca acha por "bl", por "lading" e por "embarque"; `termo` repetido (recusa `23505`); `categoria` fora do domínio (recusa `23514`); `definicao` vazia (recusa `23514`); `artigo_id` inexistente (recusa `23503`); assistente insere (recusa `42501`); leitor lê.
@@ -167,7 +167,7 @@ select termo from glossario_termo
 5. Gatilho padrão de `updated_at`; RLS, `GRANT` e as três políticas do grupo G21; prova, reversão e teste.
 
 **Detalhes que não podem faltar**
-- A dica aparece no ponto de uso: em uma tela, em um campo ou em uma etapa. A `chave` diz onde, no formato `<lugar>.<item>`, como `processo.incoterm`, `etapa.despacho` e `simulador.icms`. O front procura a dica pela chave (E319).
+- A dica aparece no ponto de uso: em uma tela, em um campo ou em uma etapa. A `chave` diz onde, no formato `<lugar>.<item>`, como `processo.incoterm`, `etapa.despacho` e `simulador.icms`. O front procura a dica pela chave (E312).
 - `ativo = false` tira a dica da tela sem cancelar a linha.
 - A dica pode apontar para um artigo, para um termo do glossário, para os dois ou para nenhum.
 - `gravidade` decide a cor: `informativa` é a comum; `alta` e `critica` ficam para armadilha que custa dinheiro.
@@ -188,7 +188,7 @@ select count(*) from pg_constraint
 
 **Não fazer**
 - Não carregar as dicas: é a E218.
-- Não criar o componente de dica: é a E319.
+- Não criar o componente de dica: é a E312.
 
 ### E163 — Criar regra_alerta
 - **Fase:** F11 · **Tipo:** banco
@@ -209,7 +209,7 @@ select count(*) from pg_constraint
 - Convenção de `evento_origem`: `<origem>.<evento>`, em minúsculas. Evento de rastreio usa `rastreio.<valor do domínio evento_rastreio>`, por exemplo `rastreio.eta_alterada` e `rastreio.rolagem`; aviso do Portal Único usa `portal_unico.<tipo do aviso>`.
 - Convenção de `parametros`, as únicas chaves que a E191 e as funções de evento leem: `dias_antes` (lista de inteiros: um alerta por limiar, contado para trás do prazo); `dias` (lista de inteiros: um alerta por limiar, contado desde o fato ou desde a última notícia); `multiplos_do_prazo` (lista: `[1,2]` do prazo da etapa); `limite_pct` (número: percentual de limite ou de desvio; a tela também lê esta chave); `execucoes` (inteiro: falhas seguidas); `repetir` (`diario`: uma linha só, renovada todo dia); `severidade_no_ultimo` (severidade do último limiar da lista). Chave ausente usa o padrão da tabela do manual.
 - Convenção de `papeis_destino`: cada valor é um papel no processo (domínio `papel_no_processo`, como `responsavel` e `financeiro`) ou, com o prefixo `papel:`, um valor do enum `app_role` (como `papel:finance` e `papel:admin`). O padrão `{responsavel}` é o do contrato.
-- `cria_tarefa` e o canal `tarefa` ficam guardados; a criação da tarefa é das regras do kit (E301).
+- `cria_tarefa` e o canal `tarefa` ficam guardados; a criação da tarefa é das regras do kit (E294).
 - `codigo` é único por empresa: cada empresa tem as suas 49 regras.
 - Casos do teste: coordenador insere `TESTE_PRAZO`, agendada, com `parametros = '{"dias_antes":[7,3,1]}'` (feliz); regra `evento` sem `evento_origem` (recusa `23514`); `canais = '{sms}'` (recusa `23514`); `canais = '{}'` (recusa `23514`); `codigo = 'free time'` (recusa `23514`); `codigo` repetido na empresa (recusa `23505`) e em outra empresa (aceita); `parametros = '[]'` (recusa `23514`); comprador insere (recusa `42501`); coordenador desliga a regra (aceita); coordenador preenche `cancelado_em` (linha não muda); usuário de outro grupo lê zero linhas.
 
@@ -252,7 +252,7 @@ select count(*) from pg_policies where tablename = 'regra_alerta';              
 - **Chave de deduplicação.** Formato `<CODIGO DA REGRA>|<entidade>:<id>|<marco>`, como `FREE_TIME_VENCENDO|conteiner:<uuid>|D-3`. O marco é o que distingue dois avisos legítimos da mesma regra para a mesma entidade (o aviso de 7 dias e o de 3 dias, por exemplo). Como a chave é única, abrir o mesmo aviso duas vezes não cria segunda linha: toda inserção usa `ON CONFLICT (chave_dedup) DO NOTHING`.
 - **Só por função.** Não há política de inserção: o alerta nasce por função `SECURITY DEFINER` (E169, usada pelas demais da F12, e E191) ou por conector com `service_role` (E245, E246, E249). Reconhecer, resolver, atribuir, adiar e converter em ocorrência são funções da E191. A política de alteração é só do administrador, que é quem cancela no grupo G22.
 - **Tipos aceitos em `entidade_tipo`** (nomes de tabela): `processo_importacao`, `processo_item`, `pedido_exterior`, `embarque`, `conteiner`, `processo_documento`, `licenca`, `seguro_carga`, `transporte_interno`, `recebimento`, `cotacao_frete`, `cotacao_fornecedor`, `cotacao_cambio_instituicao`, `rfq`, `produto`, `ocorrencia`, `declaracao_importacao`, `exigencia_fiscal`, `numerario`, `despesa_parceiro`, `pagamento_exterior`, `inspecao`, `plano_importacao`, `fornecedor_exterior`, `parceiro`, `fornecedor_dado_bancario`, `fornecedor_certificacao`, `produto_conformidade`, `empresa`, `empresa_habilitacao`, `importador_nacional`, `monitoramento_achado`, `parametro_fiscal`, `medida_defesa_comercial`, `fonte_dados`, `fonte_item_bruto`.
-- `titulo`, `mensagem` e `dados` nunca levam valor em dinheiro, taxa nem dado bancário: o alerta é lido por todos da empresa, inclusive leitor e assistente, e viaja por e-mail (E275). O detalhe financeiro fica na tela protegida.
+- `titulo`, `mensagem` e `dados` nunca levam valor em dinheiro, taxa nem dado bancário: o alerta é lido por todos da empresa, inclusive leitor e assistente, e viaja por e-mail (E268). O detalhe financeiro fica na tela protegida.
 - `tenant_id`: o do processo, quando há; senão, quem insere informa (o da entidade ou, em entidade sem empresa, o da regra).
 - `adiado_ate` tira o alerta das listas até essa data, com `motivo_adiamento`. `renovado_em` é a última vez que a regra diária confirmou o alerta: em vez de criar outra linha, ela renova esta data e os `dados`.
 - `responsavel_id` guarda `auth.users.id`. `vence_em` é o prazo que o aviso anuncia.
@@ -277,7 +277,7 @@ select has_table_privilege('authenticated', 'public.alerta', 'INSERT');         
 
 **Não fazer**
 - Não criar `rotina_avaliar_alertas`, `reconhecer_alerta` nem `resolver_alerta` (E191).
-- Não criar gatilho que envie notificação: a fila é da E191 e a entrega é da E275.
+- Não criar gatilho que envie notificação: a fila é da E191 e a entrega é da E268.
 - Não alterar `REPLICA IDENTITY` nem publicar outra tabela.
 
 ### E165 — Criar licao_aprendida e decisao_registro
@@ -319,7 +319,7 @@ select tablename, count(*) from pg_policies
 ```
 
 **Não fazer**
-- Não criar gatilho que transforme lição em item de lista de verificação: é `licao_virar_item` (E170), chamada pela E445.
+- Não criar gatilho que transforme lição em item de lista de verificação: é `licao_virar_item` (E170), chamada pela E438.
 - Não ligar o gatilho de código de `decisao_registro` (E168).
 - Não carregar as decisões DEC-01 a DEC-13 de `plano/00_VISAO_E_ARQUITETURA.md`: não há etapa de carga para elas; registre em `PROGRESSO.md`, em "Achados".
 
@@ -339,7 +339,7 @@ select tablename, count(*) from pg_policies
 
 **Detalhes que não podem faltar**
 - Guarda cada pergunta feita ao assistente e a resposta, com as fontes usadas, o modelo, os tokens e o custo. Serve para auditar o que a IA respondeu.
-- Só a função de borda `ia-assistente` (E285) grava, com `service_role`: pergunta, resposta e também a nota que a pessoa dá (`avaliacao`, -1 ou 1). Por isso `authenticated` não tem `INSERT` nem `UPDATE`.
+- Só a função de borda `ia-assistente` (E278) grava, com `service_role`: pergunta, resposta e também a nota que a pessoa dá (`avaliacao`, -1 ou 1). Por isso `authenticated` não tem `INSERT` nem `UPDATE`.
 - Cada usuário lê só as próprias consultas; o administrador lê todas as da empresa.
 - A função de borda informa `tenant_id` e `usuario_id`: o gatilho `a_fill_tenant_id` não resolve sem sessão.
 - `contexto_tipo` e `contexto_id` dizem de qual tela ou registro a pergunta saiu. É referência sem chave estrangeira e sem `CHECK` de tipo, porque o contexto pode ser uma rota de tela.
@@ -360,7 +360,7 @@ select has_table_privilege('authenticated', 'public.assistente_consulta', 'INSER
 ```
 
 **Não fazer**
-- Não criar a função de borda `ia-assistente` (E285) nem a tela (E444).
+- Não criar a função de borda `ia-assistente` (E278) nem a tela (E437).
 - Não guardar o texto enviado ao provedor além de `pergunta` e `resposta_md`.
 
 ## Anotações de quem escreveu a fase

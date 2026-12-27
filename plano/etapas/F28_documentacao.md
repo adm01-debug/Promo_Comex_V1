@@ -4,16 +4,16 @@ Objetivo: deixar escrito, dentro do repositório, tudo o que uma pessoa ou um ag
 
 Contrato desta fase: `plano/README.md` (seção 5, critério do tipo doc), `plano/00_VISAO_E_ARQUITETURA.md`, todos os arquivos de `plano/contrato/`, `plano/05_MANUAL_DA_IMPORTACAO.md`, `pesquisa/06_riscos_conformidade_glossario.md` (seção 10) e `pesquisa/08_padroes_do_ecossistema.md` (seções 1.9, 7 e 9.9).
 
-### E478 — Escrever o README do sistema e o guia de instalação local
+### E471 — Escrever o README do sistema e o guia de instalação local
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E004, E005, E009, E012, E031, E220, E302, E475
+- **Depende de:** E004, E005, E009, E012, E031, E220, E295, E468
 - **Contrato:** `plano/00_VISAO_E_ARQUITETURA.md` (seções 1 a 6); `plano/README.md` (seção 5, critério do tipo doc); `plano/contrato/integracoes.md` (seção 6)
 - **Arquivos:** `README.md`, `docs/operacao/instalacao_local.md`, `scripts/docs-comandos.test.mjs`
 
 **O que fazer**
 1. Reescreva `README.md` sem perder o que já está nele: mantenha a seção que aponta para `HISTORICO.md` e para `dados/fabricas_mochila_made_in_china.csv`, com o título "Estudo que deu origem ao sistema".
 2. Seções novas do `README.md`, nesta ordem: o que é o sistema (as quatro perguntas da seção 1 da visão); o que ele não faz (seção 2); módulos (tabela da seção 3); tecnologia (tabela da seção 5); como rodar na máquina (resumo em seis linhas, com ligação para o guia); comandos (tabela); onde está cada coisa (pastas da seção 6); documentação (ligação para cada pasta de `docs/`); regras (segredo nunca, nada é apagado, exportação desligada, PR aberta para o dono no que toca produção).
-3. A tabela de comandos é montada lendo `package.json`: `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run teste:banco`, `npm run teste:motor`, `npm run e2e`, `npm run gerar:tipos`, `npm run gerar:dominios`, `npm run auditoria:rls`, `npm run verificar:contrato`, `npm run verificar`, mais `supabase start`, `supabase db reset` e `deno test supabase/functions/<nome>`. Não escreva comando que não exista: os comandos `docs:gerar` e `docs:ci` só entram na tabela quando forem criados, na E479.
+3. A tabela de comandos é montada lendo `package.json`: `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run teste:banco`, `npm run teste:motor`, `npm run e2e`, `npm run gerar:tipos`, `npm run gerar:dominios`, `npm run auditoria:rls`, `npm run verificar:contrato`, `npm run verificar`, mais `supabase start`, `supabase db reset` e `deno test supabase/functions/<nome>`. Não escreva comando que não exista: os comandos `docs:gerar` e `docs:ci` só entram na tabela quando forem criados, na E472.
 4. Escreva `docs/operacao/instalacao_local.md`, passo a passo, apontando para o que as etapas anteriores já escreveram (`docs/agentes/pre_requisitos.md` e `docs/agentes/banco_local.md`) em vez de repetir: pré-requisitos com a versão fixada na E004 e na E005 (Node, npm, Docker, Supabase CLI, Deno); clonar; `npm ci`; copiar `.env.example` para `.env.local` e preencher com os valores que `supabase status` mostra; `supabase start`; `supabase db reset`; `npm run gerar:tipos` e `npm run gerar:dominios`; `npm run dev`; entrar com um usuário de desenvolvimento.
 5. No guia, acrescente: como servir as funções de borda na máquina e onde fica o arquivo de variáveis delas; como rodar um teste só; como reiniciar o banco do zero; a tabela dos sete usuários de desenvolvimento por papel (e-mail e papel, criados na E031) e como cada pessoa define a própria senha local, sem versionar.
 6. Seção "Problemas comuns" do guia: Docker parado; porta ocupada; migração que falha no `supabase db reset`; tipos desatualizados; `pg_cron` sem rodar na máquina; função de borda sem variável.
@@ -22,8 +22,8 @@ Contrato desta fase: `plano/README.md` (seção 5, critério do tipo doc), `plan
 **Detalhes que não podem faltar**
 - Nenhum segredo e nenhuma senha no texto. Os usuários de desenvolvimento nascem com senha aleatória (E031): o guia só repete o roteiro de `docs/agentes/banco_local.md` para definir uma senha local.
 - Caminhos completos a partir da raiz do repositório.
-- O guia vale para banco local. Nada de instrução para homologação ou produção aqui: isso é a E484 e a fase F29.
-- O `ref` do projeto oficial não vai no `README.md`; fica em `AGENTS.md` (E479).
+- O guia vale para banco local. Nada de instrução para homologação ou produção aqui: isso é a E477 e a fase F29.
+- O `ref` do projeto oficial não vai no `README.md`; fica em `AGENTS.md` (E472).
 - Deixe claro no `README.md` que merge em `main` é produção e que o executor nunca mescla PR com migração, `.github/`, segredo ou infraestrutura.
 
 **Pronto quando**
@@ -38,12 +38,12 @@ Contrato desta fase: `plano/README.md` (seção 5, critério do tipo doc), `plan
 
 **Não fazer**
 - Não apagar o conteúdo do estudo do `README.md`.
-- Não documentar publicação (E490, E491) nem operação (E484).
+- Não documentar publicação (E483, E484) nem operação (E477).
 - Não repetir o contrato: aponte para `plano/contrato/`.
 
-### E479 — Escrever AGENTS.md, CLAUDE.md e a pasta docs/agentes no molde do Supply
+### E472 — Escrever AGENTS.md, CLAUDE.md e a pasta docs/agentes no molde do Supply
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E003, E014, E015, E020, E475, E478
+- **Depende de:** E003, E014, E015, E020, E468, E471
 - **Contrato:** `pesquisa/08_padroes_do_ecossistema.md` (seções 1.9, 7 e 9.9); `plano/README.md` (seção 3, regras do executor); `plano/contrato/dados_00_convencoes.md` (seção 1, fronteiras)
 - **Arquivos:** `AGENTS.md`, `CLAUDE.md`, `docs/agentes/banco.md`, `docs/agentes/deploy.md`, `docs/agentes/github-ci.md`, `docs/agentes/mapa-repo.md`, `docs/agentes/regras-dominio.md`, `docs/agentes/catalogo-e-fornecedores.md`, `docs/agentes/servicos-externos.md`, `docs/agentes/contexto-ia.md`, `scripts/gerar-docs.mjs`, `package.json`, `.github/workflows/main.yml`
 
@@ -53,12 +53,12 @@ Contrato desta fase: `plano/README.md` (seção 5, critério do tipo doc), `plan
 3. `AGENTS.md`, com os títulos do molde: "Onde fica o código nesta máquina (regra do dono)"; "Postura"; "Bugs e funcionalidades"; "Comunicação"; "Fluxo Git"; "Banco"; "Serviços" (com Deploy, Serviços externos, GitHub/CI e Regras de domínio, cada um apontando para o arquivo de `docs/agentes/`); "Catálogo e fornecedores"; "Stack e comandos"; "Contexto gerado". Acrescente o título "Plano de implementação", apontando para `plano/README.md`.
 4. O `AGENTS.md` já existe desde a E015, com a seção "Projeto Supabase oficial" (`ref`, região e a regra de conferir o `ref`): mantenha essa seção como está. Em "Banco", aponte para ela e escreva o banco local como lugar de desenvolver, e as regras: `GRANT`, RLS e política na mesma migração; `SECURITY DEFINER` com `search_path` e conferência de quem chama; DDL em produção só por PR aprovada; nada é apagado; exportação desligada.
 5. Em "Fluxo Git": as regras 4, 5, 7 e 8 da seção 3 de `plano/README.md`, com o formato de branch e de commit. Em "Postura": as regras 2, 3, 9, 11 e 12.
-6. `docs/agentes/`, sem apagar o que já está lá (`pre_requisitos.md` e `banco_local.md`): `banco.md` (padrão de migração, ordem dos blocos, reversão, teste pgTAP, tipos gerados, com ligação para `docs/banco/padrao_de_migracao.md`); `deploy.md` (o que existe hoje; a parte de publicação recebe o texto na E490 e na E491); `github-ci.md` (já criado na E475: revise); `regras-dominio.md` (as regras de negócio que nenhum agente pode quebrar: mover etapa só pela função, travas de pagamento e as duas aprovações de todo pagamento ao exterior (decisão D-14), três camadas de dado externo, parâmetro com vigência, motor puro, quem registra a declaração em cada modalidade); `catalogo-e-fornecedores.md` (de onde vêm produto, NCM e fornecedor nacional e o que o Comex guarda de cada um); `servicos-externos.md` (cada serviço, para que serve e o nome das variáveis); `contexto-ia.md` (o que um agente lê primeiro e em que ordem).
+6. `docs/agentes/`, sem apagar o que já está lá (`pre_requisitos.md` e `banco_local.md`): `banco.md` (padrão de migração, ordem dos blocos, reversão, teste pgTAP, tipos gerados, com ligação para `docs/banco/padrao_de_migracao.md`); `deploy.md` (o que existe hoje; a parte de publicação recebe o texto na E483 e na E484); `github-ci.md` (já criado na E468: revise); `regras-dominio.md` (as regras de negócio que nenhum agente pode quebrar: mover etapa só pela função, travas de pagamento e as duas aprovações de todo pagamento ao exterior (decisão D-14), três camadas de dado externo, parâmetro com vigência, motor puro, quem registra a declaração em cada modalidade); `catalogo-e-fornecedores.md` (de onde vêm produto, NCM e fornecedor nacional e o que o Comex guarda de cada um); `servicos-externos.md` (cada serviço, para que serve e o nome das variáveis); `contexto-ia.md` (o que um agente lê primeiro e em que ordem).
 7. Crie `scripts/gerar-docs.mjs`, no mesmo padrão dos geradores que já existem (`scripts/gerar-dicionario.mjs`, com a opção `--conferir`), com o subcomando `mapa-repo`, que percorre as pastas e grava `docs/agentes/mapa-repo.md` (pasta, o que tem, quantos arquivos). Crie em `package.json` os scripts `docs:gerar` (roda todos os subcomandos) e `docs:ci` (roda com `--conferir`: gera em memória e sai com 1 se houver diferença) e acrescente os dois à tabela de comandos do `README.md`.
 8. Acrescente `npm run docs:ci` à tarefa `banco` de `.github/workflows/main.yml` e a `npm run verificar`. Crie `scripts/gerar-docs.test.mjs` com um caso por subcomando.
 
 **Detalhes que não podem faltar**
-- As etapas E480 a E486 acrescentam subcomandos ao mesmo `scripts/gerar-docs.mjs`. A saída é sempre ordenada e sem data, para a comparação não dar falso alarme.
+- As etapas E473 a E479 acrescentam subcomandos ao mesmo `scripts/gerar-docs.mjs`. A saída é sempre ordenada e sem data, para a comparação não dar falso alarme.
 - Fronteiras do ecossistema, escritas em `AGENTS.md` e em `catalogo-e-fornecedores.md`: quem paga é o Finance; mestre de fornecedor nacional é o Singu; produto e NCM de catálogo são do Gifts; pedido de compra nacional é do Supply; recebimento é do Estoki; frete rodoviário é do Loggi; conversa com terceiros sai pelo Zapp.
 - Nome curto do sistema: `comex`. Kit: a cópia em `src/vendor/promo-tarefas/` e os modelos não são editados.
 - Só nome de variável; nunca valor.
@@ -80,9 +80,9 @@ Contrato desta fase: `plano/README.md` (seção 5, critério do tipo doc), `plan
 - Não escrever o valor de nenhum segredo nem endereço de painel com chave.
 - Não mesclar a PR.
 
-### E480 — Escrever docs/arquitetura: visão, diagramas e registro de decisões
+### E473 — Escrever docs/arquitetura: visão, diagramas e registro de decisões
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E172, E182, E226, E293, E295, E479
+- **Depende de:** E172, E182, E226, E286, E288, E472
 - **Contrato:** `plano/00_VISAO_E_ARQUITETURA.md` (seções 4, 5, 7 e 8); `plano/contrato/integracoes.md` (seção 5); `plano/contrato/dados_04_inteligencia.md` (camadas)
 - **Arquivos:** `docs/arquitetura/visao.md`, `docs/arquitetura/diagramas.md`, `docs/arquitetura/decisoes/README.md`, `docs/arquitetura/decisoes/DEC-01.md` a `DEC-13.md`, `docs/arquitetura/decisoes_do_dono.md`
 
@@ -90,7 +90,7 @@ Contrato desta fase: `plano/README.md` (seção 5, critério do tipo doc), `plan
 1. `visao.md`: parta das seções 1 a 6 de `plano/00_VISAO_E_ARQUITETURA.md` e ajuste ao que foi construído. Onde a execução mudou algo do plano, escreva o que mudou e a PR.
 2. `diagramas.md`, em blocos Mermaid, um por assunto: (a) contexto: navegador, Supabase, fontes externas e os outros sistemas da empresa; (b) camadas do dado externo: fonte → `fonte_execucao` → `fonte_item_bruto` → `embarque_registro` → `relacao_comercial`; (c) mudança de etapa: tela → `validar_saida_etapa` → `mover_processo_etapa` → histórico, marcos, checklist, saúde e evento; (d) pagamento: parcela → condição cumprida → travas de `liberar_pagamento` → primeira aprovação → segunda aprovação, de um diretor → câmbio → `registrar_envio_pagamento` → confirmação do fornecedor; (e) troca de conta: `propor_dado_bancario` → gatilho `registrar_alteracao_dado_bancario` → alerta, pagamentos de volta a `a_liberar` e aprovações apagadas → `verificar_dado_bancario` por outra pessoa; (f) evento: função do banco ou gatilho → `eventos_publicar` → `outbox` → `eventos-despachante` → `eventos-inbox` do destino; (g) simulação: tela → `calcular-custo` → motor → `gravar_resultado_simulacao`.
 3. `decisoes/`: um arquivo por decisão DEC-01 a DEC-13 da seção 7, com os campos: contexto, opções consideradas, decisão, consequências, como reverter. `README.md` é o índice.
-4. `decisoes_do_dono.md`: as quatorze decisões D-01 a D-14 da seção 8, com o que foi decidido, a data (27/12/2026, quando o dono as fechou) e as etapas afetadas. D-12 foi decidida como "simular as três modalidades e escolher depois": a modalidade sai na E504. Se alguma mudou durante a execução, a mudança está em `PROGRESSO.md`: escreva a decisão nova e a PR.
+4. `decisoes_do_dono.md`: as quatorze decisões D-01 a D-14 da seção 8, com o que foi decidido, a data (27/12/2026, quando o dono as fechou) e as etapas afetadas. D-12 foi decidida como "simular as três modalidades e escolher depois": a modalidade sai na E497. Se alguma mudou durante a execução, a mudança está em `PROGRESSO.md`: escreva a decisão nova e a PR.
 5. Em `visao.md`, uma seção "Diferenças em relação ao molde": banco local, só npm, domínio como texto com restrição, Kanban do processo com `@dnd-kit`.
 6. Em `visao.md`, uma seção "Fatos de data": os fatos da seção 9 da visão, com a data da última conferência e o parâmetro do sistema que cada um governa (regime por data em `regime_tributario`, DUIMP como padrão, faixas do Radar).
 
@@ -112,13 +112,13 @@ Contrato desta fase: `plano/README.md` (seção 5, critério do tipo doc), `plan
 Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagramas aparecem desenhados, sem erro de sintaxe. `ls docs/arquitetura/decisoes | wc -l` devolve 14. Confira cinco nomes dos diagramas com `grep -r "<nome>" plano/contrato/`.
 
 **Não fazer**
-- Não gravar as decisões na tabela `decisao_registro` aqui (o registro no sistema é a E507).
-- Não desenhar diagrama de tabelas (E481).
+- Não gravar as decisões na tabela `decisao_registro` aqui (o registro no sistema é a E500).
+- Não desenhar diagrama de tabelas (E474).
 - Não alterar `plano/00_VISAO_E_ARQUITETURA.md`: o plano fica como foi aprovado.
 
-### E481 — Gerar docs/banco: dicionário de dados, diagrama e matriz de permissões
+### E474 — Gerar docs/banco: dicionário de dados, diagrama e matriz de permissões
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E025, E040, E196, E197, E205, E206, E479
+- **Depende de:** E025, E040, E196, E197, E205, E206, E472
 - **Contrato:** todos os arquivos `plano/contrato/dados_*.md`; `plano/contrato/permissoes.md`; `plano/contrato/fks_tardias.md`
 - **Arquivos:** `scripts/gerar-docs.mjs` (subcomando `banco`), `docs/banco/dicionario.md`, `docs/banco/matriz_de_permissoes.md`, `docs/banco/banco_real.md`, `docs/banco/politicas_do_banco.md`, `docs/banco/diagrama.md`, `docs/banco/visoes.md`, `docs/banco/README.md`
 
@@ -157,9 +157,9 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 - Não rodar o gerador contra homologação ou produção.
 - Não corrigir tabela, política ou comentário aqui: relate.
 
-### E482 — Escrever docs/funcoes: referência das funções de borda e das funções do banco
+### E475 — Escrever docs/funcoes: referência das funções de borda e das funções do banco
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E196, E228, E234, E291, E301, E466, E481
+- **Depende de:** E196, E228, E234, E284, E294, E459, E474
 - **Contrato:** `plano/contrato/integracoes.md` (seções 1, 2 e 3); `plano/contrato/dados_11_visoes_e_funcoes.md` (seção Funções)
 - **Arquivos:** `scripts/gerar-docs.mjs` (subcomando `funcoes`), `docs/funcoes/funcoes_de_borda.md`, `docs/funcoes/funcoes_do_banco.md`, `docs/funcoes/matriz_borda_tabela.md`, `docs/funcoes/erros.md`, `docs/funcoes/exemplos.md`, `docs/funcoes/README.md`
 
@@ -191,24 +191,24 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 `npm run docs:gerar && npm run docs:ci` sai com código 0. `grep -c "^### " docs/funcoes/funcoes_de_borda.md` devolve 57 e o mesmo comando em `funcoes_do_banco.md` devolve o número de funções que `validar_plano.py` imprime, ou mais. Copie um exemplo de `exemplos.md` e rode contra o banco local: a resposta é a descrita.
 
 **Não fazer**
-- Não documentar endereço e campo de fonte externa aqui (E483).
+- Não documentar endereço e campo de fonte externa aqui (E476).
 - Não descrever comportamento que o código não tem.
 - Não editar os arquivos gerados à mão.
 
-### E483 — Escrever docs/integracoes: fontes, webhooks, eventos e variáveis de ambiente
+### E476 — Escrever docs/integracoes: fontes, webhooks, eventos e variáveis de ambiente
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E012, E250, E262, E292, E294, E295, E297, E301, E467, E482
+- **Depende de:** E012, E250, E262, E285, E287, E288, E290, E294, E460, E475
 - **Contrato:** `plano/contrato/integracoes.md` (seções 2.2, 2.3, 4, 5 e 6); tabela `fonte_dados` (`plano/contrato/dados_04_inteligencia.md`); `pesquisa/07_fontes_gratuitas_e_apis.md` (seção 10)
 - **Arquivos:** `scripts/gerar-docs.mjs` (subcomando `integracoes`), `docs/integracoes/fontes.md`, `docs/integracoes/webhooks.md`, `docs/integracoes/eventos.md`, `docs/integracoes/ecossistema.md`, `docs/integracoes/variaveis_de_ambiente.md`, `docs/integracoes/README.md`
 
 **O que fazer**
 1. Acrescente a `scripts/gerar-docs.mjs` o subcomando `integracoes`.
 2. `fontes.md`, gerado da carga de `fonte_dados` (E250): código, nome, categoria, tipo, se é paga, agenda, nome da variável do segredo, teto mensal, cobertura e limites, endereço da documentação. Três listas: conectores ativos por padrão, conectores desligados por padrão (pagos e opcionais) e fontes de consulta manual com link. Para cada conector, a seção da pesquisa de onde saíram endereço e campos.
-3. `webhooks.md`, escrito à mão, com as quatro rotas da seção 4 (`webhook-logcomex`, `webhook-rastreio`, `webhook-portal-unico`, `eventos-inbox`): endereço no formato `https://<ref>.supabase.co/functions/v1/<nome>`; como a origem é conferida; como a entrega repetida é tratada; o que cadastrar do lado do provedor; como testar com a gravação da E467.
-4. `eventos.md`: os três níveis de integração (seção 5.1) e em qual o sistema está; os tipos que o Comex reutiliza (5.2) e o que faz ao receber cada um; os 11 tipos novos propostos (5.3), entre eles `pagamento_exterior.suspenso` e `importacao.cancelada`, com chave de negócio, destino, quem publica (função do banco ou gatilho) e a situação da PR no kit (E292); um envelope de exemplo por tipo, com dados fictícios; como cadastrar destino e provar a rota.
+3. `webhooks.md`, escrito à mão, com as quatro rotas da seção 4 (`webhook-logcomex`, `webhook-rastreio`, `webhook-portal-unico`, `eventos-inbox`): endereço no formato `https://<ref>.supabase.co/functions/v1/<nome>`; como a origem é conferida; como a entrega repetida é tratada; o que cadastrar do lado do provedor; como testar com a gravação da E460.
+4. `eventos.md`: os três níveis de integração (seção 5.1) e em qual o sistema está; os tipos que o Comex reutiliza (5.2) e o que faz ao receber cada um; os 11 tipos novos propostos (5.3), entre eles `pagamento_exterior.suspenso` e `importacao.cancelada`, com chave de negócio, destino, quem publica (função do banco ou gatilho) e a situação da PR no kit (E285); um envelope de exemplo por tipo, com dados fictícios; como cadastrar destino e provar a rota.
 5. `ecossistema.md`: o índice da integração, com um bloco por sistema (Finance, Gifts, Singu, Estoki, Supply, Loggi, Zapp, Departamento Pessoal): o que o Comex guarda dele (a chave), o que lê, o que envia, a decisão do dono que governa (D-03 a D-07, fechadas), se está ligado, e a ligação para o documento que a F18 já gravou (`docs/integracoes/finance.md`, `gifts.md`, `singu.md`, `estoki.md`, `supply.md`, `loggi.md`, `zapp.md`, `tarefas.md`, `rotas.md` e `kit_promo_tarefas.md`). Revise esses documentos contra o código e corrija o que mudou.
-6. `variaveis_de_ambiente.md`, gerado de `.env.example` e do código: nome; para que serve; obrigatória ou não; pública (`VITE_`) ou de servidor; quais funções leem. `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER` não estão em `.env.example` nem no código: entram em um bloco separado, "segredos do cofre do banco", com as funções do banco que os leem (E029). A coluna "onde é gravada em cada ambiente" fica para a E488.
-7. Acrescente ao teste de documentos da E478 a conferência: todo nome lido por `Deno.env.get` e por `import.meta.env` no código está em `.env.example` e em `variaveis_de_ambiente.md`. A conferência de `.env.example` contra o contrato continua em `scripts/validar-ambiente.mjs` (E012).
+6. `variaveis_de_ambiente.md`, gerado de `.env.example` e do código: nome; para que serve; obrigatória ou não; pública (`VITE_`) ou de servidor; quais funções leem. `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER` não estão em `.env.example` nem no código: entram em um bloco separado, "segredos do cofre do banco", com as funções do banco que os leem (E029). A coluna "onde é gravada em cada ambiente" fica para a E481.
+7. Acrescente ao teste de documentos da E471 a conferência: todo nome lido por `Deno.env.get` e por `import.meta.env` no código está em `.env.example` e em `variaveis_de_ambiente.md`. A conferência de `.env.example` contra o contrato continua em `scripts/validar-ambiente.mjs` (E012).
 
 **Detalhes que não podem faltar**
 - Nunca o valor de uma variável; só o nome e se é obrigatória.
@@ -232,13 +232,13 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 `npm run docs:gerar && npm run docs:ci` sai com código 0. Consulta: `select count(*) from fonte_dados;` devolve o mesmo número de linhas de `fontes.md`. `npm run test -- scripts/docs-comandos.test.mjs` termina verde com a conferência de variáveis.
 
 **Não fazer**
-- Não cadastrar destino nem ligar rota (E294).
-- Não dizer onde cada segredo é gravado (E488).
+- Não cadastrar destino nem ligar rota (E287).
+- Não dizer onde cada segredo é gravado (E481).
 - Não copiar a pesquisa inteira: aponte para o arquivo e a seção.
 
-### E484 — Escrever docs/operacao: rotinas, alertas, reprocessamento e restauração
+### E477 — Escrever docs/operacao: rotinas, alertas, reprocessamento e restauração
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E028, E191, E192, E217, E228, E261, E266, E274, E275, E301, E461, E483
+- **Depende de:** E028, E191, E192, E217, E228, E261, E266, E267, E268, E294, E454, E476
 - **Contrato:** `plano/contrato/integracoes.md` (seção 3, rotinas agendadas); `plano/05_MANUAL_DA_IMPORTACAO.md` (seção 5, regras de alerta); `pesquisa/08_padroes_do_ecossistema.md` (seções 3.2 e 6)
 - **Arquivos:** `scripts/gerar-docs.mjs` (subcomando `operacao`), `docs/operacao/rotinas.md`, `docs/operacao/alertas.md`, `docs/operacao/reprocessamento.md`, `docs/operacao/restauracao.md`, `docs/operacao/incidentes.md`, `docs/operacao/README.md`
 
@@ -247,7 +247,7 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 2. `rotinas.md`, gerado do agendamento do banco local e da seção 3 do contrato: todas as rotinas da seção 3 (24 nomes; `fonte-bcb-ptax` tem dois horários), com frequência, o que faz, se é função de borda ou do banco, o nome do batimento em `cron_heartbeats`, quanto tempo sem batimento vira alerta e o que fazer quando parar. Acrescente as rotinas do kit que estiverem agendadas.
 3. `alertas.md`, em duas partes. Alertas de negócio: as 49 regras do manual (seção 5), geradas de `regra_alerta` (o `codigo` é único por empresa), com quando dispara, padrão, severidade, canais e a orientação. Alertas de sistema (`system_alerts`): para cada tipo que o sistema grava (rotina sem batimento, fonte falhando, fila de eventos parada, evento sem tratador, teto de fonte ou de IA atingido), a causa provável, a consulta SQL de diagnóstico e a ação.
 4. `reprocessamento.md`, um roteiro por caso: rodar uma fonte de novo; reprocessar itens brutos com erro; desfazer uma importação de arquivo; refazer a consolidação de um importador (`consolidar_relacoes_comerciais`); desfazer uma resolução de nome (`desfazer_resolucao`); reenviar evento que esgotou as tentativas (`reenviar_evento`, pela tela `/config/integracoes`, só administrador); republicar evento que ficou sem destino; tratar de novo um evento recebido com erro; recalcular a saúde dos processos (`rotina_fechar_dia`); gerar de novo um PDF.
-5. `restauracao.md`: o procedimento de restaurar o banco em projeto de teste, com os cuidados de "Detalhes". Os tempos medidos e a evidência entram na E492.
+5. `restauracao.md`: o procedimento de restaurar o banco em projeto de teste, com os cuidados de "Detalhes". Os tempos medidos e a evidência entram na E485.
 6. `incidentes.md`: o que fazer em cada caso: sistema fora do ar; suspeita de segredo exposto; alerta de conta bancária alterada sem que ninguém da empresa tenha alterado (os pagamentos não enviados já voltaram a `a_liberar`; não verificar a conta, desativá-la com motivo em `/fornecedores/:id` e falar com o fornecedor por número já conhecido); fonte cobrando acima do esperado; link público usado por quem não devia. Para cada um: como conter (desligar a fonte em `fonte_dados`, revogar o link, pôr em `false` as chaves `link_publico_processo_ativo` e `link_publico_despesa_ativo` de `configuracao_sistema`, desativar o destino de eventos), quem avisar e o que registrar.
 7. `README.md` da pasta: índice de todos os documentos de `docs/operacao/`, inclusive os que as etapas anteriores já gravaram (`projeto_supabase.md`, `cofre_de_segredos.md`, `auth_e_storage.md`, `instalacao_local.md`, `limites_de_qualidade.md`, `revisao_de_seguranca.md`), e a regra de que toda ação em produção confere o `ref`, é feita pela tela ou por PR aprovada, e fica registrada.
 
@@ -272,11 +272,11 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 **Não fazer**
 - Não executar nada em produção para escrever o documento.
 - Não criar rotina, função ou alerta novo.
-- Não provar a restauração aqui (E492).
+- Não provar a restauração aqui (E485).
 
-### E485 — Escrever o manual do usuário por papel
+### E478 — Escrever o manual do usuário por papel
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E308, E309, E463, E469, E470, E471, E473, E484
+- **Depende de:** E301, E302, E456, E462, E463, E464, E466, E477
 - **Contrato:** `plano/contrato/permissoes.md`; os três arquivos `plano/contrato/telas_*.md`; `plano/contrato/dados_00_convencoes.md` (seção 5, tabela de papéis)
 - **Arquivos:** `scripts/gerar-docs.mjs` (subcomando `usuario`), `docs/usuario/README.md`, `docs/usuario/rotas_por_papel.md`, `docs/usuario/administrador.md`, `docs/usuario/diretor.md`, `docs/usuario/coordenador.md`, `docs/usuario/comprador.md`, `docs/usuario/financeiro.md`, `docs/usuario/assistente.md`, `docs/usuario/leitor.md`, `docs/usuario/externos.md`, `docs/usuario/img/`, `e2e/capturas.spec.ts`
 
@@ -286,7 +286,7 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 3. Tarefas por papel. Comprador: cadastrar importador e ver de quem ele compra; importar arquivo de embarques; resolver nomes; cadastrar fornecedor e evidências; fazer cotação e comparar; abrir processo; mover cartão; acompanhar produção; cadastrar embarque e rastreio; conferir documentos. Comprador e coordenador também propõem conta bancária, sem ler a conta de volta. Financeiro: propor e verificar conta bancária; agenda de pagamentos; dar a primeira aprovação e registrar o envio; câmbio; numerário e prestação de contas; despesas; custos e fechamento; Radar. Coordenador: forçar etapa com justificativa; exceções; configurar Kanban, alertas e listas; fontes. Diretor: painel; dar a segunda aprovação de todo pagamento ao exterior; registrar exceção de titular, com motivo; comparar cenários e registrar decisão; auditoria. Administrador: usuários e papéis; parâmetros fiscais com base legal; parâmetros do sistema; integrações; exceção de exportação. Assistente: lançar documentos, andamento de produção, ocorrências e recebimento. Leitor: consultar, sem pagamentos, câmbio, custos nem simulações.
 4. `externos.md`: o que o fornecedor vê no link de cotação e no link de pedido, e o que o despachante e o agente veem nos links de processo e de despesa; como gerar, enviar e revogar um link; que os links de processo e de despesa nascem desligados (D-08) e, desligados, mostram o mesmo aviso de link inválido; o que nunca aparece neles.
 5. `README.md`: índice por papel, glossário mínimo (processo, etapa, marco, fonte) com ligação para a tela `/conhecimento/glossario`, e a tabela "quem faz o quê" resumida de `permissoes.md`.
-6. Crie `e2e/capturas.spec.ts`, que roda só quando chamado pelo nome: com os dados fictícios das jornadas E469 a E473, tira a imagem das telas citadas nos manuais e grava em `docs/usuario/img/`.
+6. Crie `e2e/capturas.spec.ts`, que roda só quando chamado pelo nome: com os dados fictícios das jornadas E462 a E466, tira a imagem das telas citadas nos manuais e grava em `docs/usuario/img/`.
 
 **Detalhes que não podem faltar**
 - Linguagem de quem nunca importou: frase curta, sem sigla sem explicação; a primeira ocorrência de cada termo aponta para o glossário.
@@ -309,13 +309,13 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 `npm run docs:gerar && npm run docs:ci` sai com código 0. `npm run e2e -- e2e/capturas.spec.ts` grava as imagens. Entre no banco local com o usuário `leitor` e siga `docs/usuario/leitor.md`: todas as rotas abrem e nenhum cartão de pagamento, câmbio, custo ou simulação aparece.
 
 **Não fazer**
-- Não escrever o guia da primeira importação aqui (E486).
+- Não escrever o guia da primeira importação aqui (E479).
 - Não descrever função que o papel não tem.
 - Não incluir as imagens de capturas na execução padrão de `npm run e2e`.
 
-### E486 — Escrever o guia da primeira importação
+### E479 — Escrever o guia da primeira importação
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E160, E161, E216, E217, E218, E219, E442, E443, E479, E485
+- **Depende de:** E160, E161, E216, E217, E218, E219, E435, E436, E472, E478
 - **Contrato:** `pesquisa/06_riscos_conformidade_glossario.md` (seção 10, lista mestra da primeira importação, 23 passos); `plano/05_MANUAL_DA_IMPORTACAO.md` (seções 1, 2, 3 e 6); tabelas `conhecimento_artigo` (`plano/contrato/dados_10_conhecimento_riscos.md`), `verificacao_modelo` e `verificacao_modelo_item` (`plano/contrato/dados_05_sourcing.md`); tela `/conhecimento` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`)
 - **Arquivos:** `supabase/seeds/e479_guia_primeira_importacao.sql`, `supabase/tests/carga_e479.test.sql`, `scripts/gerar-docs.mjs` (subcomando `guia`), `docs/usuario/guia_primeira_importacao.md`
 
@@ -360,7 +360,7 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 - Os passos 9 e 10 levam os pontos NÃO VERIFICADOS da pesquisa 06 (LPCO de têxteis, de garrafas e de itens de madeira; ato técnico da Anatel para alguns eletrônicos) como "a conferir", nunca como regra.
 - O passo 6 avisa que a data de referência escolhe o regime tributário e que a cobrança de CBS e IBS começa em 01/03/2027, ainda sujeita à apreciação do plenário do STF.
 - O que muda por modalidade (seção 3 do manual): em conta e ordem e em encomenda, os passos 19 a 21 são executados pela trading; na encomenda, os passos 12 e 17 são pagamento à trading, sem câmbio da empresa.
-- A carga é de conhecimento, não de dado real: entra em `supabase/seeds/` e vai para produção com as demais cargas de referência, na E497.
+- A carga é de conhecimento, não de dado real: entra em `supabase/seeds/` e vai para produção com as demais cargas de referência, na E490.
 
 **Pronto quando**
 - [ ] Existem 24 artigos de categoria `guia` com o prefixo `primeira-importacao`
@@ -375,12 +375,12 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 
 **Não fazer**
 - Não inventar passo, prazo ou custo: o que não está na pesquisa não entra.
-- Não criar tela nem componente; a trilha é a da E442.
+- Não criar tela nem componente; a trilha é a da E435.
 - Não transformar item "a conferir" em regra.
 
-### E487 — Registrar o Comex no manual do ecossistema (PR no Promo_Ecossistema)
+### E480 — Registrar o Comex no manual do ecossistema (PR no Promo_Ecossistema)
 - **Fase:** F28 · **Tipo:** doc
-- **Depende de:** E292, E294, E480, E483
+- **Depende de:** E285, E287, E473, E476
 - **Contrato:** `pesquisa/08_padroes_do_ecossistema.md` (seção 7, "Repositório e agentes", e seção 9.11); `plano/contrato/dados_00_convencoes.md` (seção 1, fronteiras); `plano/contrato/integracoes.md` (seção 5)
 - **Arquivos:** neste repositório, `docs/integracoes/dossie_ecossistema.md`; no repositório `adm01-debug/Promo_Ecossistema`, em PR separada, `ECOSSISTEMA/sistemas/Promo_Comex_V1.md` e as entradas do índice, de `ECOSSISTEMA/indice-maquina.json`, de `ECOSSISTEMA/capitulos/C-PAPEIS-E-FRONTEIRAS.md` e de `ECOSSISTEMA/capitulos/B-MATRIZ-DE-INTEGRACOES.md`
 
@@ -390,7 +390,7 @@ Abra `docs/arquitetura/diagramas.md` na página do repositório: os sete diagram
 3. Conteúdo do dossiê: nome (`Promo_Comex_V1`), nome curto (`comex`), para que serve, repositório, projeto Supabase (nome e `ref`, sem chave), hospedagem do front, situação (em que fase está), módulos, e o contrato de quatro partes do passo 4.
 4. Contrato "dono de, lê de, entrega, nunca faz". Dono de: processo de importação; pedido ao exterior; fornecedor estrangeiro; inteligência de mercado (importadores acompanhados, embarques, pares importador e fornecedor); simulação de custo de importação e parâmetros fiscais da importação; embarques, documentos e declarações de importação. Lê de: Gifts (produto e NCM de catálogo, por credencial de leitura própria); Finance (empresas do grupo, pela chave `finance_empresa_id`, e a volta do pagamento); Singu (chave do fornecedor nacional); Estoki (recebimento conferido); Departamento Pessoal (pessoas e acessos, pelo kit). Entrega: os eventos da seção 5.3 de `integracoes.md` (chegada prevista e desembaraço ao Estoki; pedido de pagamento ao exterior, suspensão e numerário ao Finance; cancelamento ao Estoki e ao Finance; proposta de cadastro de fornecedor ao Singu; proposta de revisão de NCM e custo importado ao Gifts); tarefas no próprio quadro; avisos a colaboradores pelo Zapp. Nunca faz: pagar; transmitir declaração; emitir nota fiscal; cadastrar produto de catálogo; cadastrar fornecedor nacional; lançar estoque; contratar frete rodoviário; conversar com terceiro fora do Zapp; exportar dado; apagar dado.
 5. Abra uma branch no `Promo_Ecossistema`, acrescente o dossiê em `ECOSSISTEMA/sistemas/Promo_Comex_V1.md`, a linha no índice, a entrada em `indice-maquina.json`, o contrato de quatro partes no capítulo de papéis e fronteiras e, na matriz de integrações, os 11 tipos de evento propostos (seção 5.3 de `integracoes.md`, com `pagamento_exterior.suspenso` e `importacao.cancelada`), com a chave de negócio de cada um e marcados como propostos. As chaves de `importacao.etapa_alterada`, `importacao.chegada_prevista`, `pagamento_exterior.solicitado` e `pagamento_exterior.suspenso` levam `{sequencia}`.
-6. Abra a PR nesse repositório, com a causa, o que foi verificado e a ligação para a PR dos tipos de evento no kit (E292). Deixe aberta para o dono.
+6. Abra a PR nesse repositório, com a causa, o que foi verificado e a ligação para a PR dos tipos de evento no kit (E285). Deixe aberta para o dono.
 7. Em `PROGRESSO.md` deste repositório, registre o endereço da PR e a situação.
 
 **Detalhes que não podem faltar**
@@ -421,5 +421,5 @@ Abra a PR no `Promo_Ecossistema`: os arquivos alterados são só os cinco listad
 
 Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- E486: `conhecimento_artigo` não tem campo para ligar um artigo ao passo de um modelo de lista de verificação nem para listar rotas; a ligação fica em `verificacao_modelo_item.ajuda_md` e no corpo do artigo.
-- E487: o contrato não traz a estrutura do dossiê nem o formato de `indice-maquina.json` do `Promo_Ecossistema`; a etapa manda copiar de um dossiê existente.
+- E479: `conhecimento_artigo` não tem campo para ligar um artigo ao passo de um modelo de lista de verificação nem para listar rotas; a ligação fica em `verificacao_modelo_item.ajuda_md` e no corpo do artigo.
+- E480: o contrato não traz a estrutura do dossiê nem o formato de `indice-maquina.json` do `Promo_Ecossistema`; a etapa manda copiar de um dossiê existente.

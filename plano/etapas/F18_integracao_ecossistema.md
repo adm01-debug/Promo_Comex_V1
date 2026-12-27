@@ -6,11 +6,11 @@ A integração entra em três níveis (`plano/contrato/integracoes.md`, seção 
 
 Toda etapa separa dois blocos. **(a) No repositório do Comex**: o que o executor faz e termina. **(b) Em outro repositório** (kit, Finance, Estoki, Singu, Gifts, Supply, Zapp): PR ou pedido aberto naquele repositório, deixado para o dono, que não bloqueia o nível 0 nem a etapa seguinte. O executor não mescla nada fora do Comex e não grava segredo em lugar nenhum.
 
-No fim da fase: os 11 tipos de evento do Comex têm esquema e exemplo propostos ao kit; os gatilhos publicam com chave de negócio; a rota de laço do Comex passa no teste e um evento do Comex chega à própria `tarefas-inbox`; os destinos dos outros sistemas ficam prontos para cadastro, desligados; o tratador recebe os eventos de volta; e há uma regra de tarefa por etapa do Kanban. Para conferir a fase inteira: `npm run teste:banco` verde, `select eventos_rota_testar('comex', 'comex')` aprovado e um ciclo de pedido de pagamento provado em homologação pela saída (c) da decisão D-03 (E297).
+No fim da fase: os 11 tipos de evento do Comex têm esquema e exemplo propostos ao kit; os gatilhos publicam com chave de negócio; a rota de laço do Comex passa no teste e um evento do Comex chega à própria `tarefas-inbox`; os destinos dos outros sistemas ficam prontos para cadastro, desligados; o tratador recebe os eventos de volta; e há uma regra de tarefa por etapa do Kanban. Para conferir a fase inteira: `npm run teste:banco` verde, `select eventos_rota_testar('comex', 'comex')` aprovado e um ciclo de pedido de pagamento provado em homologação pela saída (c) da decisão D-03 (E290).
 
 Contrato desta fase: `plano/contrato/integracoes.md` (seções 2.5, 4, 5 e 6), `plano/contrato/dados_01_base_e_transversais.md` (parte A.2 e tabela `vinculo_externo`), `plano/contrato/dados_11_visoes_e_funcoes.md` (`eventos_tratador_do_sistema`), `plano/contrato/dados_00_convencoes.md` (seções 1 e 8), `plano/00_VISAO_E_ARQUITETURA.md` (seção 8) e `pesquisa/08_padroes_do_ecossistema.md` (seções 3, 4, 5 e 9).
 
-### E292 — Registrar no kit os tipos de evento do Comex: linha no registro, esquema e exemplos (PR no repositório do kit)
+### E285 — Registrar no kit os tipos de evento do Comex: linha no registro, esquema e exemplos (PR no repositório do kit)
 - **Fase:** F18 · **Tipo:** integracao
 - **Depende de:** E020, E022
 - **Contrato:** seções 5, 5.2 e 5.3 de `plano/contrato/integracoes.md`; passo a passo do PR no kit em `pesquisa/08_padroes_do_ecossistema.md`, seções 3.3 e 9.3; decisão D-03 (`plano/00_VISAO_E_ARQUITETURA.md`)
@@ -57,7 +57,7 @@ Campos de cada tipo (`!` = obrigatório; `uuid`, `date` e `date-time` são `form
 - Exemplo completo de entrada, para `importacao.chegada_prevista`: `{"tipo":"importacao.chegada_prevista","versao":1,"evento_matriz":0,"dono":"Promo_Comex_V1","destinos":["Estoki_V2"],"schema":"contratos/eventos/importacao.chegada_prevista/v1.json","chave_negocio":"importacao:{comex_processo_id}:chegada:{sequencia}:{data}"}`. Conferir a grafia dos destinos nas entradas que já existem no `registro.json`.
 - Exemplo de `valido` do mesmo tipo: `{"ids":{"comex_processo_id":"11111111-1111-4111-8111-111111111111"},"dados":{"processo_codigo":"IMP-2027-0001","sequencia":1,"previsao_chegada":"2027-04-18","modal":"maritimo_fcl","itens":[{"comex_processo_item_id":"22222222-2222-4222-8222-222222222222","sku":"MOCH-001","quantidade":1200}]}}`; `invalido`: o mesmo sem `comex_processo_id`; `por_que_invalido`: "falta ids.comex_processo_id".
 - Compatibilidade: campo obrigatório novo ou valor de enum removido na mesma versão é recusado pelo kit; acrescentar destino ou campo opcional é aditivo. Se `check-contratos.mjs` recusar o valor novo em `origem_sistema`, subir a versão daquele contrato.
-- O tipo só existe de verdade depois da PR mesclada e do `vendor-sync` no Comex. Até lá, manter `PROMO_EVENTOS_CONTRATO` em `avisar`. Se o dono mudar um nome, ajustar a E293 e a E301.
+- O tipo só existe de verdade depois da PR mesclada e do `vendor-sync` no Comex. Até lá, manter `PROMO_EVENTOS_CONTRATO` em `avisar`. Se o dono mudar um nome, ajustar a E286 e a E294.
 - Nível: preparação do nível 2. Não bloqueia nada.
 
 **Pronto quando**
@@ -80,20 +80,20 @@ No clone do kit: `node scripts/check-contratos.mjs` sai 0 e `bun run verificar` 
 - Não mesclar a PR do kit.
 - Não criar tipo fora da seção 5.3 nem criar tipo novo para o que já existe na seção 5.2.
 
-### E293 — Criar os gatilhos que publicam os eventos do Comex com chave de negócio
+### E286 — Criar os gatilhos que publicam os eventos do Comex com chave de negócio
 - **Fase:** F18 · **Tipo:** banco
-- **Depende de:** E021, E022, E033, E068, E071, E112, E114, E138, E142, E146, E147, E154, E169, E172, E175, E182, E183, E184, E292
+- **Depende de:** E021, E022, E033, E068, E071, E112, E114, E138, E142, E146, E147, E154, E169, E172, E175, E182, E183, E184, E285
 - **Contrato:** seção 5.3 de `plano/contrato/integracoes.md` (regras de publicação); seção 8 de `plano/contrato/dados_00_convencoes.md`; tabelas `outbox`, `evento_publicacao_falha` e `contratos_produzidos` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.2); coluna `pagamento_exterior.evento_solicitacao_id`; `pesquisa/08_padroes_do_ecossistema.md`, seções 3.2 e 9.2
 - **Arquivos:** `supabase/migrations/<carimbo>_eventos_comex_gatilhos.sql`, `supabase/rollbacks/<carimbo>_revert_eventos_comex_gatilhos.sql`, `supabase/tests/eventos_comex_gatilhos.test.sql`
 
 **O que fazer**
-1. Ler as funções do banco que já publicam: `mover_processo_etapa` (E172), `cancelar_processo` (E175), `liberar_pagamento` e o gatilho `registrar_alteracao_dado_bancario` (E182), `aprovar_numerario` (E183) e `fechar_processo` (E184). Para os sete tipos da primeira tabela, não criar gatilho: conferir que a chave, os `ids` e os `dados` são os da E292 e, se não forem, corrigir a função por `CREATE OR REPLACE` nesta migração, sem mudar mais nada nela.
-2. Criar uma função de gatilho para cada um dos quatro tipos da segunda tabela, `SECURITY DEFINER` com `SET search_path = public, pg_temp`, que monta `ids` e `dados` conforme a E292 e chama `eventos_publicar(p_tipo, 'comex', p_dados, p_ids, p_chave_unica, 1)`.
+1. Ler as funções do banco que já publicam: `mover_processo_etapa` (E172), `cancelar_processo` (E175), `liberar_pagamento` e o gatilho `registrar_alteracao_dado_bancario` (E182), `aprovar_numerario` (E183) e `fechar_processo` (E184). Para os sete tipos da primeira tabela, não criar gatilho: conferir que a chave, os `ids` e os `dados` são os da E285 e, se não forem, corrigir a função por `CREATE OR REPLACE` nesta migração, sem mudar mais nada nela.
+2. Criar uma função de gatilho para cada um dos quatro tipos da segunda tabela, `SECURITY DEFINER` com `SET search_path = public, pg_temp`, que monta `ids` e `dados` conforme a E285 e chama `eventos_publicar(p_tipo, 'comex', p_dados, p_ids, p_chave_unica, 1)`.
 3. Criar os gatilhos da segunda tabela, todos `AFTER`, por linha, com `DROP TRIGGER IF EXISTS` antes.
 4. Inserir uma linha por tipo em `contratos_produzidos` (`tipo`, `versao = 1`, `dono = 'Promo_Comex_V1'`, `chave_negocio`), sem duplicar ao rodar de novo.
 5. Tirar o `EXECUTE` das quatro funções de gatilho de `public`, `anon` e `authenticated`.
 6. Escrever o bloco de prova (quatro funções, os gatilhos, 11 linhas em `contratos_produzidos`) e a reversão, que devolve às funções alteradas o corpo anterior.
-7. Escrever o teste pgTAP. O destino `comex` só é cadastrado na E294: o teste cria, dentro da própria transação, um destino de teste com `eventos_destino_salvar`, assinando os tipos que vai provar.
+7. Escrever o teste pgTAP. O destino `comex` só é cadastrado na E287: o teste cria, dentro da própria transação, um destino de teste com `eventos_destino_salvar`, assinando os tipos que vai provar.
 
 Publicados por função (sem gatilho novo):
 
@@ -154,12 +154,12 @@ select tipo, motivo from evento_publicacao_falha order by criado_em desc limit 3
 
 **Não fazer**
 - Não publicar evento a partir da tela nem de função de borda: só por gatilho ou função do banco, na transação do fato.
-- Não cadastrar destino aqui: é da E294.
+- Não cadastrar destino aqui: é da E287.
 - Não publicar tipo do kit que é de outro dono (`compra.emitida`, `pagamento.solicitado`, `compra.coleta_autorizada`).
 
-### E294 — Cadastrar os destinos, ligar as rotas e aprovar o teste de rota de cada uma
+### E287 — Cadastrar os destinos, ligar as rotas e aprovar o teste de rota de cada uma
 - **Fase:** F18 · **Tipo:** integracao
-- **Depende de:** E020, E022, E023, E032, E228, E292, E293
+- **Depende de:** E020, E022, E023, E032, E228, E285, E286
 - **Contrato:** seções 4, 5.1, 5.3 e 6 de `plano/contrato/integracoes.md`; tabela `evento_destinos` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.2); `pesquisa/08_padroes_do_ecossistema.md`, seções 3.2 e 9.2 (assinaturas de `eventos_destino_salvar` e `eventos_rota_testar` e regra do endereço)
 - **Arquivos:** `supabase/seeds/dev/10_kit_eventos.sql`, `scripts/integracao/cadastrar-destinos.sql`, `docs/integracoes/rotas.md`, `.env.example`
 
@@ -192,7 +192,7 @@ select tipo, motivo from evento_publicacao_falha order by criado_em desc limit 3
 - Endereço de destino muda por ambiente e nunca entra em migração (regra da E022) nem em código: o kit reprova (`integracao_fora_do_kit`). Fica só em `evento_destinos`, como dado, gravado pela semente local ou pelo script.
 - `evento_destinos.segredo_env` guarda só o nome da variável. O valor fica em segredo do Supabase, gravado pelo dono. O mesmo segredo de `PROMO_EVENTOS_COMEX` precisa estar em `PROMO_EVENTOS_WEBHOOK_SECRETS` e em `PROMO_TAREFAS_WEBHOOK_SECRETS` do próprio Comex, senão as duas entradas recusam.
 - Evento do Comex que aciona regra de tarefa do Comex usa o destino que aponta para a própria `tarefas-inbox` (contrato, seção 5.3): por isso existem dois destinos próprios.
-- Destino desligado conta como sem destino: `eventos_publicar` devolve `sem_destino_ativo` e nada quebra. O que ficou em `evento_publicacao_falha` volta com `eventos_republicar_sem_destino` depois que a rota ligar, com uma trava: fato velho não pode virar ação nova no destino. Para o Finance, seguir a regra da E297 antes de republicar.
+- Destino desligado conta como sem destino: `eventos_publicar` devolve `sem_destino_ativo` e nada quebra. O que ficou em `evento_publicacao_falha` volta com `eventos_republicar_sem_destino` depois que a rota ligar, com uma trava: fato velho não pode virar ação nova no destino. Para o Finance, seguir a regra da E290 antes de republicar.
 - Assinatura e janela: `x-webhook-signature: sha256=HMAC("${x-timestamp}.${corpo}")`, 5 minutos. É do kit; não reimplementar.
 - Esta etapa mexe em segredo e em rota entre sistemas: a PR fica aberta para o dono, e o script do passo 2 só roda em homologação e em produção com a aprovação dele.
 - `KIT:scripts/ligar-rota.mjs` liga uma rota inteira e espera o teste chegar: pode ser usado pelo dono no lugar dos passos 7 e 8.
@@ -201,7 +201,7 @@ select tipo, motivo from evento_publicacao_falha order by criado_em desc limit 3
 - [ ] Depois de `supabase db reset`, `evento_destinos` tem `comex` e `comex_tarefas` ativos, com `segredo_env = 'PROMO_EVENTOS_COMEX'`.
 - [ ] `eventos_rota_testar('comex', 'comex')` é aprovado no banco local e a rota aparece em `evento_rota_saude`.
 - [ ] Mover um processo de etapa faz chegar uma linha em `tarefa_inbox`.
-- [ ] Os destinos, juntos, assinam os 11 tipos da E292.
+- [ ] Os destinos, juntos, assinam os 11 tipos da E285.
 - [ ] O script cria os cinco destinos externos desligados quando roda no banco local com `ref` de teste.
 - [ ] `docs/integracoes/rotas.md` lista todas as rotas de saída e de entrada, com a situação.
 - [ ] Os pedidos nos outros repositórios estão abertos e anotados em `PROGRESSO.md`.
@@ -222,7 +222,7 @@ Depois: `curl -X POST "$VITE_SUPABASE_URL/functions/v1/eventos-despachante" -H "
 - Não gravar valor de segredo em arquivo, PR ou `PROGRESSO.md`.
 - Não cadastrar destino com `*` em `tipos` nem ligar destino de outro sistema.
 
-### E295 — Criar o tratador dos eventos recebidos pelo Comex
+### E288 — Criar o tratador dos eventos recebidos pelo Comex
 - **Fase:** F18 · **Tipo:** banco
 - **Depende de:** E022, E023, E033, E039, E063, E095, E096, E117, E119, E134, E142, E147, E152, E169, E173, E179
 - **Contrato:** função `eventos_tratador_do_sistema` (`plano/contrato/dados_11_visoes_e_funcoes.md`); seção 5.2 de `plano/contrato/integracoes.md`; tabelas `evento_inbox` e `vinculo_externo` (`plano/contrato/dados_01_base_e_transversais.md`), `recebimento` (`plano/contrato/dados_07_logistica.md`), `numerario` (`plano/contrato/dados_08_aduana_fiscal.md`), `pagamento_exterior` e `custo_lancamento` (`plano/contrato/dados_09_financeiro_custos.md`); `pesquisa/08_padroes_do_ecossistema.md`, seções 3.2, 9.2 e 9.5
@@ -274,9 +274,9 @@ select sistema, entidade_local, situacao from vinculo_externo order by sincroniz
 - Não tratar evento de entrada em função de borda: a `eventos-inbox` é do kit.
 - Não alterar `pagamento_exterior.status` para pago sem evento do Finance ou ato de pessoa.
 
-### E296 — Integrar com o Gifts: espelho de produto e NCM, proposta de revisão de NCM e custo importado
+### E289 — Integrar com o Gifts: espelho de produto e NCM, proposta de revisão de NCM e custo importado
 - **Fase:** F18 · **Tipo:** integracao
-- **Depende de:** E024, E050, E068, E146, E154, E168, E222, E223, E224, E225, E228, E293, E294
+- **Depende de:** E024, E050, E068, E146, E154, E168, E222, E223, E224, E225, E228, E286, E287
 - **Contrato:** borda `sincronizar-produtos-gifts` e variáveis `GIFTS_LEITURA_URL` e `GIFTS_LEITURA_KEY` (`plano/contrato/integracoes.md`, seções 2.5 e 6); tabela `produto` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`) e coluna `ncm.gifts_ncm_id` (`plano/contrato/dados_02_referencia.md`); grupo G06 (`plano/contrato/permissoes.md`); decisão D-06; `pesquisa/08_padroes_do_ecossistema.md`, seções 5.2 e 9.5
 - **Arquivos:** `supabase/migrations/<carimbo>_produto_trava_espelho_gifts.sql`, `supabase/rollbacks/<carimbo>_revert_produto_trava_espelho_gifts.sql`, `supabase/functions/sincronizar-produtos-gifts/index.ts`, `supabase/functions/sincronizar-produtos-gifts/schema.ts`, `supabase/functions/sincronizar-produtos-gifts/index.test.ts`, `supabase/functions/sincronizar-produtos-gifts/fixtures/`, `supabase/config.toml`, `supabase/migrations/<carimbo>_cron_sincronizar_produtos_gifts.sql`, `supabase/rollbacks/<carimbo>_revert_cron_sincronizar_produtos_gifts.sql`, `supabase/tests/integracao_gifts.test.sql`, `docs/integracoes/gifts.md`
 
@@ -329,11 +329,11 @@ select job_name, last_status from cron_heartbeats where job_name = 'sincronizar-
 **Não fazer**
 - Não criar produto no Gifts nem alterar NCM lá.
 - Não copiar preço de venda nem tabela de preço do Gifts para o Comex.
-- Não criar a tela de importação do catálogo: é da E446.
+- Não criar a tela de importação do catálogo: é da E439.
 
-### E297 — Integrar com o Finance: empresas, pedido de pagamento em moeda estrangeira, numerário, despesas e a volta do pagamento
+### E290 — Integrar com o Finance: empresas, pedido de pagamento em moeda estrangeira, numerário, despesas e a volta do pagamento
 - **Fase:** F18 · **Tipo:** integracao
-- **Depende de:** E061, E117, E142, E144, E147, E152, E182, E183, E293, E294, E295
+- **Depende de:** E061, E117, E142, E144, E147, E152, E182, E183, E286, E287, E288
 - **Contrato:** seções 5.1, 5.3 e 5.4 de `plano/contrato/integracoes.md`; decisão D-03 (`plano/00_VISAO_E_ARQUITETURA.md`, seção 8); colunas `empresa.finance_empresa_id`, `pagamento_exterior.finance_conta_pagar_id`, `pagamento_exterior.evento_solicitacao_id`, `numerario.finance_conta_pagar_id`, `custo_lancamento.finance_conta_pagar_id` e `nota_fiscal.finance_documento_id`; `pesquisa/08_padroes_do_ecossistema.md`, seções 5.3, 9.4 e 9.11
 - **Arquivos:** `supabase/tests/integracao_finance_nivel0.test.sql`, `docs/integracoes/finance.md`, `docs/integracoes/PR_FINANCE.md`
 
@@ -353,9 +353,9 @@ select job_name, last_status from cron_heartbeats where job_name = 'sincronizar-
 
 **Detalhes que não podem faltar**
 - Fato de hoje (pesquisa 08, seção 9.4): o Finance só aceita `pagamento.solicitado` de origem `supply` ou `promo_supply`, exige `supply_pedido_compra_id`, CNPJ do favorecido com 14 dígitos, razão social e CNPJ da empresa pagadora cadastrado. Fornecedor estrangeiro e moeda estrangeira não passam.
-- Saída (a), fornecedor estrangeiro direto: evento novo `pagamento_exterior.solicitado` (E292, E293), destino `finance` (E294) e mudança no Finance (passo 8). Fica preparada e desligada.
-- Saída (b), favorecido nacional pela cadeia que já existe: vale para trading, despachante e transportadora, que têm CNPJ. Uma pessoa cria o pedido de compra no Supply; o Supply publica `pagamento.solicitado`; o Finance cria a conta a pagar; a volta é `pagamento.efetuado`. O Comex guarda `supply_pedido_compra_id` e `finance_conta_pagar_id` para ligar as pontas (E300, E295). É decisão do dono usar.
-- Saída (c), padrão: o Comex registra e o Finance lança à mão. Nenhum destino `finance` ativo; os gatilhos da E293 devolvem `sem_destino_ativo` e nada quebra.
+- Saída (a), fornecedor estrangeiro direto: evento novo `pagamento_exterior.solicitado` (E285, E286), destino `finance` (E287) e mudança no Finance (passo 8). Fica preparada e desligada.
+- Saída (b), favorecido nacional pela cadeia que já existe: vale para trading, despachante e transportadora, que têm CNPJ. Uma pessoa cria o pedido de compra no Supply; o Supply publica `pagamento.solicitado`; o Finance cria a conta a pagar; a volta é `pagamento.efetuado`. O Comex guarda `supply_pedido_compra_id` e `finance_conta_pagar_id` para ligar as pontas (E293, E288). É decisão do dono usar.
+- Saída (c), padrão: o Comex registra e o Finance lança à mão. Nenhum destino `finance` ativo; os gatilhos da E286 devolvem `sem_destino_ativo` e nada quebra.
 - O Comex aprova e pede; não paga e não dá baixa por conta própria. `pago_em` é informado pelo financeiro com o comprovante, em `registrar_envio_pagamento`, ou vem do Finance por evento.
 - Quando o dono ligar a saída (a): gravar o segredo, ativar o destino `finance` e só então tratar o que ficou em `evento_publicacao_falha`. Nunca republicar em bloco: pagamento já lançado à mão pela saída (c) viraria segunda conta a pagar. Republicar só pagamento ainda `liberado`, sem `finance_conta_pagar_id` e sem `pago_em`, e só a última sequência dele; o mesmo vale para numerário `aprovado` sem conta a pagar. Conferir no modelo do kit se `eventos_republicar_sem_destino` aceita escolher o evento; se não aceitar, não usar para estes tipos e relatar.
 - Dado bancário do fornecedor não vai ao Finance por evento. Quem paga lê a conta no Comex por `fornecedor_dado_bancario_ler`, com registro em `audit_logs`.
@@ -387,9 +387,9 @@ select tipo, motivo from evento_publicacao_falha where tipo in ('pagamento_exter
 - Não escrever no banco do Finance nem ler o banco dele.
 - Não ativar o destino `finance` nesta etapa.
 
-### E298 — Integrar com o Singu: chave do fornecedor nacional e proposta de cadastro do fornecedor estrangeiro
+### E291 — Integrar com o Singu: chave do fornecedor nacional e proposta de cadastro do fornecedor estrangeiro
 - **Fase:** F18 · **Tipo:** integracao
-- **Depende de:** E024, E063, E071, E095, E096, E293, E294, E295
+- **Depende de:** E024, E063, E071, E095, E096, E286, E287, E288
 - **Contrato:** seções 5.2 e 5.3 de `plano/contrato/integracoes.md`; decisão D-04; colunas `importador_nacional.singu_fornecedor_id` (`plano/contrato/dados_04_inteligencia.md`), `parceiro.singu_fornecedor_id` e `parceiro.singu_transportadora_id` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`), `fornecedor_exterior.singu_fornecedor_id` (`plano/contrato/dados_05_sourcing.md`); tabelas `chave_mestra_alvo` e `vinculo_externo`; `pesquisa/08_padroes_do_ecossistema.md`, seções 2.3 e 9.5
 - **Arquivos:** `supabase/tests/integracao_singu.test.sql`, `docs/integracoes/singu.md`, `docs/integracoes/PR_SINGU.md`
 
@@ -434,11 +434,11 @@ select count(*) from fornecedor_exterior where singu_fornecedor_id is not null; 
 **Não fazer**
 - Não ler o banco do Singu nem chamar a função `external-data` dele: não há credencial no contrato.
 - Não criar fornecedor no Singu por conta própria.
-- Não mudar o tratador da E295 nesta etapa; se o teste achar defeito, corrigir na E295 e relatar.
+- Não mudar o tratador da E288 nesta etapa; se o teste achar defeito, corrigir na E288 e relatar.
 
-### E299 — Integrar com o Estoki: chegada prevista e espelho do recebimento conferido
+### E292 — Integrar com o Estoki: chegada prevista e espelho do recebimento conferido
 - **Fase:** F18 · **Tipo:** integracao
-- **Depende de:** E033, E117, E134, E179, E293, E294, E295
+- **Depende de:** E033, E117, E134, E179, E286, E287, E288
 - **Contrato:** seções 5.2 e 5.3 de `plano/contrato/integracoes.md`; decisão D-07; tabelas `recebimento` e `recebimento_item` (`plano/contrato/dados_07_logistica.md`); chave `recebimento_modo` de `configuracao_sistema`; tela `/recebimentos/:id` (`plano/contrato/telas_1_acesso_inicio_processos.md`); `pesquisa/08_padroes_do_ecossistema.md`, seção 9.5 (Estoki)
 - **Arquivos:** `supabase/tests/integracao_estoki.test.sql`, `docs/integracoes/estoki.md`, `docs/integracoes/PR_ESTOKI.md`
 
@@ -456,15 +456,15 @@ select count(*) from fornecedor_exterior where singu_fornecedor_id is not null; 
 
 **Detalhes que não podem faltar**
 - Decisão D-07: até a integração ligar, o recebimento é lançado no Comex. Depois, o Comex vira espelho do Estoki.
-- `recebimento.conferido` exige `supply_pedido_compra_id` no contrato do kit. Sem pedido espelhado no Supply (E300), o evento não tem como chegar, e o recebimento daquela importação é lançado no Comex, qualquer que seja o `recebimento_modo`.
-- O Estoki só cria lote previsto do item que traz `sku`: o gatilho da E293 manda `sku` com `produto.sku_promo`. Item sem código de catálogo vai sem `sku` e não vira lote lá.
+- `recebimento.conferido` exige `supply_pedido_compra_id` no contrato do kit. Sem pedido espelhado no Supply (E293), o evento não tem como chegar, e o recebimento daquela importação é lançado no Comex, qualquer que seja o `recebimento_modo`.
+- O Estoki só cria lote previsto do item que traz `sku`: o gatilho da E286 manda `sku` com `produto.sku_promo`. Item sem código de catálogo vai sem `sku` e não vira lote lá.
 - O evento do Estoki traz só o total (`volumes_recebidos`, `quantidade_recebida`, `com_divergencia`): com um item só no processo, o tratador grava esse item e fecha por `confirmar_recebimento` (E179); com mais de um, o recebimento fica em `em_conferencia` e a conferência item a item é feita no Comex.
-- Recebimento manual já concluído nunca é sobrescrito pelo evento (regra da E295).
+- Recebimento manual já concluído nunca é sobrescrito pelo evento (regra da E288).
 - Chegada prevista que muda de novo publica outro evento, com sequência maior e a data nova na chave; o Estoki atualiza o mesmo lote.
 - Trocar `recebimento_modo` para `estoki` é ato do dono, depois do teste de rota aprovado nos dois sentidos. Não trocar em carga nem em migração.
 
 **Pronto quando**
-- [ ] Com `recebimento_modo = 'comex'`, o usuário assistente cria e conclui um recebimento com itens, e nada é publicado para o Estoki além dos dois avisos da E293.
+- [ ] Com `recebimento_modo = 'comex'`, o usuário assistente cria e conclui um recebimento com itens, e nada é publicado para o Estoki além dos dois avisos da E286.
 - [ ] Evento `recebimento.conferido` de processo com pedido espelhado grava o espelho com `origem = 'estoki'`, com `recebimento_modo = 'estoki'`.
 - [ ] Evento de pedido que o Comex não conhece devolve `sem_vinculo` e não cria recebimento.
 - [ ] Mudar `eta` além da tolerância gera `importacao.chegada_prevista` com `sku` nos itens de catálogo.
@@ -483,12 +483,12 @@ select origem, status, estoki_recebimento_id from recebimento order by created_a
 
 **Não fazer**
 - Não publicar `compra.emitida`: é do Supply.
-- Não esconder a conferência manual da tela enquanto `recebimento_modo` for `comex`: a tela é da E381.
+- Não esconder a conferência manual da tela enquanto `recebimento_modo` for `comex`: a tela é da E374.
 - Não criar entrada de estoque no Comex: estoque é do Estoki.
 
-### E300 — Integrar com Supply, Loggi e Zapp: pedido espelhado, coleta rodoviária e avisos
+### E293 — Integrar com Supply, Loggi e Zapp: pedido espelhado, coleta rodoviária e avisos
 - **Fase:** F18 · **Tipo:** integracao
-- **Depende de:** E117, E133, E276, E292, E294, E295
+- **Depende de:** E117, E133, E269, E285, E287, E288
 - **Contrato:** seções 5.1, 5.2 e 5.4 de `plano/contrato/integracoes.md`; decisão D-05; coluna `pedido_exterior.supply_pedido_compra_id` (`plano/contrato/dados_06_processo.md`); tabela `transporte_interno` (`plano/contrato/dados_07_logistica.md`); `pesquisa/08_padroes_do_ecossistema.md`, seções 5.1, 9.2, 9.5 e 9.11
 - **Arquivos:** `supabase/tests/integracao_supply.test.sql`, `docs/integracoes/supply.md`, `docs/integracoes/loggi.md`, `docs/integracoes/zapp.md`
 
@@ -496,14 +496,14 @@ select origem, status, estoki_recebimento_id from recebimento order by created_a
 
 (a) No repositório do Comex
 1. Supply: escrever em `docs/integracoes/supply.md` que o pedido de importação é do Comex (D-05) e que o espelho no Supply é opcional e manual: uma pessoa cria o pedido de compra no Supply, para o favorecido nacional (trading, despachante ou transportadora), e copia o identificador para `pedido_exterior.supply_pedido_compra_id`.
-2. No mesmo documento, listar o que o espelho destrava: pagamento pela cadeia que já existe (saída (b) da E297), `recebimento.conferido` (E299) e coleta pelo Loggi.
-3. Escrever `supabase/tests/integracao_supply.test.sql`: o comprador grava `supply_pedido_compra_id` em um pedido; o leitor não grava; com a chave gravada, o tratador da E295 acha o processo de um `recebimento.conferido`.
+2. No mesmo documento, listar o que o espelho destrava: pagamento pela cadeia que já existe (saída (b) da E290), `recebimento.conferido` (E292) e coleta pelo Loggi.
+3. Escrever `supabase/tests/integracao_supply.test.sql`: o comprador grava `supply_pedido_compra_id` em um pedido; o leitor não grava; com a chave gravada, o tratador da E288 acha o processo de um `recebimento.conferido`.
 4. Loggi: escrever em `docs/integracoes/loggi.md` que o transporte do porto ao armazém é registrado em `transporte_interno` à mão (nível 0) e que o pedido de coleta ao Loggi é o evento `compra.coleta_autorizada`, do Supply: só existe para importação com pedido espelhado, e quem autoriza a coleta é uma pessoa no Supply.
-5. Zapp: completar `docs/integracoes/zapp.md` (criado na E276) com as duas vias: aviso direto a colaborador e grupo pela função `external-send-message` (E276) e aviso de robô de tarefa pelo evento `tarefa.aviso`, com o destino `zapp` cadastrado e desligado na E294.
-6. Registrar em `docs/integracoes/rotas.md` (E294) a situação das três ligações.
+5. Zapp: completar `docs/integracoes/zapp.md` (criado na E269) com as duas vias: aviso direto a colaborador e grupo pela função `external-send-message` (E269) e aviso de robô de tarefa pelo evento `tarefa.aviso`, com o destino `zapp` cadastrado e desligado na E287.
+6. Registrar em `docs/integracoes/rotas.md` (E287) a situação das três ligações.
 
 (b) Em outro repositório
-7. Zapp (`Zapp_Web_V2`): confirmar que o pedido da E276 (cadastro de `promo_comex` em `external_projects`) está aberto e acrescentar o cadastro do Comex como origem de `tarefa.aviso`.
+7. Zapp (`Zapp_Web_V2`): confirmar que o pedido da E269 (cadastro de `promo_comex` em `external_projects`) está aberto e acrescentar o cadastro do Comex como origem de `tarefa.aviso`.
 8. Loggi (`Loggi_Flow_V2`) e kit: abrir pedido para o Comex ser destino de `coleta.realizada`, o que permitiria espelhar a coleta em `transporte_interno`. Deixar para o dono; nada no Comex depende disso.
 9. Supply (`Promo_Supply_V2`): nenhum código. Registrar no pedido que fornecedor estrangeiro só entra lá como fornecedor eventual, sem CNPJ.
 
@@ -511,7 +511,7 @@ select origem, status, estoki_recebimento_id from recebimento order by created_a
 - Não existe evento nem função para outro sistema criar pedido no Supply, cotar ou contratar frete rodoviário, nem frete internacional (pesquisa 08, seções 9.5 e 9.11). Por isso o espelho do pedido e o transporte interno são manuais, e isso é o nível 0.
 - O Comex não publica `compra.emitida`, `pagamento.solicitado` nem `compra.coleta_autorizada`: são tipos do Supply.
 - No barramento o Comex é `comex`; no Zapp o projeto é `promo_comex`, como o Supply usa `supply` e `promo_supply`.
-- Conversa com terceiro continua sem envio automático: link do Zapp para telefone brasileiro e texto para copiar para estrangeiro (E276).
+- Conversa com terceiro continua sem envio automático: link do Zapp para telefone brasileiro e texto para copiar para estrangeiro (E269).
 - Os eventos `conversa.aberta` e `mensagem.status`, que o Zapp devolve, não têm tratamento no contrato do tratador: chegam e ficam como `sem_tratador`.
 - `supply_pedido_compra_id` é editado por comprador, coordenador e administrador (G14). Não criar restrição de unicidade: o contrato não pede.
 - `transporte_interno` nunca é preenchido por evento nesta fase.
@@ -538,9 +538,9 @@ select codigo, supply_pedido_compra_id from pedido_exterior where supply_pedido_
 - Não chamar a função de cotação por e-mail do Loggi: é interna de lá.
 - Não ativar o destino `zapp`.
 
-### E301 — Criar as regras de tarefa do Comex e o painel de saúde das integrações
+### E294 — Criar as regras de tarefa do Comex e o painel de saúde das integrações
 - **Fase:** F18 · **Tipo:** integracao
-- **Depende de:** E023, E216, E227, E228, E292, E293, E294, E295
+- **Depende de:** E023, E216, E227, E228, E285, E286, E287, E288
 - **Contrato:** tabela `regras_tarefa` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.2); seção 5.3 de `plano/contrato/integracoes.md` (evento próprio acionando regra própria); borda `saude` (seção 2.1); telas `/tarefas` e `/config/integracoes`; `plano/05_MANUAL_DA_IMPORTACAO.md`, seção 2; `pesquisa/08_padroes_do_ecossistema.md`, seções 3.2, 4.2, 4.3 e 9.2
 - **Arquivos:** `supabase/migrations/<carimbo>_regras_tarefa_comex.sql`, `supabase/rollbacks/<carimbo>_revert_regras_tarefa_comex.sql`, `supabase/tests/regras_tarefa_comex.test.sql`, `supabase/migrations/<carimbo>_cron_teste_rota_diario.sql`, `supabase/rollbacks/<carimbo>_revert_cron_teste_rota_diario.sql`, `supabase/functions/saude/index.ts`, `supabase/functions/saude/schema.ts`, `supabase/functions/saude/index.test.ts`, `docs/integracoes/tarefas.md`
 
@@ -574,13 +574,13 @@ select codigo, supply_pedido_compra_id from pedido_exterior where supply_pedido_
 
 **Detalhes que não podem faltar**
 - As etapas `chegada`, `despacho`, `liberacao` e `transporte` são executadas por despachante, agente de carga e transportadora, que não têm tarefa no quadro. Não ganham regra: são acompanhadas pelos alertas do manual, seção 5 (`CARGA_SEM_DECLARACAO`, `DECLARACAO_SEM_DESEMBARACO`, `DESEMBARACO_SEM_RETIRADA`, `FREE_TIME_VENCENDO`).
-- A regra é acionada pelo destino `comex_tarefas`, que aponta para a própria `tarefas-inbox` (E294). Não chamar `tarefas_processar_evento` de dentro dos gatilhos da E293.
+- A regra é acionada pelo destino `comex_tarefas`, que aponta para a própria `tarefas-inbox` (E287). Não chamar `tarefas_processar_evento` de dentro dos gatilhos da E286.
 - `responsavel_id` de tarefa é a pessoa do Departamento Pessoal. Se o evento vier sem o campo (usuário sem vínculo em `acesso_usuario`), vale o comportamento do kit para responsável vago; não inventar pessoa.
 - Retrocesso: voltar para uma etapa gera `sequencia` nova e, portanto, tarefa nova. É o esperado. A regra de `planejamento` nasce de `importacao.aberta`; não criar segunda regra de `planejamento` por `importacao.etapa_alterada`, para não duplicar na abertura.
 - Etapas sem prazo fixo no manual (`producao` e `transito`, que dependem do pedido e da rota) ficam sem prazo na regra; o atraso delas é coberto pelos alertas `PRODUCAO_ATRASADA` e `ETA_MUDOU`.
 - Responsável de cada regra: o primeiro papel interno citado em "Quem faz" no manual, seção 2; em `recebimento`, que é do estoque, o responsável do processo. O Kanban de processos continua sendo o da própria entidade (`processo_importacao`); o quadro do kit guarda só as tarefas que as etapas geram.
 - Bloco `integracoes` da função `saude`, lido com o cliente de serviço: as linhas das visões do kit `evento_fila_saude`, `evento_fila_motivos`, `evento_rota_saude`, `evento_rota_entrada` e `evento_inbox_sem_tratador`, como vierem; a contagem de `evento_publicacao_falha` ainda não republicada, por tipo e motivo; os tipos de `contratos_produzidos` sem destino ativo; `vinculo_externo` por sistema e situação; `webhook_events` das últimas 24 horas por origem e status; erros de `integracao_chamada_log` das últimas 24 horas por destino; a lista `eventos_mortos` (até 100, com `outbox_id`, tipo, destino, tentativas, motivo e data), que a tela usa para chamar `reenviar_evento`; e, para cada variável do barramento, só se está configurada.
-- O bloco não devolve corpo de evento, segredo nem endereço com credencial. O `GET` público de `saude` continua devolvendo só `ok` e a versão. A tela `/config/integracoes` lê esse bloco (E461); reenviar evento morto é a função do banco `reenviar_evento(outbox_id)` (E192), só do administrador.
+- O bloco não devolve corpo de evento, segredo nem endereço com credencial. O `GET` público de `saude` continua devolvendo só `ok` e a versão. A tela `/config/integracoes` lê esse bloco (E454); reenviar evento morto é a função do banco `reenviar_evento(outbox_id)` (E192), só do administrador.
 
 **Pronto quando**
 - [ ] `regras_tarefa` tem dez regras ativas com `sistema = 'comex'`, uma por linha da tabela.
@@ -602,24 +602,24 @@ deno test supabase/functions/saude
 select chave_regra, evento, ativa from regras_tarefa where sistema = 'comex' order by chave_regra;  -- 10 linhas
 select jobname, schedule from cron.job where jobname = 'comex-teste-rota-diario';                         -- 15 9 * * *
 ```
-Roteiro de ponta a ponta no banco local: mover um processo para `sinal` pela função `mover_processo_etapa`, chamar `eventos-despachante` com o `x-cron-secret` e abrir a tela `/tarefas` (quando a E333 existir) ou consultar `select titulo, status from tarefas where sistema = 'comex' order by created_at desc limit 1;`.
+Roteiro de ponta a ponta no banco local: mover um processo para `sinal` pela função `mover_processo_etapa`, chamar `eventos-despachante` com o `x-cron-secret` e abrir a tela `/tarefas` (quando a E326 existir) ou consultar `select titulo, status from tarefas where sistema = 'comex' order by created_at desc limit 1;`.
 
 **Não fazer**
 - Não editar a cópia do kit nem as funções `tarefas_*`.
 - Não criar tarefa por `INSERT` direto nem por função nova.
 - Não chamar `tarefas_regras_semear('comex')`: as regras prontas do kit são da cadeia de compra nacional; as do Comex são as dez desta etapa.
-- Não criar a tela `/config/integracoes`: é da E461. Não criar a tela `/tarefas`: é da E333.
+- Não criar a tela `/config/integracoes`: é da E454. Não criar a tela `/tarefas`: é da E326.
 
 ## Anotações de quem escreveu a fase
 
 Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
 
-- E292: o contrato (seção 5.3) dá nome, momento, chave e destino de cada tipo proposto, mas não os campos de `ids` e `dados`. Os campos desta etapa são proposta do plano e passam a valer só com a aprovação da PR no kit.
-- E293: o contrato não diz o valor de `contratos_produzidos.dono` (nome curto ou nome do repositório) nem o nome das funções de gatilho; a etapa usou `Promo_Comex_V1` e o padrão do molde, `publicar_<fato>()`.
-- E294: o contrato não dá nome ao destino que aponta para a própria `tarefas-inbox`; a etapa usou `comex_tarefas`, ao lado do destino de laço `comex` criado na E022. Os `ref` dos projetos de Estoki, Singu, Loggi e Zapp não estão na pesquisa. O teste de rota diário, exigido pela adoção do kit, não está na tabela de rotinas (seção 3).
-- E295: os campos de `pagamento.efetuado`, `pagamento.estornado`, `empresa.criada` e `empresa.atualizada` não estão na pesquisa; a etapa manda ler a cópia compilada do kit. O contrato não tem tratamento para `conversa.aberta`, `mensagem.status` e `coleta.realizada`.
-- E295 e E300: `vinculo_externo` é gravada "só por função" (grupo G26), mas não há função no contrato para uma pessoa registrar à mão o vínculo de um numerário ou de um custo com um registro de outro sistema.
-- E296: o contrato não lista quais campos de `produto` são espelhados do Gifts; a etapa adotou `gifts_produto_id`, `gifts_variante_id`, `sku_promo`, `nome`, `descricao`, `categoria`, `foto_url` e `ncm_id`. Também não diz se o espelho traz o catálogo inteiro ou só os produtos já ligados, a qual empresa (`tenant_id`) pertence o produto espelhado nem com que `status` ele nasce; a etapa adotou catálogo inteiro, empresa matriz e `status` padrão. A trava dos campos espelhados (observação do grupo G06) não tem gatilho nem função nomeados no contrato; a etapa criou `trg_produto_trava_espelho`. A frequência de `sincronizar-produtos-gifts` não está na tabela de rotinas. As colunas das visões do Gifts não estão na pesquisa.
-- E297: o contrato não diz como `empresa.finance_empresa_id` é preenchido (não há evento nem credencial de leitura do Finance); a etapa adotou preenchimento manual.
-- E300: não há evento no kit para espelhar o pedido do Comex no Supply, pedir coleta rodoviária a partir do Comex nem trazer a situação da coleta do Loggi; tudo isso fica manual.
-- E301: o formato de `condicao`, `responsavel`, `checklist_modelo` e `condicao_conclusao` de `regras_tarefa` não está na pesquisa; a etapa manda copiar da semente do molde. Também não está na pesquisa se uma regra aceita dois eventos de conclusão.
+- E285: o contrato (seção 5.3) dá nome, momento, chave e destino de cada tipo proposto, mas não os campos de `ids` e `dados`. Os campos desta etapa são proposta do plano e passam a valer só com a aprovação da PR no kit.
+- E286: o contrato não diz o valor de `contratos_produzidos.dono` (nome curto ou nome do repositório) nem o nome das funções de gatilho; a etapa usou `Promo_Comex_V1` e o padrão do molde, `publicar_<fato>()`.
+- E287: o contrato não dá nome ao destino que aponta para a própria `tarefas-inbox`; a etapa usou `comex_tarefas`, ao lado do destino de laço `comex` criado na E022. Os `ref` dos projetos de Estoki, Singu, Loggi e Zapp não estão na pesquisa. O teste de rota diário, exigido pela adoção do kit, não está na tabela de rotinas (seção 3).
+- E288: os campos de `pagamento.efetuado`, `pagamento.estornado`, `empresa.criada` e `empresa.atualizada` não estão na pesquisa; a etapa manda ler a cópia compilada do kit. O contrato não tem tratamento para `conversa.aberta`, `mensagem.status` e `coleta.realizada`.
+- E288 e E293: `vinculo_externo` é gravada "só por função" (grupo G26), mas não há função no contrato para uma pessoa registrar à mão o vínculo de um numerário ou de um custo com um registro de outro sistema.
+- E289: o contrato não lista quais campos de `produto` são espelhados do Gifts; a etapa adotou `gifts_produto_id`, `gifts_variante_id`, `sku_promo`, `nome`, `descricao`, `categoria`, `foto_url` e `ncm_id`. Também não diz se o espelho traz o catálogo inteiro ou só os produtos já ligados, a qual empresa (`tenant_id`) pertence o produto espelhado nem com que `status` ele nasce; a etapa adotou catálogo inteiro, empresa matriz e `status` padrão. A trava dos campos espelhados (observação do grupo G06) não tem gatilho nem função nomeados no contrato; a etapa criou `trg_produto_trava_espelho`. A frequência de `sincronizar-produtos-gifts` não está na tabela de rotinas. As colunas das visões do Gifts não estão na pesquisa.
+- E290: o contrato não diz como `empresa.finance_empresa_id` é preenchido (não há evento nem credencial de leitura do Finance); a etapa adotou preenchimento manual.
+- E293: não há evento no kit para espelhar o pedido do Comex no Supply, pedir coleta rodoviária a partir do Comex nem trazer a situação da coleta do Loggi; tudo isso fica manual.
+- E294: o formato de `condicao`, `responsavel`, `checklist_modelo` e `condicao_conclusao` de `regras_tarefa` não está na pesquisa; a etapa manda copiar da semente do molde. Também não está na pesquisa se uma regra aceita dois eventos de conclusão.

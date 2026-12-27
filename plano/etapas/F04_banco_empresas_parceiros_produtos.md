@@ -1,6 +1,6 @@
 # F04 — Banco: empresas, parceiros e produtos
 
-Esta fase cria as 11 tabelas de `plano/contrato/dados_03_empresas_parceiros_produtos.md` e a função `validar_cnpj`. Elas dizem quem importa (as empresas do grupo e as habilitações que precisam manter), quem presta serviço (despachante, agente de carga, trading, transportadora, banco, inspetora e os demais tipos de parceiro, com contatos, tabela de preço, avaliação e contrato de trading) e o que é importado (produto, conformidade regulatória, ficha no Catálogo do Portal Único e histórico de preço). Antes de começar precisam estar concluídas: E017 (modelo de migração e gatilhos padrão), E018 (`tenants` e as funções de empresa), E024 (chaves mestras do kit), E025 (funções de autorização), E035 (`anexo`) e, da F03, E041, E042, E044, E050, E056, E058 e E060. No fim da fase, as 11 tabelas existem com `tenant_id`, a política restritiva de empresa e as políticas do grupo de `plano/contrato/permissoes.md` (G03 a G06), sem nenhuma linha carregada. A carga real é das etapas E498 a E501 e os dados de demonstração são da E220. Seis colunas desta fase nascem sem chave estrangeira, porque apontam para tabela criada depois; a restrição entra na E167.
+Esta fase cria as 11 tabelas de `plano/contrato/dados_03_empresas_parceiros_produtos.md` e a função `validar_cnpj`. Elas dizem quem importa (as empresas do grupo e as habilitações que precisam manter), quem presta serviço (despachante, agente de carga, trading, transportadora, banco, inspetora e os demais tipos de parceiro, com contatos, tabela de preço, avaliação e contrato de trading) e o que é importado (produto, conformidade regulatória, ficha no Catálogo do Portal Único e histórico de preço). Antes de começar precisam estar concluídas: E017 (modelo de migração e gatilhos padrão), E018 (`tenants` e as funções de empresa), E024 (chaves mestras do kit), E025 (funções de autorização), E035 (`anexo`) e, da F03, E041, E042, E044, E050, E056, E058 e E060. No fim da fase, as 11 tabelas existem com `tenant_id`, a política restritiva de empresa e as políticas do grupo de `plano/contrato/permissoes.md` (G03 a G06), sem nenhuma linha carregada. A carga real é das etapas E491 a E494 e os dados de demonstração são da E220. Seis colunas desta fase nascem sem chave estrangeira, porque apontam para tabela criada depois; a restrição entra na E167.
 
 Como conferir a fase inteira: `npx supabase db reset` termina sem erro; `npm run teste:banco` passa em todos os arquivos de teste desta fase; e a consulta abaixo, no banco local (endereço em `npx supabase status`), devolve 11 linhas, todas com `rls = true`, `politicas = 4` e `restritivas = 1`.
 
@@ -64,7 +64,7 @@ create policy <tabela>_alteracao on public.<tabela>
 | G05 Condições comerciais | `comex_ve_financeiro()` | `'coordinator','finance','admin'` | `'admin'` |
 | G06 Produtos | todos da empresa | `'buyer','coordinator','admin'` | `'coordinator','admin'` |
 
-9. **Sem carga.** Nenhuma etapa desta fase insere linha de negócio. A carga real é das etapas E498 a E501; a de demonstração, da E220.
+9. **Sem carga.** Nenhuma etapa desta fase insere linha de negócio. A carga real é das etapas E491 a E494; a de demonstração, da E220.
 10. **Prova.** O bloco `DO $prova$` do fim levanta exceção se faltar tabela, se a RLS estiver desligada, se não houver exatamente 4 políticas (uma restritiva), se faltar gatilho (os dois padrão na tabela mãe, três na filha e os próprios da etapa) ou se alguma coluna tardia tiver chave estrangeira.
 11. **Teste pgTAP.** Um arquivo por etapa em `supabase/tests/`, dentro de `BEGIN ... ROLLBACK`. Cada teste cria as próprias linhas de apoio (um grupo em `organizations`, uma empresa em `tenants` e o que mais precisar), com as colunas obrigatórias que a E018 criou. Nas tabelas mães (`empresa`, `parceiro`, `produto`), informe `tenant_id` no `INSERT`: sem sessão de usuário, o gatilho `a_fill_tenant_id` não preenche. Nas filhas, não informe: o teste confere que a linha herdou o `tenant_id` da mãe. Não dependa das sementes (`supabase/seeds/`). As cargas pequenas da F03 (países, estados, moedas e unidades) vêm das migrações e podem ser lidas pelo código (`BR`, `SP`, `BRL`, `USD`, `UN`). Cobre estrutura, restrições (caso feliz e ao menos duas recusas), recusa do papel `anon` (`42501`) e recusa de `INSERT` por usuário autenticado sem papel (`42501`). O teste papel a papel é da E198 e o de isolamento entre empresas é da E203.
 
@@ -88,9 +88,9 @@ create policy <tabela>_alteracao on public.<tabela>
 - Algoritmo de `validar_cnpj`. (a) Normaliza a entrada: tira ponto, barra, hífen e espaço e passa para maiúsculas. Depois disso, devolve falso se o texto não casar com `^[0-9A-Z]{12}[0-9]{2}$`: 14 posições, as 12 primeiras com dígito ou letra, as 2 últimas com dígito. (b) Devolve falso para `00000000000000`. (c) O valor de cada caractere é `ascii(caractere) - 48`: `0` a `9` valem 0 a 9; `A` a `Z` valem 17 a 42. (d) Primeiro dígito verificador: sobre as 12 primeiras posições, da direita para a esquerda, pesos 2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5; some valor × peso; resto da divisão por 11; se o resto for menor que 2, o dígito é 0; senão, 11 menos o resto. (e) Segundo dígito: a mesma conta sobre as 13 posições (as 12 mais o primeiro dígito), com pesos 2 a 9 repetindo da direita para a esquerda. (f) Devolve verdadeiro se os dois dígitos calculados forem iguais às posições 13 e 14.
 - Vetores de teste. Válidos: `11222333000181`, `00000000000191`, `12ABC34501DE35` (alfanumérico), `11.222.333/0001-81` (com máscara) e `12abc34501de35` (minúsculas). Inválidos: `11222333000180` e `12ABC34501DE36` (dígito errado), `1122233300018` (13 posições), `112223330001811` (15 posições), texto vazio, `12ABC34501DEA5` (letra no dígito) e `00000000000000`. Com entrada nula a função devolve nulo.
 - A pesquisa só registra que o CNPJ alfanumérico existe e que a coluna deve ser texto de 14 caracteres (`pesquisa/07_fontes_gratuitas_e_apis.md`, seção 1). Confira a regra dos dígitos na página oficial da Receita Federal sobre o CNPJ alfanumérico antes de fechar a PR; se divergir, vale a fonte oficial e a divergência entra na PR.
-- A função aceita máscara e minúsculas para dar a mesma resposta que o utilitário do front: a E464 testa os dois com os mesmos vetores. A coluna `empresa.cnpj`, porém, guarda só o CNPJ limpo, com 14 caracteres em maiúsculas: quem garante é `ck_empresa_cnpj_formato`, e a tela normaliza antes de gravar (campo de CNPJ da E312). A E096 (`importador_cnpj`) e o conector da E241 reutilizam a função.
+- A função aceita máscara e minúsculas para dar a mesma resposta que o utilitário do front: a E457 testa os dois com os mesmos vetores. A coluna `empresa.cnpj`, porém, guarda só o CNPJ limpo, com 14 caracteres em maiúsculas: quem garante é `ck_empresa_cnpj_formato`, e a tela normaliza antes de gravar (campo de CNPJ da E305). A E096 (`importador_cnpj`) e o conector da E241 reutilizam a função.
 - `empresa_tenant_id` é a empresa do grupo que a linha detalha; `tenant_id` é a coluna padrão de isolamento. As duas têm sempre o mesmo valor (`plano/contrato/regras_complementares.md`). O gatilho `trg_empresa_tenant` é necessário porque `a_fill_tenant_id` preencheria a empresa padrão de quem está cadastrando, e não a empresa cadastrada; ele dispara depois (ordem alfabética), e a política de empresa confere o valor final.
-- O cadastro mestre das empresas é do Finance: `finance_empresa_id` guarda a chave de lá e é preenchida na integração (E297). Não declare `empresa` em `chave_mestra_alvo`: no registro do kit, a entidade `empresa` aponta para `singu_empresa_id` (`pesquisa/08_padroes_do_ecossistema.md`, seção 2.3), que é outra coisa. Registre a divergência em `PROGRESSO.md`, seção "Decisões pendentes do dono".
+- O cadastro mestre das empresas é do Finance: `finance_empresa_id` guarda a chave de lá e é preenchida na integração (E290). Não declare `empresa` em `chave_mestra_alvo`: no registro do kit, a entidade `empresa` aponta para `singu_empresa_id` (`pesquisa/08_padroes_do_ecossistema.md`, seção 2.3), que é outra coisa. Registre a divergência em `PROGRESSO.md`, seção "Decisões pendentes do dono".
 - `radar_limite_usd` é o limite por período de seis meses da modalidade `limitada` (US$ 50.000 ou US$ 150.000, `pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 5.2). Em `expressa` e `ilimitada` fica nulo. `regime` e `contribuinte_icms` definem os tributos recuperáveis no motor de custo (`plano/contrato/motor_de_custo.md`, seção 3.7).
 
 **Pronto quando**
@@ -115,7 +115,7 @@ where conrelid = 'public.empresa'::regclass and conname like 'ck_empresa_cnpj%' 
 ```
 
 **Não fazer**
-- Não carregue empresa nenhuma: a empresa real entra na E498.
+- Não carregue empresa nenhuma: a empresa real entra na E491.
 - Não copie cadastro do Finance nem crie tabela de sócios: o Comex guarda só a chave.
 - Não use a função para `parceiro.documento`: aquele campo aceita registro estrangeiro.
 
@@ -142,7 +142,7 @@ where conrelid = 'public.empresa'::regclass and conname like 'ck_empresa_cnpj%' 
 - `valido_ate` alimenta a regra de alerta `HABILITACAO_VENCENDO` (60 e 30 dias antes, seção 5 do manual). O índice por `valido_ate` existe para essa rotina. A regra é carregada na E217.
 - A tabela guarda histórico: pode haver várias linhas do mesmo tipo para a mesma empresa (renovações). Não crie chave única.
 - A modalidade e o limite do Radar ficam em `empresa`; aqui fica o documento, com número, validade e anexo.
-- `situacao` não muda sozinha nesta etapa: quem atualiza é a pessoa, pela tela `/cadastros/empresas` (E450).
+- `situacao` não muda sozinha nesta etapa: quem atualiza é a pessoa, pela tela `/cadastros/empresas` (E443).
 
 **Pronto quando**
 - [ ] A tabela tem as colunas do contrato; `parceiro_id` existe sem chave estrangeira e com índice.
@@ -183,9 +183,9 @@ where conrelid = 'public.empresa_habilitacao'::regclass and contype = 'f';
 
 **Detalhes que não podem faltar**
 - Um parceiro tem um tipo só. A mesma empresa que é agente de carga e despachante vira duas linhas.
-- `singu_fornecedor_id` e `singu_transportadora_id` são chaves do Singu, dono do cadastro de fornecedor nacional. Não têm chave estrangeira e nascem nulas; são preenchidas pelo tratador de eventos `empresa.criada` e `empresa.atualizada` (E295) e pela integração da E298.
+- `singu_fornecedor_id` e `singu_transportadora_id` são chaves do Singu, dono do cadastro de fornecedor nacional. Não têm chave estrangeira e nascem nulas; são preenchidas pelo tratador de eventos `empresa.criada` e `empresa.atualizada` (E288) e pela integração da E291.
 - `chave_mestra_alvo` aceita uma entidade por tabela. O contrato pede `fornecedor` ou `transportadora`, conforme o tipo: declare `fornecedor` e deixe `singu_transportadora_id` só como coluna com índice e comentário. Não rode `chaves_mestras_aplicar()` sem ler o modelo do kit: ela não pode criar coluna nova nesta tabela. Relate a limitação na PR.
-- `documento` guarda CNPJ ou registro estrangeiro, em texto livre. Não aplique `validar_cnpj` por restrição; a tela valida quando o país é o Brasil (E449).
+- `documento` guarda CNPJ ou registro estrangeiro, em texto livre. Não aplique `validar_cnpj` por restrição; a tela valida quando o país é o Brasil (E442).
 - `scac` é o código do armador (exemplos do contrato: `COSU`, `MAEU`, `MSCU`); `prefixos_conteiner` guarda os prefixos de contêiner do armador e serve para sugerir o armador a partir do número do contêiner; `iata` é da companhia aérea. Os três só fazem sentido nos tipos `armador` e `cia_aerea`.
 - `atende_locais` é vetor de `id` de `local_logistico`. Vetor não tem chave estrangeira: a tela só oferece locais existentes.
 - `nota` é a média das avaliações e é mantida pelo gatilho da E066. Ninguém digita.
@@ -212,8 +212,8 @@ where schemaname = 'public' and tablename = 'parceiro' order by 1;
 
 **Não fazer**
 - Não cadastre fornecedor estrangeiro aqui: ele é `fornecedor_exterior` (E071).
-- Não copie cadastro do Singu nem chame o Singu: a integração é da E298.
-- Não carregue parceiros: os reais entram na E498.
+- Não copie cadastro do Singu nem chame o Singu: a integração é da E291.
+- Não carregue parceiros: os reais entram na E491.
 
 ### E064 — Criar parceiro_contato
 - **Fase:** F04 · **Tipo:** banco
@@ -232,7 +232,7 @@ where schemaname = 'public' and tablename = 'parceiro' order by 1;
 
 **Detalhes que não podem faltar**
 - A cascata só vale para quem tem `DELETE`, que é o `service_role`. Pela tela nada é apagado: o contato é cancelado com motivo ou desativado (`ativo = false`).
-- `recebe_alertas = true` marca contato externo que recebe aviso sem ter login. `papeis_alerta` lista os tipos de aviso que ele recebe. O envio é da E275 e da E276: contato com telefone brasileiro recebe um link que abre a conversa no Zapp para uma pessoa revisar e enviar; o sistema não manda mensagem automática a terceiro (`plano/contrato/integracoes.md`, função `notificacoes-enviar`).
+- `recebe_alertas = true` marca contato externo que recebe aviso sem ter login. `papeis_alerta` lista os tipos de aviso que ele recebe. O envio é da E268 e da E269: contato com telefone brasileiro recebe um link que abre a conversa no Zapp para uma pessoa revisar e enviar; o sistema não manda mensagem automática a terceiro (`plano/contrato/integracoes.md`, função `notificacoes-enviar`).
 - `idioma` tem padrão `'pt'`. O contrato não fecha a lista; os idiomas do sistema são `pt`, `en` e `zh`.
 - `principal` marca o contato preferido do parceiro. O contrato não pede unicidade: a tela cuida de desmarcar o anterior.
 - `telefone` e `whatsapp` ficam em texto, com código do país quando for de fora do Brasil.
@@ -258,7 +258,7 @@ select has_table_privilege('authenticated', 'public.parceiro_contato', 'DELETE')
 ```
 
 **Não fazer**
-- Não crie envio de mensagem nem preferência de notificação: são da E275 e da E276.
+- Não crie envio de mensagem nem preferência de notificação: são da E268 e da E269.
 - Não crie contato de fornecedor estrangeiro aqui: é `fornecedor_contato` (E072).
 
 ### E065 — Criar parceiro_tabela_preco
@@ -352,7 +352,7 @@ select has_function_privilege('authenticated', 'public.parceiro_avaliacao_atuali
 **Não fazer**
 - Não crie a chave estrangeira de `processo_id`: é da E167.
 - Não crie a avaliação de fornecedor estrangeiro: é `fornecedor_avaliacao` (E078).
-- Não crie visão de desempenho de parceiros: os relatórios são da E455.
+- Não crie visão de desempenho de parceiros: os relatórios são da E448.
 
 ### E067 — Criar trading_contrato
 - **Fase:** F04 · **Tipo:** banco
@@ -375,7 +375,7 @@ select has_function_privilege('authenticated', 'public.parceiro_avaliacao_atuali
 - `pct_sinal_encomenda` é o máximo que a empresa adianta à trading na encomenda, em percentual. Adiantamento acima dele dispara o alerta `ADIANTAMENTO_NA_ENCOMENDA` (regra carregada na E217): na encomenda a trading compra com recursos próprios. Só faz sentido em `modalidade = 'encomenda'`; escreva isso no comentário e não bloqueie.
 - O motor lê deste contrato: `taxa_administracao_pct`, `base_taxa`, `taxa_minima_brl`, `repasse_beneficio_pct` e a UF de desembaraço. A taxa da trading é `taxa_administracao_pct` × base, respeitado o mínimo.
 - `vinculo_portal_unico_em` é a data do vínculo de adquirente ou encomendante no Portal Único, que precisa existir antes do registro da declaração. Nulo quer dizer "ainda sem vínculo"; a lista de verificação do planejamento cobra.
-- O `parceiro_id` deve ser um parceiro de `tipo = 'trading'`. Um `CHECK` não lê outra tabela e o contrato não pede gatilho: a tela `/cadastros/tradings` (E450) só oferece parceiros desse tipo.
+- O `parceiro_id` deve ser um parceiro de `tipo = 'trading'`. Um `CHECK` não lê outra tabela e o contrato não pede gatilho: a tela `/cadastros/tradings` (E443) só oferece parceiros desse tipo.
 - G05: leitura por `comex_ve_financeiro()`; coordenador, financeiro e administrador criam e alteram; só administrador cancela.
 - `processo_importacao` e `simulacao_custo` apontam para esta tabela (`trading_contrato_id`).
 
@@ -398,7 +398,7 @@ where conrelid = 'public.trading_contrato'::regclass and contype = 'f';
 ```
 
 **Não fazer**
-- Não carregue contrato nenhum: o contrato real depende da decisão D-12 do dono e entra na E498.
+- Não carregue contrato nenhum: o contrato real depende da decisão D-12 do dono e entra na E491.
 - Não calcule taxa de trading nem ganho fiscal no banco: é do motor de custo (E232).
 
 ### E068 — Criar produto, com cubagem calculada e busca
@@ -423,7 +423,7 @@ where conrelid = 'public.trading_contrato'::regclass and contype = 'f';
 - Busca: `busca @@ plainto_tsquery('portuguese', unaccent(<termo>))`. Com e sem acento, o resultado é o mesmo.
 - `codigo` (formato `PRD-000123`, sem ano) é obrigatório e único por empresa, e nesta etapa não tem padrão: o gatilho que gera o código é da E168. Até lá, quem insere informa o código; o teste usa `PRD-TESTE-0001`.
 - `gifts_produto_id` e `gifts_variante_id` são chaves do Gifts (Gestão de Produtos), dono do cadastro de produto de catálogo. Não têm chave estrangeira. `gifts_produto_id` é único: um produto do Gifts tem uma linha aqui. Produto que ainda não existe no catálogo fica com as duas nulas.
-- G06 diz que os campos espelhados do Gifts só mudam pela sincronização. O contrato não lista quais são esses campos; a E296 adota `gifts_produto_id`, `gifts_variante_id`, `sku_promo`, `nome`, `descricao`, `categoria`, `foto_url` e `ncm_id`. Não crie trava agora: a sincronização é da E296 e o teste da E198 registra se a alteração direta passa. Anote a pendência em `PROGRESSO.md`, seção "Achados".
+- G06 diz que os campos espelhados do Gifts só mudam pela sincronização. O contrato não lista quais são esses campos; a E289 adota `gifts_produto_id`, `gifts_variante_id`, `sku_promo`, `nome`, `descricao`, `categoria`, `foto_url` e `ncm_id`. Não crie trava agora: a sincronização é da E289 e o teste da E198 registra se a alteração direta passa. Anote a pendência em `PROGRESSO.md`, seção "Achados".
 - `chave_mestra_alvo` aceita uma entidade por tabela: declare `produto`; `gifts_variante_id` fica só como coluna com índice. Não rode `chaves_mestras_aplicar()` sem ler o modelo do kit.
 - As cinco marcas (`tem_bateria`, `tem_radiofrequencia`, `contato_alimento`, `uso_infantil`, `marca_terceiro`) alimentam o verificador de conformidade (E180). O produto piloto recomendado tem as cinco falsas (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.3).
 - `preco_nacional_brl` e `preco_nacional_em` são o que se paga hoje ao fornecedor nacional; servem de referência para a economia da importação. `fornecedor_nacional_id` aponta para o importador nacional de quem se compra hoje.
@@ -452,9 +452,9 @@ where conrelid = 'public.produto'::regclass and contype = 'f';
 
 **Não fazer**
 - Não crie o gatilho de código automático: é da E168.
-- Não crie a sincronização com o Gifts nem a trava dos campos espelhados: são da E296.
+- Não crie a sincronização com o Gifts nem a trava dos campos espelhados: são da E289.
 - Não crie a chave estrangeira de `fornecedor_nacional_id`: é da E167.
-- Não carregue produtos: os pilotos entram na E501.
+- Não carregue produtos: os pilotos entram na E494.
 
 ### E069 — Criar produto_conformidade e produto_catalogo_pu
 - **Fase:** F04 · **Tipo:** banco
@@ -564,6 +564,6 @@ Só ficaram os pontos ainda sem resposta em `plano/contrato/`. O executor relata
 - E063 e E068: `chave_mestra_alvo` tem chave primária `tabela`, uma entidade por tabela, mas `parceiro` tem duas chaves do Singu (`singu_fornecedor_id` e `singu_transportadora_id`) e `produto` tem duas do Gifts (`gifts_produto_id` e `gifts_variante_id`). As etapas declaram `fornecedor` e `produto` e deixam a segunda chave só como coluna.
 - E066: o contrato não pede a unicidade por processo e avaliador, que a etapa criou para ficar igual à avaliação de fornecedor (E078).
 - E067: o contrato não pede restrição de que `trading_contrato.parceiro_id` seja um parceiro de `tipo = 'trading'`. A etapa deixa a conferência para a tela.
-- E068: o G06 diz que os campos espelhados do Gifts só mudam pela sincronização, e o contrato não lista quais colunas de `produto` são espelhadas (a E296 adotou uma lista). Nenhuma etapa cria a trava no banco: a E068 não cria, e a E296 só restringe o que a sincronização grava.
+- E068: o G06 diz que os campos espelhados do Gifts só mudam pela sincronização, e o contrato não lista quais colunas de `produto` são espelhadas (a E289 adotou uma lista). Nenhuma etapa cria a trava no banco: a E068 não cria, e a E289 só restringe o que a sincronização grava.
 - E070: a convenção de referência polimórfica pede `CHECK` nos tipos aceitos, e o contrato não lista os valores de `referencia_tipo` de `produto_preco_historico`.
 - E062, E064 a E067, E069 e E070 (tabelas filhas): `dados_00_convencoes.md` cita só o gatilho `a_fill_tenant_id`. As etapas acrescentam o padrão do molde para tabela filha (`trg_fill_tenant_id_from_<tabela>` com `fill_tenant_id_from_empresa()`, `fill_tenant_id_from_parceiro()` e `fill_tenant_id_from_produto()`), para a filha herdar a empresa da mãe. Essas três funções não estão em `dados_11_visoes_e_funcoes.md`.

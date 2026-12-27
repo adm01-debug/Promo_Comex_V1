@@ -26,7 +26,7 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
    - O `WITH CHECK` da política de alteração termina com `AND (cancelado_em IS NULL OR <quem cancela no grupo>)`.
 7. **Erros de gatilho.** Siga `docs/banco/padrao_de_migracao.md` (E017): falta de permissão levanta `ERRCODE '42501'`; dado inválido, `'22023'`; regra de negócio, `'P0001'` com o código `CX` da etapa em `DETAIL`. O número é o que a etapa diz; a lista completa, com a mensagem, é `plano/contrato/codigos_de_erro.md`, e nenhum código é reaproveitado. Mensagem sempre em português.
 8. **Teste pgTAP.** Dentro de `BEGIN ... ROLLBACK`, crie as linhas de apoio do próprio teste com os auxiliares de `supabase/tests/00000_auxiliares.sql`: `testes.criar_empresa`, `testes.criar_usuario(p_email, p_papel, p_tenant_id)`, `testes.entrar_como`, `testes.entrar_como_servico` e `testes.sair`. Não dependa das sementes. Todo teste cobre estrutura, RLS ligada, número de políticas, um caso feliz, os casos de recusa da etapa e "usuário de outro grupo lê zero linhas". Na recusa por RLS: `INSERT` levanta `42501`; `UPDATE` de quem não tem papel para alterar não levanta erro e não muda a linha; `UPDATE` de quem tem papel para alterar mas não para cancelar (preenchendo `cancelado_em`) levanta `42501`.
-9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; até existir o fluxo de aplicação na nuvem (E491), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E491, PR com migração fica aberta para o dono.
+9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
 10. **Valores de tributo (G18).** O banco não esconde coluna (decisão D-13): todos os papéis da empresa leem as tabelas do G18 inteiras. Não crie máscara nem `REVOKE` por coluna. A etapa lista as colunas de valor; copie a lista para o `COMMENT ON TABLE`, na frase "Colunas de valor: ...": esses números não vão para `atividade`, alerta, e-mail nem link público.
 11. **CNPJ.** Coluna de CNPJ guarda 14 posições, sem pontuação, aceitando letra (CNPJ alfanumérico). O gatilho de normalização da etapa aplica `upper(regexp_replace(valor, '[^0-9A-Za-z]', '', 'g'))` e a restrição chama `validar_cnpj` (E061; confira a assinatura na migração da E061).
 
@@ -131,7 +131,7 @@ select tgname from pg_trigger
 - Não transmitir nem consultar declaração: o sistema guarda e confere. A leitura nas fontes é da E249 e da E254.
 - Não criar adições e itens (E139) nem o movimento do Radar (E145).
 - Não copiar datas para `processo_importacao`: `data_registro_declaracao` e `data_desembaraco` são gravadas por `registrar_marco` (E173).
-- Não publicar `importacao.desembaracada`: o gatilho de publicação é da E293.
+- Não publicar `importacao.desembaracada`: o gatilho de publicação é da E286.
 
 ### E139 — Criar declaracao_adicao e declaracao_item
 - **Fase:** F09 · **Tipo:** banco
@@ -178,7 +178,7 @@ select conrelid::regclass, conname from pg_constraint
 ```
 
 **Não fazer**
-- Não importar XML nem extrato da declaração: é da aba Aduana (E372) e das fontes (E249).
+- Não importar XML nem extrato da declaração: é da aba Aduana (E365) e das fontes (E249).
 - Não recalcular os totais da declaração por gatilho.
 - Não calcular a Taxa Siscomex: é do motor de custo.
 
@@ -269,7 +269,7 @@ select count(*) from pg_constraint
 **Não fazer**
 - Não emitir, transmitir nem consultar nota em serviço externo.
 - Não conferir a nota contra a declaração por gatilho.
-- Não ligar ao Finance: a integração é da E297.
+- Não ligar ao Finance: a integração é da E290.
 
 ### E142 — Criar numerario
 - **Fase:** F09 · **Tipo:** banco
@@ -292,7 +292,7 @@ select count(*) from pg_constraint
 - Numerário é o adiantamento que o despachante ou a trading pede para pagar tributos e despesas. Em conta e ordem e em encomenda ele é o fluxo financeiro principal (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 3).
 - `previsao_itens` é a lista `[{categoria, valor}]` que o parceiro mandou; `categoria` usa o código de `custo_categoria`.
 - `valor_estimado_sistema` é o que a simulação previa. `diferenca_pct` positiva quer dizer que o parceiro pediu mais que o previsto; o alerta `NUMERARIO_ACIMA_DO_PREVISTO` dispara acima de 10% (manual, seção 5). Sem estimativa, fica nula.
-- **Situação só por função.** Com usuário na sessão (`auth.uid()` não nulo) e `current_setting('comex.decidir_financeiro', true)` diferente de `'on'`, o gatilho recusa com `42501` e a mensagem "Esta situação só muda pelas ações de aprovar, pagar ou conferir." a inclusão com `status` diferente do valor inicial, passado como argumento do gatilho (`TG_ARGV[0]`), e qualquer troca de `status`. As funções da E183 ligam a variável com `set_config('comex.decidir_financeiro', 'on', true)` antes de gravar e a voltam para `'off'` depois. Sem usuário na sessão (tratador de eventos, E295), passa.
+- **Situação só por função.** Com usuário na sessão (`auth.uid()` não nulo) e `current_setting('comex.decidir_financeiro', true)` diferente de `'on'`, o gatilho recusa com `42501` e a mensagem "Esta situação só muda pelas ações de aprovar, pagar ou conferir." a inclusão com `status` diferente do valor inicial, passado como argumento do gatilho (`TG_ARGV[0]`), e qualquer troca de `status`. As funções da E183 ligam a variável com `set_config('comex.decidir_financeiro', 'on', true)` antes de gravar e a voltam para `'off'` depois. Sem usuário na sessão (tratador de eventos, E288), passa.
 - Quem aprova é financeiro ou administrador, uma pessoa só, por `aprovar_numerario` (E183): a alçada é de pagamento ao exterior e não vale para numerário.
 - O sistema não paga. `pago_em` e `valor_pago` registram o que o Finance pagou; `finance_conta_pagar_id` guarda a conta a pagar de lá.
 - Políticas G19: leitura com `comex_ve_financeiro()`; gravação e cancelamento com `comex_edita_financeiro()`. Comprador e coordenador leem e não gravam; leitor e assistente não leem.
@@ -317,7 +317,7 @@ select policyname, cmd from pg_policies where tablename = 'numerario' order by 1
 
 **Não fazer**
 - Não criar `aprovar_numerario` nem `registrar_pagamento_numerario`: são da E183.
-- Não publicar `numerario.aprovado` nem criar conta a pagar: quem publica é a E183 e a integração com o Finance, da E297.
+- Não publicar `numerario.aprovado` nem criar conta a pagar: quem publica é a E183 e a integração com o Finance, da E290.
 - Não criar lançamento de custo a partir do numerário.
 - Não criar a prestação de contas: é a E143.
 
@@ -386,7 +386,7 @@ select generation_expression from information_schema.columns
 
 **Detalhes que não podem faltar**
 - No grupo G19, comprador e coordenador criam despesa, mas só financeiro e administrador alteram e cancelam. Aprovar e glosar é só por `aprovar_despesa_parceiro` (E183).
-- A despesa entra por usuário ou pelo prestador, pelo link público (função de borda `despesa-publica`, E288, com `service_role`). O link de despesa nasce desligado (decisão D-08). Sem sessão, o `tenant_id` vem do processo pelo gatilho.
+- A despesa entra por usuário ou pelo prestador, pelo link público (função de borda `despesa-publica`, E281, com `service_role`). O link de despesa nasce desligado (decisão D-08). Sem sessão, o `tenant_id` vem do processo pelo gatilho.
 - `valor_tabela` é o que a tabela de preço do parceiro (`parceiro_tabela_preco`) previa para o serviço, na mesma moeda da despesa. Quem lança informa. `acima_da_tabela` é calculada pelo gatilho e alimenta o alerta `DESPESA_ACIMA_DA_TABELA` (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5).
 - Glosar exige motivo. Aprovar exige quem aprovou e quando.
 - Despesa aprovada vira `custo_lancamento` realizado, com origem `despesa_parceiro`. Esta etapa só deixa a coluna `custo_lancamento_id`; quem cria o lançamento é `aprovar_despesa_parceiro` (E183).
@@ -413,7 +413,7 @@ select policyname, with_check from pg_policies
 **Não fazer**
 - Não criar `custo_lancamento` nem a chave de `custo_lancamento_id`: são da E152 e da E167.
 - Não buscar preço em `parceiro_tabela_preco` por gatilho.
-- Não criar a função de borda `despesa-publica`: é a E288.
+- Não criar a função de borda `despesa-publica`: é a E281.
 
 ### E145 — Criar radar_movimento
 - **Fase:** F09 · **Tipo:** banco
@@ -485,7 +485,7 @@ select count(*) from pg_proc where proname = 'radar_saldo';   -- 0 nesta etapa
 - O manual trava a saída da etapa `planejamento` sem NCM definida e parecer de classificação, e cita multa de 1% do valor aduaneiro por classificação contestada (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapas 1 e 10).
 - Um produto tem um parecer vigente por vez. Parecer novo desliga o anterior, que fica no histórico. Nada é apagado.
 - `risco` usa o domínio `severidade`: quanto a classificação é discutível.
-- O parecer não altera `produto.ncm_id` nem `produto.ncm_confianca`. Para produto de catálogo, quem decide a NCM é o Gifts (decisão D-06); a proposta de revisão sai por evento na E296.
+- O parecer não altera `produto.ncm_id` nem `produto.ncm_confianca`. Para produto de catálogo, quem decide a NCM é o Gifts (decisão D-06); a proposta de revisão sai por evento na E289.
 - Sugestão da função de borda `ia-sugerir-ncm` não é parecer: só vira parecer depois de uma pessoa escrever o fundamento.
 - Casos do teste: comprador grava o primeiro parecer do produto (feliz, `vigente = true`); segundo parecer do mesmo produto deixa o primeiro com `vigente = false`; `fundamento_md` só com espaços (recusa `23514`); `risco` fora do domínio (recusa); financeiro insere (recusa `42501`); assistente insere (recusa `42501`); comprador preenche `cancelado_em` (recusa `42501`).
 
@@ -506,7 +506,7 @@ select produto_id, count(*) filter (where vigente and cancelado_em is null) as v
 
 **Não fazer**
 - Não alterar `produto` por gatilho.
-- Não publicar `produto.ncm_revisao_proposta`: é da E293 e da E296.
+- Não publicar `produto.ncm_revisao_proposta`: é da E286 e da E289.
 - Não gravar parecer a partir de resposta de IA sem pessoa.
 
 ## Anotações de quem escreveu a fase

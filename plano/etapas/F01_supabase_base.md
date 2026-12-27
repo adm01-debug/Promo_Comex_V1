@@ -1,6 +1,6 @@
 # F01 — Supabase: projeto, molde do ecossistema e base de segurança
 
-Objetivo: banco com a base do molde `Promo_Supply_V2` (multiempresa, perfis, papéis, auditoria, notificações, observabilidade) e com o kit do ecossistema instalado (acessos, eventos, tarefas, chaves mestras), antes de qualquer tabela de negócio. Precisa da F00 pronta: banco local, pgTAP, Deno, integração contínua e `PROGRESSO.md`. No fim, o banco local sobe do zero com `npx supabase db reset`, um usuário de cada papel entra, o teste de rota do barramento passa e os testes da base ficam verdes. Nesta fase nada é aplicado na nuvem: toda migração roda e é testada no banco local; o projeto da nuvem (E015) só nasce com aprovação do dono e fica sem aplicação automática de migração até a E491. Para conferir a fase inteira: `npx supabase db reset && npm run verificar`, e `npm run verificar:contrato` mostrando 37 tabelas, 1 função e 4 funções de borda prontas.
+Objetivo: banco com a base do molde `Promo_Supply_V2` (multiempresa, perfis, papéis, auditoria, notificações, observabilidade) e com o kit do ecossistema instalado (acessos, eventos, tarefas, chaves mestras), antes de qualquer tabela de negócio. Precisa da F00 pronta: banco local, pgTAP, Deno, integração contínua e `PROGRESSO.md`. No fim, o banco local sobe do zero com `npx supabase db reset`, um usuário de cada papel entra, o teste de rota do barramento passa e os testes da base ficam verdes. Nesta fase nada é aplicado na nuvem: toda migração roda e é testada no banco local; o projeto da nuvem (E015) só nasce com aprovação do dono e fica sem aplicação automática de migração até a E484. Para conferir a fase inteira: `npx supabase db reset && npm run verificar`, e `npm run verificar:contrato` mostrando 37 tabelas, 1 função e 4 funções de borda prontas.
 
 Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/dados_01_base_e_transversais.md` (parte A), `plano/contrato/permissoes.md`, `plano/contrato/integracoes.md` (seções 1, 5 e 6) e `pesquisa/08_padroes_do_ecossistema.md` (seções 2, 3, 4, 6 e 9). Onde ler o molde e o kit: `docs/agentes/pre_requisitos.md`.
 
@@ -21,9 +21,9 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 **Detalhes que não podem faltar**
 - Esta etapa cria projeto e tem custo mensal: a PR fica aberta para o dono. O valor não está em `pesquisa/`; escreva na PR o plano escolhido e o preço lido na página de preços da Supabase no dia, marcado "a conferir pelo dono".
 - Região: a mesma do projeto do Supply; a pesquisa não registra qual é, o dono informa.
-- Opções de criação: tabelas novas sem exposição automática à API de dados (é o padrão da Supabase para projeto novo desde 30/05/2026, segundo o registro de mudanças dela); integração do GitHub com o projeto desligada, porque ligada ela aplicaria migração em produção a cada mescla (o fluxo de aplicação nasce na E491).
+- Opções de criação: tabelas novas sem exposição automática à API de dados (é o padrão da Supabase para projeto novo desde 30/05/2026, segundo o registro de mudanças dela); integração do GitHub com o projeto desligada, porque ligada ela aplicaria migração em produção a cada mescla (o fluxo de aplicação nasce na E484).
 - A senha do banco é gerada e guardada pelo dono. Não entra em repositório, PR, log nem conversa.
-- O `ref` não é segredo. As chaves são: nenhuma chave entra no repositório; os segredos de cada ambiente são da E488.
+- O `ref` não é segredo. As chaves são: nenhuma chave entra no repositório; os segredos de cada ambiente são da E481.
 - Não rode `supabase link`, `supabase login` nem comando com `--remote`.
 - As etapas E016 a E032 rodam no banco local e não esperam esta PR.
 
@@ -39,8 +39,8 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 
 **Não fazer**
 - Não criar o projeto sem a aprovação escrita do dono.
-- Não aplicar migração na nuvem nem criar os ambientes de homologação e desenvolvimento (E489, E491).
-- Não escrever o restante de `AGENTS.md` nem `CLAUDE.md` (E479).
+- Não aplicar migração na nuvem nem criar os ambientes de homologação e desenvolvimento (E482, E484).
+- Não escrever o restante de `AGENTS.md` nem `CLAUDE.md` (E472).
 
 ### E016 — Habilitar as extensões: pgcrypto, pg_trgm, unaccent, pg_cron, pg_net, pgtap e supabase_vault
 - **Fase:** F01 · **Tipo:** banco
@@ -97,7 +97,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - Política restritiva: `tenant_isolation_<tabela>`, `as restrictive for all to authenticated`, com `using` e `with check` iguais a `public.tenant_in_my_group(tenant_id)`. Em política, escreva `(select auth.uid())`.
 - Função que grava: `security definer`, `set search_path = public, pg_temp`, conferência de quem chama nas primeiras linhas. Códigos: sem sessão, sem papel ou outra empresa → `42501`; argumento inválido → `22023`; regra de negócio → o código `CX` da função em `plano/contrato/codigos_de_erro.md`, devolvido em `DETAIL`, com a mensagem do mesmo arquivo: `raise exception '<mensagem>' using errcode = 'P0001', detail = '<código>'`. Recusa por papel usa `errcode = '42501'` com `detail = 'CX000'`. Depois: `revoke all ... from public, anon` e `grant execute ... to authenticated, service_role`.
 - A prova confere: tabela existe, RLS ligada, número de políticas, gatilhos presentes e função não executável por `anon`. A reversão traz no cabeçalho: "só rodar em banco sem dado de produção; com dado, pedir decisão do dono".
-- Produção: o executor só aplica migração no banco local. Enquanto não existir o fluxo de aplicação na nuvem (E491), a PR de migração é testada no banco local e segue o caminho normal de PR; a partir da E491, PR com migração fica aberta para o dono.
+- Produção: o executor só aplica migração no banco local. Enquanto não existir o fluxo de aplicação na nuvem (E484), a PR de migração é testada no banco local e segue o caminho normal de PR; a partir da E484, PR com migração fica aberta para o dono.
 - O esqueleto completo só roda depois da E019, porque usa `tenants` e as funções de empresa. A E032 o prova com uma tabela de teste.
 - Caso do teste do gatilho: numa tabela criada dentro da transação, um `update` muda `updated_at`, grava `updated_by` com o usuário de `testes.entrar_como` e não deixa trocar `created_at` nem `created_by`.
 
@@ -217,11 +217,11 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - O sincronizador roda no clone do kit e escreve no Comex. O executor não commita nada no kit.
 - A cópia não é editada: nem `src/vendor/promo-tarefas/`, nem as quatro funções, nem `supabase/promo-tarefas/`. O que faltar vira pedido de mudança no repositório do kit, em PR aberta para o dono.
 - Nome curto do sistema no ecossistema: `comex`. Ele será usado em `tarefa_quadros.sistema`, `regras_tarefa.sistema`, `acesso_papeis.sistema`, na origem de `eventos_publicar` e no adaptador do front.
-- O que o hospedeiro cria à mão e em que etapa: migrações com os modelos embutidos (E021 a E024); adaptador, identidade, página e rota `/tarefas` (E333); componentes que o kit exige (E303); segredos (E488); agendamento do despachante (E228). Até a E333 o código do kit em `src/vendor/` fica fora do `typecheck`.
+- O que o hospedeiro cria à mão e em que etapa: migrações com os modelos embutidos (E021 a E024); adaptador, identidade, página e rota `/tarefas` (E326); componentes que o kit exige (E296); segredos (E481); agendamento do despachante (E228). Até a E326 o código do kit em `src/vendor/` fica fora do `typecheck`.
 - O sincronizador não mexe em `package.json`, na integração contínua nem em importações.
 - A conferência na integração contínua já está ligada: o fluxo da E011 roda `node scripts/check-promo-tarefas.mjs` quando o arquivo existe. Se o fluxo não tiver esse passo, acrescente em PR própria, aberta para o dono (arquivo em `.github/`).
 - `scripts/check-integracao.mjs` do kit reprova chamada de rede com endereço literal de outro sistema fora de `_shared/promo-tarefas/`: nenhuma função do Comex faz isso.
-- Esta etapa não publica função na nuvem (E491).
+- Esta etapa não publica função na nuvem (E484).
 
 **Pronto quando**
 - [ ] `node scripts/check-promo-tarefas.mjs` sai com 0.
@@ -236,7 +236,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 
 **Não fazer**
 - Não aplicar os modelos SQL no banco (E021 a E024).
-- Não criar adaptador, página nem rota de tarefas (E333).
+- Não criar adaptador, página nem rota de tarefas (E326).
 - Não editar a cópia nem abrir PR mesclável no kit.
 
 ### E021 — Aplicar o modelo de acessos do kit
@@ -293,10 +293,10 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 
 **Detalhes que não podem faltar**
 - O kit não tem tabela de sistemas: o nome curto é texto livre, fixado pelo uso coerente (pesquisa 08, seção 9.2). "Registrar o sistema" aqui é documentar o nome e criar o destino de laço do ambiente local.
-- Endereço de destino muda por ambiente e nunca entra em migração. Em produção os destinos são cadastrados na E294. `evento_destinos.segredo_env` guarda só o nome da variável (`PROMO_EVENTOS_COMEX` segue o padrão `PROMO_EVENTOS_<DESTINO>` do contrato), nunca o segredo.
+- Endereço de destino muda por ambiente e nunca entra em migração. Em produção os destinos são cadastrados na E287. `evento_destinos.segredo_env` guarda só o nome da variável (`PROMO_EVENTOS_COMEX` segue o padrão `PROMO_EVENTOS_<DESTINO>` do contrato), nunca o segredo.
 - Assinaturas, para conferir com o modelo: `eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer) returns text`; `eventos_destino_salvar(p_nome text, p_url text, p_tipos text[], p_segredo_env text, p_ativo boolean, p_max_tentativas integer) returns text`; `eventos_rota_testar(p_origem text, p_destino text) returns jsonb`.
 - As sete tabelas são infraestrutura (grupo G13): só `service_role` e função `security definer` chegam nelas.
-- As linhas de `contratos_produzidos`, os tipos de evento do Comex e os gatilhos que publicam são das etapas E292 e E293. O tratador do que chega (`eventos_tratador_do_sistema`) é da E295. O agendamento do despachante é da E228.
+- As linhas de `contratos_produzidos`, os tipos de evento do Comex e os gatilhos que publicam são das etapas E285 e E286. O tratador do que chega (`eventos_tratador_do_sistema`) é da E288. O agendamento do despachante é da E228.
 - Casos do teste, todos dentro da transação e com um destino criado no próprio teste: (1) com destino ativo que assina o tipo, `eventos_publicar` devolve um `evento_id` e cria uma linha em `outbox` e uma em `outbox_entregas` com `status = 'pendente'`; (2) publicar de novo o mesmo par tipo e chave devolve o mesmo `evento_id`, sem linha nova; (3) chave vazia levanta `chave_negocio_obrigatoria`; (4) sem destino ativo devolve `sem_destino_ativo` e grava `evento_publicacao_falha` com `motivo = 'sem_destino'`; (5) tipo fora do formato `^[a-z0-9_]+(\.[a-z0-9_]+)+$` é recusado; (6) como `authenticated`, `select count(*) from outbox` devolve 0.
 
 **Pronto quando**
@@ -310,7 +310,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 `npx supabase db reset && npm run teste:banco` → verde. Consulta: `select count(*) from pg_policies where tablename in ('outbox','outbox_entregas','evento_destinos','evento_publicacao_falha','evento_inbox','evento_inbox_erros','contratos_produzidos');` → `0`. Consulta: `select nome, ativo, segredo_env from evento_destinos;` → uma linha: `comex`, `t`, `PROMO_EVENTOS_COMEX`.
 
 **Não fazer**
-- Não cadastrar destino de outro sistema nem tipo de evento do Comex (E292 a E294).
+- Não cadastrar destino de outro sistema nem tipo de evento do Comex (E285 a E287).
 - Não criar política nas tabelas do barramento.
 - Não gravar segredo nem endereço de produção.
 
@@ -333,7 +333,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - A criação do quadro é repetível: só insere se não existir quadro com `sistema = 'comex'` e `slug = 'importacao'`; só insere coluna se o quadro ainda não tiver coluna com aquele `status`.
 - `time_id = 'importacao'` é provisório: tem de ser o identificador do time no Departamento Pessoal, e o contrato não define. Registre em `PROGRESSO.md`, em "Decisões pendentes do dono".
 - Este quadro guarda as tarefas que as etapas do processo geram. O Kanban do processo de importação é outra coisa: fica em `kanban_etapa` (E109), sobre a própria entidade.
-- Nenhuma regra é criada aqui e `tarefas_regras_semear('comex')` não é chamada: as regras do Comex são da E301.
+- Nenhuma regra é criada aqui e `tarefas_regras_semear('comex')` não é chamada: as regras do Comex são da E294.
 - As tabelas auxiliares `tarefa_*` que o modelo traz ficam como vieram. O kit não dá `delete` ao aplicativo: nada é apagado.
 - `tarefas.responsavel_id` é a pessoa do Departamento Pessoal (`acesso_usuario.colaborador_id`), nunca o login.
 - Casos do teste: as sete tabelas do contrato existem; o quadro tem seis colunas, uma para cada um dos seis `status`; `authenticated` não tem privilégio de `delete` em `tarefas`; usuário sem linha em `acesso_usuario` lê 0 tarefas; rodar duas vezes o bloco do quadro não duplica nada.
@@ -349,8 +349,8 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 `npx supabase db reset && npm run teste:banco` → verde. Consulta: `select q.nome, count(c.*) from tarefa_quadros q join tarefa_colunas c on c.quadro_id = q.id where q.sistema = 'comex' group by q.nome;` → `Importação | 6`. Consulta: `select has_table_privilege('authenticated', 'public.tarefas', 'DELETE');` → `f`.
 
 **Não fazer**
-- Não criar regra, robô nem modelo de aviso (E301).
-- Não criar a tela de tarefas (E333).
+- Não criar regra, robô nem modelo de aviso (E294).
+- Não criar a tela de tarefas (E326).
 - Não usar este quadro como Kanban do processo.
 
 ### E024 — Aplicar o modelo de chaves mestras do kit
@@ -445,7 +445,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 **Detalhes que não podem faltar**
 - Esta etapa cria as tabelas e a cadeia. O gatilho genérico que copia alterações das tabelas sensíveis para `audit_logs`, e a escolha de quais tabelas, são da E205.
 - Regra que a E205 e a E182 vão cumprir e que fica escrita no comentário de `audit_logs`: a coluna cifrada `fornecedor_dado_bancario.conta` nunca é copiada para a trilha (no molde, o gatilho de pagamentos copia a linha inteira; o Comex não repete isso, pesquisa 08, seção 9.10).
-- A trilha registra também leitura de dado bancário (E182) e exportação (E289); por isso o valor `export` do tipo de ação é mantido.
+- A trilha registra também leitura de dado bancário (E182) e exportação (E282); por isso o valor `export` do tipo de ação é mantido.
 - `security_logs` guarda evento de segurança com tipo, severidade, IP e agente; não guarda senha, token nem corpo de requisição.
 - Tipos `enum` do molde usados aqui são copiados com o mesmo nome (regra da E018).
 - Coluna da origem que aponte para tabela que o Comex não tem fica sem chave estrangeira; liste na PR.
@@ -464,7 +464,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 **Não fazer**
 - Não ligar auditoria em tabela de negócio nem criar o gatilho genérico por tabela (E205).
 - Não copiar as funções de auditoria de tabelas que só existem no Supply.
-- Não criar tela de auditoria (E461).
+- Não criar tela de auditoria (E454).
 
 ### E027 — Criar notificações no molde do Supply
 - **Fase:** F01 · **Tipo:** banco
@@ -485,8 +485,8 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - As preferências são por usuário: cada um lê e grava só as suas.
 - Se a origem tiver `tenant_id` nessas tabelas, mantenha, com a política restritiva e o gatilho `a_fill_tenant_id` da origem.
 - Coluna da origem que aponte para tabela que o Comex não tem fica sem chave estrangeira; liste na PR. Tipos `enum` do molde seguem a regra da E018.
-- Não acrescente coluna do Comex. Tipos e canais de aviso do Comex (alerta, resumo diário, WhatsApp) são tratados nas etapas E274 a E277 com o que a origem oferece; o que faltar vira achado em `PROGRESSO.md`.
-- A publicação da tabela no Realtime é da E126; o envio por e-mail e por WhatsApp é da E275 e da E276; o sino da tela é da E317.
+- Não acrescente coluna do Comex. Tipos e canais de aviso do Comex (alerta, resumo diário, WhatsApp) são tratados nas etapas E267 a E270 com o que a origem oferece; o que faltar vira achado em `PROGRESSO.md`.
+- A publicação da tabela no Realtime é da E126; o envio por e-mail e por WhatsApp é da E268 e da E269; o sino da tela é da E310.
 - Nada é apagado: se a origem dá `delete` ao aplicativo nestas tabelas, mantenha como está e registre na PR para decisão do dono.
 - Casos do teste: usuário A insere (por `service_role`) e lê a própria notificação; usuário B não a lê; A marca a sua como lida; B não consegue alterar a de A (0 linhas); A grava a própria preferência; B não lê a preferência de A; `anon` não lê nada.
 
@@ -501,7 +501,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 
 **Não fazer**
 - Não criar a tabela `alerta` nem regra de alerta (E163, E164).
-- Não criar função de borda de envio (E275).
+- Não criar função de borda de envio (E268).
 - Não publicar no Realtime (E126).
 
 ### E028 — Criar a observabilidade no molde do Supply: batimentos, alertas de sistema, saúde de dependências e idempotência de webhook
@@ -554,8 +554,8 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 3. Crie `public.decifrar_conta(cifra text) returns text`, com os mesmos atributos, mas `stable`: lê a mesma chave e devolve `extensions.pgp_sym_decrypt(decode(cifra, 'base64'), <chave>)`.
 4. Nas duas: argumento nulo ou vazio levanta `22023`; chave ausente ou vazia no cofre levanta exceção com a mensagem "Segredo DADOS_BANCARIOS_CHAVE ausente no cofre", sem valor padrão. Depois, `revoke all on function ... from public, anon, authenticated, service_role`: só função `security definer` do mesmo dono chama.
 5. Crie `supabase/seeds/dev/05_cofre.sql`, só para o banco local: aborta se `auth.users` tiver e-mail que não termine em `@comex.test`; para `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER`, se não houver linha com o nome em `vault.secrets`, chama `vault.create_secret(encode(extensions.gen_random_bytes(32), 'base64'), '<nome>')`. O valor é gerado na hora e não aparece em arquivo.
-6. Leia no corpo de `_invoke_edge_function` (E028) os nomes dos segredos que ela busca no cofre. Escreva `docs/operacao/cofre_de_segredos.md` com esses nomes e os dois do passo 5: para que serve, quem lê, quem cria e como criar com `vault.create_secret` (local: a semente ou o desenvolvedor; produção: o dono, na E488).
-7. Escreva `docs/banco/dado_sensivel.md` com as regras da lista abaixo, para as etapas E075, E182, E205 e E409 seguirem.
+6. Leia no corpo de `_invoke_edge_function` (E028) os nomes dos segredos que ela busca no cofre. Escreva `docs/operacao/cofre_de_segredos.md` com esses nomes e os dois do passo 5: para que serve, quem lê, quem cria e como criar com `vault.create_secret` (local: a semente ou o desenvolvedor; produção: o dono, na E481).
+7. Escreva `docs/banco/dado_sensivel.md` com as regras da lista abaixo, para as etapas E075, E182, E205 e E402 seguirem.
 8. Escreva a prova (as duas funções existem e nenhum dos três papéis as executa; `anon` e `authenticated` sem `usage` em `vault`), a reversão e o teste; rode `npx supabase db reset` e `npm run teste:banco`.
 
 **Detalhes que não podem faltar**
@@ -599,13 +599,13 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 8. Rode `npx supabase config validate`, `npx supabase db reset` e `npm run teste:banco`.
 
 **Detalhes que não podem faltar**
-- Não existe cadastro aberto: usuário entra por convite do administrador (função de borda `admin-usuarios`, E291) e define a senha em `/definir-senha`, com mínimo de 10 caracteres. Entrada anônima fica desligada, porque usuário anônimo recebe o papel `authenticated` do banco.
+- Não existe cadastro aberto: usuário entra por convite do administrador (função de borda `admin-usuarios`, E284) e define a senha em `/definir-senha`, com mínimo de 10 caracteres. Entrada anônima fica desligada, porque usuário anônimo recebe o papel `authenticated` do banco.
 - Os cinco buckets são privados, inclusive `publico`: nada é servido a `anon`. O que é público passa por função de borda com token e por URL assinada com prazo. Convenção de caminho, igual à de `anexo.caminho`: `<tenant_id>/<entidade_tipo>/<entidade_id>/<uuid>-<nome>`.
 - As políticas de `storage.objects` são da E204. Até lá, só `service_role` lê e grava arquivo.
 - E-mail em produção sai pelo Resend, como no molde. Os dados de SMTP não estão em `pesquisa/`: confira na documentação do Resend antes de preencher, e nunca grave a chave no `config.toml`. Aviso do registro de mudanças da Supabase (03/06/2026): em projeto novo do plano gratuito, os modelos de e-mail só podem ser personalizados com SMTP próprio.
 - No banco local os e-mails caem na caixa de teste do CLI (seção `[local_smtp]`, antigo `[inbucket]`).
-- Aplicar esta configuração no projeto da nuvem mexe em infraestrutura: fica para o dono, nas etapas E488 e E489. Aqui não se usa `config push`.
-- O contrato aceita como anexo PDF, JPG, PNG, WEBP, XLSX e DOCX. Quem recusa os outros tipos é a tela e a função de borda que recebe o arquivo; o bucket `documentos` fica aberto porque a aba Aduana também anexa XML de declaração e de nota (E372 e E373).
+- Aplicar esta configuração no projeto da nuvem mexe em infraestrutura: fica para o dono, nas etapas E481 e E482. Aqui não se usa `config push`.
+- O contrato aceita como anexo PDF, JPG, PNG, WEBP, XLSX e DOCX. Quem recusa os outros tipos é a tela e a função de borda que recebe o arquivo; o bucket `documentos` fica aberto porque a aba Aduana também anexa XML de declaração e de nota (E365 e E366).
 - Casos do teste: os cinco buckets existem, todos com limite de 20 MB; nenhum é público; como `authenticated`, `select count(*) from storage.objects` devolve 0.
 
 **Pronto quando**
@@ -661,7 +661,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 
 **Não fazer**
 - Não criar dado de demonstração de negócio (processo, fornecedor, produto): isso é da E220.
-- Não criar usuário real nem empresa real (E498).
+- Não criar usuário real nem empresa real (E491).
 - Não pôr a semente de desenvolvimento em `supabase/seeds/` fora de `dev/`.
 
 ### E032 — Testar a base: papéis, isolamento por empresa, auditoria, gatilhos padrão e rota de eventos
@@ -683,7 +683,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - Todos os testes criam os próprios dados e terminam em `rollback`. Nenhum depende da semente da E031.
 - Cada teste tem de falhar quando a regra é removida: para um caso de cada arquivo, remova a regra dentro da transação (por exemplo, `drop policy` da política restritiva), mostre a falha na PR e desfaça.
 - Use as assinaturas de `eventos_receber` e `evento_inbox_processar` que estão no modelo do kit (`supabase/promo-tarefas/promo_eventos_modelo.sql`).
-- O teste de rota é de banco: prova publicação, distribuição e recebimento sem duplicar. A entrega por HTTP entre funções de borda é provada na E228 e na E294.
+- O teste de rota é de banco: prova publicação, distribuição e recebimento sem duplicar. A entrega por HTTP entre funções de borda é provada na E228 e na E287.
 - Achou defeito em objeto do molde ou do kit: não conserte aqui. Registre em "Achados" e, se for do kit, abra o pedido no repositório dele para o dono.
 - A entrada por papel usa a senha local que o desenvolvedor definiu conforme `docs/agentes/banco_local.md`, guardada só na variável `SENHA_DEV` do terminal.
 - Estes arquivos entram no `npm run verificar` e na tarefa `banco` da integração contínua.

@@ -1,6 +1,6 @@
 # F20 — Front: acesso, início e painel
 
-Objetivo da fase: entregar as primeiras telas de verdade sobre a fundação da F19: entrar, recuperar e definir senha, sem acesso, página não encontrada, o painel (torre de controle) com todos os cartões, exceções, pendências, tarefas, notificações, busca e a conta do usuário. Antes desta fase precisam estar prontos: a fundação do front (F19); o banco com `perfil_atual`, as visões `vw_painel_contadores`, `vw_excecoes`, `vw_processo_prazos`, `vw_minhas_pendencias`, `vw_pagamento_agenda`, `vw_conteiner_free_time`, `vw_radar_uso` e `vw_embarque_rastreio`, as funções `reconhecer_alerta`, `resolver_alerta`, `marcar_checklist_item`, `busca_global` e `painel_indicadores` (F01 e F12); o kit de tarefas instalado, com o quadro "Importação" (E020 a E023) e as regras do Comex (E301); e os dados de demonstração (E220). No fim da fase: um usuário de cada papel entra, cai no painel, vê só o que o papel permite, trata exceções e pendências e abre o quadro de tarefas. Como conferir a fase inteira: `supabase db reset && npm run verificar` verde; entrar com o usuário comprador das sementes da E031 e ver, no painel, o contador de processos ativos igual a `select count(*) from vw_kanban_processo where status = 'ativo';`; entrar com o usuário leitor e não ver o cartão de pagamentos; abrir `/tarefas` e ver o quadro "Importação".
+Objetivo da fase: entregar as primeiras telas de verdade sobre a fundação da F19: entrar, recuperar e definir senha, sem acesso, página não encontrada, o painel (torre de controle) com todos os cartões, exceções, pendências, tarefas, notificações, busca e a conta do usuário. Antes desta fase precisam estar prontos: a fundação do front (F19); o banco com `perfil_atual`, as visões `vw_painel_contadores`, `vw_excecoes`, `vw_processo_prazos`, `vw_minhas_pendencias`, `vw_pagamento_agenda`, `vw_conteiner_free_time`, `vw_radar_uso` e `vw_embarque_rastreio`, as funções `reconhecer_alerta`, `resolver_alerta`, `marcar_checklist_item`, `busca_global` e `painel_indicadores` (F01 e F12); o kit de tarefas instalado, com o quadro "Importação" (E020 a E023) e as regras do Comex (E294); e os dados de demonstração (E220). No fim da fase: um usuário de cada papel entra, cai no painel, vê só o que o papel permite, trata exceções e pendências e abre o quadro de tarefas. Como conferir a fase inteira: `supabase db reset && npm run verificar` verde; entrar com o usuário comprador das sementes da E031 e ver, no painel, o contador de processos ativos igual a `select count(*) from vw_kanban_processo where status = 'ativo';`; entrar com o usuário leitor e não ver o cartão de pagamentos; abrir `/tarefas` e ver o quadro "Importação".
 
 Contrato desta fase: `plano/contrato/telas_1_acesso_inicio_processos.md` (regras válidas para todas as telas e as seções Acesso e Início), `plano/contrato/telas_3_financeiro_simuladores_cadastros.md` (tela `/perfil`), `plano/contrato/dados_11_visoes_e_funcoes.md`, `plano/contrato/dados_01_base_e_transversais.md`, `plano/contrato/dados_10_conhecimento_riscos.md` (alertas) e `plano/contrato/permissoes.md`. Kit de tarefas: `pesquisa/08_padroes_do_ecossistema.md`, seções 4 e 9.2.
 
@@ -8,35 +8,35 @@ Contrato desta fase: `plano/contrato/telas_1_acesso_inicio_processos.md` (regras
 
 Valem para todas as etapas deste arquivo.
 
-1. **A página já existe.** A E308 criou a página provisória de cada rota, no caminho citado em "Arquivos". Edite essa página e mantenha a linha da rota em `src/routes/AppRoutes.tsx`. Não crie arquivo duplicado.
+1. **A página já existe.** A E301 criou a página provisória de cada rota, no caminho citado em "Arquivos". Edite essa página e mantenha a linha da rota em `src/routes/AppRoutes.tsx`. Não crie arquivo duplicado.
 2. **Nomes vêm dos tipos gerados.** O contrato descreve as visões em texto. Coluna de visão e de tabela e argumento de função são os de `src/integrations/supabase/types.ts`. Faltou campo que a tela precisa: pare, registre em `PROGRESSO.md` (seção "Achados") e não crie visão, coluna nem função.
-3. **Reutilize a fundação.** Estados (E310), `TabelaDados` (E311), `Formulario` e campos (E312), seletores (E313), `VisoesSalvas` e preferências (E316), `useTempoReal`, avisos e `DialogoDeConfirmacao` (E317), paleta e `ResultadosAgrupados` (E318), dicas (E319), formatos (E320), `CartaoIndicador` e gráficos (E321), `MapaBase` (E322), `ModuleErrorBoundary` (E323). Não recrie nenhum.
+3. **Reutilize a fundação.** Estados (E303), `TabelaDados` (E304), `Formulario` e campos (E305), seletores (E306), `VisoesSalvas` e preferências (E309), `useTempoReal`, avisos e `DialogoDeConfirmacao` (E310), paleta e `ResultadosAgrupados` (E311), dicas (E312), formatos (E313), `CartaoIndicador` e gráficos (E314), `MapaBase` (E315), `ModuleErrorBoundary` (E316). Não recrie nenhum.
 4. **Papéis.** Na tela, use os valores do enum `app_role`: `admin` (administrador), `diretor`, `coordinator` (coordenador), `buyer` (comprador), `finance` (financeiro), `assistente`, `viewer` (leitor). A tela só esconde; quem decide é o banco. Erro de permissão vira mensagem, nunca tela quebrada.
-5. **Valores financeiros.** Leitor e assistente não veem valores. Use `usePermissoes().veFinanceiro` (E307) antes de mostrar coluna ou cartão com valor.
+5. **Valores financeiros.** Leitor e assistente não veem valores. Use `usePermissoes().veFinanceiro` (E300) antes de mostrar coluna ou cartão com valor.
 6. **Tempo real.** As tabelas publicadas são `processo_importacao`, `processo_checklist_item`, `notifications`, `rastreio_evento`, `alerta` e `ocorrencia` (`docs/banco/realtime.md`, E126). O aviso serve só de sinal: a tela invalida a consulta e relê a visão.
-7. **Textos e testes.** Textos em `src/locales/pt/<módulo>.json`; testes em pasta `__tests__` ou em arquivo `.test.tsx` ao lado da página, com `renderComProvedores` (E307) e `supabaseSimulado` (E305); cada tela testa o fluxo principal e o estado de erro.
+7. **Textos e testes.** Textos em `src/locales/pt/<módulo>.json`; testes em pasta `__tests__` ou em arquivo `.test.tsx` ao lado da página, com `renderComProvedores` (E300) e `supabaseSimulado` (E298); cada tela testa o fluxo principal e o estado de erro.
 8. **Molde.** `SUP:` quer dizer arquivo do repositório `adm01-debug/Promo_Supply_V2`, branch `main`, lido no dia da execução. Se o arquivo do molde estiver diferente do que a etapa descreve, vale o molde, e a diferença vai escrita na PR.
 
-### E324 — Criar a tela de entrada
+### E317 — Criar a tela de entrada
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E025, E030, E031, E307, E308, E309, E310, E312, E320, E323
+- **Depende de:** E025, E030, E031, E300, E301, E302, E303, E305, E313, E316
 - **Contrato:** tela `/entrar`, componentes `FormularioEntrar` e `LogoSistema` (`plano/contrato/telas_1_acesso_inicio_processos.md`); função `perfil_atual` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/pages/entrar/Entrar.tsx`, `src/features/acesso/components/FormularioEntrar.tsx`, `src/features/acesso/schemas/entrar.ts`, `src/features/acesso/redirecionamento.ts`, `src/locales/pt/acesso.json`, `src/features/acesso/__tests__/FormularioEntrar.test.tsx`, `src/features/acesso/__tests__/redirecionamento.test.ts`
 
 **O que fazer**
 1. Em `schemas/entrar.ts`, crie o esquema zod: `email` (e-mail válido) e `senha` (texto não vazio).
-2. Crie `FormularioEntrar` sobre o `Formulario` da E312: campo "E-mail" (`type="email"`, `autocomplete="username"`), campo "Senha" (`type="password"`, `autocomplete="current-password"`, com botão de mostrar e ocultar), botão "Entrar" e a ligação "Esqueci minha senha", para `/recuperar-senha`.
+2. Crie `FormularioEntrar` sobre o `Formulario` da E305: campo "E-mail" (`type="email"`, `autocomplete="username"`), campo "Senha" (`type="password"`, `autocomplete="current-password"`, com botão de mostrar e ocultar), botão "Entrar" e a ligação "Esqueci minha senha", para `/recuperar-senha`.
 3. No envio, chame `useAuth().entrar(email, senha)`, que usa `supabase.auth.signInWithPassword`, e espere o perfil de `perfil_atual()` carregar.
 4. Crie `redirecionamento.ts` com `destinoAposEntrar(search)`: lê o parâmetro `redirect` e só o aceita se for caminho interno (começa com `/`, não começa com `//`, não tem `\` nem esquema) e se não for `/entrar`, `/recuperar-senha` nem `/definir-senha`. Fora disso, devolve `/`.
 5. Depois de entrar: usuário sem papel vai para `/sem-acesso`; usuário com papel vai para `destinoAposEntrar`.
-6. Monte `Entrar.tsx` no lugar da página provisória: página centralizada, com `LogoSistema` (E309), o título "Entrar" e o `FormularioEntrar`. Quem abre `/entrar` já com sessão e papel é levado direto ao destino.
+6. Monte `Entrar.tsx` no lugar da página provisória: página centralizada, com `LogoSistema` (E302), o título "Entrar" e o `FormularioEntrar`. Quem abre `/entrar` já com sessão e papel é levado direto ao destino.
 7. Trate os erros: credencial recusada mostra "E-mail ou senha incorretos."; resposta 429 mostra "Muitas tentativas. Aguarde alguns minutos e tente de novo."; falha de rede usa a mensagem de `traduzirErro`.
 8. Escreva os testes do formulário (sucesso, credencial recusada, 429, usuário sem papel) e de `destinoAposEntrar` (caminho interno, endereço externo, `//`, as três rotas de acesso).
 9. Com a tela pronta, cumpra o roteiro de conferência visual da F19, descrito em "Detalhes", e cole o resultado na PR.
 
 **Detalhes que não podem faltar**
 - A mensagem de erro não revela se o e-mail existe: o texto é o mesmo para e-mail inexistente, senha errada, e-mail não confirmado e conta desativada.
-- Não há "Criar conta" nem entrada por rede social: usuário novo chega por convite (E460).
+- Não há "Criar conta" nem entrada por rede social: usuário novo chega por convite (E453).
 - Durante o envio, o botão fica desabilitado, com indicador. Depois de erro, a senha é limpa e o foco volta para ela; o erro usa `role="alert"`.
 - O foco inicial fica no e-mail. Enter envia.
 - E-mail e senha não vão para a telemetria nem para o console.
@@ -55,13 +55,13 @@ Valem para todas as etapas deste arquivo.
 `npm run test -- src/features/acesso` verde. Roteiro: `supabase start && supabase db reset`; `npm run dev`; abrir `http://localhost:8080/processos`; a URL vira `/entrar?redirect=%2Fprocessos`; entrar com o usuário comprador das sementes da E031; a URL volta para `/processos`. Sair; entrar com senha errada: aparece "E-mail ou senha incorretos." e o campo de senha fica vazio.
 
 **Não fazer**
-- Não criar as telas de recuperar e de definir senha (E325) nem a de sem acesso (E326).
-- Não criar cadastro de usuário, convite nem troca de papel (E460).
+- Não criar as telas de recuperar e de definir senha (E318) nem a de sem acesso (E319).
+- Não criar cadastro de usuário, convite nem troca de papel (E453).
 - Não criar segundo fator de autenticação.
 
-### E325 — Criar as telas de recuperar e de definir senha
+### E318 — Criar as telas de recuperar e de definir senha
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E030, E307, E308, E310, E312, E320, E324
+- **Depende de:** E030, E300, E301, E303, E305, E313, E317
 - **Contrato:** telas `/recuperar-senha` e `/definir-senha` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `src/pages/recuperar-senha/RecuperarSenha.tsx`, `src/pages/definir-senha/DefinirSenha.tsx`, `src/features/acesso/schemas/senha.ts`, `src/features/acesso/hooks/useLinkDeSenha.ts`, `src/locales/pt/acesso.json`, `src/features/acesso/__tests__/RecuperarSenha.test.tsx`, `src/features/acesso/__tests__/DefinirSenha.test.tsx`
 
@@ -97,12 +97,12 @@ Valem para todas as etapas deste arquivo.
 
 **Não fazer**
 - Não criar troca de senha dentro de `/perfil` (não está no contrato).
-- Não enviar convite (E460).
+- Não enviar convite (E453).
 - Não alterar a configuração do Auth (E030).
 
-### E326 — Criar as telas de sem acesso e de página não encontrada
+### E319 — Criar as telas de sem acesso e de página não encontrada
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E307, E308, E309, E310, E318, E323, E324
+- **Depende de:** E300, E301, E302, E303, E311, E316, E317
 - **Contrato:** telas `/sem-acesso` e `/nao-encontrada` (`plano/contrato/telas_1_acesso_inicio_processos.md`)
 - **Arquivos:** `src/pages/sem-acesso/SemAcesso.tsx`, `src/pages/nao-encontrada/NaoEncontrada.tsx`, `src/locales/pt/acesso.json`, `src/pages/sem-acesso/SemAcesso.test.tsx`, `src/pages/nao-encontrada/NaoEncontrada.test.tsx`
 
@@ -111,7 +111,7 @@ Valem para todas as etapas deste arquivo.
 2. Dois botões: "Já fui liberado, verificar de novo", que refaz a consulta de `perfil_atual()` e, havendo papel, leva a `/`; e "Sair", que chama `sair()`.
 3. A consulta do perfil também é refeita quando a aba volta a ter foco.
 4. Quem abre `/sem-acesso` já com papel é levado a `/`. Sem sessão, o `ProtectedRoute` leva a `/entrar`.
-5. `NaoEncontrada.tsx`, dentro do `LayoutAutenticado`: título "Página não encontrada", o endereço pedido em texto, o botão "Voltar ao painel" (para `/`), o botão "Buscar no sistema" (abre a `PaletaDeComandos` da E318) e um campo de busca que leva a `/busca?q=<termo>`.
+5. `NaoEncontrada.tsx`, dentro do `LayoutAutenticado`: título "Página não encontrada", o endereço pedido em texto, o botão "Voltar ao painel" (para `/`), o botão "Buscar no sistema" (abre a `PaletaDeComandos` da E311) e um campo de busca que leva a `/busca?q=<termo>`.
 6. A rota `*` desenha o mesmo componente sem trocar o endereço: a pessoa continua vendo o que digitou.
 7. Registre na telemetria o evento informativo `rota_inexistente`, com o caminho sem os parâmetros de consulta. Não registre como erro.
 8. Escreva os testes: verificar de novo com e sem papel; sair; redirecionamento de quem já tem papel; os dois botões e o campo da página não encontrada; evento registrado.
@@ -139,20 +139,20 @@ Valem para todas as etapas deste arquivo.
 - Não criar pedido de acesso por formulário nem envio de e-mail ao administrador.
 - Não mostrar a lista de rotas existentes na página não encontrada.
 
-### E327 — Criar o painel: estrutura e faixa de contadores
+### E320 — Criar o painel: estrutura e faixa de contadores
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E126, E164, E194, E220, E307, E309, E310, E317, E320, E321, E323, E324
+- **Depende de:** E126, E164, E194, E220, E300, E302, E303, E310, E313, E314, E316, E317
 - **Contrato:** tela `/`, componente `FaixaContadores`, linhas "Ações" e "Regras" (`plano/contrato/telas_1_acesso_inicio_processos.md`); visão `vw_painel_contadores` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/pages/inicio/Painel.tsx`, `src/features/inicio/components/CartaoDoPainel.tsx`, `src/features/inicio/components/FaixaContadores.tsx`, `src/features/inicio/components/SeletorDePeriodo.tsx`, `src/features/inicio/hooks/usePainelContadores.ts`, `src/features/inicio/hooks/usePainelTempoReal.ts`, `src/features/inicio/destinosDosContadores.ts`, `src/locales/pt/inicio.json`, `src/features/inicio/__tests__/FaixaContadores.test.tsx`
 
 **O que fazer**
-1. Monte `Painel.tsx` no lugar da página provisória: título "Painel", `SeletorDePeriodo` (30, 90 ou 365 dias, gravado em `?periodo=`; é usado pelos cartões da E329) e uma grade com áreas nomeadas: `contadores` no topo; coluna principal com `excecoes`, `prazos`, `grafico` e `mapa`; coluna lateral com `pagamentos`, `freetime`, `radar`, `achados` e `moedas`.
+1. Monte `Painel.tsx` no lugar da página provisória: título "Painel", `SeletorDePeriodo` (30, 90 ou 365 dias, gravado em `?periodo=`; é usado pelos cartões da E322) e uma grade com áreas nomeadas: `contadores` no topo; coluna principal com `excecoes`, `prazos`, `grafico` e `mapa`; coluna lateral com `pagamentos`, `freetime`, `radar`, `achados` e `moedas`.
 2. Em tela estreita, a grade vira uma coluna, nesta ordem: contadores, exceções, prazos, pagamentos, free time, gráfico, mapa, Radar, achados e moedas.
 3. Crie `CartaoDoPainel`: a moldura de cada bloco, com título, ligação "ver tudo" e o conteúdo dentro de um `ModuleErrorBoundary module="inicio"` próprio. É o que faz cada cartão carregar sozinho e falhar sozinho.
 4. `usePainelContadores()`: lê `vw_painel_contadores`, com `staleTime` de 30 segundos. Se a visão devolver uma linha por empresa, use a da empresa atual.
-5. `FaixaContadores`: oito `CartaoIndicador` (E321), nesta ordem: processos ativos; em produção; em trânsito; no porto; em despacho; licenças pendentes; exigências abertas; alertas críticos. Cada um com `href` tirado de `destinosDosContadores.ts`.
+5. `FaixaContadores`: oito `CartaoIndicador` (E314), nesta ordem: processos ativos; em produção; em trânsito; no porto; em despacho; licenças pendentes; exigências abertas; alertas críticos. Cada um com `href` tirado de `destinosDosContadores.ts`.
 6. `destinosDosContadores.ts`, único lugar em que os destinos ficam escritos: processos ativos → `/processos/lista?situacao=ativo`; em produção → `/processos/lista?situacao=ativo&macrofase=produzir`; em trânsito → `/processos/lista?situacao=ativo&macrofase=transitar`; no porto → `/processos/lista?situacao=ativo&etapa=chegada`; em despacho → `/processos/lista?situacao=ativo&etapa=despacho`; licenças pendentes → `/processos/calendario?tipos=licenca`; exigências abertas → `/processos/calendario?tipos=exigencia`; alertas críticos → `/excecoes?severidade=critica`. Os valores de `tipos` são os de `vw_processo_prazos.tipo_prazo` (E194).
-7. `usePainelTempoReal()`: com `useTempoReal` (E317), assine `INSERT` e `UPDATE` de `processo_importacao`, de `alerta` e de `ocorrencia` e invalide `chaves.inicio.contadores()` e `chaves.inicio.excecoes()`. Só enquanto o canal estiver fora as duas consultas se repetem a cada 60 segundos; com o canal ligado não há repetição.
+7. `usePainelTempoReal()`: com `useTempoReal` (E310), assine `INSERT` e `UPDATE` de `processo_importacao`, de `alerta` e de `ocorrencia` e invalide `chaves.inicio.contadores()` e `chaves.inicio.excecoes()`. Só enquanto o canal estiver fora as duas consultas se repetem a cada 60 segundos; com o canal ligado não há repetição.
 8. Escreva os testes: os oito contadores com os números da visão simulada; cada `href`; contador com erro mostrando "—" sem derrubar os outros; aviso simulado do canal refazendo a consulta.
 
 **Detalhes que não podem faltar**
@@ -161,7 +161,7 @@ Valem para todas as etapas deste arquivo.
 - O filtro de cada destino tem de reproduzir a regra com que a visão conta (leia a definição de `vw_painel_contadores` na migração da E194). Se a regra da visão for outra, ajuste o destino e explique na PR.
 - Alertas críticos acima de zero usa o tom `critico`; licenças e exigências acima de zero usam o tom `atencao`.
 - Com 360 px, a faixa fica em duas colunas de quatro cartões, sem rolagem horizontal.
-- As áreas das E328 e E329 ficam vazias até lá; não ponha cartão provisório. O painel vazio (sem processo) é da E330.
+- As áreas das E321 e E322 ficam vazias até lá; não ponha cartão provisório. O painel vazio (sem processo) é da E323.
 
 **Pronto quando**
 - [ ] O contador "processos ativos" é igual a `select count(*) from vw_kanban_processo where status = 'ativo';` com o mesmo usuário
@@ -175,13 +175,13 @@ Valem para todas as etapas deste arquivo.
 `npm run test -- src/features/inicio` verde. No banco local, com os dados de demonstração da E220 e o usuário comprador: `select * from vw_painel_contadores;` devolve os mesmos números que a faixa mostra. Roteiro: abrir `/` com a aba Rede do navegador à vista; no SQL do banco local, rodar `update processo_importacao set prioridade = 'urgente' where id = (select id from processo_importacao limit 1);`; conferir que a consulta de `vw_painel_contadores` é refeita em até 3 segundos, sem recarregar.
 
 **Não fazer**
-- Não criar os demais cartões (E328 e E329) nem o roteiro de primeiros passos (E330).
+- Não criar os demais cartões (E321 e E322) nem o roteiro de primeiros passos (E323).
 - Não calcular contador no navegador a partir de listas.
 - Não assinar no canal tabela fora das seis publicadas.
 
-### E328 — Completar o painel: exceções, prazos, pagamentos e free time
+### E321 — Completar o painel: exceções, prazos, pagamentos e free time
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E164, E191, E194, E195, E307, E317, E319, E320, E327
+- **Depende de:** E164, E191, E194, E195, E300, E310, E312, E313, E320
 - **Contrato:** tela `/`, componentes `ListaExcecoes`, `ProximosPrazos`, `PagamentosDaSemana` e `FreeTimeEmRisco` e a ação "reconhecer alerta" (`plano/contrato/telas_1_acesso_inicio_processos.md`); visões `vw_excecoes`, `vw_processo_prazos`, `vw_pagamento_agenda` e `vw_conteiner_free_time` e função `reconhecer_alerta` (`plano/contrato/dados_11_visoes_e_funcoes.md`); grupos G19 e G22 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `src/features/inicio/components/ListaExcecoes.tsx`, `src/features/inicio/components/ProximosPrazos.tsx`, `src/features/inicio/components/PagamentosDaSemana.tsx`, `src/features/inicio/components/FreeTimeEmRisco.tsx`, `src/features/inicio/hooks/usePainelExcecoes.ts`, `src/features/inicio/hooks/usePainelPrazos.ts`, `src/features/inicio/hooks/usePainelPagamentos.ts`, `src/features/inicio/hooks/usePainelFreeTime.ts`, `src/features/inicio/hooks/useReconhecerAlerta.ts`, `src/pages/inicio/Painel.tsx`, `src/features/inicio/__tests__/CartoesOperacao.test.tsx`
 
@@ -198,9 +198,9 @@ Valem para todas as etapas deste arquivo.
 **Detalhes que não podem faltar**
 - Cada cartão tem consulta, estados e limite de erro próprios (`ConteudoComEstados` com `compacto`).
 - Frases de vazio: "Nenhuma exceção aberta. Tudo dentro do previsto."; "Nenhum prazo nos próximos 14 dias."; "Nenhum pagamento vence esta semana."; "Nenhum contêiner com free time em risco."
-- Reconhecer não resolve: o alerta continua na lista, marcado como reconhecido, até ser resolvido em `/excecoes` (E331). Quem pode reconhecer é decidido pela função; se ela recusar, mostre a mensagem que vier.
+- Reconhecer não resolve: o alerta continua na lista, marcado como reconhecido, até ser resolvido em `/excecoes` (E324). Quem pode reconhecer é decidido pela função; se ela recusar, mostre a mensagem que vier.
 - A ordem por severidade usa a coluna `ordem_severidade` de `vw_excecoes` (de 1 a 5, E194). Confira na migração qual ponta é a mais grave.
-- "Semana" vai de segunda a domingo, no dia de Brasília (`hojeEmBrasilia()`, E320). Datas `date` são formatadas sem passar por fuso.
+- "Semana" vai de segunda a domingo, no dia de Brasília (`hojeEmBrasilia()`, E313). Datas `date` são formatadas sem passar por fuso.
 - A tela não soma valores: o total de pagamentos da semana, se aparecer, é o número que `vw_painel_contadores` traz.
 - Toda linha é acessível por teclado e leva ao processo.
 
@@ -216,21 +216,21 @@ Valem para todas as etapas deste arquivo.
 `npm run test -- src/features/inicio` verde. No banco local, com o usuário comprador: `select count(*) from vw_excecoes;`, `select count(*) from vw_processo_prazos where data <= current_date + 14;` e `select count(*) from vw_conteiner_free_time;` batem com o que os cartões mostram (até o limite de linhas de cada um). Se não houver alerta aberto, rode `select rotina_avaliar_alertas();` no banco local para gerar os alertas dos dados de demonstração. Entrar como leitor e conferir que o cartão de pagamentos não existe.
 
 **Não fazer**
-- Não criar a tela `/excecoes` (E331) nem as ações de resolver, atribuir e adiar.
+- Não criar a tela `/excecoes` (E324) nem as ações de resolver, atribuir e adiar.
 - Não liberar pagamento nem registrar devolução de contêiner pelo painel.
-- Não criar os cartões de gráfico, mapa, Radar, achados e moedas (E329).
+- Não criar os cartões de gráfico, mapa, Radar, achados e moedas (E322).
 
-### E329 — Completar o painel: gráficos, mapa, Radar, achados e moedas
+### E322 — Completar o painel: gráficos, mapa, Radar, achados e moedas
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E042, E105, E109, E193, E195, E307, E319, E320, E321, E322, E327
+- **Depende de:** E042, E105, E109, E193, E195, E300, E312, E313, E314, E315, E320
 - **Contrato:** tela `/`, componentes `GraficoProcessosPorEtapa`, `MiniMapaEmbarques`, `MedidorRadar`, `AchadosInteligencia` e `CotacaoMoedas` (`plano/contrato/telas_1_acesso_inicio_processos.md`); função `painel_indicadores` e visões `vw_radar_uso` e `vw_embarque_rastreio` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `monitoramento_achado` (`plano/contrato/dados_04_inteligencia.md`), `cotacao_moeda` e `moeda` (`plano/contrato/dados_02_referencia.md`)
 - **Arquivos:** `src/features/inicio/components/GraficoProcessosPorEtapa.tsx`, `src/features/inicio/components/MiniMapaEmbarques.tsx`, `src/features/financeiro/components/MedidorRadar.tsx`, `src/features/inicio/components/AchadosInteligencia.tsx`, `src/features/inicio/components/CotacaoMoedas.tsx`, `src/features/inicio/hooks/usePainelIndicadores.ts`, `src/features/inicio/hooks/usePainelEmbarques.ts`, `src/features/financeiro/hooks/useRadarUso.ts`, `src/features/inicio/hooks/usePainelAchados.ts`, `src/features/inicio/hooks/useCotacaoDoDia.ts`, `src/pages/inicio/Painel.tsx`, `src/features/inicio/__tests__/CartoesAnalise.test.tsx`
 
 **O que fazer**
 1. `usePainelIndicadores(periodo)`: chama `painel_indicadores(inicio, fim)`, com `fim` igual a hoje e `inicio` igual a hoje menos o número de dias do `SeletorDePeriodo`.
-2. `GraficoProcessosPorEtapa`: `GraficoDeBarras` horizontal (E321), com uma barra por etapa do Kanban, na ordem de `kanban_etapa.ordem`. Os números são a chave `processos_por_etapa` do JSON de `painel_indicadores` (o formato interno é o da E193: leia o teste pgTAP dela). Clicar em uma barra abre `/processos/lista?situacao=ativo&etapa=<código>`.
-3. `MiniMapaEmbarques`: `MapaBase` (E322) com `interativo={false}`. Os pontos são os embarques de `vw_embarque_rastreio` com rastreio ativo e última posição conhecida (rótulo: código do processo; descrição: navio e ETA). Abaixo do mapa, "N embarques sem posição", quando houver. A ligação do cartão leva a `/processos/mapa`.
-4. `MedidorRadar`, em `src/features/financeiro/components/` (a E430 reutiliza): `Medidor` (E321) com a linha de `vw_radar_uso` da empresa atual: limite, usado na janela de seis meses, comprometido e saldo, em dólar. Texto: "US$ X usados e US$ Y comprometidos de US$ Z; saldo US$ W". Mostra a data em que o próximo valor sai da janela e `DicaContextual chave="processo.radar"`.
+2. `GraficoProcessosPorEtapa`: `GraficoDeBarras` horizontal (E314), com uma barra por etapa do Kanban, na ordem de `kanban_etapa.ordem`. Os números são a chave `processos_por_etapa` do JSON de `painel_indicadores` (o formato interno é o da E193: leia o teste pgTAP dela). Clicar em uma barra abre `/processos/lista?situacao=ativo&etapa=<código>`.
+3. `MiniMapaEmbarques`: `MapaBase` (E315) com `interativo={false}`. Os pontos são os embarques de `vw_embarque_rastreio` com rastreio ativo e última posição conhecida (rótulo: código do processo; descrição: navio e ETA). Abaixo do mapa, "N embarques sem posição", quando houver. A ligação do cartão leva a `/processos/mapa`.
+4. `MedidorRadar`, em `src/features/financeiro/components/` (a E423 reutiliza): `Medidor` (E314) com a linha de `vw_radar_uso` da empresa atual: limite, usado na janela de seis meses, comprometido e saldo, em dólar. Texto: "US$ X usados e US$ Y comprometidos de US$ Z; saldo US$ W". Mostra a data em que o próximo valor sai da janela e `DicaContextual chave="processo.radar"`.
 5. Casos do Radar: modalidade `ilimitada` mostra "Habilitação sem limite", sem medidor; `nao_habilitada` mostra "Empresa sem habilitação no Radar" e, para quem pode abrir `/cadastros/empresas`, a ligação para lá. A ligação "Ver detalhes", para `/financeiro/radar`, só aparece para os papéis dessa rota.
 6. `AchadosInteligencia`: lê `monitoramento_achado` com `visto_em` nulo, os 5 mais recentes por `detectado_em`. Cada linha: ícone do `tipo` (domínio `tipo_achado`), `titulo` e tempo relativo. A ligação "Ver achados", para `/inteligencia/monitoramentos`, só aparece para os papéis dessa rota.
 7. `CotacaoMoedas`: para `USD` e `CNY`, lê em `cotacao_moeda` a linha de `tipo_boletim` igual a `fechamento` com a maior `data` e a anterior a ela. Mostra `taxa_venda` com 4 casas, a data ("PTAX de 23/12") e a variação percentual contra a anterior, com seta e texto. `fonte` diferente de `bcb_ptax` leva o selo "fonte reserva".
@@ -243,7 +243,7 @@ Valem para todas as etapas deste arquivo.
 - Se o JSON de `painel_indicadores` não trouxer `processos_por_etapa`, pare e registre em `PROGRESSO.md`. Não conte no navegador.
 - Sem `VITE_MAPA_ESTILO_URL`, o cartão do mapa mostra a lista dos embarques em texto (comportamento do `MapaBase`).
 - O limite do Radar não é valor restrito: o medidor aparece para todos os papéis. Em conta e ordem, a operação conta no limite do adquirente (texto da dica).
-- Marcar achado como visto é da E396. Aqui o cartão só lista.
+- Marcar achado como visto é da E389. Aqui o cartão só lista.
 - A variação da cotação é só apresentação de dois números lidos; nenhum outro cálculo é feito na tela.
 
 **Pronto quando**
@@ -258,13 +258,13 @@ Valem para todas as etapas deste arquivo.
 `npm run test -- src/features/inicio src/features/financeiro` verde. No banco local: `select painel_indicadores(current_date - 90, current_date);` devolve o JSON com os processos por etapa usados no gráfico; `select m.codigo, c.data, c.taxa_venda from cotacao_moeda c join moeda m on m.id = c.moeda_id where m.codigo in ('USD','CNY') order by c.data desc limit 2;` bate com o cartão; `select * from vw_radar_uso;` bate com o medidor.
 
 **Não fazer**
-- Não criar a tela `/financeiro/radar` (E430), `/processos/mapa` (E350) nem `/inteligencia/monitoramentos` (E396).
+- Não criar a tela `/financeiro/radar` (E423), `/processos/mapa` (E343) nem `/inteligencia/monitoramentos` (E389).
 - Não consultar a PTAX direto do navegador.
 - Não criar outro medidor de Radar em `src/features/inicio/`.
 
-### E330 — Criar o roteiro de primeiros passos do painel vazio
+### E323 — Criar o roteiro de primeiros passos do painel vazio
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E061, E071, E112, E156, E307, E308, E310, E327, E329
+- **Depende de:** E061, E071, E112, E156, E300, E301, E303, E320, E322
 - **Contrato:** tela `/`, linha "Estados" ("vazio = roteiro primeiros passos: cadastrar empresa, importar fornecedores, fazer a primeira simulação"), em `plano/contrato/telas_1_acesso_inicio_processos.md`; tabelas `empresa` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`), `fornecedor_exterior` (`plano/contrato/dados_05_sourcing.md`), `simulacao_custo` (`plano/contrato/dados_09_financeiro_custos.md`) e `processo_importacao` (`plano/contrato/dados_06_processo.md`); grupo G20 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `src/features/inicio/components/PrimeirosPassos.tsx`, `src/features/inicio/hooks/usePrimeirosPassos.ts`, `src/pages/inicio/Painel.tsx`, `src/locales/pt/inicio.json`, `src/features/inicio/__tests__/PrimeirosPassos.test.tsx`
 
@@ -282,7 +282,7 @@ Valem para todas as etapas deste arquivo.
 - "Feito" quer dizer que existe ao menos uma linha visível para o usuário. Leitor e assistente não leem `simulacao_custo` (G20): para eles a contagem não é consultada, e o passo aparece sem marca, com "Peça a comprador, coordenador, financeiro, diretor ou administrador".
 - Só administrador e diretor abrem `/cadastros/empresas`: para os demais, o passo 1 mostra "Peça a administrador ou diretor".
 - Os passos não travam um ao outro: a ordem é uma sugestão.
-- O roteiro some sozinho quando o primeiro processo nasce: o tempo real da E327 invalida a contagem de `processo_importacao`.
+- O roteiro some sozinho quando o primeiro processo nasce: o tempo real da E320 invalida a contagem de `processo_importacao`.
 - Não existe botão de dispensar o roteiro, e nada sobre ele é gravado em `preferencia_usuario`.
 - O leitor vê o roteiro com os botões desabilitados e a explicação de a quem pedir.
 - As contagens usam `head: true`: nenhuma linha é trazida.
@@ -299,24 +299,24 @@ Valem para todas as etapas deste arquivo.
 `npm run test -- src/features/inicio` verde. No banco local, sem os dados de demonstração (comente `./seeds/dev/*.sql` em `supabase/config.toml`, rode `supabase db reset` e desfaça a mudança depois): entrar como administrador e ver o roteiro com os passos a fazer. Voltar os dados de demonstração e ver o painel completo, sem o roteiro.
 
 **Não fazer**
-- Não criar as telas de destino (empresas na E450, listas na E411, simulador na E431, novo processo na E351).
+- Não criar as telas de destino (empresas na E443, listas na E404, simulador na E424, novo processo na E344).
 - Não criar assistente passo a passo nem vídeo de ajuda.
 - Não commitar `supabase/config.toml` com a linha das sementes de demonstração comentada.
 
-### E331 — Criar a tela de exceções
+### E324 — Criar a tela de exceções
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E123, E163, E164, E191, E194, E307, E311, E312, E313, E317, E320, E328
+- **Depende de:** E123, E163, E164, E191, E194, E300, E304, E305, E306, E310, E313, E321
 - **Contrato:** tela `/excecoes`, componentes `TabelaExcecoes` e `PainelOrientacao` (`plano/contrato/telas_1_acesso_inicio_processos.md`); visão `vw_excecoes` e funções `reconhecer_alerta`, `resolver_alerta`, `atribuir_alerta`, `adiar_alerta` e `converter_alerta_em_ocorrencia` (`plano/contrato/dados_11_visoes_e_funcoes.md`); tabelas `alerta` e `regra_alerta` e domínios `severidade` e `status_alerta` (`plano/contrato/dados_10_conhecimento_riscos.md` e `plano/contrato/dados_06_processo.md`); tabela `ocorrencia`; grupos G14 e G22 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `src/pages/excecoes/Excecoes.tsx`, `src/features/inicio/components/TabelaExcecoes.tsx`, `src/features/inicio/components/PainelOrientacao.tsx`, `src/features/inicio/components/DialogoResolverAlerta.tsx`, `src/features/inicio/hooks/useExcecoes.ts`, `src/features/inicio/hooks/useResolverAlerta.ts`, `src/features/inicio/components/DialogoAdiarAlerta.tsx`, `src/features/inicio/hooks/useAcoesDeAlerta.ts`, `src/features/inicio/hooks/useAtribuirOcorrencia.ts`, `src/features/inicio/schemas/resolverAlerta.ts`, `src/locales/pt/inicio.json`, `src/features/inicio/__tests__/TabelaExcecoes.test.tsx`
 
 **O que fazer**
-1. `useExcecoes(estado)`: `useConsultaPaginada` (E311) sobre `vw_excecoes`, com os filtros no servidor. `Excecoes.tsx` substitui a página provisória.
+1. `useExcecoes(estado)`: `useConsultaPaginada` (E304) sobre `vw_excecoes`, com os filtros no servidor. `Excecoes.tsx` substitui a página provisória.
 2. `TabelaExcecoes` sobre a `TabelaDados`, com `tela="/excecoes"`. Colunas: severidade, origem (alerta ou ocorrência), tipo, título, processo (código com ligação), idade, responsável e situação. Filtros na URL: `severidade` (múltipla), `origem`, `tipo`, `processo`, `responsavel` (com a opção "Eu" do `SeletorUsuario`) e `situacao`. Ordem padrão: a mais grave e a mais antiga primeiro.
 3. Agrupamento, pelo parâmetro `agrupar`: nenhum, processo, severidade, tipo ou responsável. A consulta ordena primeiro pelo campo do grupo, e a tabela põe uma linha de cabeçalho de grupo, com a contagem da página, que abre e fecha.
 4. Clicar em uma linha abre o `PainelOrientacao`, em painel lateral (gaveta em tela estreita): título, mensagem, dados da exceção, a seção "O que fazer" com a orientação da regra (`regra_alerta.orientacao_md`, que a visão traz; desenhada pelo `LeitorMarkdown`), a ligação para o processo e quem reconheceu, quando houver.
-5. Ações de linha de alerta: "Reconhecer" (`useReconhecerAlerta` da E328) e "Resolver". "Resolver" abre o `DialogoResolverAlerta`, com uma nota obrigatória de 10 caracteres ou mais, e chama `resolver_alerta(alerta_id, resolucao)`.
+5. Ações de linha de alerta: "Reconhecer" (`useReconhecerAlerta` da E321) e "Resolver". "Resolver" abre o `DialogoResolverAlerta`, com uma nota obrigatória de 10 caracteres ou mais, e chama `resolver_alerta(alerta_id, resolucao)`.
 6. Outras ações de alerta, em `useAcoesDeAlerta`: "Atribuir" escolhe a pessoa no `SeletorUsuario` e chama `atribuir_alerta(alerta_id, responsavel_id)`; "Adiar com motivo" abre o `DialogoAdiarAlerta` (data e motivo obrigatórios) e chama `adiar_alerta(alerta_id, ate, motivo)`; "Converter em ocorrência" pede confirmação, chama `converter_alerta_em_ocorrencia(alerta_id)` e oferece a ligação para a ocorrência criada, em `/processos/:id/riscos?ocorrencia=<id>`.
-7. Ações de linha de ocorrência: "Atribuir", que grava `ocorrencia.responsavel_id` com o `SeletorUsuario` (permitido a comprador, coordenador, administrador e assistente, G14); e "Abrir", que leva a `/processos/:id/riscos`, onde a ocorrência é tratada e encerrada (E379).
+7. Ações de linha de ocorrência: "Atribuir", que grava `ocorrencia.responsavel_id` com o `SeletorUsuario` (permitido a comprador, coordenador, administrador e assistente, G14); e "Abrir", que leva a `/processos/:id/riscos`, onde a ocorrência é tratada e encerrada (E372).
 8. Ação em lote: "Reconhecer selecionados" chama `reconhecer_alerta` uma vez por alerta marcado e informa quantos deram certo e quantos falharam, com o motivo.
 9. Ligue o tempo real em `alerta` e em `ocorrencia` (invalida a lista) e escreva os testes: filtros na URL; agrupamento; painel de orientação; reconhecer; resolver sem nota recusado e com nota aceito; atribuir, adiar e converter alerta chamando a função certa; atribuir ocorrência por papel; lote com uma falha.
 
@@ -343,12 +343,12 @@ Valem para todas as etapas deste arquivo.
 
 **Não fazer**
 - Não gravar direto em `alerta`: toda mudança é por função. Não criar função nem coluna.
-- Não encerrar ocorrência aqui (E379) nem editar regra de alerta (E458).
-- Não criar a tela `/ocorrencias` (E357).
+- Não encerrar ocorrência aqui (E372) nem editar regra de alerta (E451).
+- Não criar a tela `/ocorrencias` (E350).
 
-### E332 — Criar a tela de pendências
+### E325 — Criar a tela de pendências
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E115, E126, E170, E191, E194, E307, E310, E317, E320, E331
+- **Depende de:** E115, E126, E170, E191, E194, E300, E303, E310, E313, E324
 - **Contrato:** tela `/pendencias`, componente `ListaPendencias` (`plano/contrato/telas_1_acesso_inicio_processos.md`); visão `vw_minhas_pendencias` e função `marcar_checklist_item` (`plano/contrato/dados_11_visoes_e_funcoes.md`); domínio `status_checklist` (`plano/contrato/dados_06_processo.md`)
 - **Arquivos:** `src/pages/pendencias/Pendencias.tsx`, `src/features/inicio/components/ListaPendencias.tsx`, `src/features/inicio/components/ItemPendencia.tsx`, `src/features/inicio/hooks/useMinhasPendencias.ts`, `src/features/inicio/hooks/useMarcarChecklistItem.ts`, `src/features/inicio/destinoDaPendencia.ts`, `src/features/inicio/agruparPorPrazo.ts`, `src/locales/pt/inicio.json`, `src/features/inicio/__tests__/ListaPendencias.test.tsx`
 
@@ -369,7 +369,7 @@ Valem para todas as etapas deste arquivo.
 - "Concluir" aparece só para comprador, coordenador, administrador, assistente e financeiro, os papéis que gravam a lista (G14); "Dispensar" em item obrigatório, só para os três primeiros (E170). Para os demais, a linha tem só "Abrir".
 - Dispensar item obrigatório exige motivo (a função recusa sem ele). A tela pede motivo em toda dispensa e o envia no argumento `observacao`.
 - Se a função recusar a conclusão (item que só fecha por documento, por pagamento ou por aprovação), mostre a mensagem dela e mantenha o item na lista.
-- "Hoje" e "Esta semana" seguem o dia de Brasília (`hojeEmBrasilia()`, E320); a semana termina no domingo. Prazo é coluna `date`: compare sem passar por fuso.
+- "Hoje" e "Esta semana" seguem o dia de Brasília (`hojeEmBrasilia()`, E313); a semana termina no domingo. Prazo é coluna `date`: compare sem passar por fuso.
 - Frase de vazio: "Nada pendente com você." com a ligação "Ver exceções", para `/excecoes`.
 - A rota de destino pode não aceitar o papel do usuário (por exemplo, `/financeiro/despesas`): nesse caso a linha não deveria existir para ele; se existir, "Abrir" cai no `EstadoSemPermissao`, e o caso vai para "Achados".
 
@@ -386,12 +386,12 @@ Valem para todas as etapas deste arquivo.
 
 **Não fazer**
 - Não aprovar despesa, numerário ou pagamento a partir desta tela.
-- Não criar a aba Lista de verificação do processo (E380).
+- Não criar a aba Lista de verificação do processo (E373).
 - Não filtrar por usuário no navegador.
 
-### E333 — Ligar o módulo de tarefas do kit
+### E326 — Ligar o módulo de tarefas do kit
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E020, E021, E023, E301, E302, E303, E304, E307, E308, E309
+- **Depende de:** E020, E021, E023, E294, E295, E296, E297, E300, E301, E302
 - **Contrato:** tela `/tarefas`, componente `TasksModule` (`plano/contrato/telas_1_acesso_inicio_processos.md`); tabelas `tarefas`, `tarefa_quadros`, `tarefa_colunas` e `regras_tarefa` e tabela `acesso_usuario` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.2); `pesquisa/08_padroes_do_ecossistema.md`, seções 4.1, 4.4 e 9.2
 - **Arquivos:** `src/features/tarefas/registrarTarefas.ts`, `src/features/tarefas/useUsuarioTarefasId.ts`, `src/features/tarefas/components/AvisoSemVinculo.tsx`, `src/pages/tarefas/Tarefas.tsx`, `src/locales/pt/tarefas.json`, `src/features/tarefas/__tests__/registrarTarefas.test.ts`, `src/pages/tarefas/Tarefas.test.tsx`
 
@@ -402,15 +402,15 @@ Valem para todas as etapas deste arquivo.
 4. Chame o registro uma vez só, no mesmo ponto em que o molde chama (veja no molde quem importa `registrarTarefas`).
 5. Monte `Tarefas.tsx` no lugar da página provisória, como `SUP:src/pages/tarefas/Tarefas.tsx`: desenha `<TasksModule />`. Acima dele, `AvisoSemVinculo`, quando `useUsuarioTarefasId()` devolve `''`.
 6. `AvisoSemVinculo`: "Sua conta ainda não está ligada ao cadastro de pessoas da empresa. Sem esse vínculo, o quadro de tarefas fica vazio. Peça ao administrador."
-7. Confira o que a E308 e a E309 já deixaram: a rota `/tarefas` com `ROLES_TODOS` em `papeisPorRota.ts`, a linha em `AppRoutes.tsx` e o item "Tarefas" no módulo Início do menu.
-8. Confira os pedidos do kit ao hospedeiro: componentes do shadcn listados no `README.md` do kit e `cn` em `@/lib/utils` (E303), variáveis CSS de tokens (E303), exclusão dos testes do kit em `tsconfig.app.json` (E304) e `@hello-pangea/dnd` instalado (E302).
+7. Confira o que a E301 e a E302 já deixaram: a rota `/tarefas` com `ROLES_TODOS` em `papeisPorRota.ts`, a linha em `AppRoutes.tsx` e o item "Tarefas" no módulo Início do menu.
+8. Confira os pedidos do kit ao hospedeiro: componentes do shadcn listados no `README.md` do kit e `cn` em `@/lib/utils` (E296), variáveis CSS de tokens (E296), exclusão dos testes do kit em `tsconfig.app.json` (E297) e `@hello-pangea/dnd` instalado (E295).
 9. Escreva os testes do hospedeiro, com o kit simulado: o registro acontece uma vez, com `sistema: 'comex'`; a página desenha o `TasksModule`; o aviso aparece sem vínculo e some com vínculo.
 
 **Detalhes que não podem faltar**
 - Nenhum arquivo de `src/vendor/promo-tarefas/` é editado. Se faltar algo no kit, abra PR no repositório do kit (`Promo_Tarefas_Integra-o_Sistemas`), deixe aberta para o dono e registre em `PROGRESSO.md`.
 - `responsavel_id` de tarefa é a pessoa do Departamento Pessoal (`acesso_usuario.colaborador_id`), não o login. Sem o vínculo, a tela fica vazia até o Departamento Pessoal preencher: por isso o aviso.
 - O quadro é o "Importação", criado na E023. O kit usa `?quadro=<slug>` na URL e tem os modos quadro, lista e agenda; nada disso é reescrito aqui.
-- As tarefas nascem das regras de `regras_tarefa` (E301), ligadas aos eventos do processo, e de pedido manual feito pela tela do kit. Esta etapa não cria tarefa por função própria.
+- As tarefas nascem das regras de `regras_tarefa` (E294), ligadas aos eventos do processo, e de pedido manual feito pela tela do kit. Esta etapa não cria tarefa por função própria.
 - O quadro do kit arrasta com `@hello-pangea/dnd`; o Kanban de processos (F21) usa `@dnd-kit`. São quadros diferentes: não troque a biblioteca de um pelo do outro.
 - Quem vê cada quadro é a RLS do kit. A tela não filtra tarefa por papel.
 - O kit pede `date-fns` 3 e `framer-motion` 12; estão instalados 4.4.0 e 15, e a compatibilidade está marcada NÃO VERIFICADO na pesquisa 08. Abra os três modos e o painel lateral de uma tarefa e escreva o resultado na PR. Se quebrar, pare e registre.
@@ -434,22 +434,22 @@ Roteiro no banco local, com um usuário das sementes que tenha linha em `acesso_
 
 **Não fazer**
 - Não editar, copiar para fora nem reescrever componente do kit.
-- Não criar regra de tarefa nem quadro (E023 e E301).
+- Não criar regra de tarefa nem quadro (E023 e E294).
 - Não usar o `TasksModule` como Kanban de processos (F21).
 
-### E334 — Criar as telas de notificações e de busca
+### E327 — Criar as telas de notificações e de busca
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E027, E126, E193, E307, E310, E317, E318, E320
+- **Depende de:** E027, E126, E193, E300, E303, E310, E311, E313
 - **Contrato:** telas `/notificacoes` (dados e ações) e `/busca` (componentes `PaletaDeComandos` e `ResultadosAgrupados`), em `plano/contrato/telas_1_acesso_inicio_processos.md`; tabelas `notifications` e `notification_preferences` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.1); função `busca_global` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/pages/notificacoes/Notificacoes.tsx`, `src/pages/busca/Busca.tsx`, `src/features/inicio/components/ListaNotificacoes.tsx`, `src/locales/pt/notificacoes.json`, `src/locales/pt/busca.json`, `src/pages/notificacoes/Notificacoes.test.tsx`, `src/pages/busca/Busca.test.tsx`
 
 **O que fazer**
-1. `Notificacoes.tsx`, no lugar da página provisória: lista das notificações do usuário, com `useNotificacoes` (E317), da mais recente para a mais antiga, 30 por página, pedidas ao servidor.
-2. `ListaNotificacoes`: agrupa as linhas da página por dia ("Hoje", "Ontem" e a data) e desenha cada uma com o `ItemDeNotificacao` da E317.
+1. `Notificacoes.tsx`, no lugar da página provisória: lista das notificações do usuário, com `useNotificacoes` (E310), da mais recente para a mais antiga, 30 por página, pedidas ao servidor.
+2. `ListaNotificacoes`: agrupa as linhas da página por dia ("Hoje", "Ontem" e a data) e desenha cada uma com o `ItemDeNotificacao` da E310.
 3. Filtros na URL: `tipo` (os tipos que a tabela do molde tiver) e `lidas` (`todas` ou `nao-lidas`).
 4. Ações: "Marcar como lida" em cada item; "Marcar todas como lidas", com `DialogoDeConfirmacao` quando forem mais de 20; e "Preferências", que leva a `/perfil#notificacoes`.
-5. Notificação nova entra no topo sem recarregar, pela invalidação da E317.
-6. `Busca.tsx`, no lugar da página provisória: campo de busca com o termo em `?q=`, e os resultados de `useBuscaGlobal(q)` (E318) em `ResultadosAgrupados`, sem limite por grupo, com a contagem de cada grupo e o filtro por tipo em `?tipo=`. Enter em um resultado navega para a `rota` dele.
+5. Notificação nova entra no topo sem recarregar, pela invalidação da E310.
+6. `Busca.tsx`, no lugar da página provisória: campo de busca com o termo em `?q=`, e os resultados de `useBuscaGlobal(q)` (E311) em `ResultadosAgrupados`, sem limite por grupo, com a contagem de cada grupo e o filtro por tipo em `?tipo=`. Enter em um resultado navega para a `rota` dele.
 7. `/busca` sem termo mostra a instrução "Busque por código do processo, BL, contêiner, número da declaração, fornecedor, produto, NCM ou termo do glossário." e a dica "Ctrl+K abre a busca em qualquer tela."
 8. Escreva os testes: filtros de notificação na URL; marcar uma; marcar todas com confirmação; notificação nova pelo canal simulado; busca com termo curto sem consulta; resultados em grupos; filtro por tipo; navegação.
 
@@ -460,7 +460,7 @@ Roteiro no banco local, com um usuário das sementes que tenha linha em `acesso_
 - Frases de vazio: "Nenhuma notificação." e, com o filtro de não lidas, "Nenhuma notificação não lida."; na busca, "Nada encontrado para <termo>. Tente o código do processo, o BL ou o contêiner."
 - Termo com menos de 2 caracteres não consulta. `/busca` e a paleta usam a mesma consulta e o mesmo cache.
 - `busca_global` não pagina: a tela mostra o que a função devolve. A função devolve até 8 linhas por tipo (E193): grupo com 8 linhas mostra "Refine o termo para ver mais resultados."
-- A `rota` de cada resultado é validada como caminho interno, como na E318.
+- A `rota` de cada resultado é validada como caminho interno, como na E311.
 - Papéis: todos, nas duas telas. A busca respeita o RLS dentro da função.
 
 **Pronto quando**
@@ -475,32 +475,32 @@ Roteiro no banco local, com um usuário das sementes que tenha linha em `acesso_
 `npm run test -- src/pages/notificacoes src/pages/busca` verde. No banco local: `select count(*) from busca_global('IMP');` é igual ao total de resultados de `/busca?q=IMP` para o mesmo usuário. Depois de "Marcar todas como lidas", a consulta das não lidas do usuário em `notifications` (pela coluna de leitura do molde) devolve zero.
 
 **Não fazer**
-- Não criar as preferências de notificação (E335).
+- Não criar as preferências de notificação (E328).
 - Não criar notificação pela tela nem apagar notificação.
 - Não buscar em tabela direto: só por `busca_global`.
 
-### E335 — Criar a tela de conta do usuário
+### E328 — Criar a tela de conta do usuário
 - **Fase:** F20 · **Tipo:** tela
-- **Depende de:** E019, E027, E037, E277, E303, E307, E310, E312, E316, E317
+- **Depende de:** E019, E027, E037, E270, E296, E300, E303, E305, E309, E310
 - **Contrato:** tela `/perfil`, componentes `DadosPessoais`, `PreferenciasNotificacao` e `PreferenciasDeTela` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); tabelas `profiles` e `notification_preferences` (`plano/contrato/dados_01_base_e_transversais.md`, parte A.1) e `preferencia_usuario` (parte B); grupo G25 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `src/pages/perfil/Perfil.tsx`, `src/features/config/components/DadosPessoais.tsx`, `src/features/config/components/PreferenciasNotificacao.tsx`, `src/features/config/components/PreferenciasDeTela.tsx`, `src/features/config/hooks/useMeuPerfil.ts`, `src/features/config/hooks/usePreferenciasDeNotificacao.ts`, `src/features/config/schemas/dadosPessoais.ts`, `src/locales/pt/config.json`, `src/features/config/__tests__/Perfil.test.tsx`
 
 **O que fazer**
 1. `Perfil.tsx`, no lugar da página provisória: três seções com âncora, `#dados`, `#notificacoes` e `#tela`.
 2. `useMeuPerfil()`: lê a linha de `profiles` do usuário e grava as colunas editáveis. `schemas/dadosPessoais.ts`: `full_name` obrigatório, `display_name` opcional e `phone` opcional, com 10 ou 11 dígitos.
-3. `DadosPessoais`: `Formulario` (E312) com nome completo, nome de exibição e telefone, e o botão "Salvar", com o aviso "Dados gravados". Só para leitura: e-mail, papéis por extenso (`ROTULO_DO_PAPEL`), empresas e a empresa atual.
+3. `DadosPessoais`: `Formulario` (E305) com nome completo, nome de exibição e telefone, e o botão "Salvar", com o aviso "Dados gravados". Só para leitura: e-mail, papéis por extenso (`ROTULO_DO_PAPEL`), empresas e a empresa atual.
 4. `usePreferenciasDeNotificacao()`: lê e grava `notification_preferences` do usuário. As colunas e os tipos de notificação são os do molde (E027): use os nomes de `types.ts`.
 5. `PreferenciasNotificacao`: grade com uma linha por tipo de notificação e uma coluna por canal (sistema, e-mail e WhatsApp), com uma chave em cada cruzamento. Abaixo, a chave "Receber o resumo diário (dias úteis, às 7h30)".
-6. A chave do resumo diário grava em `preferencia_usuario`, pela `usePreferencia` da E316, a chave `resumo_diario_hora`: valor `"07:30"` quando ligada e `"desligado"` quando desligada.
-7. `PreferenciasDeTela`: tema (claro, escuro ou sistema), densidade (confortável ou compacta) e visão inicial de processos (kanban, lista, calendário, linha do tempo ou mapa), pelas chaves `tema`, `densidade` e `visao_inicial_processos` da E316. A mudança vale na hora.
+6. A chave do resumo diário grava em `preferencia_usuario`, pela `usePreferencia` da E309, a chave `resumo_diario_hora`: valor `"07:30"` quando ligada e `"desligado"` quando desligada.
+7. `PreferenciasDeTela`: tema (claro, escuro ou sistema), densidade (confortável ou compacta) e visão inicial de processos (kanban, lista, calendário, linha do tempo ou mapa), pelas chaves `tema`, `densidade` e `visao_inicial_processos` da E309. A mudança vale na hora.
 8. As preferências gravam ao mudar, com o aviso "Preferência gravada" e a ação "Desfazer". Os dados pessoais gravam só pelo botão.
 9. Escreva os testes: salvar dados pessoais; telefone inválido recusado; ligar e desligar um canal; resumo diário gravando a chave; trocar o tema aplicando a classe `dark`; erro ao gravar preferência desfazendo a mudança.
 
 **Detalhes que não podem faltar**
 - O usuário altera só a própria linha: RLS do molde em `profiles` e em `notification_preferences`, e G25 em `preferencia_usuario`.
-- E-mail e papéis não são editáveis aqui: papel muda em `/config/usuarios` (E460).
+- E-mail e papéis não são editáveis aqui: papel muda em `/config/usuarios` (E453).
 - `profiles.preferred_locale` não aparece: o sistema é só em português.
-- A rotina `resumo-diario` (E277) tem um horário só, dias úteis às 7h30: por isso a tela oferece ligar e desligar, e não a escolha de hora. O valor `"desligado"` em `resumo_diario_hora` é o que desliga o resumo (`plano/contrato/regras_complementares.md`); a E277 lê a mesma chave.
+- A rotina `resumo-diario` (E270) tem um horário só, dias úteis às 7h30: por isso a tela oferece ligar e desligar, e não a escolha de hora. O valor `"desligado"` em `resumo_diario_hora` é o que desliga o resumo (`plano/contrato/regras_complementares.md`); a E270 lê a mesma chave.
 - O canal WhatsApp chega pelo Zapp ao cadastro de colaborador da pessoa, não ao telefone digitado aqui: escreva isso no texto de ajuda da coluna.
 - O contrato de `/perfil` não tem troca de senha: não crie. Quem quer trocar usa "Esqueci minha senha" em `/entrar`.
 - `/perfil#notificacoes` é o destino do botão "Preferências" de `/notificacoes`: a âncora tem de rolar até a seção e pôr o foco no título dela.
@@ -526,6 +526,6 @@ Roteiro no banco local, com um usuário das sementes que tenha linha em `acesso_
 
 Pontos ainda abertos. O executor relata na PR o que encontrar.
 
-- E327: os contadores "licenças pendentes" e "exigências abertas" não têm tela de lista no contrato para onde levar; adotado `/processos/calendario` filtrado pelo tipo de prazo, que mostra um mês por vez e só o que tem data.
-- E328: o contrato não diz quais papéis podem reconhecer e resolver alerta (G22 diz só "por função").
+- E320: os contadores "licenças pendentes" e "exigências abertas" não têm tela de lista no contrato para onde levar; adotado `/processos/calendario` filtrado pelo tipo de prazo, que mostra um mês por vez e só o que tem data.
+- E321: o contrato não diz quais papéis podem reconhecer e resolver alerta (G22 diz só "por função").
 
