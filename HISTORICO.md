@@ -16,7 +16,7 @@ Este documento é a memória de trabalho do estudo do sistema de importação. Q
 
 ## Qual sistema assinar: ranking e recomendação
 
-A recomendação em 27/12/2026 é não assinar nenhum plano agora. Nenhuma plataforma provou em teste que mostra os fornecedores da XBZ, a necessidade atual é pontual (seis fornecedores nacionais) e os contratos são anuais. Assina-se a primeira do ranking que provar o dado na tela.
+Recomendação atualizada em 27/12/2026, depois do teste do 52wmb: não assinar plano anual; se for pagar algo, começar por 30 dias do 52wmb (US$ 45,90), que já mostrou os nomes com conta grátis. Texto anterior, de antes desse teste: Nenhuma plataforma provou em teste que mostra os fornecedores da XBZ, a necessidade atual é pontual (seis fornecedores nacionais) e os contratos são anuais. Assina-se a primeira do ranking que provar o dado na tela.
 
 ### Ranking para o dado de quem importa de quem
 
@@ -28,6 +28,8 @@ A recomendação em 27/12/2026 é não assinar nenhum plano agora. Nenhuma plata
 | 4 | Logcomex | Nenhuma: módulo bloqueado e teste padrão anonimiza | US$ 7.188, que são 12 meses de US$ 599 | Fidelidade de 12 meses; queixas de cancelamento | Conector MCP; API bloqueada hoje | Teste pedido em 27/12/2026; pedir o cupom de 3 horas com acesso completo |
 | 5 | Datamar | Nenhuma; só marítimo | Não publicado | Mínimo de 6 meses | API | Demonstração |
 | Aposta barata | Won.dev | Nenhuma para exportador | US$ 0,008 por embarque; US$ 1 grátis | Sem contrato | API e MCP | Testar com o crédito grátis |
+
+Fonte nova, achada em 27/12/2026: 52wmb (en.52wmb.com). Sem cadastro, a página da Liu Jiapei mostra embarques com nome do fornecedor, data, porto, peso, valor e NCM. Os nove primeiros, de 01/11/2025 em Santos, são todos da Yiwu Higift: bolsas e maletas (NCM 4202.92.00) declaradas entre 1,61 e 2,22 por kg e cadernos (NCM 4820.10.00) entre 1,46 e 2,14 por kg; a página não informa a moeda. Ela conta 1.543 transações em 2025 e 25 fornecedores. Cadastro gratuito feito pelo dono em 27/12/2026. A conta grátis abre os cinco maiores fornecedores, que somam 95,7% das 1.662 transações registradas até 01/11/2025: Yiwu Higift (1.242 transações, 74,73%), Lishui Qingtian Action (252, 15,16%), Baitaixing Supply Chain, de Hong Kong (42, 2,53%), Yiwu City Defa Trading (41, 2,47%) e Yiwu Overflow Import and Export (14, 0,84%). Os outros 20 fornecedores e a lista completa de embarques exigem plano pago: Blue Diamond mensal a US$ 45,90 por 30 dias, Blue Diamond anual a US$ 539,90 ou Diamond Pro a US$ 1.069 por ano, todos com relatórios de empresa ilimitados em 41 países. Com isso o 52wmb passa à frente do ranking: é o único que já mostrou os nomes na tela e o mais barato. Não verificado: renovação automática do plano mensal e se há dado da XBZ depois de 01/11/2025.
 
 ### Regra de decisão
 
@@ -89,7 +91,7 @@ Dos seis fornecedores nacionais, dois têm fornecedores estrangeiros identificad
 | Stricker Brindes | Paul Stricker Comércio de Mercadorias em Geral S.A. | 15.376.517/0001-57, SP; 15.376.517/0002-38, MG | NBD lista 12 fornecedores | Remo Sports; Fujian Intercontinental Industries; Pacific Trade Group; Hebei Beautex Trading; mais três ocultos |
 | 88 Brindes | 88 Brindes Ltda. | 31.962.409/0001-12, matriz, Goiânia/GO, aberta em 07/11/2018; 31.962.409/0002-01, filial, armazém geral na BR-060 | O site se declara importadora; sem perfil público em bases de embarque | Nenhum |
 | Artfacas | Clemir João Schein Ltda | 36.853.125/0001-01 | Não pesquisada | Nenhum |
-| HWJ Bolsas | Não encontrada | Não encontrado | Importa mochilas, segundo o dono; sem dado público | Nenhum |
+| HWJ Bolsas | H. W. J Comércio e Importação e Exportação de Vestuários e Presentes Ltda | 07.842.318/0001-69, matriz, Rua Maria Joaquina 326, Brás, São Paulo, aberta em 24/01/2006; 07.842.318/0002-40, filial, Itajaí/SC, aberta em 22/02/2022; 07.842.318/0003-20, filial, Brás, São Paulo, aberta em 03/06/2025. As três ativas | Importa mochilas, segundo o dono. Em dado aberto, um único embarque no próprio nome: 21/07/2018, porto de Ningbo, 18.720 kg, 506 caixas de bolsas, mochilas e carteiras de PVC (52wmb). A Panjiva lista 2 fornecedores, com nomes fechados. Anatel: nenhum registro. Páginas públicas de Volza, Trademo e Tendata: não achadas por busca | Xiamen Real Supply Chain Management Co., Ltd., só no embarque de 2018 |
 
 Se outros CNPJs ligados à XBZ também importam: NÃO VERIFICADO.
 
@@ -106,6 +108,10 @@ Se outros CNPJs ligados à XBZ também importam: NÃO VERIFICADO.
 | Hebei Beautex Trading Co Ltd | Stricker | Indício de trading, não confirmado | Endereço: No. 351 Xinhua Rd, Shijiazhuang | [Panjiva](https://panjiva.com/Hebei-Beautex-Trading-Co-Ltd/5463560) |
 | Fujian Intercontinental Industries | Stricker | Sem dados | Nada encontrado | Nenhum |
 | Yiwu Higift Import and Export Co Ltd | XBZ | Trading: registrada como atacadista | Listada entre os principais fornecedores na página pública da Volza sobre a Liu Jiapei. Nome chinês 义乌市概顺进出口有限公司, fundada em 10/12/2018 em Yiwu, capital de 1 milhão de yuans, código 91330782MA2E5RDD3G, ramo registrado: atacado. 5.053 embarques para 11 compradores, segundo a Tendata | Sem site informado; contatos só para assinante da Tendata |
+| Xiamen Real Supply Chain Management Co., Ltd. | HWJ | Não classificada; o nome é de empresa de gestão de cadeia de suprimentos, não de fábrica | Um embarque para a HWJ em 21/07/2018, porto de Ningbo, 18.720 kg, 506 caixas de bolsas, mochilas e carteiras de PVC | https://en.52wmb.com/buyer/66789781 |
+| Baitaixing Supply Chain Co. Ltd. | XBZ | Não classificada; empresa de cadeia de suprimentos em Hong Kong | Terceiro maior fornecedor da Liu Jiapei no 52wmb: 42 transações, 2,53%, última em 01/05/2025 | https://en.52wmb.com/buyer/117011162 |
+| Yiwu City Defa Trading Co. Ltd. | XBZ | Não classificada; o nome é de trading | Quarto maior fornecedor da Liu Jiapei no 52wmb: 41 transações, 2,47%, última em 01/05/2025 | https://en.52wmb.com/buyer/117011162 |
+| Yiwu Overflow Import and Export Co Ltd | XBZ | Não classificada | Quinto maior fornecedor da Liu Jiapei no 52wmb: 14 transações, 0,84%, última em 01/05/2025 | https://en.52wmb.com/buyer/117011162 |
 
 Site oficial, e-mail e telefone não foram encontrados para os exportadores sem site próprio na tabela; os contatos ficam atrás de assinatura nas bases de embarque.
 
@@ -270,6 +276,75 @@ Comex Stat, a base bruta do MDIC, a cópia na Base dos Dados e a cópia no Kaggl
 - **Importação no CNPJ próprio:** Mainô Flex nas primeiras importações, migrando para plano mensal só com volume.
 - **Nas duas modalidades com trading**, o adquirente continua responsável solidário pelo imposto e precisa de habilitação no Siscomex e de vínculo no Portal Único.
 
+## Sites de fornecedores e busca de fábricas
+
+Frente aberta em 27/12/2026 para achar fabricantes chineses direto, sem depender só dos dados de embarque. Os quatro sites foram acessados pelo Chrome do dono, já logado em cada um. Tudo o que eles mostram é dado de vitrine, declarado pelo próprio fornecedor.
+
+| Site | O que entrega na busca | Diz se é fábrica ou trading | Situação |
+| --- | --- | --- | --- |
+| Made-in-China | Tipo de empresa, cidade, produtos principais, preço em dólar e pedido mínimo | Sim. Filtro por tipo, com 1.185 fabricantes e 2.286 tradings para mochila, e aba Audited Factory, com a certificadora que visitou a fábrica | Testado; fonte principal para achar fábrica |
+| Global Sources | 440 fornecedores de mochila, com funcionários, mercados de exportação e presença em feiras | Sim. 295 marcados como fabricante, com selo Verified Manufacturer | Testado |
+| Alibaba | Cerca de 20 fornecedores por página, com anos, funcionários, área, faturamento online, nota, pedido mínimo e preço em reais | Não no cartão da busca | Testado |
+| DHgate | 248.609 produtos de mochila, vendidos por lojas identificadas só por apelido | Não. Não serve para achar fábrica | Testado e descartado |
+| 1688 | Atacado interno da China | NÃO VERIFICADO | Não testado |
+
+### Como achar fábrica auditada no Made-in-China
+
+1. Buscar o produto em inglês e abrir a aba Audited Factory. O endereço segue o padrão https://www.made-in-china.com/factory/ldfsearch_backpack_1.html, trocando a palavra do produto.
+2. Filtrar a categoria pela barra lateral. Para mochila, Bags, Cases & Boxes reduz a lista a 252 fábricas. Sem esse filtro entram máquinas e outros setores.
+3. Ler o cartão de cada fábrica: anos no site, funcionários, área, certificadora (SGS, Bureau Veritas, TÜV Rheinland ou CTI), selos verificados, tempo de resposta e dois produtos de exemplo com preço e pedido mínimo.
+4. Trocar o número final do endereço para as páginas seguintes. São 20 fábricas por página.
+
+O rótulo de fabricante na vitrine não prova nada. O que pesa é a auditoria presencial, e ainda assim dez das 100 razões sociais coletadas trazem Trading ou Import and Export.
+
+### Lista de 100 fábricas auditadas de mochila
+
+Planilha: https://claude.ai/artifact/5Bf9HqiUx9eKcFfWdQLvbL. Cópia no repositório em `dados/fabricas_mochila_made_in_china.csv`.
+
+- São as 100 primeiras das 252, na ordem de relevância do site. A ordem não é nota de qualidade.
+- Certificadora: SGS em 45, Bureau Veritas em 21, TÜV Rheinland em 16, CTI em 5. Em 13 cartões o dado não aparecia.
+- 15 têm 100 funcionários ou mais, 22 têm 5.000 m² ou mais e 30 aceitam pedido mínimo de até 50 peças.
+- A coluna de tipo foi classificada pelo Claude a partir do título do exemplo mais barato: notebook 17, escolar 14, trilha e tática 12, mochila saco 7, dobrável 4.
+- Preço e pedido mínimo vêm de dois produtos de exemplo por fábrica, sem frete nem imposto. Preço firme só com cotação.
+- Nenhum perfil foi aberto e nenhuma fábrica foi contatada.
+
+Menores preços por tipo, em 27/12/2026:
+
+| Tipo | Fábrica e ordem na planilha | Preço (US$) | Pedido mínimo | Estrutura no cartão |
+| --- | --- | --- | --- | --- |
+| Mochila saco | Wenzhou Hongtao Packing (86) | 0,30 a 0,50 | 500 | Não informada |
+| Mochila saco | Quanzhou Hotly Supply Chain Management (60) | 0,39 | 5.000 | 2.552 m², SGS |
+| Mochila saco | Shanghai Tongjie Printing (99) | 0,45 a 0,98 | 100 | 123 funcionários, 5.609 m², TÜV Rheinland |
+| Dobrável | Hangzhou Initi Imp&Exp (41) | 0,77 a 1,52 | 100 | SGS |
+| Escolar | Quanzhou Xinwang Bags (27) | 1,82 a 2,74 | 1.000 | 2.156 m², SGS |
+| Escolar | Xiamen Wellgold (45) | 1,90 a 7,50 | 30 | 19 funcionários, 840 m², SGS |
+| Escolar | Jiangsu Hongtai Luggage (55) | 2,50 a 8,00 | 400 | 35 funcionários, 3.787 m², SGS |
+| Escolar | Dongguan Yaosheng Industrial (8) | 2,75 a 5,25 | 300 a 500 | 100 funcionários, 7.000 m², CTI |
+| Promocional | Shanghai Touch Industrial (61) | 2,00 a 4,00 | 1.000 | 24 funcionários, 1.655 m², TÜV Rheinland |
+
+O preço de US$ 0,01 da Qingdao Kunpeng Plastic (56) não é preço real.
+
+### Apify e automação da busca
+
+- Conector da Apify ligado nesta conta em 27/12/2026. O teste não rodou: a Apify respondeu 403 com a mensagem “Too many outstanding invoices. Please upgrade your subscription or contact support@apify.com”. A conta tem faturas em aberto.
+- O conector padrão só roda quatro ferramentas genéricas: busca na web, leitura de página, captura de tela e varredura de site. Os robôs da loja pedem um conector personalizado criado em mcp.apify.com.
+- Robôs vistos na loja, com o preço do plano grátis: `haketa/made-in-china-scraper` a US$ 0,0025 por resultado, com filtro de só fabricantes; `scrapesage/made-in-china-scraper` a US$ 0,005 por fornecedor; `scrapewise/alibaba-1688-scraper` a US$ 0,001 por produto; `zen-studio/alibaba-scraper` a US$ 0,00499 por resultado; `piotrv1001/alibaba-listings-scraper` a US$ 0,003 por produto.
+- Enquanto a conta não é regularizada, a busca funciona pelo Chrome do dono, sem custo.
+- NÃO VERIFICADO: a franquia mensal do plano grátis da Apify e o servidor pronto da Zen Studio para 1688 e Alibaba, citados só em conversa.
+
+### Contas e acessos desta frente
+
+Nenhuma senha, chave ou código fica neste documento.
+
+| Serviço | Situação em 27/12/2026 |
+| --- | --- |
+| Logcomex | Plano grátis, conta PROMO BRINDES. Pedido de teste enviado ao especialista, sem retorno registrado |
+| Volza | Conta grátis aberta com o login Google do ADM01 |
+| Trademo | Demonstração pedida pelo formulário. A agenda de 30 minutos não foi marcada, por decisão do dono |
+| 52wmb | Conta grátis criada pelo dono com o e-mail do ADM01. O site não tem login social |
+| Alibaba, Made-in-China, Global Sources e DHgate | Logados no Chrome do dono |
+| Apify | Conector ligado, conta bloqueada por faturas em aberto |
+
 ## Quem compra de quem no mercado nacional
 
 A informação existe, mas em pedaços: nenhuma fonte é uma base aberta de notas fiscais com vendedor e comprador.
@@ -312,7 +387,7 @@ O que falta saber para decidir a contratação é se o módulo pago da Logcomex 
 
 ### Fornecedores
 
-- Razão social e CNPJ da HWJ Bolsas: não encontrados nos dois bancos nem na web, onde só a marca aparece em marketplaces.
+- Razão social e CNPJ da HWJ Bolsas: identificados em 27/12/2026, na tabela de fornecedores nacionais. Quem fornece hoje para a HWJ: NÃO VERIFICADO; em dado aberto só aparece um embarque de 2018.
 - Importações da Artfacas: não pesquisadas.
 - Fornecedores estrangeiros da Asia Import e da 88 Brindes: nenhum nome aberto.
 - Outros CNPJs ligados à XBZ e se importam: NÃO VERIFICADO.
@@ -347,9 +422,19 @@ Nenhum destes passos foi aprovado ainda; os três primeiros são os propostos po
 - [ ] Redigir o pedido de teste ao Empresômetro com a pergunta “quem vende para estes CNPJs”.
 - [ ] Pedir demonstração da Tendata para abrir os 19 fornecedores da XBZ.
 - [ ] Procurar os exportadores já identificados no Alibaba, Made-in-China e 1688.
-- [ ] Achar a razão social da HWJ Bolsas.
+- [ ] Razão social da HWJ Bolsas achada em 27/12/2026. Falta descobrir quem importa as mochilas hoje: a própria HWJ por terceiros ou outro CNPJ.
 - [ ] Corrigir os CNPJs de fornecedores nos dois bancos, depois de aprovação.
 - [ ] Pedir à Logcomex a liberação da API, se a contratação avançar.
+
+* [ ] Rodar no 52wmb, com a conta grátis, Asia Import, Stricker, 88 Brindes e Artfacas.
+* [ ] Classificar como fábrica ou trading os três nomes novos da XBZ: Baitaixing Supply Chain, Yiwu City Defa Trading e Yiwu Overflow Import and Export.
+* [ ] Achar quem fabrica para a Yiwu Higift, que concentra 75% das transações da XBZ.
+* [ ] Abrir o relatório de auditoria das fábricas de mochila mais baratas de cada tipo e conferir se a fábrica é própria.
+* [ ] Cruzar a lista de fábricas de mochila com os fornecedores que aparecem no 52wmb.
+* [ ] Repetir a coleta de fábricas auditadas para garrafa térmica e caderno.
+* [ ] Decidir se paga um mês do 52wmb (US$ 45,90) para ver os outros 20 fornecedores da XBZ.
+* [ ] Marcar a demonstração da Trademo, quando o dono quiser.
+* [ ] Regularizar as faturas da Apify, se a busca automática for usada.
 
 ## Registro de atualizações
 
@@ -364,3 +449,9 @@ Nenhum destes passos foi aprovado ainda; os três primeiros são os propostos po
 | 27/12/2026 | Volza incluída como opção em teste, na seção de outros sistemas e fontes. Análise exaustiva de sistemas nacionais e internacionais em andamento, em duas frentes. |
 | 27/12/2026 | Análise exaustiva concluída e gravada na seção Comparação dos sistemas: 14 bases internacionais, fontes nacionais de dado, fontes oficiais gratuitas e sistemas de operação. Teste da Volza feito na conta grátis. Novo exportador da XBZ no mapa: Yiwu Higift Import and Export. |
 | 27/12/2026 | Seção de ranking e recomendação criada no topo. Demonstração gratuita pedida à Trademo pelo formulário do site, em nome do dono, com a opção de sourcing; a Trademo abriu uma agenda para marcar 30 minutos e o horário não foi marcado. Yiwu Higift classificada como trading. Dongguan Chuangyizhe: nada encontrado na web. |
+| 27/12/2026 | HWJ identificada pelos CNPJs passados pelo dono: razão social, matriz e duas filiais. Um embarque de 2018 achado no 52wmb, com o nome do fornecedor. 52wmb registrado como fonte gratuita com nomes de fornecedor e valor por embarque. O dono adiou a marcação da demonstração da Trademo. |
+| 27/12/2026 | Cadastro gratuito no 52wmb iniciado com adm01@promobrindes.com.br: o site não tem login social, só e-mail, código e senha; o código foi pedido e o dono digita código e senha. Conector da Apify ligado, mas o teste de mochila não rodou: a Apify respondeu 403 «Too many outstanding invoices», conta com faturas em aberto. O conector padrão só roda quatro ferramentas genéricas; os robôs de Alibaba, 1688 e Made-in-China pedem conector personalizado em mcp.apify.com. Preços vistos na loja, plano grátis: Made-in-China US$ 0,0025 por resultado, 1688 US$ 0,001 por produto, Alibaba de US$ 0,003 a 0,005 por resultado. |
+| 27/12/2026 | Dono concluiu o cadastro gratuito no 52wmb. Lidos os cinco maiores fornecedores da XBZ, com contagem e participação; três nomes novos entraram na tabela de exportadores. Os outros 20 pedem plano pago, a partir de US$ 45,90 por 30 dias. Recomendação do ranking atualizada. |
+| 27/12/2026 | Teste de busca de fornecedor de mochila (backpack) pelo Chrome do dono, logado em Alibaba, Made-in-China e Global Sources; os três funcionaram sem a Apify. Alibaba: cerca de 20 fornecedores por página, com anos, funcionários, área, faturamento online, nota, pedido mínimo e preço em reais; o cartão não diz se é fábrica ou trading. Made-in-China: informa o tipo de empresa e tem filtro, com 1.185 fabricantes e 2.286 tradings para mochila; preços em dólar. Global Sources: 440 fornecedores, 295 marcados como fabricante, com funcionários e mercados de exportação. São dados de vitrine, declarados pelo fornecedor; nenhum perfil foi aberto. DHgate também testado: 248.609 produtos de mochila, vendidos por lojas identificadas só por apelido, sem razão social nem tipo de empresa; não serve para achar fábrica. |
+| 27/12/2026 | Lista de 100 fábricas auditadas de mochila coletada na aba Audited Factory do Made-in-China, categoria Bags, Cases & Boxes (252 no total), na ordem do site. Planilha: https://claude.ai/artifact/5Bf9HqiUx9eKcFfWdQLvbL. Traz certificadora (SGS 45, BV 21, TÜV Rheinland 16, CTI 5, sem dado 13), funcionários, área, anos, e preço e pedido mínimo de dois produtos de exemplo. Dez razões sociais trazem Trading ou Import and Export. Nenhum perfil foi aberto e nenhuma fábrica foi contatada. Para repetir com outro produto: buscar na aba Audited Factory e filtrar a categoria pela barra lateral. |
+| 27/12/2026 | Planilha de fábricas ganhou o nome dos dois produtos de exemplo e a coluna de tipo. Criada a seção Sites de fornecedores e busca de fábricas, com o método do Made-in-China, os menores preços por tipo, a situação da Apify e as contas abertas. Próximos passos ampliados. Repositório atualizado com o histórico, a lista de fábricas em CSV e o README. |
