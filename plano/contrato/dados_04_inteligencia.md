@@ -10,7 +10,7 @@ Camadas: **bronze** = `fonte_item_bruto` (o que a fonte mandou, intacto); **prat
 api | arquivo | manual | dados_abertos | conector_mcp | raspagem_terceiro
 
 ### dominio: categoria_fonte
-embarques | cadastro_empresa | cambio | tributos | estatistica | conformidade | rastreio | marketplace | frete | calendario
+embarques | cadastro_empresa | cambio | tributos | estatistica | conformidade | rastreio | marketplace | frete | calendario | ia | logistica
 
 ### dominio: status_execucao
 agendada | em_andamento | concluida | concluida_com_avisos | falhou | cancelada
@@ -97,7 +97,7 @@ fonte_id           uuid NN FK→fonte_dados
 execucao_id        uuid NN FK→fonte_execucao
 tipo_item          text NN             -- embarque, empresa, cotacao, evento_rastreio...
 id_externo         text
-hash_conteudo      text NN             -- sha256 do payload canônico
+hash_conteudo      text NN             -- sha256(payload.mapeado) no embarque; do payload inteiro nos demais tipos
 payload            jsonb NN
 recebido_em        timestamptz NN DF=now()
 processado_em      timestamptz
@@ -188,9 +188,9 @@ Camada prata: um registro por embarque observado em uma fonte. Guarda sempre o n
 ```
 fonte_id           uuid NN FK→fonte_dados
 execucao_id        uuid FK→fonte_execucao
-item_bruto_id      uuid FK→fonte_item_bruto
+item_bruto_id      uuid FK→fonte_item_bruto ON DELETE SET NULL
 id_externo         text
-hash_dedup         text NN UQ          -- sha256(fonte|data|importador_norm|exportador_norm|ncm|peso|bl); só para registro sem id_externo
+hash_dedup         text NN UQ          -- sha256(fonte|data|importador_norm|exportador_norm|ncm|peso|bl); com id_externo, sha256(fonte|id|id_externo)
 pais_reportante_id uuid FK→pais        -- país cuja alfândega gerou o registro
 dado_espelho       boolean NN DF=false -- registro reportado por outro país, não pelo Brasil
 data_embarque      date
@@ -411,7 +411,7 @@ linhas_duplicadas  integer
 linhas_com_erro    integer
 enviado_por        uuid NN
 concluido_em       timestamptz
-UQ (fonte_id, hash_arquivo)
+UQ (fonte_id, hash_arquivo) where status <> 'desfeito'
 ```
 
 ### tabela: importacao_arquivo_erro

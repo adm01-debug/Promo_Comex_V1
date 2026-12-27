@@ -25,7 +25,7 @@ Regras que valem para todas as tabelas. Seguem o molde do `Promo_Supply_V2`, lev
 - Chave de outro sistema no formato universal do ecossistema, `<sistema>_<entidade>_id`: `gifts_produto_id`, `singu_fornecedor_id`, `finance_empresa_id`, `supply_pedido_compra_id`. Declarar em `chave_mestra_alvo`.
 - Datas: `_em` para instante (`timestamptz`), sem sufixo ou com `data_` para dia (`date`).
 - Fuso: instante é gravado em UTC e mostrado em horário de Brasília (`America/Sao_Paulo`). Campo de dia (`date`) guarda a data local do lugar do fato: a descarga em Santos às 22h de 9 de março é dia 9, embora em UTC já seja dia 10. Quem converte instante em dia usa o fuso do local (`local_logistico`, com padrão `America/Sao_Paulo` no Brasil e `Asia/Shanghai` na China), nunca o dia em UTC. "Hoje", nas rotinas e nos alertas, é o dia de Brasília. Prazo de porto conta em dias corridos do local.
-- Guarda de dados: dado de negócio nunca é apagado. Dado de infraestrutura tem prazo: `fonte_item_bruto` já processado, `integracao_chamada_log`, `edge_function_calls` e `webhook_events` são apagados depois de 180 dias pela rotina `rotina_limpar_infra`; `rastreio_evento`, `atividade` e `audit_logs` ficam para sempre.
+- Guarda de dados: dado de negócio nunca é apagado. Dado de infraestrutura tem prazo: `fonte_item_bruto` já processado, `integracao_chamada_log`, `edge_function_calls` e `webhook_events` são apagados depois de 180 dias pela rotina `rotina_limpar_infra`, menos o item mais novo de cada `(fonte_id, tipo_item, id_externo)`, que é a cópia vigente (sanções, atributos de NCM, medidas de defesa); `rastreio_evento`, `atividade` e `audit_logs` ficam para sempre.
 - Dinheiro: `numeric`, nunca `float`. Valor em moeda estrangeira sempre acompanhado da moeda; valor em reais com sufixo `_brl`; em dólar, `_usd`.
 - Booleano afirmativo, sem "nao_": `ativo`, `verificado`.
 - Código legível gerado pelo sistema na coluna `codigo`, formato `PREFIXO-AAAA-NNNN`.
@@ -47,7 +47,7 @@ updated_by    uuid                                     -- mantida por gatilho
 - Tabelas de referência compartilhadas por todas as empresas (as do arquivo `dados_02_referencia.md`, mais `risco_catalogo`, `conhecimento_artigo`, `glossario_termo`, `dica_contextual`, `fonte_dados`, `marco_tipo`, `indice_frete`, `escala_navio`) **não** têm `tenant_id`: são `[PADRAO SEM TENANT]`.
 - Tabelas marcadas `[SEM PADRAO]` no contrato listam as próprias colunas de controle.
 - Exportação de dados é desligada por padrão (decisões DD-07 e DD-97 do ecossistema): só exporta quem tem exceção vigente em `excecao_exportacao`, dada pelo dono por escrito e com prazo. Documento operacional destinado a terceiro (pedido de compra ao fornecedor, mensagem) não é exportação.
-- Nada é apagado. Tabela em que o usuário "exclui" recebe `cancelado_em timestamptz`, `cancelado_por uuid` e `motivo_cancelamento text`, e as visões filtram `cancelado_em IS NULL`. Vale para toda tabela cujo grupo em `permissoes.md` tem papel na coluna "Cancela", mesmo que o bloco da tabela não repita as três colunas; tabela só de inserção ou gravada só por função não as recebe. `DELETE` só é concedido onde o contrato disser.
+- Nada é apagado. Tabela em que o usuário "exclui" recebe `cancelado_em timestamptz`, `cancelado_por uuid` e `motivo_cancelamento text`, e as visões filtram `cancelado_em IS NULL`. Vale para toda tabela cujo grupo em `permissoes.md` tem papel na coluna "Cancela", mesmo que o bloco da tabela não repita as três colunas; tabela só de inserção ou gravada só por função não as recebe, nem a que tem fim próprio (revogada, desfeita, ignorada, encerrada), a de parâmetro e a de registro de fato: `configuracao_sistema`, `excecao_exportacao`, `fonte_execucao`, `fonte_consumo`, `resolucao_entidade_fila`, `monitoramento_achado` e `importacao_arquivo`. Nelas, "Cancela" quer dizer esse fim próprio. `DELETE` só é concedido onde o contrato disser.
 
 ## 4. Domínios
 
@@ -66,7 +66,7 @@ Molde: uma política restritiva de empresa e políticas permissivas por papel.
 | No plano | `app_role` | Pode, em resumo |
 | --- | --- | --- |
 | administrador | `admin` | Tudo, inclusive configurações e usuários |
-| diretor | `diretor` | Ver tudo, aprovar acima da alçada, decidir cenários |
+| diretor | `diretor` | Ver tudo, dar a segunda aprovação de todo pagamento ao exterior, decidir cenários |
 | coordenador | `coordinator` | Gerir processos, forçar etapa, configurar Kanban e alertas |
 | comprador | `buyer` | Fornecedores, cotações, pedidos, processos |
 | financeiro | `finance` | Pagamentos, câmbio, custos, dados bancários |
@@ -93,7 +93,7 @@ Molde: uma política restritiva de empresa e políticas permissivas por papel.
 
 ## 7. Chaves estrangeiras
 
-- `ON DELETE RESTRICT` por padrão. `ON DELETE CASCADE` só em tabela filha que não existe sem a mãe (`*_item`, `*_contato`, `*_erro`).
+- `ON DELETE RESTRICT` por padrão. `ON DELETE SET NULL` em toda chave para `fonte_item_bruto`, porque a limpeza de 180 dias apaga essa tabela. `ON DELETE CASCADE` só em tabela filha que não existe sem a mãe (`*_item`, `*_contato`, `*_erro`).
 - Coluna que aponta para tabela criada em etapa posterior nasce sem a restrição; a restrição entra na etapa E167, listada em `fks_tardias.md`.
 - Referência polimórfica usa o par `entidade_tipo text` + `entidade_id uuid`, sem FK, com `CHECK` nos tipos aceitos.
 
@@ -112,7 +112,7 @@ Molde: uma política restritiva de empresa e políticas permissivas por papel.
 
 ## 10. Dado sensível
 
-- Dados bancários de fornecedor: em tabela própria, com RLS própria, como manda o ecossistema para campo sensível. A coluna `conta` é cifrada e decifrada dentro do banco, com `pgcrypto` (`pgp_sym_encrypt` com AES-256), pela função `propor_dado_bancario` e pela `fornecedor_dado_bancario_ler`. A chave fica no cofre do Supabase (Vault) com o nome `DADOS_BANCARIOS_CHAVE`; nenhuma função de borda nem o front a conhece. A leitura passa por função restrita aos papéis financeiro, diretor e administrador, com registro em `audit_logs`, e o gatilho de auditoria não copia a coluna cifrada para a trilha.
+- Dados bancários de fornecedor: em tabela própria, com RLS própria, como manda o ecossistema para campo sensível. A coluna `conta` é cifrada e decifrada dentro do banco, com `pgcrypto` (`pgp_sym_encrypt` com AES-256), pelas funções internas `cifrar_conta` e `decifrar_conta` (E029), chamadas só por `propor_dado_bancario` e `fornecedor_dado_bancario_ler`. A chave fica no cofre do Supabase (Vault) com o nome `DADOS_BANCARIOS_CHAVE`; nenhuma função de borda nem o front a conhece. A leitura passa por função restrita aos papéis financeiro, diretor e administrador, com registro em `audit_logs`, e o gatilho de auditoria não copia a coluna cifrada para a trilha.
 - Segredo de integração nunca fica em tabela: só o nome da variável de ambiente.
 - Token de link público: guarda-se o hash, nunca o token.
 - Log não grava corpo de requisição com dado bancário nem cabeçalho de autenticação.

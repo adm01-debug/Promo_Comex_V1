@@ -30,7 +30,7 @@ Por cima dos quatro, o sistema carrega a experiência do setor: manual por etapa
 | Conhecimento | Manual, glossário, riscos, assistente, decisões, lições | `dados_10`, `telas_3` |
 | Cadastros e configurações | Produtos, NCM, parceiros, empresas, tradings, locais, tabelas, parâmetros fiscais, Kanban, alertas, usuários, integrações, auditoria | `dados_02`, `dados_03`, `telas_3` |
 
-Números do contrato: 187 tabelas, 99 domínios, 26 visões, 52 funções de banco, 57 funções de borda e 115 telas.
+Números do contrato: 187 tabelas, 100 domínios, 28 visões, 99 funções de banco, 57 funções de borda e 115 telas.
 
 ## 4. Arquitetura
 
@@ -131,9 +131,9 @@ scripts/                  gerar-tipos, gerar-dominios, verificar-contrato, rls-a
 | DEC-12 | Dados bancários de fornecedor em tabela própria, cifrados, com trava de pagamento a cada mudança | Defesa contra o golpe da troca de conta |
 | DEC-13 | IA sempre opcional, com revisão humana e teto de gasto | Custo e confiabilidade |
 
-## 8. Decisões que são do dono
+## 8. Decisões do dono
 
-O plano segue com o padrão indicado em cada linha; mudar a decisão muda só as etapas citadas.
+**Fechadas pelo dono em 27/12/2026.** D-14 foi definida como segunda aprovação em todo pagamento ao exterior; as demais ficaram no padrão da tabela. D-12 é decidida depois de simular as três modalidades (E497). A coluna do meio é o que vale. Decisão fechada não dispensa a aprovação de PR com custo, produção ou segredo.
 
 | Nº | Decisão | Padrão adotado no plano | Etapas afetadas |
 | --- | --- | --- | --- |
@@ -150,7 +150,7 @@ O plano segue com o padrão indicado em cada linha; mudar a decisão muda só as
 | D-11 | Quais fontes pagas contratar: Logcomex (rastreio, embarques, NCM), 52wmb, Won.dev, agregador de rastreio | Nenhuma contratada pelo plano; conectores prontos e desligados | E251–E265, E496 |
 | D-12 | Modalidade da primeira importação e trading, se houver | Sem padrão: o sistema simula as três | E497 |
 | D-13 | Quem pode ver preço de compra: o banco não esconde coluna, então (a) todo papel com acesso ao processo lê os valores do processo e do pedido, e quem não pode ver preço não recebe acesso; ou (b) separar os valores em tabelas próprias, com mais quatro tabelas e ajuste em cerca de doze etapas | (a) | E025, E112, E119, E198 |
-| D-14 | Pagar ao exterior exige duas pessoas (uma inclui a conta, outra verifica). Valor da alçada que pede segunda aprovação de diretor | Duas pessoas sempre; alçada desligada até o dono definir o valor e haver duas pessoas habilitadas | E182, E416, E453 |
+| D-14 | Pagar ao exterior exige duas pessoas (uma inclui a conta, outra verifica). Quando pedir segunda aprovação de diretor | **Todo pagamento**, de qualquer valor (`alcada_pagamento_usd = 0`), por pessoa diferente de quem liberou | E182, E416, E453 |
 
 ## 9. Fatos de 27/12/2026 que o plano assume
 

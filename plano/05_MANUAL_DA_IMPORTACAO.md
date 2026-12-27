@@ -275,7 +275,7 @@ Volume de avisos: regra com vários limiares gera um alerta por limiar; regra di
 
 - Condição mais comum com fábrica chinesa: 30% de sinal e 70% contra cópia do BL. O sistema gera as parcelas a partir do pedido e só libera o saldo com a condição cumprida.
 - O saldo é o da invoice, não o do pedido: a quantidade embarcada varia dentro da tolerância combinada. Ao aprovar a invoice, o sistema recalcula o saldo; diferença acima da tolerância vira divergência.
-- Pagar ao exterior exige duas pessoas: uma inclui ou altera a conta do fornecedor, outra confere por outro canal. A conta é conferida de novo na hora do envio. Acima da alçada, a liberação pede segunda aprovação, de diretor.
+- Pagar ao exterior exige duas pessoas: uma inclui ou altera a conta do fornecedor, outra confere por outro canal. A conta é conferida de novo na hora do envio. Todo pagamento pede também uma segunda aprovação, de um diretor diferente de quem liberou (decisão do dono, D-14).
 - O valor pago ao exterior tem de fechar com a invoice e com a declaração. Desconto "por fora" e invoice menor que o pago não entram no sistema.
 - Pagamento antecipado é permitido até 360 dias antes do embarque.
 - O imposto sobre operação de câmbio no pagamento de mercadoria importada está isento segundo a pesquisa; o parâmetro fica em `parametro_fiscal` para conferência.

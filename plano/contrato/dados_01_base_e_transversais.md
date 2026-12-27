@@ -59,7 +59,7 @@ Chamadas de rotinas agendadas a funções de borda. Origem: `supply.public.edge_
 ### tabela: webhook_events
 Cache de idempotência das entradas por webhook. Origem: `supply.public.webhook_events`, usado por `_shared/idempotency.ts`. Todo webhook de fonte externa (Logcomex, rastreio) passa por aqui.
 
-Funções do molde copiadas com o mesmo nome: `current_tenant_id`, `tenant_in_my_group`, `user_belongs_to_tenant`, `get_user_grupo_id`, `get_my_organization`, `fill_tenant_id_from_profile`, `has_role`, `get_user_role`, `get_my_permissions`, `trg_assign_numero_sequencial`, `check_rate_limit`, `upsert_cron_heartbeat`, `cron_watchdog`, `_invoke_edge_function`.
+Funções do molde copiadas com o mesmo nome: `current_tenant_id`, `tenant_in_my_group`, `user_belongs_to_tenant`, `get_user_grupo_id`, `get_my_organization`, `fill_tenant_id_from_profile`, `has_role`, `get_user_role`, `get_my_permissions`, `check_rate_limit`, `upsert_cron_heartbeat`, `cron_watchdog`, `_invoke_edge_function`.
 
 ### A.2 Do kit `Promo_Tarefas_Integra-o_Sistemas` (instalar com o sincronizador do kit; não editar a cópia)
 

@@ -63,7 +63,7 @@ codigo             text NN UQ          -- planejamento, cotacao, pedido, sinal, 
 nome               text NN
 nome_curto         text
 macrofase          text NN CK dom(macrofase)
-ordem              smallint NN
+ordem              smallint NN         -- as do manual entram de 10 em 10 (10 a 140), para caber etapa da empresa entre elas
 cor                text
 sla_dias           smallint            -- permanência esperada; acima disso o cartão amarela
 sla_critico_dias   smallint            -- acima disso o cartão fica vermelho

@@ -19,7 +19,7 @@ Plano completo para construir o sistema de importação da Promo Brindes, em 500
 | `plano/PLANO_DO_PLANO.md` | Como este plano foi construído e conferido | Se quiser auditar o plano |
 | `pesquisa/` | Os relatórios de pesquisa com as fontes | Quando a etapa citar |
 
-Regra de precedência: se uma etapa e o contrato divergirem, **vale o contrato**. Etapa com o quadro "Correções das simulações" traz ali a regra atual: onde o texto abaixo do quadro disser diferente, vale o quadro. Se o contrato e o molde do ecossistema (`Promo_Supply_V2`, kit `promo-tarefas`) divergirem em convenção técnica, vale o molde. Toda divergência encontrada é relatada na PR, não resolvida em silêncio.
+Regra de precedência: se uma etapa e o contrato divergirem, **vale o contrato**. Se o contrato e o molde do ecossistema (`Promo_Supply_V2`, kit `promo-tarefas`) divergirem em convenção técnica, vale o molde. Toda divergência encontrada é relatada na PR, não resolvida em silêncio.
 
 ## 2. As fases
 

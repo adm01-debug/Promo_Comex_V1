@@ -15,7 +15,7 @@ Contrato desta fase: `plano/contrato/dados_08_aduana_fiscal.md` (tabelas e domí
 
 Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o que é próprio dela.
 
-1. **Colunas.** Copie as colunas do contrato, na ordem, e some as colunas padrão de `plano/contrato/dados_00_convencoes.md`, seção 3 (`id`, `tenant_id`, `created_at`, `updated_at`, `created_by`, `updated_by`). `CK dom(x)` vira coluna `text` com `CHECK` de nome `ck_<tabela>_<coluna>`, com os valores do bloco `### dominio: x` do contrato.
+1. **Colunas.** Copie as colunas do contrato, na ordem, e some as colunas padrão de `plano/contrato/dados_00_convencoes.md`, seção 3 (`id`, `tenant_id`, `created_at`, `updated_at`, `created_by`, `updated_by`). `CK dom(x)` vira coluna `text` com `CHECK` de nome `ck_<tabela>_<coluna>`, com os valores do bloco `### dominio: x` do contrato. `numerario.codigo` é único por empresa: `uq_numerario_codigo` em `(tenant_id, codigo)` (`plano/contrato/regras_complementares.md`).
 2. **Cancelamento.** Em `plano/contrato/permissoes.md`, "cancela" quer dizer preencher `cancelado_em` com motivo. Toda tabela desta fase recebe no fim `cancelado_em timestamptz`, `cancelado_por uuid` e `motivo_cancelamento text`, mais a restrição `ck_<tabela>_cancelamento`: `cancelado_em IS NULL OR nullif(btrim(motivo_cancelamento), '') IS NOT NULL`. Nenhuma tabela recebe `GRANT DELETE` nem política de `DELETE`. Cancelar a linha no sistema (lançada por engano) é diferente de um status de negócio como `cancelada`, que continua sendo valor de domínio.
 3. **Chaves estrangeiras.** `ON DELETE RESTRICT`, salvo onde a etapa mandar `CASCADE`. Coluna listada em `plano/contrato/fks_tardias.md` nasce `uuid` sem `REFERENCES`, com o comentário "chave estrangeira criada na E167". Chave de outro sistema (`finance_*`) é `uuid` sem chave estrangeira, com índice.
 4. **Índices.** Os do contrato, com nome `idx_<tabela>_<colunas>`, `idx_<tabela>_tenant_id` em toda tabela com `tenant_id`, e um índice para cada coluna de chave estrangeira, inclusive tardia, que não seja a primeira coluna de outro índice ou de uma restrição única.
@@ -24,10 +24,10 @@ Valem para toda etapa desta fase. Cada etapa manda aplicá-las e descreve só o 
    - **G18** (aduana): leitura para todos da empresa, com `comex_papel_em(ARRAY['admin','diretor','coordinator','buyer','finance','assistente','viewer']::app_role[])`; inserção e alteração com `comex_papel_em(ARRAY['buyer','coordinator','finance','admin']::app_role[])`; cancelar com `comex_papel_em(ARRAY['coordinator','admin']::app_role[])`.
    - **G19** (`numerario`, `prestacao_contas`, `despesa_parceiro`): leitura com `comex_ve_financeiro()`; inserção e alteração com `comex_edita_financeiro()`; cancelar com `comex_edita_financeiro()`. Leitor e assistente não leem.
    - O `WITH CHECK` da política de alteração termina com `AND (cancelado_em IS NULL OR <quem cancela no grupo>)`.
-7. **Erros de gatilho.** Siga `docs/banco/padrao_de_migracao.md` (E017): falta de permissão levanta `ERRCODE '42501'`; dado inválido, `'22023'`; regra de negócio, o próximo código `CX` livre da tabela "Códigos de erro" daquele documento, registrado lá (código, função e mensagem) na mesma PR. A etapa diz qual dos três usar. Mensagem sempre em português.
+7. **Erros de gatilho.** Siga `docs/banco/padrao_de_migracao.md` (E017): falta de permissão levanta `ERRCODE '42501'`; dado inválido, `'22023'`; regra de negócio, `'P0001'` com o código `CX` da etapa em `DETAIL`. O número é o que a etapa diz; a lista completa, com a mensagem, é `plano/contrato/codigos_de_erro.md`, e nenhum código é reaproveitado. Mensagem sempre em português.
 8. **Teste pgTAP.** Dentro de `BEGIN ... ROLLBACK`, crie as linhas de apoio do próprio teste com os auxiliares de `supabase/tests/00000_auxiliares.sql`: `testes.criar_empresa`, `testes.criar_usuario(p_email, p_papel, p_tenant_id)`, `testes.entrar_como`, `testes.entrar_como_servico` e `testes.sair`. Não dependa das sementes. Todo teste cobre estrutura, RLS ligada, número de políticas, um caso feliz, os casos de recusa da etapa e "usuário de outro grupo lê zero linhas". Na recusa por RLS: `INSERT` levanta `42501`; `UPDATE` de quem não tem papel para alterar não levanta erro e não muda a linha; `UPDATE` de quem tem papel para alterar mas não para cancelar (preenchendo `cancelado_em`) levanta `42501`.
-9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; para produção vale a regra de `docs/banco/padrao_de_migracao.md`.
-10. **Valores de tributo (G18).** Em `permissoes.md`, os valores de tributo são só para comprador, coordenador, financeiro, diretor e administrador. O Postgres não tem permissão de coluna por papel de aplicação e o contrato não traz visão que mascare estas tabelas: a aba Aduana lê as tabelas direto. Nesta fase, a tabela entrega a linha a todos da empresa. A etapa lista as colunas de valor; copie a lista para o `COMMENT ON TABLE`, na frase "Colunas de valor: ...". Não use `REVOKE` por coluna. O ponto está em "Lacunas percebidas no contrato", no fim deste arquivo; anote em `PROGRESSO.md`, em "Decisões pendentes do dono", na E138.
+9. **Fecho.** `<carimbo>` é `AAAAMMDDHHMMSS`, maior que o da última migração. Parta de `docs/banco/modelos/migracao.sql`, `reversao.sql` e `teste.test.sql` (E017). Termine com `supabase db reset`, `npm run gerar:tipos` (commite `src/integrations/supabase/types.ts`) e `npm run teste:banco`. O executor só aplica migração no banco local; até existir o fluxo de aplicação na nuvem (E484), mesclar não leva nada a produção, e a PR segue o caminho normal (E017); a partir da E484, PR com migração fica aberta para o dono.
+10. **Valores de tributo (G18).** O banco não esconde coluna (decisão D-13): todos os papéis da empresa leem as tabelas do G18 inteiras. Não crie máscara nem `REVOKE` por coluna. A etapa lista as colunas de valor; copie a lista para o `COMMENT ON TABLE`, na frase "Colunas de valor: ...": esses números não vão para `atividade`, alerta, e-mail nem link público.
 11. **CNPJ.** Coluna de CNPJ guarda 14 posições, sem pontuação, aceitando letra (CNPJ alfanumérico). O gatilho de normalização da etapa aplica `upper(regexp_replace(valor, '[^0-9A-Za-z]', '', 'g'))` e a restrição chama `validar_cnpj` (E061; confira a assinatura na migração da E061).
 
 ### E137 — Criar licenca
@@ -79,10 +79,7 @@ select count(*) from pg_constraint
 - **Fase:** F09 · **Tipo:** banco
 - **Depende de:** E017, E018, E025, E035, E045, E061, E063, E112
 - **Contrato:** tabela `declaracao_importacao` (`plano/contrato/dados_08_aduana_fiscal.md`); grupo G18 (`plano/contrato/permissoes.md`)
-- **Arquivos:** `supabase/migrations/<carimbo>_declaracao_importacao.sql`, `supabase/rollbacks/<carimbo>_revert_declaracao_importacao.sql`, `supabase/tests/declaracao_importacao.test.sql`, `docs/banco/padrao_de_migracao.md`, `PROGRESSO.md`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Não há máscara de valor por papel (decisão D-13).
+- **Arquivos:** `supabase/migrations/<carimbo>_declaracao_importacao.sql`, `supabase/rollbacks/<carimbo>_revert_declaracao_importacao.sql`, `supabase/tests/declaracao_importacao.test.sql`
 
 **O que fazer**
 1. Abra `### tabela: declaracao_importacao` no contrato e as "Regras comuns da fase".
@@ -94,12 +91,12 @@ select count(*) from pg_constraint
 7. Crie a função `declaracao_importacao_copiar_para_processo()` (`SECURITY DEFINER`, `SET search_path = public, pg_temp`) e o gatilho `trg_declaracao_importacao_resumo` (`AFTER INSERT OR UPDATE OF numero, canal, cancelado_em`): grava em `processo_importacao.numero_declaracao` e `processo_importacao.canal` os valores da declaração não cancelada mais recente do processo; sem nenhuma, grava nulo.
 8. Crie a função de gatilho `fill_tenant_id_from_declaracao()`, igual à da E112, lendo `declaracao_importacao` pelo `NEW.declaracao_id`. A E139 e a E140 usam.
 9. Índices do contrato: `(processo_id)`, `(data_registro)` e `(canal)`; mais um por chave estrangeira restante.
-10. Gatilhos padrão, `trg_fill_tenant_id_from_declaracao_importacao` com `fill_tenant_id_from_processo()`, RLS, `GRANT`, políticas do grupo G18, prova, reversão e teste. Anote em `PROGRESSO.md` a pendência da regra comum 10.
+10. Gatilhos padrão, `trg_fill_tenant_id_from_declaracao_importacao` com `fill_tenant_id_from_processo()`, RLS, `GRANT`, políticas do grupo G18, prova, reversão e teste.
 
 **Detalhes que não podem faltar**
 - **DUIMP é o padrão.** O registro de DI e de DSI foi desligado em 11/12/2026 (cabeçalho do contrato; `pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 3.1). Os tipos `di` e `dsi` ficam só para guardar declaração antiga. Não crie restrição com essa data.
 - **Número da DUIMP.** 15 caracteres: dois dígitos do ano, `BR`, dez de sequência e um dígito (`pesquisa/09`, seção 4.5). Guarde sem hífen: `27BR0000000123-4` vira `27BR00000001234`.
-- **Importador de registro por modalidade** (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.1; `pesquisa/09`, seção 6). O gatilho lê `processo_importacao.modalidade` e o `cnpj` de `empresa` pelo `empresa_id` do processo, e levanta erro de regra de negócio (código `CX` novo, regra comum 7) quando:
+- **Importador de registro por modalidade** (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 1.1; `pesquisa/09`, seção 6). O gatilho lê `processo_importacao.modalidade` e o `cnpj` de `empresa` pelo `empresa_id` do processo, e levanta `CX133` quando:
   - `direta`: `importador_cnpj` é diferente do CNPJ da empresa, ou `adquirente_cnpj` ou `encomendante_cnpj` vem preenchido;
   - `conta_e_ordem`: `adquirente_cnpj` é diferente do CNPJ da empresa, `encomendante_cnpj` vem preenchido, ou `importador_cnpj` é igual ao da empresa (quem registra é a trading);
   - `encomenda`: `encomendante_cnpj` é diferente do CNPJ da empresa, `adquirente_cnpj` vem preenchido, ou `importador_cnpj` é igual ao da empresa.
@@ -108,16 +105,16 @@ select count(*) from pg_constraint
 - **De onde vêm situação e canal.** De pessoa, do conector do Portal Único (E249: situações e `canalConsolidado` em `pesquisa/09`, seção 4.5) ou do rastreio da Logcomex (E254: status 51 a 64 em `pesquisa/01b_logcomex_api_referencia.md`, seção 2.15). A tradução para o domínio é dessas etapas; aqui só `consultada_fonte_em` registra a última leitura.
 - **Totais.** São os tributos efetivamente recolhidos. `total_cbs`, `total_ibs` e `total_is` ficam nulos nas declarações registradas antes de 01/03/2027. `total_ibs` soma a parte estadual e a municipal.
 - **Colunas de valor** (regra comum 10): `valor_mercadoria_local_embarque_brl`, `frete_brl`, `seguro_brl`, `valor_aduaneiro_brl`, `total_ii`, `total_ipi`, `total_pis`, `total_cofins`, `total_antidumping`, `total_cbs`, `total_ibs`, `total_is`, `taxa_siscomex`, `afrmm`, `base_icms`, `total_icms`, `icms_diferido`, `multas` e `juros`.
-- **Casos do teste:** processo direto com `importador_cnpj` da empresa (feliz, `tipo = 'duimp'` por padrão); processo direto com `adquirente_cnpj` (recusa com o código `CX` da etapa); conta e ordem sem `adquirente_cnpj` (mesma recusa); conta e ordem com `importador_cnpj` igual ao da empresa (mesma recusa); encomenda com trading e `encomendante_cnpj` da empresa (aceita); número com hífen é gravado sem hífen; DUIMP com `numero = '123'` (recusa `23514`); `status = 'registrada'` sem número (recusa); `canal` sem `data_registro` (recusa); número repetido (recusa `23505`); depois do `INSERT`, `processo_importacao.numero_declaracao` e `canal` têm os valores da declaração; financeiro insere (aceita); assistente insere (recusa `42501`).
+- **Casos do teste:** processo direto com `importador_cnpj` da empresa (feliz, `tipo = 'duimp'` por padrão); processo direto com `adquirente_cnpj` (recusa `CX133`); conta e ordem sem `adquirente_cnpj` (mesma recusa); conta e ordem com `importador_cnpj` igual ao da empresa (mesma recusa); encomenda com trading e `encomendante_cnpj` da empresa (aceita); número com hífen é gravado sem hífen; DUIMP com `numero = '123'` (recusa `23514`); `status = 'registrada'` sem número (recusa); `canal` sem `data_registro` (recusa); número repetido (recusa `23505`); depois do `INSERT`, `processo_importacao.numero_declaracao` e `canal` têm os valores da declaração; financeiro insere (aceita); assistente insere (recusa `42501`).
 
 **Pronto quando**
 - [ ] A tabela tem as 43 colunas do contrato na ordem, as padrão e as de cancelamento, e `tipo` nasce `duimp`.
 - [ ] Existem as 5 chaves estrangeiras do contrato, mais a de `tenant_id`, e os 3 índices do contrato.
-- [ ] As três modalidades aceitam só a combinação certa de importador, adquirente e encomendante, e o código `CX` da recusa está registrado em `docs/banco/padrao_de_migracao.md`.
+- [ ] As três modalidades aceitam só a combinação certa de importador, adquirente e encomendante, e `CX133` está registrado em `plano/contrato/codigos_de_erro.md`.
 - [ ] Número e CNPJs são gravados normalizados.
 - [ ] O número e o canal aparecem em `processo_importacao` depois de gravados na declaração.
 - [ ] `fill_tenant_id_from_declaracao()` existe e não é executável por `anon`.
-- [ ] O `COMMENT ON TABLE` lista as colunas de valor e `PROGRESSO.md` tem a pendência anotada.
+- [ ] O `COMMENT ON TABLE` lista as colunas de valor; leitor e assistente leem a linha inteira.
 
 **Como verificar**
 `supabase db reset` e `npm run teste:banco`. No banco local:
@@ -141,9 +138,6 @@ select tgname from pg_trigger
 - **Depende de:** E017, E018, E025, E041, E044, E050, E071, E119, E137, E138
 - **Contrato:** tabelas `declaracao_adicao` e `declaracao_item` (`plano/contrato/dados_08_aduana_fiscal.md`); grupo G18 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_declaracao_adicao_item.sql`, `supabase/rollbacks/<carimbo>_revert_declaracao_adicao_item.sql`, `supabase/tests/declaracao_adicao.test.sql`, `supabase/tests/declaracao_item.test.sql`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- Não há máscara de valor por papel (decisão D-13).
 
 **O que fazer**
 1. Abra as duas tabelas no contrato e as "Regras comuns da fase". As duas vão na mesma migração, `declaracao_adicao` primeiro.
@@ -283,34 +277,35 @@ select count(*) from pg_constraint
 - **Contrato:** tabela `numerario` (`plano/contrato/dados_08_aduana_fiscal.md`); grupo G19 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_numerario.sql`, `supabase/rollbacks/<carimbo>_revert_numerario.sql`, `supabase/tests/numerario.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Aprovar, recusar, pagar e conferir são funções da E183; a tabela recusa troca de `status` por `UPDATE` direto.
-
 **O que fazer**
 1. Abra `### tabela: numerario` no contrato e as "Regras comuns da fase".
 2. Crie a tabela com as 17 colunas do contrato, as padrão e as de cancelamento.
 3. Declare `diferenca_pct numeric(6,2) GENERATED ALWAYS AS (CASE WHEN valor_estimado_sistema > 0 THEN least(greatest(round((valor_solicitado - valor_estimado_sistema) / valor_estimado_sistema * 100, 2), -9999.99), 9999.99) END) STORED`.
 4. Chaves estrangeiras: `processo_id`, `parceiro_id` e `comprovante_anexo_id` (`anexo`). `finance_conta_pagar_id` é chave de outro sistema: sem chave estrangeira, com índice.
 5. Restrições: `ck_numerario_codigo` com `codigo ~ '^NUM-[0-9]{4}-[0-9]{4,}$'`; `ck_numerario_status` (7 valores de `status_numerario`, padrão `solicitado`); `ck_numerario_previsao` com `jsonb_typeof(previsao_itens) = 'array'`; `ck_numerario_valores` com `valor_solicitado > 0` e `valor_estimado_sistema` e `valor_pago` não negativos; `ck_numerario_aprovacao` com `status NOT IN ('aprovado','pago','prestado_contas','encerrado') OR (aprovado_por IS NOT NULL AND aprovado_em IS NOT NULL)`; `ck_numerario_pagamento` com `status NOT IN ('pago','prestado_contas','encerrado') OR (pago_em IS NOT NULL AND valor_pago IS NOT NULL)`.
-6. Índices do contrato: `(processo_id)` e `(status, vencimento)`; mais `(parceiro_id)`, `(comprovante_anexo_id)` e `(finance_conta_pagar_id)`.
-7. Gatilhos padrão e `trg_fill_tenant_id_from_numerario`, com `fill_tenant_id_from_processo()`.
-8. RLS, `GRANT`, políticas do grupo G19, prova, reversão e teste.
+6. Crie a função de gatilho `situacao_financeira_so_por_funcao()` e o gatilho `trg_numerario_situacao` (`BEFORE INSERT OR UPDATE OF status`), que a chama com o argumento `'solicitado'`, com a regra de "Detalhes". A E143 e a E144 usam a mesma função.
+7. Índices do contrato: `(processo_id)` e `(status, vencimento)`; mais `(parceiro_id)`, `(comprovante_anexo_id)` e `(finance_conta_pagar_id)`.
+8. Gatilhos padrão e `trg_fill_tenant_id_from_numerario`, com `fill_tenant_id_from_processo()`.
+9. RLS, `GRANT`, políticas do grupo G19, prova, reversão e teste.
 
 **Detalhes que não podem faltar**
 - Numerário é o adiantamento que o despachante ou a trading pede para pagar tributos e despesas. Em conta e ordem e em encomenda ele é o fluxo financeiro principal (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 3).
 - `previsao_itens` é a lista `[{categoria, valor}]` que o parceiro mandou; `categoria` usa o código de `custo_categoria`.
 - `valor_estimado_sistema` é o que a simulação previa. `diferenca_pct` positiva quer dizer que o parceiro pediu mais que o previsto; o alerta `NUMERARIO_ACIMA_DO_PREVISTO` dispara acima de 10% (manual, seção 5). Sem estimativa, fica nula.
+- **Situação só por função.** Com usuário na sessão (`auth.uid()` não nulo) e `current_setting('comex.decidir_financeiro', true)` diferente de `'on'`, o gatilho recusa com `42501` e a mensagem "Esta situação só muda pelas ações de aprovar, pagar ou conferir." a inclusão com `status` diferente do valor inicial, passado como argumento do gatilho (`TG_ARGV[0]`), e qualquer troca de `status`. As funções da E183 ligam a variável com `set_config('comex.decidir_financeiro', 'on', true)` antes de gravar e a voltam para `'off'` depois. Sem usuário na sessão (tratador de eventos, E288), passa.
+- Quem aprova é financeiro ou administrador, uma pessoa só, por `aprovar_numerario` (E183): a alçada é de pagamento ao exterior e não vale para numerário.
 - O sistema não paga. `pago_em` e `valor_pago` registram o que o Finance pagou; `finance_conta_pagar_id` guarda a conta a pagar de lá.
 - Políticas G19: leitura com `comex_ve_financeiro()`; gravação e cancelamento com `comex_edita_financeiro()`. Comprador e coordenador leem e não gravam; leitor e assistente não leem.
 - O manual trava a saída da etapa `transito` sem numerário estimado e aprovado (etapa 8); a trava é da E171.
 - `codigo` não tem padrão até a E168 ligar `gerar_codigo('NUM')`. No teste, informe o código.
-- Casos do teste: financeiro lança numerário de 11.500 com estimativa de 10.000 e lê `diferenca_pct = 15.00` (feliz); sem estimativa, `diferenca_pct` nula; estimativa 0, nula; `status = 'aprovado'` sem aprovador (recusa `23514`); `status = 'pago'` sem `pago_em` (recusa); `previsao_itens = '{}'` (recusa); comprador lê e não insere (recusa `42501`); leitor e assistente leem zero linhas.
+- Casos do teste: financeiro lança numerário de 11.500 com estimativa de 10.000 e lê `diferenca_pct = 15.00` (feliz); sem estimativa, `diferenca_pct` nula; estimativa 0, nula; financeiro troca `status` por `UPDATE` direto (recusa `42501`); com a variável de sessão ligada, `status = 'aprovado'` sem aprovador (recusa `23514`) e `status = 'pago'` sem `pago_em` (recusa `23514`); `previsao_itens = '{}'` (recusa); comprador lê e não insere (recusa `42501`); leitor e assistente leem zero linhas.
 
 **Pronto quando**
 - [ ] A tabela tem as 17 colunas do contrato na ordem, as padrão e as de cancelamento.
 - [ ] `diferenca_pct` é coluna gerada e dá os três resultados do teste.
 - [ ] Os 2 índices do contrato existem.
 - [ ] Aprovar sem aprovador e pagar sem data são recusados.
+- [ ] `UPDATE` direto de `status` por usuário é recusado com `42501`.
 - [ ] Leitor e assistente não leem; comprador lê e não grava; financeiro grava.
 
 **Como verificar**
@@ -321,7 +316,8 @@ select policyname, cmd from pg_policies where tablename = 'numerario' order by 1
 ```
 
 **Não fazer**
-- Não publicar `numerario.aprovado` nem criar conta a pagar: o gatilho de publicação é da E286 e a integração com o Finance, da E290.
+- Não criar `aprovar_numerario` nem `registrar_pagamento_numerario`: são da E183.
+- Não publicar `numerario.aprovado` nem criar conta a pagar: quem publica é a E183 e a integração com o Finance, da E290.
 - Não criar lançamento de custo a partir do numerário.
 - Não criar a prestação de contas: é a E143.
 
@@ -331,9 +327,6 @@ select policyname, cmd from pg_policies where tablename = 'numerario' order by 1
 - **Contrato:** tabela `prestacao_contas` (`plano/contrato/dados_08_aduana_fiscal.md`); grupo G19 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_prestacao_contas.sql`, `supabase/rollbacks/<carimbo>_revert_prestacao_contas.sql`, `supabase/tests/prestacao_contas.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Aprovar, recusar, pagar e conferir são funções da E183; a tabela recusa troca de `status` por `UPDATE` direto.
-
 **O que fazer**
 1. Abra `### tabela: prestacao_contas` no contrato e as "Regras comuns da fase".
 2. Crie a tabela com as 12 colunas do contrato, as padrão e as de cancelamento.
@@ -341,8 +334,9 @@ select policyname, cmd from pg_policies where tablename = 'numerario' order by 1
 4. Chaves estrangeiras: `numerario_id`, `processo_id` e `anexo_id`.
 5. Restrições: `ck_prestacao_contas_status` com os 5 valores do contrato (`recebida`, `em_conferencia`, `aprovada`, `contestada`, `encerrada`; padrão `recebida`); `ck_prestacao_contas_totais` com `total_despesas >= 0 AND total_adiantado >= 0`; `ck_prestacao_contas_conferencia` com `status NOT IN ('aprovada','encerrada') OR (conferida_por IS NOT NULL AND conferida_em IS NOT NULL)`; `ck_prestacao_contas_contestacao` com `status <> 'contestada' OR contestacao_md IS NOT NULL`; `ck_prestacao_contas_liquidacao` com `status <> 'encerrada' OR total_adiantado = total_despesas OR saldo_liquidado_em IS NOT NULL`.
 6. Crie a função `prestacao_contas_conferir_processo()` e o gatilho `trg_prestacao_contas_processo` (`BEFORE INSERT OR UPDATE OF numerario_id, processo_id`): se `processo_id` é diferente do `processo_id` do numerário, levanta `22023` com "A prestação de contas é do mesmo processo do numerário."
-7. Índices: `(numerario_id)`, `(processo_id)`, `(anexo_id)` e `(status)`.
-8. Gatilhos padrão, `trg_fill_tenant_id_from_prestacao_contas` com `fill_tenant_id_from_processo()`, RLS, `GRANT`, políticas do grupo G19, prova, reversão e teste.
+7. Ligue `trg_prestacao_contas_situacao` com `situacao_financeira_so_por_funcao('recebida')` (E142), com o mesmo efeito: com usuário na sessão, `status` só muda por função.
+8. Índices: `(numerario_id)`, `(processo_id)`, `(anexo_id)` e `(status)`.
+9. Gatilhos padrão, `trg_fill_tenant_id_from_prestacao_contas` com `fill_tenant_id_from_processo()`, RLS, `GRANT`, políticas do grupo G19, prova, reversão e teste.
 
 **Detalhes que não podem faltar**
 - É o fechamento do numerário: o que foi gasto de fato, com comprovante, e o saldo. `saldo` positivo é dinheiro a devolver pelo parceiro; negativo, a complementar pela empresa.
@@ -350,15 +344,15 @@ select policyname, cmd from pg_policies where tablename = 'numerario' order by 1
 - Encerrar com saldo diferente de zero exige a data em que o saldo foi liquidado.
 - Aprovar ou encerrar exige quem conferiu e quando. Contestar exige o texto da contestação.
 - O manual trava a saída da etapa `encerramento` sem a prestação de contas do despachante recebida e conferida (`plano/05_MANUAL_DA_IMPORTACAO.md`, etapa 14); a trava é da E171.
-- Um numerário pode ter mais de uma prestação (parcial e final): não crie unicidade. O status `prestado_contas` de `numerario` não é trocado por gatilho desta tabela.
+- Um numerário pode ter mais de uma prestação (parcial e final): não crie unicidade. O status do `numerario` muda em `conferir_prestacao_contas` (E183), não por gatilho desta tabela.
 - Políticas G19, iguais às da E142.
-- Casos do teste: financeiro lança prestação com adiantado 10.000 e despesas 9.200 e lê `saldo = 800.00` (feliz); despesas 10.350 dão `saldo = -350.00`; `processo_id` diferente do numerário (recusa `22023`); `status = 'aprovada'` sem conferente (recusa `23514`); `status = 'encerrada'` com saldo e sem `saldo_liquidado_em` (recusa); `status = 'contestada'` sem texto (recusa); gravar `saldo` direto (recusa `428C9`); leitor lê zero linhas.
+- Casos do teste: financeiro lança prestação com adiantado 10.000 e despesas 9.200 e lê `saldo = 800.00` (feliz); despesas 10.350 dão `saldo = -350.00`; `processo_id` diferente do numerário (recusa `22023`); financeiro troca `status` por `UPDATE` direto (recusa `42501`); com a variável `comex.decidir_financeiro` ligada, `status = 'aprovada'` sem conferente (recusa `23514`), `status = 'encerrada'` com saldo e sem `saldo_liquidado_em` (recusa) e `status = 'contestada'` sem texto (recusa); gravar `saldo` direto (recusa `428C9`); leitor lê zero linhas.
 
 **Pronto quando**
 - [ ] A tabela tem as 12 colunas do contrato na ordem, as padrão e as de cancelamento.
 - [ ] `saldo` é coluna gerada, com sinal positivo para devolução.
 - [ ] Prestação de processo diferente do numerário é recusada.
-- [ ] Encerrar com saldo pendente é recusado.
+- [ ] Encerrar com saldo pendente é recusado; `UPDATE` direto de `status` por usuário também.
 - [ ] As quatro políticas do grupo G19 existem e o teste por papel passa.
 
 **Como verificar**
@@ -379,28 +373,26 @@ select generation_expression from information_schema.columns
 - **Contrato:** tabela `despesa_parceiro` (`plano/contrato/dados_08_aduana_fiscal.md`); grupo G19 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_despesa_parceiro.sql`, `supabase/rollbacks/<carimbo>_revert_despesa_parceiro.sql`, `supabase/tests/despesa_parceiro.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Aprovar, recusar, pagar e conferir são funções da E183; a tabela recusa troca de `status` por `UPDATE` direto.
-
 **O que fazer**
 1. Abra `### tabela: despesa_parceiro` no contrato e as "Regras comuns da fase".
 2. Crie a tabela com as 17 colunas do contrato, as padrão e as de cancelamento.
 3. Crie 6 chaves estrangeiras: `processo_id`, `parceiro_id`, `prestacao_id` (`prestacao_contas`), `custo_categoria_id`, `moeda_id` e `anexo_id`. `custo_lancamento_id` é tardia (E152): só `uuid`.
 4. Restrições: `ck_despesa_parceiro_status` (5 valores de `status_despesa`, padrão `lancada`); `ck_despesa_parceiro_valores` com `valor > 0` e `valor_tabela >= 0` quando preenchido; `ck_despesa_parceiro_glosa` com `status <> 'glosada' OR nullif(btrim(motivo_glosa), '') IS NOT NULL`; `ck_despesa_parceiro_aprovacao` com `status NOT IN ('aprovada','paga') OR (aprovada_por IS NOT NULL AND aprovada_em IS NOT NULL)`.
 5. Crie a função `despesa_parceiro_auditar_tabela()` e o gatilho `trg_despesa_parceiro_tabela` (`BEFORE INSERT OR UPDATE OF valor, valor_tabela`): `acima_da_tabela := (valor_tabela IS NOT NULL AND valor > valor_tabela)`.
-6. Índices do contrato: `(processo_id)` e `(status)`; mais um por chave estrangeira restante, inclusive `(custo_lancamento_id)`.
-7. Gatilhos padrão e `trg_fill_tenant_id_from_despesa_parceiro`, com `fill_tenant_id_from_processo()`.
-8. RLS, `GRANT` e políticas: `despesa_parceiro_leitura` com `comex_ve_financeiro()`; `despesa_parceiro_insercao` com `comex_papel_em(ARRAY['buyer','coordinator','finance','admin']::app_role[])`; `despesa_parceiro_alteracao` com `comex_edita_financeiro()`; cancelar com `comex_edita_financeiro()`. Prova, reversão e teste.
+6. Ligue `trg_despesa_parceiro_situacao` com `situacao_financeira_so_por_funcao('lancada')` (E142): com usuário na sessão, `status` só muda por função.
+7. Índices do contrato: `(processo_id)` e `(status)`; mais um por chave estrangeira restante, inclusive `(custo_lancamento_id)`.
+8. Gatilhos padrão e `trg_fill_tenant_id_from_despesa_parceiro`, com `fill_tenant_id_from_processo()`.
+9. RLS, `GRANT` e políticas: `despesa_parceiro_leitura` com `comex_ve_financeiro()`; `despesa_parceiro_insercao` com `comex_papel_em(ARRAY['buyer','coordinator','finance','admin']::app_role[])`; `despesa_parceiro_alteracao` com `comex_edita_financeiro()`; cancelar com `comex_edita_financeiro()`. Prova, reversão e teste.
 
 **Detalhes que não podem faltar**
-- No grupo G19, comprador e coordenador criam despesa, mas só financeiro e administrador alteram, aprovam, glosam e cancelam.
+- No grupo G19, comprador e coordenador criam despesa, mas só financeiro e administrador alteram e cancelam. Aprovar e glosar é só por `aprovar_despesa_parceiro` (E183).
 - A despesa entra por usuário ou pelo prestador, pelo link público (função de borda `despesa-publica`, E281, com `service_role`). O link de despesa nasce desligado (decisão D-08). Sem sessão, o `tenant_id` vem do processo pelo gatilho.
-- `valor_tabela` é o que a tabela de preço do parceiro (`parceiro_tabela_preco`) previa para o serviço, na mesma moeda da despesa. O contrato não define função que o busque (ver lacunas): quem lança informa. `acima_da_tabela` é calculada pelo gatilho e alimenta o alerta `DESPESA_ACIMA_DA_TABELA` (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5).
+- `valor_tabela` é o que a tabela de preço do parceiro (`parceiro_tabela_preco`) previa para o serviço, na mesma moeda da despesa. Quem lança informa. `acima_da_tabela` é calculada pelo gatilho e alimenta o alerta `DESPESA_ACIMA_DA_TABELA` (`plano/05_MANUAL_DA_IMPORTACAO.md`, seção 5).
 - Glosar exige motivo. Aprovar exige quem aprovou e quando.
-- Despesa aprovada vira `custo_lancamento` realizado, com origem `despesa_parceiro`. Esta etapa só deixa a coluna `custo_lancamento_id`; a criação do lançamento depende de tabela e função posteriores.
+- Despesa aprovada vira `custo_lancamento` realizado, com origem `despesa_parceiro`. Esta etapa só deixa a coluna `custo_lancamento_id`; quem cria o lançamento é `aprovar_despesa_parceiro` (E183).
 - `prestacao_id` liga a despesa à prestação de contas do numerário, quando ela veio por prestação.
 - O comprovante fica em `anexo`. Anexo de despesa segue as regras de leitura do grupo G19.
-- Casos do teste: comprador lança despesa de 1.200 com `valor_tabela` 1.000 (feliz, `acima_da_tabela = true`); com `valor_tabela` 1.500, `false`; sem `valor_tabela`, `false`; comprador tenta aprovar (linha não muda); financeiro aprova sem `aprovada_por` (recusa `23514`); `status = 'glosada'` sem motivo (recusa); `valor = 0` (recusa); leitor e assistente leem zero linhas; inserção como `service_role` sem `tenant_id` herda o do processo.
+- Casos do teste: comprador lança despesa de 1.200 com `valor_tabela` 1.000 (feliz, `acima_da_tabela = true`); com `valor_tabela` 1.500, `false`; sem `valor_tabela`, `false`; comprador tenta aprovar (linha não muda); financeiro troca `status` por `UPDATE` direto (recusa `42501`); com a variável `comex.decidir_financeiro` ligada, aprovar sem `aprovada_por` (recusa `23514`) e glosar sem motivo (recusa); `valor = 0` (recusa); leitor e assistente leem zero linhas; inserção como `service_role` sem `tenant_id` herda o do processo.
 
 **Pronto quando**
 - [ ] A tabela tem as 17 colunas do contrato na ordem, as padrão e as de cancelamento.
@@ -429,9 +421,6 @@ select policyname, with_check from pg_policies
 - **Contrato:** tabela `radar_movimento` (`plano/contrato/dados_08_aduana_fiscal.md`); grupo G18 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_radar_movimento.sql`, `supabase/rollbacks/<carimbo>_revert_radar_movimento.sql`, `supabase/tests/radar_movimento.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- `valor_usd` é o valor aduaneiro. Conta direta, conta e ordem (adquirente) e encomenda (encomendante); não conta sem cobertura cambial. Matriz e filiais somam. Trocar previsto por realizado é de `registrar_declaracao` (E185).
-
 **O que fazer**
 1. Abra `### tabela: radar_movimento` no contrato e as "Regras comuns da fase".
 2. Crie a tabela com as 7 colunas do contrato, as padrão e as de cancelamento.
@@ -444,9 +433,10 @@ select policyname, with_check from pg_policies
 **Detalhes que não podem faltar**
 - Cada linha é um consumo do limite da habilitação da empresa. A habilitação limitada permite importar até US$ 50 mil ou até US$ 150 mil a cada período de seis meses consecutivos; o que conta é o valor aduaneiro (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 5.2). Os limites não ficam nesta tabela: estão em `empresa.radar_limite_usd`.
 - Por modalidade (mesma seção, parágrafo 3º): em conta e ordem o limite se aplica ao adquirente; em encomenda, ao importador e ao encomendante. Como a empresa é sempre a adquirente ou a encomendante, `empresa_id` é o `empresa_id` do processo nas três modalidades.
+- O limite é da pessoa jurídica: matriz e filiais somam. A linha guarda a empresa do processo; quem junta matriz e filiais (`empresa.matriz_id`) é `radar_saldo` (E185).
 - Importação sem cobertura cambial não conta. Processo com `consome_radar = false` não gera linha; quem decide é `criar_processo` (E175).
-- `previsto = true` é movimento de processo em andamento, com `data_referencia` igual à data prevista do registro. Depois do registro da declaração, a linha passa a `previsto = false`, com `declaracao_id` e a data do registro. O contrato não define quem faz essa troca nem como o valor aduaneiro em reais vira dólar (ver lacunas): não crie gatilho para isso.
-- `valor_usd` é informado, não calculado. A pesquisa diz que a forma de apuração da Receita não está na norma lida: trate o saldo como estimativa.
+- `previsto = true` é movimento de processo em andamento, com `data_referencia` igual à data prevista do registro. Depois do registro da declaração, a linha passa a `previsto = false`, com `declaracao_id` e a data do registro. Quem faz essa troca é `registrar_declaracao` (E185), pela taxa do dólar da declaração; não crie gatilho para isso.
+- `valor_usd` é o valor aduaneiro em dólar (mercadoria, frete e seguro até o destino), não o valor da mercadoria na origem. É informado pelas funções, não calculado aqui. A pesquisa diz que a forma de apuração da Receita não está na norma lida: trate o saldo como estimativa.
 - A janela móvel de seis meses, o usado, o comprometido e o saldo são de `radar_saldo` (E185) e de `vw_radar_uso` (E195).
 - Um processo pode ter mais de um movimento (embarques parciais com declarações diferentes): não crie unicidade.
 - Casos do teste: comprador lança movimento previsto de um processo (feliz); `previsto = false` sem `declaracao_id` (recusa `23514`); `valor_usd` negativo (recusa); financeiro altera para realizado com declaração (aceita); assistente insere (recusa `42501`); leitor lê; usuário de outro grupo lê zero linhas.
@@ -521,14 +511,10 @@ select produto_id, count(*) filter (where vigente and cancelado_em is null) as v
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Só o que segue em aberto; o executor relata na PR.
 
-- E138, E139, E140, E141 (grupo G18): `permissoes.md` reserva os valores de tributo a comprador, coordenador, financeiro, diretor e administrador, mas o contrato não traz visão nem função que mascare essas colunas, e a tela `/processos/:id/aduana` lê as tabelas direto. Leitor e assistente recebem os valores pela API. Falta decidir entre visão ou função de leitura por papel, ou restringir a leitura das tabelas de valor.
 - E138: o contrato não traz valor padrão para `declaracao_importacao.tipo`; a etapa usa `duimp`, pela decisão DEC-05.
-- E138: `processo_importacao.numero_declaracao` é "cópia para busca e para o cartão", mas nenhuma função do contrato faz a cópia; a etapa copia número e canal por gatilho.
 - E141: a pesquisa não traz o formato da chave de acesso de nota fiscal nem de conhecimento de transporte; a etapa não valida formato.
-- E142, E143, E144: `dados_11_visoes_e_funcoes.md` não tem função para aprovar numerário, conferir prestação de contas nem aprovar ou glosar despesa. Como a tela não pode ter regra de negócio, falta definir quem faz essas trocas de status e quem cria o `custo_lancamento` da despesa aprovada.
-- E144: `despesa_parceiro.valor_tabela` é "o que a tabela do parceiro previa", mas não há função que consulte `parceiro_tabela_preco`.
-- E145: o contrato não define quem troca `radar_movimento.previsto` para falso quando a declaração é registrada, nem como o valor aduaneiro em reais vira dólar; a pesquisa 09, seção 5.3, diz que a forma de apuração não está na norma lida.
-- E146: `classificacao_fiscal_parecer` pertence ao grupo G06 de `permissoes.md`. O contrato não diz que só um parecer é vigente por produto; a etapa garante isso por índice único parcial e gatilho.
-- F09 inteira: valem as lacunas gerais descritas em `plano/etapas/F07_banco_processo.md` (colunas de cancelamento não listadas por tabela, nomes das funções de autorização e funções `fill_tenant_id_from_*` fora do contrato; nesta fase, `fill_tenant_id_from_declaracao()` e `fill_tenant_id_from_adicao()`).
+- E144: não há função que consulte `parceiro_tabela_preco` para preencher `despesa_parceiro.valor_tabela`; quem lança informa.
+- E145: a soma de matriz e filiais no limite do Radar é regra adotada por prudência, a conferir com o despachante.
+- E146: o contrato não diz que só um parecer é vigente por produto; a etapa garante isso por índice único parcial e gatilho.

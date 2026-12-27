@@ -10,9 +10,10 @@ Regras que valem para todas as etapas desta fase:
 - **Colunas das visões e parâmetros das funções.** O contrato descreve as visões por assunto. Os nomes exatos das colunas e dos parâmetros são os de `src/integrations/supabase/types.ts` (gerado). Não adivinhe nome: abra o arquivo.
 - **Nome da fonte.** Comprador, financeiro, assistente e leitor não leem `fonte_dados` (grupo G12 de `permissoes.md`). O nome da fonte vem sempre de `vw_fonte_saude`, pelo hook `useFontesNomes` (E375).
 - **Limites do dado.** Toda página de `/inteligencia/*` mostra o `AvisoDeCobertura` (E375) acima do conteúdo, menos `/inteligencia/fontes`.
-- **Contagem por fonte.** Onde houver número por fonte (`relacao_comercial.contagem_por_fonte`, `cobertura_fonte.fornecedores_distintos`), mostre um número por fonte, lado a lado. Nunca some nem tire média entre fontes.
-- **Exportar.** Desligado por padrão. O botão só existe quando `usuario_pode_exportar('<rota da tela>')` devolve verdadeiro, e a exportação sai pela função de borda `exportar-relatorio` (E282), que registra em `audit_logs`. Nenhum arquivo de dados é montado no navegador, salvo o das linhas com erro da E392, que o contrato pede.
+- **Contagem por fonte.** Onde houver número por fonte (`relacao_comercial.contagem_por_fonte`, `cobertura_fonte.fornecedores_distintos`), mostre um número por fonte, lado a lado. O número principal (`qtd_embarques`, peso e valor) é o da fonte de `relacao_comercial.fonte_principal_id`: escreva o nome dela junto dele. Nunca some nem tire média entre fontes.
+- **Exportar.** Desligado por padrão. O botão só existe quando `usuario_pode_exportar('<rota da tela>')` devolve verdadeiro, é sempre o `BotaoExportar` da E304, e a exportação sai pela função de borda `exportar-relatorio` (E282), que registra em `audit_logs`. Nenhum arquivo de dados é montado no navegador, salvo o das linhas com erro da E392, que o contrato pede.
 - **Papéis.** Nome no plano e valor do enum `app_role`: administrador `admin`, diretor `diretor`, coordenador `coordinator`, comprador `buyer`, financeiro `finance`, assistente `assistente`, leitor `viewer`. A tela esconde o que o papel não pode; quem recusa é o banco.
+- **Busca na URL.** O parâmetro da busca livre é `q`, o da `TabelaDados` (E304).
 - **Nada é apagado.** Nenhuma tela desta fase tem botão de excluir.
 - **Nomes.** Componentes usam os nomes do contrato. Hooks e utilitários não são itens de contrato; use os nomes dados nas etapas para manter o padrão.
 - **Dados reais para teste.** `src/features/inteligencia/__fixtures__/estudo.ts` (E375) guarda números do estudo registrados em `HISTORICO.md`. Serve só para teste de componente; a carga no banco é da E492.
@@ -116,11 +117,11 @@ Regras que valem para todas as etapas desta fase:
 
 **O que fazer**
 1. Crie `TabelaImportadores` sobre a `TabelaDados` (E304), lendo `vw_importador_resumo` com paginação no servidor. Colunas: nome comercial (link para o perfil), razão social, papel, CNPJs (quantidade), fornecedores conhecidos, embarques em 12 meses, valor em 12 meses, último dado, fontes, achados novos e monitorado.
-2. Filtros na URL: `busca` (nome comercial ou razão social), `papel`, `monitorado`, `ordem` e `pagina`.
+2. Filtros na URL: `q` (nome comercial ou razão social), `papel`, `monitorado`, `ordem` e `pagina`.
 3. Na coluna monitorado, ponha uma chave que grava `importador_nacional.monitorado`; no menu da linha, "Definir papel", que grava `papel` com um dos cinco valores do domínio `papel_importador`. As duas ações só aparecem para comprador, coordenador e administrador.
 4. Crie o esquema zod `importador.ts`: `cnpj` (14 caracteres, letras e números, dígito verificador conferido pelo campo CNPJ da E305), `nome_comercial` (obrigatório), `papel` (obrigatório), `monitorado` (padrão verdadeiro), `prioridade` (1 a 5, padrão 3), `site`, `segmento` e `observacao_md`.
-5. Crie `DialogoNovoImportador` em três passos: (a) digitar o CNPJ; (b) ver o que a consulta trouxe (razão social, nome fantasia, endereço, situação cadastral, filiais) e completar nome comercial, papel e os demais campos; (c) confirmar.
-6. Crie `useCriarImportador`: confere em `importador_cnpj` se o CNPJ já existe; se não, insere `importador_nacional` (sem `codigo`, que o gatilho da E168 gera) e chama `supabase.functions.invoke('fonte-cnpj', ...)` para gravar em `importador_cnpj` a matriz e as filiais ligadas ao importador novo. O corpo e a resposta são os de `supabase/functions/fonte-cnpj/schema.ts` (E241): importe o tipo, não redigite os campos.
+5. Crie `DialogoNovoImportador` em três passos: (a) digitar o CNPJ, conferido como repetido ou não; (b) preencher nome comercial, papel e os demais campos e confirmar; (c) ver o que a consulta trouxe (razão social, nome fantasia, endereço, situação cadastral, filiais) e seguir para o perfil. A consulta vem depois da confirmação porque `fonte-cnpj` não tem modo sem gravação e pede o `importador_id`.
+6. Crie `useCriarImportador`: confere em `importador_cnpj` se o CNPJ já existe; se não, insere `importador_nacional` (sem `codigo`, que o gatilho da E168 gera), insere em `importador_cnpj` a linha do CNPJ digitado (`importador_id`, `cnpj` e `tipo`: `matriz` quando as posições 9 a 12 são `0001`, senão `filial`) e chama `supabase.functions.invoke('fonte-cnpj', { body: { cnpj, destino: 'importador_cnpj', importador_id } })`, que completa a linha e acrescenta as filiais. Os tipos do corpo e da resposta são os de `supabase/functions/fonte-cnpj/schema.ts` (E241): importe, não redigite. Com a resposta, grave `importador_nacional.razao_social_principal` com `dados.razao_social`, se estiver vazia.
 7. Depois de gravar, feche o diálogo, invalide `vw_importador_resumo` e vá para `/inteligencia/importadores/<id>?aba=apelidos`.
 8. A página abre o diálogo sozinha quando a URL traz `?novo=1`.
 9. Crie `useImportadoresOpcoes(termo)`: devolve `id`, `nome_comercial` e `razao_social_principal` para alimentar a caixa de busca dos seletores da E306. As etapas E382, E384, E386, E389 e E390 usam esse hook para escolher importador.
@@ -129,8 +130,7 @@ Regras que valem para todas as etapas desta fase:
 **Detalhes que não podem faltar**
 - CNPJ repetido (`importador_cnpj.cnpj` é único): não cria nada e mostra "Este CNPJ já está no importador <nome>", com link para o perfil.
 - O CNPJ é texto de 14 caracteres e pode ter letra (`pesquisa/07_fontes_gratuitas_e_apis.md`, seção 1: o CNPJ alfanumérico existe desde julho de 2026). Não converta para número.
-- Se `fonte-cnpj` falhar (os três provedores fora do ar ou CNPJ não encontrado), o importador fica criado só com os dados digitados e a tela mostra "Cadastro criado sem os dados da Receita. Tente 'Atualizar cadastro' no perfil." Não desfaça a criação.
-- Se o `schema.ts` da função não tiver modo de consulta sem gravação, o passo (b) mostra só o CNPJ formatado e os campos para digitar; os dados da Receita aparecem depois, no perfil. Registre a diferença na PR.
+- Se `fonte-cnpj` falhar (os três provedores fora do ar ou CNPJ não encontrado), o importador e o CNPJ ficam gravados só com os dados digitados e a tela mostra "Cadastro criado sem os dados da Receita. Tente 'Atualizar cadastro' no perfil." Não desfaça a criação.
 - Exemplo real para o teste: CNPJ 01.863.445/0001-68, razão social Liu Jiapei Presentes Ltda, nome comercial XBZ Brindes, papel `fornecedor_atual`; a filial 01.863.445/0002-49 entra como `filial`.
 - A busca nas fontes de embarque é por razão social, não por nome comercial: por isso o cadastro termina na aba de apelidos.
 - Estados da tabela: carregando, vazio ("Nenhum importador. Cadastre o primeiro por CNPJ."), erro e, nas ações, sem permissão.
@@ -139,6 +139,7 @@ Regras que valem para todas as etapas desta fase:
 **Pronto quando**
 - [ ] A tabela lista os importadores com as colunas acima, pagina no servidor e guarda os filtros na URL.
 - [ ] Cadastrar o CNPJ 01.863.445/0001-68 cria uma linha em `importador_nacional` e ao menos uma em `importador_cnpj`.
+- [ ] Com `fonte-cnpj` fora do ar, o CNPJ digitado continua gravado em `importador_cnpj` e repetir o cadastro é recusado como duplicado.
 - [ ] Repetir o mesmo CNPJ mostra a mensagem de duplicado e não cria linha.
 - [ ] Como leitor, não aparecem "Novo importador", a chave de monitorado nem "Definir papel".
 - [ ] `?novo=1` abre o diálogo.
@@ -148,7 +149,7 @@ Regras que valem para todas as etapas desta fase:
 `npm run test -- src/features/inteligencia/__tests__/Importadores.test.tsx` verde; `npm run typecheck`; `npm run lint`. Roteiro: `supabase db reset`, `supabase functions serve`, `npm run dev`; como comprador, em `/inteligencia/importadores`, clique "Novo importador", digite 01863445000168, complete "XBZ Brindes" e "fornecedor atual" e confirme. Conferência no banco local: `select i.nome_comercial, c.cnpj, c.tipo from importador_nacional i join importador_cnpj c on c.importador_id = i.id;` devolve a XBZ com a matriz (e a filial, se o provedor a listar).
 
 **Não fazer**
-- Não inserir em `importador_cnpj` pela tela: quem grava é a função `fonte-cnpj`.
+- Não preencher pela tela os dados da Receita em `importador_cnpj` (razão social, endereço, situação): a tela insere só o CNPJ e o tipo; o resto é da função `fonte-cnpj`.
 - Não criar o perfil do importador (E378 a E380).
 - Não criar ação de excluir ou de cancelar importador: a tela do contrato não tem.
 
@@ -158,14 +159,11 @@ Regras que valem para todas as etapas desta fase:
 - **Contrato:** tela `/inteligencia/importadores/:id`, componentes `CabecalhoImportador`, `ListaCNPJs` e `ListaApelidos` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabelas `importador_nacional`, `importador_cnpj` e `importador_alias`; função `normalizar_nome_empresa` (`plano/contrato/dados_11_visoes_e_funcoes.md`); função de borda `fonte-cnpj`
 - **Arquivos:** `src/pages/inteligencia/importadores/ImportadorPerfil.tsx`, `src/features/inteligencia/components/CabecalhoImportador.tsx`, `src/features/inteligencia/components/ListaCNPJs.tsx`, `src/features/inteligencia/components/ListaApelidos.tsx`, `src/features/inteligencia/hooks/useImportador.ts`, `src/features/inteligencia/hooks/useImportadorCnpjs.ts`, `src/features/inteligencia/hooks/useImportadorApelidos.ts`, `src/features/inteligencia/__tests__/ImportadorPerfil.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mostre as contagens por fonte lado a lado; o número principal é o da `fonte_principal_id`.
-
 **O que fazer**
 1. Monte a página com esta ordem: `CabecalhoImportador`, `AvisoDeCobertura` com `importadorId`, e abas guardadas na URL em `?aba=`: `fornecedores` (padrão), `produtos-e-portos`, `homologacoes`, `cobertura`, `cnpjs` e `apelidos`. Nesta etapa, as quatro primeiras mostram o estado "em construção" da E303; a E379 e a E380 preenchem.
-2. `CabecalhoImportador`: nome comercial, código, razão social principal, papel, grupo econômico, site (link), segmento, prioridade, chave de monitorado, observação em markdown e quatro indicadores da linha do importador em `vw_importador_resumo` (fornecedores conhecidos, embarques em 12 meses, valor em 12 meses, último dado). Botão "Editar" abre o formulário com o esquema da E377.
+2. `CabecalhoImportador`: nome comercial, código, razão social principal, papel, grupo econômico, site (link), segmento, prioridade, chave de monitorado, observação em markdown e quatro indicadores da linha do importador em `vw_importador_resumo` (fornecedores conhecidos, embarques em 12 meses, valor em 12 meses, último dado), com a contagem de cada fonte lado a lado na dica, vinda de `cobertura_fonte`. Botão "Editar" abre o formulário com o esquema da E377.
 3. `ListaCNPJs`: uma linha por `importador_cnpj` com CNPJ formatado, tipo (matriz, filial ou ligada), razão social, nome fantasia, cidade e UF, data de abertura, situação cadastral, CNAE, Radar (`radar_situacao`, `radar_modalidade`, `radar_consultado_em`), evidência do vínculo e data da última consulta.
-4. Ações de `ListaCNPJs`: "Atualizar cadastro" (chama `fonte-cnpj` para aquele CNPJ); "Registrar consulta do Radar" (abre em nova aba o endereço da consulta pública e mostra um formulário para digitar situação e modalidade, gravando `radar_consultado_em` com a data de hoje); "Ligar outro CNPJ" (diálogo com CNPJ, tipo `filial` ou `ligada` e `vinculo_evidencia`).
+4. Ações de `ListaCNPJs`: "Atualizar cadastro" (chama `fonte-cnpj` com `destino: 'importador_cnpj'`, o `importador_id` e `forcar: true`); "Registrar consulta do Radar" (abre em nova aba o endereço da consulta pública e mostra um formulário para digitar situação e modalidade, gravando `radar_consultado_em` com a data de hoje); "Ligar outro CNPJ" (diálogo com CNPJ, tipo `filial` ou `ligada` e `vinculo_evidencia`; a tela insere a linha em `importador_cnpj` com esses campos e chama `fonte-cnpj` para completar).
 5. `ListaApelidos`: uma linha por `importador_alias` com nome bruto, nome normalizado, fonte e confirmado. Ações: "Adicionar apelido", "Confirmar" e a sugestão "Usar a razão social", que propõe a razão social e o nome fantasia de cada CNPJ que ainda não são apelido.
 6. Ao adicionar apelido, peça `nome_normalizado` ao banco com `supabase.rpc('normalizar_nome_empresa', { nome })` e só então insira em `importador_alias`. Não normalize no navegador.
 7. Antes de inserir, consulte `importador_alias` pelo `nome_normalizado`: se já for apelido de outro importador, avise "Este nome já é apelido de <outro>. Confirme antes de continuar."
@@ -174,6 +172,8 @@ Regras que valem para todas as etapas desta fase:
 **Detalhes que não podem faltar**
 - A consulta pública de habilitação tem captcha e não pode ser automatizada (`pesquisa/07_fontes_gratuitas_e_apis.md`, seção 3, item A12). O endereço a abrir é `https://portalunico.siscomex.gov.br/cint/#/habilitacao-situacao?perfil=publico`. Guarde esse endereço em `src/locales/pt/inteligencia.json` ou em constante nomeada, não solto no componente.
 - Em "Ligar outro CNPJ", `vinculo_evidencia` é obrigatório quando o tipo é `ligada`: o usuário escreve por que o CNPJ é do grupo (mesmo endereço, mesmo telefone, mesmo sócio). O dono informou que a XBZ opera com vários CNPJs de sócios diferentes (`HISTORICO.md`, seção "Decisões e regras de trabalho"); sem evidência escrita, o vínculo não entra.
+- `fonte-cnpj` nunca grava `ligada`. Se, depois da consulta, o `tipo` da linha tiver virado `matriz` ou `filial`, regrave `ligada`: o vínculo é decisão de pessoa.
+- CNPJ que já é de outro importador: "Este CNPJ já está no importador <nome>", com link; nada é gravado.
 - Apelido repetido para o mesmo importador (`UQ (nome_normalizado, importador_id)`): mensagem "Este apelido já existe para este importador."
 - Apelido novo não religa embarques já importados. Mostre depois de gravar: "Os embarques já importados com este nome são ligados na fila de nomes", com link para `/inteligencia/deduplicacao?tipo=importador`.
 - Exemplos reais: a XBZ aparece nas fontes como "LIU JIAPEI PRESENTES LTDA" e pelo nome fantasia "X.B.Z PRESENTES"; a HWJ tem a matriz 07.842.318/0001-69 e as filiais 0002-40 (Itajaí) e 0003-20 (Brás).
@@ -203,25 +203,22 @@ Regras que valem para todas as etapas desta fase:
 - **Contrato:** componentes `TabelaFornecedoresDoImportador`, `GraficoSerieMensal`, `TabelaNCMs` e `TabelaPortos` da tela `/inteligencia/importadores/:id` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); visão `vw_importador_fornecedores`; tabela `relacao_comercial` (`plano/contrato/dados_04_inteligencia.md`); função `usuario_pode_exportar`; função de borda `exportar-relatorio`
 - **Arquivos:** `src/features/inteligencia/components/TabelaFornecedoresDoImportador.tsx`, `src/features/inteligencia/components/GraficoSerieMensal.tsx`, `src/features/inteligencia/components/TabelaNCMs.tsx`, `src/features/inteligencia/components/TabelaPortos.tsx`, `src/features/inteligencia/hooks/useImportadorFornecedores.ts`, `src/features/inteligencia/lib/agregarRelacoes.ts`, `src/features/inteligencia/__tests__/TabelaFornecedoresDoImportador.test.tsx`, `src/features/inteligencia/__tests__/agregarRelacoes.test.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mostre as contagens por fonte lado a lado; o número principal é o da `fonte_principal_id`.
-
 **O que fazer**
 1. Crie `useImportadorFornecedores(importadorId, filtros)`: lê `vw_importador_fornecedores` filtrada pelo importador, com paginação no servidor (25 por página) e ordem padrão por `participacao_embarques_pct`, do maior para o menor.
-2. Crie `TabelaFornecedoresDoImportador` na aba `fornecedores`. Colunas, nesta ordem: fornecedor (nome, link para `/fornecedores/:id`); país e cidade; classe (selo com o rótulo do domínio `classe_fornecedor` e a pontuação); participação em embarques (`participacao_embarques_pct`, com barra); participação em valor (`participacao_valor_pct`); embarques (`qtd_embarques`); peso total; valor total em dólar; primeiro embarque; último embarque; ativo nos últimos 12 meses; contagem por fonte; "já é fornecedor nosso".
+2. Crie `TabelaFornecedoresDoImportador` na aba `fornecedores`. Colunas, nesta ordem: fornecedor (nome, link para `/fornecedores/:id`); país e cidade; classe (selo com o rótulo do domínio `classe_fornecedor` e a pontuação); participação em embarques (`participacao_embarques_pct`, com barra); participação em valor (`participacao_valor_pct`); embarques (`qtd_embarques`, com o nome da fonte de `fonte_principal_id`); peso total; valor total em dólar; primeiro embarque; último embarque; ativo nos últimos 12 meses; contagem por fonte; "já é fornecedor nosso".
 3. A coluna "contagem por fonte" usa `listarContagens` (E375) sobre `contagem_por_fonte` e escreve, por exemplo, "52wmb 1.242 · Volza 249": um número por fonte, lado a lado. Acima da tabela, ponha a linha "Fornecedores distintos por fonte", com um número por fonte vindo de `cobertura_fonte.fornecedores_distintos` do importador.
 4. Acima da tabela, ponha o aviso de trading: pegue a primeira linha da ordem padrão; se a classe for `trading_provavel`, `trading_confirmada` ou `agente_de_carga`, mostre "O exportador mais frequente (<nome>, <participação>%) está classificado como <classe>: a fábrica pode ser outra." com o link "Ver evidências" para `/fornecedores/<id>?aba=fabrica-ou-trading`.
-5. Filtros na URL: `classe` (vários), `ativo12m`, `pais`, `busca`.
+5. Filtros na URL: `classe` (vários), `ativo12m`, `pais`, `q`.
 6. Ação da linha "Promover a candidato de contato", para comprador, coordenador e administrador: grava `fornecedor_exterior.status = 'em_avaliacao'` quando o status atual é `prospecto`, depois de confirmação. Para os outros status, a ação fica desabilitada com a dica "já está em <status>".
 7. Crie `agregarRelacoes.ts` com três funções puras sobre as linhas de `relacao_comercial` do importador: `serieMensal(linhas)` soma `serie_mensal` por mês; `ncmsDoImportador(linhas)` soma `ncms_principais` por NCM; `portosDoImportador(linhas)` soma `portos_origem` por porto. Para alimentá-las, leia todas as relações do importador (limite de 1.000 linhas, só as três colunas `jsonb` e `fornecedor_id`).
 8. Na aba `produtos-e-portos`, monte `GraficoSerieMensal` (barras de embarques por mês, últimos 24 meses, com alternância para peso e valor, pelos componentes da E314), `TabelaNCMs` (NCM, descrição do NCM, embarques, peso, valor, fornecedores que embarcam o NCM) e `TabelaPortos` (porto de origem, embarques, participação).
-9. Ponha o botão "Exportar" da tabela de fornecedores conforme a regra de exportação da fase, com o escopo `/inteligencia/importadores/:id`.
+9. Ligue o `BotaoExportar` (E304) da tabela de fornecedores conforme a regra de exportação da fase, com o escopo `/inteligencia/importadores/:id`.
 10. Escreva os testes dos dois arquivos de `__tests__`.
 
 **Detalhes que não podem faltar**
 - Regra do contrato: quando as fontes divergem na contagem de fornecedores, a tela mostra os números de cada fonte e não soma. No estudo, a XBZ tem 25 fornecedores no 52wmb, 19 na Tendata, 13 na Volza e 3 na Panjiva: os quatro números aparecem, e nenhum total.
 - Exemplo real do aviso de trading: Yiwu Higift tem 74,73% das transações da XBZ e está registrada como atacadista (`HISTORICO.md`, tabela "Exportadores: fábrica ou trading").
-- Somar embarques de fornecedores diferentes dentro da camada consolidada é permitido (é o que `agregarRelacoes.ts` faz); o proibido é somar fontes.
+- Somar embarques de fornecedores diferentes dentro da camada consolidada é permitido (é o que `agregarRelacoes.ts` faz), porque cada par já vem só da sua fonte principal; o proibido é somar fontes.
 - `ncms_principais` guarda só os principais de cada par. Escreva acima de `TabelaNCMs`: "Soma dos principais NCMs de cada fornecedor; pode faltar NCM de baixo volume."
 - No gráfico, os meses depois da menor `data_corte` das fontes do importador aparecem hachurados, com a legenda "sem dado da fonte", para ninguém ler falta de dado como queda.
 - Coluna de valor: cabeçalho com a dica "valor pode ser estimado pela fonte"; valor nulo mostra "sem valor".
@@ -253,10 +250,10 @@ Regras que valem para todas as etapas desta fase:
 **O que fazer**
 1. `ListaHomologacoesAnatel` (aba `homologacoes`): lê `homologacao_anatel` pelo `importador_id`, com paginação no servidor. Colunas: data, número, modelo, nome comercial, tipo de produto, fabricante (nome e país), fornecedor ligado (link) ou "sem vínculo" (link para `/inteligencia/anatel?q=<CNPJ>&tipo=cnpj`) e validade. No topo, um resumo por fabricante: nome e quantidade de homologações.
 2. `PainelCoberturaPorFonte` (aba `cobertura`): uma linha por fonte com período, data de corte, registros, fornecedores distintos, percentual com valor, percentual com exportador, percentual com NCM de 8 dígitos, carga aérea (sim, não ou não informado) e data do cálculo. Sem linha de total.
-3. `BotaoAtualizarNasFontes` no cabeçalho, para comprador, coordenador e administrador. Abre um diálogo com uma linha por fonte que pode ser consultada por importador: cadastro de CNPJ (`fonte-cnpj`, gratuita), `fonte-logcomex-embarques`, `fonte-logcomex-ncm`, `fonte-wondev` e `fonte-trademo`. Antes de listar cada uma, confira no `schema.ts` da função (E255, E256, E258, E259) se ela aceita consulta por consignatário ou importador; a que não aceitar fica fora da lista.
+3. `BotaoAtualizarNasFontes` no cabeçalho, para comprador, coordenador e administrador. Abre um diálogo com uma linha por fonte que pode ser consultada por importador: cadastro de CNPJ (`fonte-cnpj`, gratuita), `fonte-logcomex-embarques`, `fonte-logcomex-ncm`, `fonte-wondev` e `fonte-trademo`. Todas aceitam `importador_id` (E255, E256 com `modo: 'empresa'`, E258 e E259); as quatro pagas pedem também o período, que o diálogo pergunta (padrão: 12 meses fechados). Importe os tipos do `schema.ts` de cada uma.
 4. Para cada linha, mostre o estado: "pronta", "desligada" (`ativa` falsa em `vw_fonte_saude`), "não configurada" (a função responde que a variável de ambiente falta) ou "teto do mês atingido".
-5. Para cada fonte paga pronta, mostre o custo estimado antes de qualquer consulta: chame a função no modo de estimativa descrito no `schema.ts` dela. Se a função não tiver esse modo, mostre "estimativa: custo por consulta × <registros da última cobertura>" com os números que a própria função devolver na recusa ou no resumo, e a palavra "estimativa".
-6. O botão "Consultar" só habilita depois de o usuário marcar as fontes e a caixa "Confirmo o gasto estimado de US$ <total>". Fonte gratuita não entra no total.
+5. Para cada fonte paga pronta, mostre o custo estimado antes de qualquer consulta, com a palavra "estimativa". Na Won.dev, chame a função com `custo_maximo_usd: 0`: ela só simula (`dry_run`) e recusa com 402, e a tela mostra o custo que vier na recusa. Nas da Logcomex, que cobram por pesquisa do plano e não em dólar, mostre a quantidade: uma pesquisa por CNPJ do importador em `fonte-logcomex-embarques` e uma pesquisa em `fonte-logcomex-ncm`. Quando não houver número em dólar, escreva "custo em dólar não informado pela fonte", nunca zero.
+6. O botão "Consultar" só habilita depois de o usuário marcar as fontes e a caixa "Confirmo o gasto estimado de US$ <total>" (ou "Confirmo o uso de <n> pesquisas do plano", para a Logcomex). Fonte gratuita não entra no total. A chamada de verdade da Won.dev leva `custo_maximo_usd` igual ao valor confirmado.
 7. `useAtualizarNasFontes` chama as funções marcadas, uma por vez, e mostra o resumo de cada uma (itens lidos, novos, duplicados, custo). Coordenador e administrador veem também o link "ver execução" para `/inteligencia/fontes`.
 8. Ao terminar, mostre: "Os registros novos aparecem depois do processamento, que roda a cada 10 minutos. Os pares importador e fornecedor são consolidados de madrugada." Para coordenador e administrador, ofereça "Consolidar agora", que chama `supabase.rpc('consolidar_relacoes_comerciais', { importador_id })` e invalida as consultas do perfil.
 9. No diálogo, ponha a linha fixa "52wmb: não tem API. Exporte lá e use Importar arquivo", com link para `/inteligencia/importar?importador=<id>`.
@@ -267,7 +264,7 @@ Regras que valem para todas as etapas desta fase:
 - Custo da Won.dev: a pesquisa registra cobrança por resultado, US$ 0,008 por registro de embarque, e os controles `dry_run` e `max_cost` (`pesquisa/03_plataformas_de_dados_de_comercio.md`, seção 1, Won.dev). O valor mostrado vem da função, não de constante no front.
 - Ao lado de `fonte-logcomex-embarques`, escreva o alerta do contrato: "a documentação não lista o exportador nos dados marítimos de importação do Brasil; pode vir sem o nome".
 - O comprador não lê `fonte_dados`: custo e teto chegam pela resposta da função e por `vw_fonte_saude`.
-- Clique duplo não consulta duas vezes: o botão desabilita enquanto roda, e a chamada leva a chave de idempotência pedida pelo `schema.ts` da função.
+- Clique duplo não consulta duas vezes: o botão desabilita enquanto roda.
 - Texto fixo acima de `ListaHomologacoesAnatel`: "A homologação da Anatel liga o CNPJ que pediu ao fabricante estrangeiro. É evidência oficial de fábrica, mas só existe para produto com rádio ou telecomunicação." Exemplo real: seis homologações da Liu Jiapei em dezembro de 2026 têm como fabricante a Dongguan Chuangyizhe Technology Co., Ltd.; Asia Import, Stricker, 88 Brindes e Artfacas não têm homologação (`HISTORICO.md`).
 - Estados: sem homologação = "Nenhuma homologação para os CNPJs deste importador."; sem cobertura = "Ainda não há embarques deste importador em nenhuma fonte."
 
@@ -290,7 +287,7 @@ Regras que valem para todas as etapas desta fase:
 
 ### E381 — Criar a lista de exportadores mapeados
 - **Fase:** F23 · **Tipo:** tela
-- **Depende de:** E071, E101, E187, E196, E304, E375
+- **Depende de:** E071, E101, E187, E196, E304, E375, E377
 - **Contrato:** tela `/inteligencia/exportadores` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); visão `vw_fornecedor_resumo`; tabela `relacao_comercial`; função `mesclar_fornecedores` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/pages/inteligencia/exportadores/Exportadores.tsx`, `src/features/inteligencia/components/TabelaExportadores.tsx`, `src/features/inteligencia/components/FiltroClasse.tsx`, `src/features/inteligencia/hooks/useExportadores.ts`, `src/features/inteligencia/hooks/useMesclarFornecedores.ts`, `src/features/inteligencia/__tests__/Exportadores.test.tsx`
 
@@ -298,7 +295,7 @@ Regras que valem para todas as etapas desta fase:
 1. Crie `useExportadores(filtros)`: lê `vw_fornecedor_resumo` filtrada por `origem` em `inteligencia_embarques` ou `anatel`, com paginação no servidor.
 2. Crie `TabelaExportadores` sobre a `TabelaDados`. Colunas: nome (`nome_en` e, abaixo, `nome_local`), país, cidade, classe (selo), pontuação (`classe_pontuacao`), importadores atendidos (quantidade, com os nomes na dica), embarques, NCMs principais, situação. O nome é link para `/fornecedores/:id`.
 3. Crie `FiltroClasse`: seleção múltipla com os seis valores do domínio `classe_fornecedor`, guardada na URL em `classe`. A E385 reutiliza.
-4. Outros filtros na URL: `pais`, `importador` (pelo hook `useImportadoresOpcoes`), `busca`.
+4. Outros filtros na URL: `pais`, `importador` (pelo hook `useImportadoresOpcoes`), `q`.
 5. Ação da linha "Marcar para diligência", para comprador, coordenador e administrador: grava `fornecedor_exterior.status = 'em_avaliacao'` quando o status é `prospecto` e leva ao perfil do fornecedor.
 6. Ação "Mesclar duplicados", para coordenador e administrador: habilita com exatamente duas linhas marcadas. O diálogo mostra os dois cadastros lado a lado (nome, nome local, país, cidade, embarques, importadores, apelidos) e pede qual fica. Confirme com `supabase.rpc('mesclar_fornecedores', { manter_id, remover_id })`.
 7. Depois de mesclar, invalide as consultas de exportadores e de relações e mostre "Cadastros unidos em <nome mantido>".
@@ -335,9 +332,6 @@ Regras que valem para todas as etapas desta fase:
 - **Contrato:** tela `/inteligencia/embarques`, componentes `BuscaEmbarques`, `PainelFiltros` e `TabelaEmbarques` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `embarque_registro` (`plano/contrato/dados_04_inteligencia.md`)
 - **Arquivos:** `src/pages/inteligencia/embarques/Embarques.tsx`, `src/features/inteligencia/components/BuscaEmbarques.tsx`, `src/features/inteligencia/components/PainelFiltros.tsx`, `src/features/inteligencia/components/TabelaEmbarques.tsx`, `src/features/inteligencia/hooks/useEmbarquesRegistro.ts`, `src/features/inteligencia/schemas/filtrosEmbarques.ts`, `src/features/inteligencia/lib/montarFiltroEmbarques.ts`, `src/features/inteligencia/__tests__/Embarques.test.tsx`, `src/features/inteligencia/__tests__/montarFiltroEmbarques.test.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mostre o selo "provável" quando `campos_ausentes` o indicar.
-
 **O que fazer**
 1. Crie o esquema zod `filtrosEmbarques.ts` com os parâmetros da URL: `de` e `ate` (datas, obrigatórias), `q` (texto), `importador` (uuid), `fornecedor` (uuid), `exportador` (texto), `ncm` (2 a 8 dígitos), `porto_origem` e `porto_destino` (uuid de `local_logistico`), `pais_origem` (uuid), `fonte` (vários uuid), `valor` (`com` ou `sem`), `tipo_bl` (vários, do domínio `tipo_bl`), `ordem` e `pagina`.
 2. Se a URL chegar sem `de` ou `ate`, grave nela os últimos 12 meses e siga. O campo de período não tem botão de limpar.
@@ -345,7 +339,7 @@ Regras que valem para todas as etapas desta fase:
 4. Para `q`, monte um `or` com: busca textual em `descricao_produto` (o mesmo `to_tsvector` do índice da E099; confira a configuração na migração), `ilike` em `importador_nome_bruto` e em `exportador_nome_bruto`, igualdade em `bl_numero` e `like` em `ncm_codigo`. Antes de montar o `or`, escape vírgula, parênteses, aspas e barra invertida do termo.
 5. Crie `useEmbarquesRegistro(filtros)`: consulta `embarque_registro` com paginação no servidor (50 por página), contagem `estimated` e ordem padrão por `data_registro`, do mais novo para o mais antigo. Ordens aceitas: `data_registro`, `peso_bruto_kg`, `valor_usd`.
 6. Crie `BuscaEmbarques` (caixa de texto com espera de 400 ms) e `PainelFiltros` (período, importador pelo `useImportadoresOpcoes`, exportador pelo seletor de fornecedor da E306, NCM pelo campo da E305, porto e país pelos seletores da E306, fonte com os nomes de `useFontesNomes`, valor e tipo de BL).
-7. Crie `TabelaEmbarques` com as colunas iniciais: data, importador, exportador, NCM, descrição, peso bruto, valor em dólar, porto de origem, porto de destino e fonte. Importador e exportador mostram o nome bruto; quando há vínculo (`importador_id` ou `fornecedor_id`), o nome é link para o cadastro.
+7. Crie `TabelaEmbarques` com as colunas iniciais: data, importador, exportador, NCM, descrição, peso bruto, valor em dólar, porto de origem, porto de destino e fonte. Importador e exportador mostram o nome bruto; quando há vínculo (`importador_id` ou `fornecedor_id`), o nome é link para o cadastro. Quando `campos_ausentes` contém `provavel_importador` ou `provavel_exportador`, mostre o selo "provável" ao lado do nome daquela parte, com a dica "nome inferido pela fonte, não declarado".
 8. Monte a página: `AvisoDeCobertura` compacto, busca, painel de filtros recolhível, contagem ("cerca de N registros") e tabela.
 9. Escreva os testes: período obrigatório, montagem de cada filtro e escape do termo.
 
@@ -362,6 +356,7 @@ Regras que valem para todas as etapas desta fase:
 - [ ] Abrir `/inteligencia/embarques` sem parâmetros grava `de` e `ate` na URL com os últimos 12 meses.
 - [ ] Não existe meio de consultar sem período.
 - [ ] Cada filtro do contrato (período, importador, exportador, NCM, porto, país, fonte, com ou sem valor, tipo de BL) altera a consulta e fica na URL.
+- [ ] Registro com `provavel_exportador` em `campos_ausentes` mostra o selo "provável" no exportador, e não no importador (teste).
 - [ ] O termo `a,b(c)` não quebra a consulta (teste de escape).
 - [ ] A tabela pagina no servidor e ordena pelas três ordens aceitas.
 - [ ] O nome bruto aparece sempre, mesmo quando há vínculo.
@@ -380,18 +375,15 @@ Regras que valem para todas as etapas desta fase:
 - **Contrato:** componentes `SeletorDeColunas`, `SeloTipoBL`, `SeloOrigemValor` e `ExportarVisiveis` da tela `/inteligencia/embarques` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `embarque_registro`; tabela `visao_salva` (`plano/contrato/dados_01_base_e_transversais.md`); função `usuario_pode_exportar`; função de borda `exportar-relatorio`
 - **Arquivos:** `src/features/inteligencia/components/SeloTipoBL.tsx`, `src/features/inteligencia/components/SeloOrigemValor.tsx`, `src/features/inteligencia/components/ExportarVisiveis.tsx`, `src/features/inteligencia/lib/colunasEmbarque.ts`, `src/features/inteligencia/components/TabelaEmbarques.tsx` (alterar), `src/features/inteligencia/__tests__/EmbarquesSelos.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mostre o selo "provável" quando `campos_ausentes` o indicar.
-
 **O que fazer**
 1. Crie `colunasEmbarque.ts`: a lista de todas as colunas de `embarque_registro` que podem ser mostradas, em seis grupos: identificação (`data_registro`, `data_embarque`, `data_chegada`, `fonte_id`, `id_externo`, `bl_numero`, `bl_pai_numero`, `tipo_bl`); partes (`importador_nome_bruto`, `importador_cnpj`, `exportador_nome_bruto`, `exportador_endereco`, `fabricante_nome_bruto`, `notify_nome_bruto`, `agente_carga_nome_bruto`); rota (`pais_origem_id`, `porto_origem_bruto`, `porto_destino_bruto`, `modal`, `navio`, `viagem`, `armador_bruto`); produto (`ncm_codigo`, `codigo_hs`, `descricao_produto`); carga (`quantidade`, `unidade_bruta`, `volumes`, `peso_bruto_kg`, `peso_liquido_kg`, `conteineres`, `tipo_conteiner`, `teus`, `fcl_lcl`); valor (`valor_total`, `moeda_codigo`, `valor_usd`, `origem_valor`, `preco_por_kg_usd`, `incoterm_codigo`, `frete_usd`).
 2. Ligue o `SeletorDeColunas` da `TabelaDados` (E304) a essa lista e guarde a escolha em `visao_salva` (`tela = '/inteligencia/embarques'`), pelos componentes da E309. Não crie outro seletor.
 3. Crie `SeloTipoBL`: mostra `master`, `house`, `direto` ou `desconhecido` (rótulos do domínio `tipo_bl`). A dica do `master` diz: "No conhecimento master o consignatário é o agente de carga; só o house mostra o importador real."
 4. Crie `SeloOrigemValor`: mostra `declarado`, `estimado_pela_fonte`, `calculado` ou `ausente` (domínio `origem_valor`) ao lado de todo valor. Com `ausente`, a célula mostra "sem valor".
-5. Em `TabelaEmbarques`, acrescente: o aviso "consignatário é agente de carga" na linha com `consignatario_e_agente` verdadeiro; o selo "espelho" na linha com `dado_espelho` verdadeiro, com a dica "registro informado por outro país (<país de `pais_reportante_id`>), não pelo Brasil"; a marca "NCM com <n> dígitos" quando `ncm_digitos` é menor que 8; e "faltam <n> campos" quando `campos_ausentes` não está vazio, com a lista na dica.
+5. Em `TabelaEmbarques`, acrescente: o aviso "consignatário é agente de carga" na linha com `consignatario_e_agente` verdadeiro; o selo "espelho" na linha com `dado_espelho` verdadeiro, com a dica "registro informado por outro país (<país de `pais_reportante_id`>), não pelo Brasil"; a marca "NCM com <n> dígitos" quando `ncm_digitos` é menor que 8; e "faltam <n> campos" quando `campos_ausentes` traz campo que falta, com a lista na dica. As marcas `provavel_importador` e `provavel_exportador` não são campo que falta: não entram na contagem e viram o selo "provável" (E382), que aparece também na linha aberta.
 6. Acima da tabela, quando o filtro atual tiver registro com `consignatario_e_agente`, mostre a contagem deles (consulta só de contagem, com o mesmo filtro) e o botão "ver só estes".
 7. Em `TabelaEmbarques`, faça a linha expansível: clicar na linha (ou Enter) abre, logo abaixo dela, todos os campos do registro nos seis grupos, inclusive os nomes brutos de fabricante, parte a notificar e agente de carga. Não crie componente novo para isso.
-8. Crie `ExportarVisiveis`: aparece só quando `supabase.rpc('usuario_pode_exportar', { escopo: '/inteligencia/embarques' })` devolve verdadeiro. Envia a `exportar-relatorio` os filtros atuais e a lista das colunas visíveis, no corpo definido em `supabase/functions/exportar-relatorio/schema.ts` (E282), e baixa o arquivo que a função devolver.
+8. Crie `ExportarVisiveis`, uma configuração do `BotaoExportar` (E304), sem lógica própria de exportar: aparece só quando `supabase.rpc('usuario_pode_exportar', { escopo: '/inteligencia/embarques' })` devolve verdadeiro. Envia a `exportar-relatorio` os filtros atuais e a lista das colunas visíveis, no corpo definido em `supabase/functions/exportar-relatorio/schema.ts` (E282), e baixa o arquivo que a função devolver.
 9. Escreva o teste dos selos, do aviso de agente e da visibilidade do botão de exportar.
 
 **Detalhes que não podem faltar**
@@ -467,15 +459,12 @@ Regras que valem para todas as etapas desta fase:
 - **Contrato:** tela `/inteligencia/matriz`, componentes `MatrizCalor` e `FiltroMinimoCompartilhado` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); visão `vw_matriz_importador_fornecedor` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/pages/inteligencia/matriz/Matriz.tsx`, `src/features/inteligencia/components/MatrizCalor.tsx`, `src/features/inteligencia/components/FiltroMinimoCompartilhado.tsx`, `src/features/inteligencia/hooks/useMatrizImportadorFornecedor.ts`, `src/features/inteligencia/lib/montarMatriz.ts`, `src/features/inteligencia/__tests__/montarMatriz.test.ts`, `src/features/inteligencia/__tests__/Matriz.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mostre as contagens por fonte lado a lado; o número principal é o da `fonte_principal_id`.
-
 **O que fazer**
 1. Crie `useMatrizImportadorFornecedor(filtros)`: lê `vw_matriz_importador_fornecedor` (uma linha por par; a visão já traz só fornecedores que atendem dois ou mais importadores), até 5.000 linhas.
 2. Crie `montarMatriz.ts`, função pura que recebe os pares e devolve `{ colunas, linhas }`: colunas são os importadores, em ordem alfabética do nome comercial; linhas são os exportadores, ordenados pela quantidade de importadores atendidos (maior primeiro) e, no empate, pelos embarques. Cada linha tem as células por importador e o total de embarques do exportador.
-3. Crie `MatrizCalor` como `<table>` com cabeçalho e primeira coluna fixos. A célula mostra o número de embarques sobre um fundo em escala de um só matiz, em cinco faixas calculadas pelos valores da tela; célula sem relação mostra "—". Ponha a legenda das cinco faixas abaixo.
+3. Crie `MatrizCalor` como `<table>` com cabeçalho e primeira coluna fixos. A célula mostra o número de embarques da fonte principal do par sobre um fundo em escala de um só matiz, em cinco faixas calculadas pelos valores da tela; célula sem relação mostra "—". Ponha a legenda das cinco faixas abaixo.
 4. Na primeira coluna, mostre o nome do exportador (link para `/fornecedores/:id`), o selo da classe e o número de importadores atendidos.
-5. Clicar em uma célula abre um `Popover` com o par: primeiro e último embarque, embarques, contagem por fonte lado a lado (`listarContagens`, E375) e os links para o perfil do importador e do fornecedor.
+5. Clicar em uma célula abre um `Popover` com o par: primeiro e último embarque, embarques com o nome da fonte principal, contagem por fonte lado a lado (`listarContagens`, E375) e os links para o perfil do importador e do fornecedor.
 6. Crie `FiltroMinimoCompartilhado`: opções 2 (padrão), 3 e "4 ou mais", na URL em `min`. Filtre as linhas por esse mínimo.
 7. Acrescente os filtros `classe` (o `FiltroClasse` da E381) e `pais`, também na URL.
 8. Pagine as linhas da matriz no navegador, 50 exportadores por página (a visão já vem cortada pelo critério de compartilhamento).
@@ -512,18 +501,15 @@ Regras que valem para todas as etapas desta fase:
 - **Contrato:** tela `/inteligencia/comparar-periodos`, componentes `SeletorDoisPeriodos`, `TabelaVariacao` e `SeloNovoOuSumiu` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); função `comparar_periodos_importador` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/pages/inteligencia/comparar-periodos/CompararPeriodos.tsx`, `src/features/inteligencia/components/SeletorDoisPeriodos.tsx`, `src/features/inteligencia/components/TabelaVariacao.tsx`, `src/features/inteligencia/components/SeloNovoOuSumiu.tsx`, `src/features/inteligencia/hooks/useCompararPeriodos.ts`, `src/features/inteligencia/schemas/periodos.ts`, `src/features/inteligencia/__tests__/CompararPeriodos.test.tsx`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Mostre as contagens por fonte lado a lado; o número principal é o da `fonte_principal_id`.
-
 **O que fazer**
 1. Crie o esquema `periodos.ts` com os parâmetros da URL: `importador` (uuid, obrigatório), `p1i`, `p1f`, `p2i` e `p2f` (datas). Regras: `p1i <= p1f`, `p2i <= p2f` e `p1f < p2i` (os períodos não se sobrepõem e o período 1 vem antes).
 2. Crie `SeletorDoisPeriodos`: escolha do importador (hook `useImportadoresOpcoes`), dois intervalos de data (campo de data da E305) e três atalhos: "12 meses contra os 12 anteriores", "6 contra 6" e "3 contra 3".
 3. Os atalhos terminam o período 2 na menor `data_corte` das fontes do importador (de `useCoberturaFontes`, E375). Se não houver data de corte, terminam no último dia do mês anterior.
 4. Crie `useCompararPeriodos`: chama `supabase.rpc('comparar_periodos_importador', { importador_id, p1_inicio, p1_fim, p2_inicio, p2_fim })` só quando o esquema valida.
 5. Crie `SeloNovoOuSumiu`: mostra a classificação que a função devolve (novo, sumiu, cresceu, caiu ou estável) com texto e ícone.
-6. Crie `TabelaVariacao`. Colunas: fornecedor (link para `/fornecedores/:id`), classe, embarques no período 1, embarques no período 2, variação (absoluta e percentual), peso nos dois períodos, valor nos dois períodos e classificação.
+6. Crie `TabelaVariacao`. Colunas: fornecedor (link para `/fornecedores/:id`), classe, embarques no período 1, embarques no período 2, variação (absoluta e percentual), peso nos dois períodos, valor nos dois períodos e classificação. Acima da tabela, escreva de que fonte vêm os números (a função usa a mesma fonte nos dois períodos) e, na dica do fornecedor, mostre a contagem de cada fonte lado a lado (`contagem_por_fonte` de `vw_importador_fornecedores`, por `listarContagens`).
 7. Acima da tabela, ponha um botão por classificação, com a contagem, para filtrar. Ordem padrão: novo, sumiu, cresceu, caiu, estável; dentro de cada grupo, a maior variação absoluta primeiro.
-8. Mostre dois avisos quando couber: (a) período 2 termina depois da data de corte de alguma fonte: "O período 2 passa da data de corte de <fonte> (<data>). Um fornecedor pode aparecer como 'sumiu' por falta de dado, não por ter parado de vender."; (b) os períodos têm durações diferentes: "Períodos de tamanhos diferentes distorcem a comparação."
+8. Mostre dois avisos quando couber: (a) período 2 termina depois da data de corte de alguma fonte, ou a função avisa que a cobertura de um dos períodos é menor: "O período 2 passa da data de corte de <fonte> (<data>). Um fornecedor pode aparecer como 'sumiu' por falta de dado, não por ter parado de vender."; (b) os períodos têm durações diferentes: "Períodos de tamanhos diferentes distorcem a comparação."
 9. Em cada linha "novo", ponha o link "Criar monitoramento", para `/inteligencia/monitoramentos?novo=1&tipo=importador&importador=<id>`.
 10. Escreva o teste: validação dos períodos, os dois avisos e o filtro por classificação.
 
@@ -567,7 +553,7 @@ Regras que valem para todas as etapas desta fase:
 6. Crie `TabelaPorPais`: país, preço por quilo da estatística oficial, preço por quilo dos embarques, diferença percentual entre os dois, preço por unidade, frete por quilo e seguro.
 7. Crie `usePrecosEmbarquesNcm`: lê de `embarque_registro` até 2.000 registros do NCM no período com `preco_por_kg_usd` preenchido (`preco_por_kg_usd, origem_valor, data_registro, exportador_nome_bruto, fornecedor_id, pais_origem_id`). Crie em `precos.ts` a função pura `faixaDePrecos(valores)`: devolve o primeiro quartil, a mediana, o terceiro quartil e a lista de pontos fora, que são os que ficam além de 1,5 vez a distância entre o primeiro e o terceiro quartil. Com menos de 4 valores, devolve só os pontos, sem faixa.
 8. Crie `FaixaEPontosFora`: a faixa entre os quartis, a linha da mediana e um ponto por embarque, com forma diferente para valor `declarado` e para `estimado_pela_fonte` ou `calculado`. O ponto fora mostra na dica o nome bruto do exportador e a data, com link para o fornecedor quando houver vínculo.
-9. Para coordenador e administrador, ponha o botão "Atualizar da estatística oficial", que chama `fonte-comexstat` para o NCM, com o corpo de `supabase/functions/fonte-comexstat/schema.ts` (E239).
+9. Para coordenador e administrador, ponha o botão "Atualizar da estatística oficial", que chama `fonte-comexstat` para o NCM, com `{ ncms: [<ncm>], paises, de, ate }` (`de` e `ate` em `AAAA-MM`, no máximo 36 meses), conforme `supabase/functions/fonte-comexstat/schema.ts` (E239).
 10. Escreva os testes de `precos.ts` e da página.
 
 **Detalhes que não podem faltar**
@@ -608,14 +594,14 @@ Regras que valem para todas as etapas desta fase:
 4. O nome do fabricante tem a ação "ver quem mais homologa com este fabricante", que troca os filtros para `tipo=fabricante` e `q=<nome>`.
 5. Crie `useResolverEntidade` (a E390 reutiliza): chama `supabase.rpc('resolver_entidade', { fila_id, acao, alvo_id })` e, no sucesso, invalida as consultas de homologações, da fila, de exportadores e de relações.
 6. Crie `BotaoVincularFornecedor`, nas linhas sem `fornecedor_id`, para comprador, coordenador e administrador. Ao abrir: peça o nome normalizado com `supabase.rpc('normalizar_nome_empresa', { nome: fabricante_nome })` e procure em `resolucao_entidade_fila` a linha com `tipo = 'fornecedor'`, esse `nome_normalizado` e `status = 'pendente'`.
-7. Com a linha da fila encontrada, mostre a sugestão (nome do fornecedor de `sugestao_id` e a semelhança) e três opções: confirmar a sugestão, escolher outro fornecedor (seletor da E306) ou criar fornecedor novo. Cada uma chama `useResolverEntidade` com a ação correspondente.
-8. Sem linha pendente na fila, mostre: "Este nome não tem pendência na fila. Se o vínculo estiver errado, desfaça em Fila de nomes.", com link para `/inteligencia/deduplicacao?tipo=fornecedor&busca=<nome>`.
+7. Com a linha da fila encontrada, mostre a sugestão (nome do fornecedor de `sugestao_id` e a semelhança) e três opções: confirmar a sugestão, escolher outro fornecedor (seletor da E306) ou criar fornecedor novo. Cada uma chama `useResolverEntidade` com a ação correspondente: `confirmar` (`alvo_id` = `sugestao_id`), `escolher_outro` (`alvo_id` = o escolhido) ou `criar_novo` (`alvo_id` nulo).
+8. Sem linha pendente na fila, mostre: "Este nome não tem pendência na fila. Se o vínculo estiver errado, desfaça em Fila de nomes.", com link para `/inteligencia/deduplicacao?tipo=fornecedor&q=<nome>`.
 9. No topo da página, mostre "Base da Anatel atualizada em <data da última execução>", lida de `vw_fonte_saude`.
 10. Escreva o teste: busca por raiz de CNPJ, busca por fabricante e vínculo pela fila.
 
 **Detalhes que não podem faltar**
 - `homologacao_anatel` só é gravada por função ou conector (observação do grupo G11). A tela nunca faz `update` em `fornecedor_id`: o vínculo sai de `resolver_entidade`, que atualiza os registros afetados e grava o apelido.
-- Os valores aceitos em `acao` são os que a E187 definiu. Leia a migração e o teste pgTAP da função antes de escrever a chamada; não invente valor.
+- Os valores de `acao` são quatro: `confirmar`, `escolher_outro`, `criar_novo` e `ignorar` (`plano/contrato/regras_complementares.md`).
 - Busca por raiz: os oito primeiros caracteres do CNPJ acham matriz e filiais. Foi assim que o estudo achou as homologações da Liu Jiapei, pela raiz 01863445 (`HISTORICO.md`, seção "Homologações Anatel da Liu Jiapei").
 - Exemplo real da ação "quem mais homologa": a Dongguan Chuangyizhe Technology Co., Ltd. é fabricante em 6 homologações da Liu Jiapei e em 7 da Brilhantina Comércio Importação e Exportação Ltda (CNPJ 11.186.619/0001-59).
 - Texto fixo no topo: "Cada homologação liga o CNPJ que pediu ao fabricante estrangeiro. Só existe para produto com rádio ou telecomunicação, como carregador, caixa de som e fone sem fio."
@@ -689,24 +675,23 @@ Regras que valem para todas as etapas desta fase:
 - **Contrato:** tela `/inteligencia/deduplicacao`, componentes `FilaDeNomes`, `PainelComparacao` e `AcoesResolucao` (`plano/contrato/telas_2_inteligencia_fornecedores.md`); tabela `resolucao_entidade_fila` (`plano/contrato/dados_04_inteligencia.md`); funções `resolver_entidade` e `desfazer_resolucao` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `src/pages/inteligencia/deduplicacao/Deduplicacao.tsx`, `src/features/inteligencia/components/FilaDeNomes.tsx`, `src/features/inteligencia/components/PainelComparacao.tsx`, `src/features/inteligencia/components/AcoesResolucao.tsx`, `src/features/inteligencia/hooks/useFilaDeNomes.ts`, `src/features/inteligencia/hooks/useCadastroSugerido.ts`, `src/features/inteligencia/hooks/useDesfazerResolucao.ts`, `src/features/inteligencia/lib/diferencaDeNomes.ts`, `src/features/inteligencia/__tests__/Deduplicacao.test.tsx`, `src/features/inteligencia/__tests__/diferencaDeNomes.test.ts`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Ações: `confirmar`, `escolher_outro`, `criar_novo` e `ignorar`. Permita confirmar em lote as sugestões.
-
 **O que fazer**
 1. Confira em `src/routes/papeisPorRota.ts` que a rota só aceita `buyer`, `coordinator` e `admin`.
-2. Crie `useFilaDeNomes(filtros)`: lê `resolucao_entidade_fila` com paginação no servidor (50 por página), ordenada por `registros_afetados`, do maior para o menor. Filtros na URL: `tipo` (`importador`, `fornecedor`, `porto` ou `parceiro`; padrão `fornecedor`), `status` (domínio `status_resolucao`; padrão `pendente`), `fonte`, `busca` (em `nome_bruto`) e `semelhanca_min`.
+2. Crie `useFilaDeNomes(filtros)`: lê `resolucao_entidade_fila` com paginação no servidor (50 por página), ordenada por `registros_afetados`, do maior para o menor. Filtros na URL: `tipo` (`importador`, `fornecedor`, `porto` ou `parceiro`; padrão `fornecedor`), `status` (domínio `status_resolucao`; padrão `pendente`), `fonte`, `q` (em `nome_bruto`) e `semelhanca_min`.
 3. Crie `useCadastroSugerido(tipo, ids)`: busca em lote o nome do cadastro de cada `sugestao_id`, conforme o tipo: `importador_nacional.nome_comercial`, `fornecedor_exterior.nome_en`, `local_logistico.nome` ou `parceiro.razao_social`.
 4. Crie `FilaDeNomes`: colunas nome bruto, fonte, sugestão (nome do cadastro sugerido), semelhança (em percentual, sem casas) e registros afetados. A linha escolhida abre o `PainelComparacao` ao lado; em tela estreita, abaixo.
 5. Crie `PainelComparacao`. Lado esquerdo, o nome bruto: nome, nome normalizado, fonte e até cinco registros de exemplo de `embarque_registro` com aquele nome bruto (data, NCM, descrição, porto de origem e, para exportador, `exportador_endereco`). Lado direito, o cadastro sugerido: nome, apelidos confirmados (`fornecedor_alias` ou `importador_alias`), país e cidade, classe (fornecedor) ou CNPJs (importador). Crie `diferencaDeNomes.ts`: função pura que compara as palavras do nome normalizado bruto com as do nome do cadastro e devolve quais só existem de um lado. O painel destaca essas palavras.
-6. Crie `AcoesResolucao`, com as cinco ações do contrato: "Confirmar sugestão" (chama `resolver_entidade` com `alvo_id = sugestao_id`); "Escolher outro cadastro" (seletor conforme o tipo: fornecedor, local e parceiro da E306; importador pelo `useImportadoresOpcoes`) e a mesma função com o `alvo_id` escolhido; "Criar cadastro novo" (a função cria o cadastro a partir do nome bruto); "Ignorar"; e "Desfazer".
+6. Crie `AcoesResolucao`, com as cinco ações do contrato: "Confirmar sugestão" (`resolver_entidade` com `acao = 'confirmar'` e `alvo_id = sugestao_id`); "Escolher outro cadastro" (`escolher_outro`, com o `alvo_id` do seletor conforme o tipo: fornecedor, local e parceiro da E306; importador pelo `useImportadoresOpcoes`); "Criar cadastro novo" (`criar_novo`: a função cria o cadastro a partir do nome bruto); "Ignorar" (`ignorar`); e "Desfazer". Para os tipos `porto` e `parceiro`, a função só aceita `escolher_outro` e `ignorar`: não mostre as outras duas, e deixe a sugestão já escolhida no seletor.
 7. Use `useResolverEntidade` (E388) para as quatro primeiras e crie `useDesfazerResolucao`, que chama `supabase.rpc('desfazer_resolucao', { fila_id })`.
 8. Depois de resolver, mostre o aviso com o número devolvido pela função ("<n> registros ligados a <nome>") e o botão "Desfazer" no próprio aviso, por 10 segundos. Nas linhas já resolvidas (filtro `status` diferente de `pendente`) e com `desfeito_em` nulo, a ação "Desfazer" fica disponível. Depois de "Criar cadastro novo", mostre o link "Completar cadastro", para `/fornecedores/<resolvido_id>` ou para o perfil do importador.
-9. Teclado: setas mudam a linha; Enter confirma a sugestão da linha em foco, depois de um diálogo de confirmação.
-10. Escreva os testes da página (as cinco ações) e de `diferencaDeNomes`.
+9. Confirmar em lote: caixa de seleção nas linhas pendentes de importador e de fornecedor que têm sugestão, e o botão "Confirmar <n> sugestões". O diálogo lista os pares nome bruto e cadastro sugerido, com a semelhança, e pede a confirmação. A tela chama `resolver_entidade` com `confirmar` uma linha por vez, mostra o andamento e, no fim, quantas deram certo e quais falharam, com a mensagem de cada uma; falha em uma não para as outras.
+10. Teclado: setas mudam a linha; Enter confirma a sugestão da linha em foco, depois de um diálogo de confirmação.
+11. Escreva os testes da página (as cinco ações e o lote com uma falha) e de `diferencaDeNomes`.
 
 **Detalhes que não podem faltar**
 - Regras do contrato: a fila ordena por registros afetados, e confirmar refaz a consolidação só dos registros atingidos. A reconsolidação é feita pela função; a tela só invalida as consultas de `vw_importador_resumo`, `vw_importador_fornecedores`, `vw_fornecedor_resumo` e da fila.
-- Os valores de `acao` para confirmar, criar novo e ignorar são os da E187 (migração e teste pgTAP). Em "Criar cadastro novo" e "Ignorar", `alvo_id` vai nulo.
+- Só as sugestões podem ser confirmadas em lote; escolher outro, criar novo e ignorar são nome a nome.
+- Em "Criar cadastro novo" e "Ignorar", `alvo_id` vai nulo.
 - Nomes parecidos podem ser empresas diferentes. Texto fixo no painel: "Confira cidade, endereço e produtos antes de confirmar." Exemplo real de empresas diferentes com o mesmo fim de nome: "Yiwu Higift Import and Export Co Ltd" e "Yiwu Overflow Import and Export Co Ltd". Exemplo real da mesma empresa com escritas diferentes: "Lishui Qingtian Action Import & Export Co Ltd" e "LISHUI QINGTIAN ACTION IMPORT AND EXPORT CO LTD".
 - "Ignorar" serve para o que não é nome de empresa, como consignatário "à ordem" (o conhecimento marítimo tem esse indicador: `pesquisa/03_plataformas_de_dados_de_comercio.md`, seção 4).
 - Nome de agente de carga: crie o cadastro e marque a classe depois, no perfil do fornecedor (E398). A fila não classifica.
@@ -718,6 +703,7 @@ Regras que valem para todas as etapas desta fase:
 - [ ] A fila abre em `tipo=fornecedor`, `status=pendente`, ordenada por registros afetados.
 - [ ] "Confirmar sugestão" chama `resolver_entidade` e mostra o número de registros que a função devolveu.
 - [ ] "Escolher outro cadastro", "Criar cadastro novo" e "Ignorar" chamam a mesma função com os parâmetros certos (teste confere as chamadas).
+- [ ] Confirmar três sugestões em lote faz três chamadas; com a segunda falhando, as outras duas ficam resolvidas e a tela mostra a que falhou (teste).
 - [ ] "Desfazer" chama `desfazer_resolucao` e a linha volta para pendente.
 - [ ] O painel destaca as palavras diferentes entre os dois nomes.
 - [ ] Leitor, assistente e financeiro veem "sem permissão".
@@ -727,7 +713,7 @@ Regras que valem para todas as etapas desta fase:
 `npm run test -- src/features/inteligencia/__tests__/Deduplicacao.test.tsx src/features/inteligencia/__tests__/diferencaDeNomes.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: com um arquivo importado (E392) e nomes pendentes, confirme uma sugestão e desfaça em seguida. Conferência: `select status, resolvido_id, desfeito_em from resolucao_entidade_fila where id = '<id>';` mostra a linha resolvida depois de confirmar e, depois de desfazer, `desfeito_em` preenchido ou `status = 'pendente'`, conforme a E187.
 
 **Não fazer**
-- Não resolver em lote: o contrato só prevê ação por nome.
+- Não confirmar nada sem uma pessoa ver a lista: o lote só junta cliques, não decide.
 - Não mesclar cadastros aqui: mescla é `mesclar_fornecedores`, na E381.
 - Não comparar nomes com regra própria de semelhança: a semelhança é a coluna `similaridade`.
 
@@ -740,22 +726,23 @@ Regras que valem para todas as etapas desta fase:
 **O que fazer**
 1. Confira em `src/routes/papeisPorRota.ts` que a rota só aceita `buyer`, `coordinator` e `admin`.
 2. Crie `useImportacoes(filtros)` e `HistoricoImportacoes`: tabela de `importacao_arquivo` com paginação no servidor, da mais nova para a mais antiga. Colunas: arquivo, fonte, layout, importador alvo, período, situação (rótulo do domínio `status_importacao_arquivo`), linhas (total, aceitas, duplicadas, com erro), quem enviou e quando terminou. Ação "Continuar" nas situações `enviado`, `mapeando` e `validado`; "Ver resultado" nas demais.
-3. Crie `AssistenteImportacao` com os sete passos do contrato na barra de progresso: enviar arquivo, escolher fonte e layout, mapear colunas, pré-visualizar 20 linhas, validar, importar e resultado. O passo atual e a importação ficam na URL (`?importacao=<id>&passo=<n>`). Nesta etapa, construa os passos 1 e 2; os passos 3 a 7 mostram "em construção" (E392).
-4. Crie `useImportarArquivo`: um método por operação da função `importar-arquivo-embarques`. Os nomes das operações e os campos de entrada e saída são os de `supabase/functions/importar-arquivo-embarques/schema.ts` (E260 e E261): importe os tipos, não redigite.
+3. Crie `AssistenteImportacao` com os sete passos do contrato na barra de progresso: enviar arquivo, escolher fonte e layout, mapear colunas, pré-visualizar 20 linhas, validar, importar e resultado. O passo atual e a importação ficam na URL (`?importacao=<id>&passo=<n>`). Até o arquivo ser analisado (item 9), a URL traz só o passo. Nesta etapa, construa os passos 1 e 2; os passos 3 a 7 mostram "em construção" (E392).
+4. Crie `useImportarArquivo`: um método por ação da função `importar-arquivo-embarques`: `analisar`, `mapear`, `validar`, `importar`, `erros` e `desfazer`. Os campos de entrada e saída são os de `supabase/functions/importar-arquivo-embarques/schema.ts` (E260 e E261): importe os tipos, não redigite.
 5. `PassoEnviarArquivo`, aba "Arquivo": área de arrastar e soltar do componente de envio da E307, aceitando `.csv`, `.xlsx` e `.json` (os três formatos de `layout_importacao.formato`). Antes de enviar, calcule o SHA-256 no navegador com `hashArquivo.ts` (`crypto.subtle.digest`).
-6. Com o hash, consulte `importacao_arquivo` por `hash_arquivo`. Se existir linha, não envie: mostre "Este arquivo já foi importado em <data> por <pessoa>, na fonte <fonte>.", com o link para aquela importação.
-7. Sem repetição, envie o arquivo para o bucket `importacoes` (o envio da E307 cria a linha em `anexo`, com `entidade_tipo = 'importacao_arquivo'`) e passe o `anexo_id` à operação de registro da função, que cria a linha em `importacao_arquivo` e devolve as colunas detectadas.
+6. Com o hash, consulte `importacao_arquivo` por `hash_arquivo`. Se existir linha com situação diferente de `desfeito`, não envie: mostre "Este arquivo já foi importado em <data> por <pessoa>, na fonte <fonte>.", com o link para aquela importação.
+7. Sem repetição, envie o arquivo para o bucket `importacoes` (o envio da E307 cria a linha em `anexo`, com `entidade_tipo = 'importacao_arquivo'` e `entidade_id` igual a um uuid gerado na tela, porque a importação ainda não existe) e guarde o `anexo_id` para o passo 2.
 8. `PassoEnviarArquivo`, aba "Colar da tela": uma área de texto para colar linhas copiadas de uma tabela (separadas por tabulação) e a caixa "a primeira linha é o cabeçalho". `colarTabela.ts` transforma o texto em arquivo CSV em UTF-8, separado por ponto e vírgula, com aspas onde houver separador. O arquivo gerado segue o mesmo caminho do item 5 em diante (hash, conferência de repetido e envio).
-9. `PassoFonteELayout`: (a) fonte: lista as fontes que têm ao menos um layout em `layout_importacao`, com o nome de `useFontesNomes`; (b) layout: os layouts da fonte, o marcado `padrao` primeiro, com a opção "Criar layout novo com este arquivo"; (c) importador alvo, opcional, pelo `useImportadoresOpcoes`; (d) período do arquivo, opcional (`periodo_inicio` e `periodo_fim`). Sugira o layout: entre os layouts da fonte, marque como "sugerido" o que tiver mais chaves de `mapeamento` iguais às colunas detectadas, e mostre "<n> de <m> colunas reconhecidas".
-10. Escreva os testes: arquivo repetido é barrado antes do envio; `colarTabela` gera o CSV esperado; a sugestão de layout escolhe o de maior coincidência.
+9. `PassoFonteELayout`, primeira parte: (a) fonte: lista as fontes que têm ao menos um layout em `layout_importacao`, com o nome de `useFontesNomes`; (b) importador alvo, opcional, pelo `useImportadoresOpcoes`; (c) período do arquivo, opcional (`periodo_inicio` e `periodo_fim`). O botão "Ler arquivo" chama `analisar` com `{ anexo_id, fonte_id, alvo_importador_id, periodo_inicio, periodo_fim }`: a função cria a linha em `importacao_arquivo` e devolve `importacao_id`, `colunas`, `amostra` e `layout_sugerido`; grave o `importacao_id` na URL.
+10. `PassoFonteELayout`, segunda parte, com a resposta: a lista de layouts da fonte, o marcado `padrao` primeiro, com o `layout_sugerido` já escolhido, cada um com "<n> de <m> colunas reconhecidas" (chaves de `mapeamento` iguais às colunas devolvidas), e a opção "Criar layout novo com este arquivo". O layout escolhido é o ponto de partida do mapeamento da E392.
+11. Escreva os testes: arquivo repetido é barrado antes do envio; arquivo de importação desfeita é aceito; `colarTabela` gera o CSV esperado; o layout devolvido pela função aparece escolhido.
 
 **Detalhes que não podem faltar**
 - Esta tela é a porta de entrada dos dados do 52wmb, que não tem API documentada e protege o site contra robôs. O sistema não acessa o 52wmb: a pessoa exporta lá e envia aqui, ou cola o que vê na tela (`plano/01_ANALISE_DOS_SISTEMAS.md`, seção 2). Escreva isso no topo do passo 1.
 - O formato e a cota de exportação do 52wmb não foram verificados (`pesquisa/01_logcomex_e_52wmb.md`, seção "52wmb: API e exportação"). Por isso a tela não presume colunas: se o cabeçalho não bater com o layout padrão, o caminho é "Criar layout novo com este arquivo".
-- Regra do contrato: arquivo já importado, com o mesmo hash, é recusado. A unicidade no banco é por fonte e hash; a tela barra antes, e a função barra de novo. Se a função devolver recusa por repetição, mostre a mesma mensagem do item 6.
-- Arquivo repetido cuja importação anterior está em `desfeito`: não decida na tela. Envie à função e mostre a resposta dela.
+- Regra do contrato: arquivo já importado, com o mesmo hash, é recusado. A unicidade no banco é por fonte e hash; a tela barra antes, e a função barra de novo. Se a função responder 409 `ARQUIVO_JA_IMPORTADO`, mostre a mesma mensagem do item 6.
+- Arquivo cuja importação anterior está em `desfeito` pode entrar de novo: a função reaproveita a mesma linha de `importacao_arquivo`, que volta a `enviado`.
 - O importador alvo serve para arquivo de um importador só, como o exportado da página da Liu Jiapei no 52wmb, que não traz coluna de importador. Escreva ao lado do período: "Informe até quando a fonte tinha dado. Exemplo: o 52wmb tinha dados da XBZ até 01/11/2025."
-- Limite de tamanho e tipos aceitos são os da função (E260). Erro dela aparece com a mensagem que ela devolver.
+- Limites da função (E260): 20 MB e 200.000 linhas. Recuse antes de enviar o que passar de 20 MB. Erro dela aparece com a mensagem que ela devolver.
 - "Colar da tela" é entrada de dados digitada pelo próprio usuário; não é exportação.
 - Estados: histórico vazio = "Nenhum arquivo importado. Envie o primeiro."; erro de envio com "Tentar de novo", sem perder a fonte e o layout já escolhidos.
 
@@ -769,7 +756,7 @@ Regras que valem para todas as etapas desta fase:
 - [ ] Leitor, assistente e financeiro veem "sem permissão".
 
 **Como verificar**
-`npm run test -- src/features/inteligencia/__tests__/ImportarEnvio.test.tsx src/features/inteligencia/__tests__/colarTabela.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: `supabase functions serve`, `npm run dev`; como comprador, em `/inteligencia/importar`, envie um CSV de teste com as colunas de um layout da E262, escolha a fonte e o layout e pare no passo 2. Conferência: `select nome_arquivo, hash_arquivo, status from importacao_arquivo order by created_at desc limit 1;` mostra a linha em `enviado` ou `mapeando`. Envie o mesmo arquivo de novo: a tela recusa.
+`npm run test -- src/features/inteligencia/__tests__/ImportarEnvio.test.tsx src/features/inteligencia/__tests__/colarTabela.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: `supabase functions serve`, `npm run dev`; como comprador, em `/inteligencia/importar`, envie um CSV de teste com as colunas de um layout da E262, escolha a fonte, clique "Ler arquivo", escolha o layout e pare no passo 2. Conferência: `select nome_arquivo, hash_arquivo, status from importacao_arquivo order by created_at desc limit 1;` mostra a linha em `mapeando`. Envie o mesmo arquivo de novo: a tela recusa.
 
 **Não fazer**
 - Não ler nem interpretar o arquivo inteiro no navegador: a leitura de CSV e XLSX é da função (E260). O navegador só calcula o hash e monta o CSV do texto colado.
@@ -785,14 +772,14 @@ Regras que valem para todas as etapas desta fase:
 
 **O que fazer**
 1. Crie `camposDestinoEmbarque.ts`: a lista dos campos de `embarque_registro` que um arquivo pode preencher, com rótulo e grupo: `data_registro`, `data_embarque`, `data_chegada`, `id_externo`, `importador_nome_bruto`, `importador_cnpj`, `exportador_nome_bruto`, `exportador_endereco`, `fabricante_nome_bruto`, `notify_nome_bruto`, `agente_carga_nome_bruto`, `tipo_bl`, `bl_numero`, `bl_pai_numero`, `porto_origem_bruto`, `porto_destino_bruto`, `modal`, `navio`, `viagem`, `armador_bruto`, `codigo_hs`, `ncm_codigo`, `descricao_produto`, `quantidade`, `unidade_bruta`, `volumes`, `peso_bruto_kg`, `peso_liquido_kg`, `conteineres`, `tipo_conteiner`, `teus`, `fcl_lcl`, `valor_total`, `moeda_codigo`, `valor_usd`, `origem_valor`, `incoterm_codigo` e `frete_usd`. Acrescente o país de origem, que a função converte para `pais_origem_id`.
-2. `PassoMapearColunas`: uma linha por coluna do arquivo, com o cabeçalho, três valores de amostra e a escolha do campo de destino ou "ignorar". Parte do `mapeamento` do layout escolhido. Abaixo, as opções do layout: separador, codificação, linha do cabeçalho, formato de data e separador decimal, e as transformações por campo que o `schema.ts` da função aceitar (por exemplo, valor fixo para um campo).
+2. `PassoMapearColunas`: uma linha por coluna do arquivo, com o cabeçalho, três valores de amostra e a escolha do campo de destino ou "ignorar". Parte do `mapeamento` do layout escolhido. Abaixo, as transformações por campo que a função aceita (E260): data com `formato`, número com `separador_decimal` e `multiplicar`, lista com `separador`, mapa de valores e `valor_fixo`. Separador, codificação e linha do cabeçalho detectados aparecem para conferência; se o `schema.ts` da ação `mapear` não aceitar mudá-los, mostre só leitura e registre em "Achados".
 3. Trave o avanço quando faltar o mínimo: uma coluna de data (`data_registro`, `data_embarque` ou `data_chegada`) e o importador (coluna `importador_nome_bruto` mapeada ou importador alvo escolhido no passo 2). A falta de exportador, NCM, peso, porto, país, descrição ou número do BL só avisa: "Sem <campo>: o registro entra, com o campo marcado como ausente."
 4. Peça a moeda do valor: quando houver coluna de valor mapeada, o usuário escolhe entre uma moeda (grava valor fixo em `moeda_codigo`) e "moeda não informada pela fonte". E escolhe a origem do valor do arquivo: `declarado` ou `estimado_pela_fonte`.
-5. Botão "Salvar como layout": valida com `layoutImportacao.ts` e grava em `layout_importacao` (`fonte_id`, `nome`, `formato`, `separador`, `codificacao`, `linha_cabecalho`, `formato_data`, `separador_decimal`, `mapeamento`, `transformacoes`, `padrao`). Nome repetido na mesma fonte pergunta se substitui.
-6. `PassoPrevia`: chama a operação de prévia da função e mostra 20 linhas em duas faixas por linha: o valor original e o valor normalizado (data lida, número lido, NCM com a contagem de dígitos). Célula com problema fica marcada, com o motivo.
-7. `PassoValidar`: chama a operação de validação do arquivo inteiro e mostra os totais (linhas, aceitas, duplicadas e com erro) e a lista de erros de `importacao_arquivo_erro`, com paginação no servidor (linha, coluna, valor e mensagem). Botões: "Importar as <n> linhas aceitas", "Voltar ao mapeamento" e "Baixar linhas com erro". `csvErros.ts`: lê todas as páginas de `importacao_arquivo_erro` da importação e monta no navegador um CSV com as colunas `linha;coluna;valor;mensagem`, em UTF-8 com BOM. Célula que começa com `=`, `+`, `-` ou `@` recebe um apóstrofo na frente, como faz `Promo_Supply_V2:src/lib/exportData.ts`.
-8. `PassoImportar`: chama a operação de importação uma vez (botão desabilitado enquanto roda) e acompanha a linha de `importacao_arquivo` a cada 3 segundos até a situação `concluido`, `concluido_com_erros` ou `falhou`. `PassoResultado`: totais finais e três links: "Resolver nomes" (`/inteligencia/deduplicacao?fonte=<id>`), "Ver embarques importados" (`/inteligencia/embarques?fonte=<id>` com o período do arquivo) e o perfil do importador alvo. Texto: "Os registros entram na camada bruta. A passagem para a tabela de embarques roda a cada 10 minutos."
-9. "Desfazer importação", no resultado e no histórico, para coordenador e administrador: diálogo de confirmação com o nome do arquivo e os totais; chama a operação de desfazer da função; a situação vira `desfeito`.
+5. Botão "Salvar como layout": valida o nome com `layoutImportacao.ts` e manda `salvar_layout: { nome, padrao }` na ação `mapear`; quem grava em `layout_importacao` é a função. Nome repetido na mesma fonte é atualizado pela função: pergunte antes se substitui.
+6. `PassoPrevia`: usa a resposta da ação `mapear` (`{ importacao_id, mapeamento, transformacoes, salvar_layout? }`), que devolve as 20 primeiras linhas já transformadas, e mostra as 20 em duas faixas por linha: o valor original e o valor normalizado (data lida, número lido, NCM com a contagem de dígitos). Célula com problema fica marcada, com o motivo.
+7. `PassoValidar`: chama a ação `validar`, que confere o arquivo inteiro sem gravar erro no banco, e mostra os totais (`linhas_total`, `linhas_validas` e `linhas_com_erro`) e a lista de erros devolvida, de até 200 (linha, coluna, valor e mensagem); acima disso, escreva "mostrando os primeiros 200". As duplicadas só se conhecem depois de importar. Botões: "Importar as <n> linhas válidas", "Voltar ao mapeamento" e "Baixar linhas com erro". `csvErros.ts` é uma função pura que recebe a lista de erros e monta no navegador um CSV com as colunas `linha;coluna;valor;mensagem`, em UTF-8 com BOM. Célula que começa com `=`, `+`, `-` ou `@` recebe um apóstrofo na frente, como faz `Promo_Supply_V2:src/lib/exportData.ts`.
+8. `PassoImportar`: chama a ação `importar` (botão desabilitado enquanto roda). Se a resposta trouxer `proxima_linha`, chame de novo com `a_partir_da_linha` até ela não vir, mostrando o avanço. Termina na situação `concluido`, `concluido_com_erros` ou `falhou`. `PassoResultado`: totais finais (gravadas, duplicadas e com erro), a lista de `importacao_arquivo_erro` com paginação no servidor, "Baixar linhas com erro" (todas as páginas da tabela, pelo mesmo `csvErros.ts`) e três links: "Resolver nomes" (`/inteligencia/deduplicacao?fonte=<id>`), "Ver embarques importados" (`/inteligencia/embarques?fonte=<id>` com o período do arquivo) e o perfil do importador alvo. Texto: "Os registros entram na camada bruta. A passagem para a tabela de embarques roda a cada 10 minutos."
+9. "Desfazer importação", no resultado e no histórico, para coordenador e administrador: diálogo de confirmação com o nome do arquivo, os totais e o motivo (obrigatório, 10 caracteres ou mais); chama a ação `desfazer` com `{ importacao_id, motivo }`; a situação vira `desfeito`. Diga no diálogo: "Os embarques trazidos por este arquivo saem da base. O arquivo fica guardado e pode ser importado de novo."
 10. Escreva os testes: trava do mínimo, escolha da moeda, CSV de erros com proteção de fórmula e fluxo até o resultado com a função simulada.
 
 **Detalhes que não podem faltar**
@@ -803,7 +790,7 @@ Regras que valem para todas as etapas desta fase:
 - A deduplicação é da função, pelo `hash_dedup`. Linha duplicada não é erro: conta em `linhas_duplicadas`.
 - Desfazer é cancelar (grupo G11: coordenador e administrador). O comprador que enviou não desfaz; para ele, o botão não aparece.
 - Clique duplo em "Importar" não importa duas vezes: o botão desabilita e a função é idempotente.
-- Se a importação terminar em `falhou`, mostre o erro devolvido e o botão "Tentar de novo", que chama a mesma operação para a mesma importação.
+- Se a importação terminar em `falhou`, mostre o erro devolvido e o botão "Tentar de novo", que chama `importar` de novo para a mesma importação: o que já entrou não duplica.
 
 **Pronto quando**
 - [ ] Sem coluna de data mapeada, ou sem importador (coluna ou alvo), o passo 3 não avança e diz o que falta.
@@ -815,7 +802,7 @@ Regras que valem para todas as etapas desta fase:
 - [ ] "Desfazer importação" só aparece para coordenador e administrador e muda a situação para `desfeito`.
 
 **Como verificar**
-`npm run test -- src/features/inteligencia/__tests__/ImportarMapeamento.test.tsx src/features/inteligencia/__tests__/csvErros.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: continue a importação da E391 até o fim com um CSV de 10 linhas, duas delas com data inválida. O passo 5 mostra 8 aceitas e 2 com erro; baixe os erros; importe. Conferência: `select status, linhas_total, linhas_ok, linhas_com_erro from importacao_arquivo order by created_at desc limit 1;` mostra `concluido_com_erros`, 10, 8 e 2; `select count(*) from importacao_arquivo_erro where importacao_id = '<id>';` devolve 2. Como coordenador, desfaça: a situação vira `desfeito`.
+`npm run test -- src/features/inteligencia/__tests__/ImportarMapeamento.test.tsx src/features/inteligencia/__tests__/csvErros.test.ts` verde; `npm run typecheck`; `npm run lint`. Roteiro: continue a importação da E391 até o fim com um CSV de 10 linhas, duas delas com data inválida. O passo 5 mostra 8 válidas e 2 com erro; baixe os erros; importe. Conferência: `select status, linhas_total, linhas_ok, linhas_com_erro from importacao_arquivo order by created_at desc limit 1;` mostra `concluido_com_erros`, 10, 8 e 2; `select count(*) from importacao_arquivo_erro where importacao_id = '<id>';` devolve 2. Como coordenador, desfaça: a situação vira `desfeito`.
 
 **Não fazer**
 - Não validar nem normalizar linhas no navegador: prévia, validação e gravação são da função.
@@ -836,7 +823,7 @@ Regras que valem para todas as etapas desta fase:
 5. Crie `GavetaFonte`, com as abas `configuracao` e `execucoes` nesta etapa (a E394 acrescenta `consumo` e `erros`).
 6. Aba `configuracao`: `nome`, `url_base`, `url_documentacao`, `variavel_segredo` (só o nome), `configuracao` (pares de chave e valor), `frequencia_cron`, `limite_requisicoes`, `custo_por_consulta_usd`, `orcamento_mensal_usd`, `cobertura_md`, `termos_uso_md` e `ativa`. Só o administrador edita, com o esquema `fonte.ts`; o coordenador vê tudo em leitura.
 7. Aba `execucoes`: tabela de `fonte_execucao` da fonte, com paginação no servidor, da mais nova para a mais antiga: início, duração, gatilho, situação, itens lidos, novos, atualizados, duplicados e com erro, créditos, custo, resumo do erro e quem pediu.
-8. Crie `funcaoDaFonte.ts`: devolve o nome da função de borda que executa a fonte. Primeiro lê a chave que a E250 gravou em `fonte_dados.configuracao` com o nome da função (confira o arquivo de carga da E250). Se a E250 não gravou essa chave, use um mapa local de código da fonte para função, só com as funções das seções 2.2 e 2.3 de `plano/contrato/integracoes.md`. Fonte de tipo `arquivo` ou `manual` não tem função.
+8. Crie `funcaoDaFonte.ts`: devolve o nome da função de borda que executa a fonte. A carga da E250 não grava o nome da função em `fonte_dados`; use um mapa local de código da fonte para função, só com as funções das seções 2.2 e 2.3 de `plano/contrato/integracoes.md`. Fonte de tipo `arquivo` ou `manual` não tem função.
 9. Crie `BotaoExecutarAgora`: aparece na gaveta só quando a fonte está ativa, tem função e a função aceita chamada de usuário (no contrato: "Aut.: usuário" ou "manual"). Chama a função com o corpo do `schema.ts` dela e, ao terminar, recarrega as execuções. Fonte que só autentica como rotina mostra, no lugar do botão: "Roda sozinha: <frequência>. Última execução: <data>." Fonte de tipo `manual` mostra o link "Abrir consulta" para `url_base`. Fonte de tipo `arquivo` mostra o link para `/inteligencia/importar`.
 10. Escreva o teste: papéis, credencial sem valor, edição só por administrador e os três casos de fonte sem botão (rotina, manual e arquivo).
 
@@ -914,14 +901,10 @@ Regras que valem para todas as etapas desta fase:
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- E375, E376 e demais: `vw_fonte_saude` é a única leitura de nome de fonte para o papel comum (G12), mas o contrato não lista as colunas da visão. As etapas pressupõem `id`, `codigo`, `nome` e `ativa`, além das descritas. Como a visão usa `security_invoker` sobre `fonte_dados`, falta dizer como comprador, financeiro, assistente e leitor leem nome e situação.
-- E377 e E378: o contrato não diz se `fonte-cnpj` tem modo de consulta sem gravação (para a prévia do `DialogoNovoImportador`) nem como recebe o `importador_id` das linhas de `importador_cnpj` que grava.
 - E379 e E381: o contrato não diz o que as ações "promover exportador a candidato de contato" e "marcar para diligência" gravam. As etapas usam `fornecedor_exterior.status = 'em_avaliacao'`.
 - E379: não há visão com a série mensal, os NCMs e os portos por importador. A etapa agrega no navegador as colunas `serie_mensal`, `ncms_principais` e `portos_origem` de `relacao_comercial`; o formato de `portos_origem` não está descrito.
-- E380: o contrato pede "mostra o custo estimado antes", mas nenhuma função de fonte tem modo de estimativa descrito; e o comprador não lê `custo_por_consulta_usd` (G12).
-- E384: não há coluna que ligue o exportador ao fabricante dele (só `embarque_registro.fabricante_nome_bruto`, em texto, e a descrição da evidência). O grafo decide a coluna pela classe e não desenha ligação entre exportador e fabricante. A tela também não lista `homologacao_anatel` nos dados, então fabricante conhecido só pela Anatel fica fora do grafo.
-- E388 e E390: o contrato não lista os valores de `acao` de `resolver_entidade` nem diz como "ignorar" e "escolher outro cadastro" são passados; também não diz se a função atualiza `homologacao_anatel.fornecedor_id`.
-- E391 e E392: os nomes das operações de `importar-arquivo-embarques` (registrar, prévia, validar, importar, desfazer) e o comportamento ao reenviar arquivo de importação desfeita (a unicidade é por fonte e hash) não estão no contrato.
-- E393: `fonte_dados` não tem coluna com o nome da função de borda que executa a fonte, e não há caminho para o administrador disparar na hora uma fonte que só autentica como rotina (câmbio, NCM, Anatel, feriados, defesa comercial, índice de frete).
+- E380: as funções da Logcomex não têm modo de estimativa de custo; a da Won.dev tem (E258).
+- E384: não há coluna que ligue o exportador ao fabricante dele. O grafo decide a coluna pela classe e não desenha essa ligação; fabricante conhecido só pela Anatel fica fora do grafo.
+- E393: não há caminho para o administrador disparar na hora uma fonte que só autentica como rotina (câmbio, NCM, Anatel, feriados, defesa comercial, índice de frete).

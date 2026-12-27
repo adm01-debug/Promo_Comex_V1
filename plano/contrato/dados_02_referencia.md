@@ -358,6 +358,7 @@ carga_efetiva_interna_pct numeric(6,2)
 carga_efetiva_interestadual_pct numeric(6,2)
 antecipacao_pct    numeric(6,2)
 taxa_fundo_pct     numeric(6,2)
+aliquota_destacada_interna_pct numeric(6,3) -- o que o regime manda destacar na saída interna; vazia = sem ganho calculado
 exige_garantia     boolean
 requisitos_md      text
 riscos_md          text

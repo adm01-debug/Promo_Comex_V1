@@ -189,6 +189,28 @@ def rodar(spec, n=20000, semente=2027):
     if liq_real != D("84064.23") or liq_pres != D("91851.55"):
         s.achado("M01", "bloqueio", "Caso de referência do contrato não fecha com o cálculo escrito no próprio contrato",
                  f"caso A: líquido real {liq_real}, presumido {liq_pres}", "motor_de_custo.md", "refazer a conta do caso")
+    # caso H: benefício estadual, saída interestadual a 4%, carga 2,6%, fundos 0,4%, antecipação 2,6%
+    s.cenarios += 1
+    s.verificacoes += 5
+    icms_h = r2(oa["tot"]["base_icms"] * D("0.026"))
+    desemb_h = oa["desembolso"] - oa["tot"]["icms"] + icms_h
+    saida_h = r2(liq_real / (1 - D("0.04")))
+    ganho_h = r2(saida_h * (D("0.04") - D("0.026") - D("0.004")))
+    obtido = [str(v) for v in (icms_h, desemb_h, saida_h, ganho_h, liq_real - ganho_h)]
+    if obtido != ["3053.56", "102858.11", "87566.91", "875.67", "83188.56"]:
+        s.achado("M01", "bloqueio", "Caso de referência do contrato não fecha com o cálculo escrito no próprio contrato",
+                 f"caso H: {obtido}", "motor_de_custo.md", "refazer a conta do caso")
+    # encomenda com repasse integral: a trading fica com a margem e entrega todo o ganho na nota
+    for liq, margem, aliq, carga, fundos, rep in ((D(84064), D(3000), D("0.04"), D("0.026"), D("0.004"), D(1)),
+                                                  (D(50000), D(2000), D("0.04"), D("0.014"), D("0"), D("0.5"))):
+        s.cenarios += 1
+        s.verificacoes += 1
+        g = aliq - carga - fundos
+        nota = (liq + margem) / (1 - aliq + g * rep)
+        sobra = nota - nota * aliq + nota * g - liq
+        if abs(sobra - (margem + nota * g * (1 - rep))) > D("0.01"):
+            s.achado("M20", "alta", "Nota da encomenda não devolve à trading a margem combinada",
+                     f"sobra {sobra}, margem {margem}", "motor_de_custo.md §3.5", "refazer a fórmula da nota")
 
     # 2. entradas sorteadas
     cont = dict(recusadas=0, sobra=0, cif=0, cif_dif=D(0), multi=0, multi_erro=D(0), sem_peso=0, qtd_zero=0, sem_pl=0,

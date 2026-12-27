@@ -101,7 +101,7 @@ aceita_inspecao_terceiro boolean
 aceita_trade_assurance boolean
 tem_conta_verificada boolean NN DF=false -- espelho mantido por gatilho: há conta bancária ativa e verificada; não revela a conta
 sancao_triado_em   timestamptz         -- última triagem em listas de sanções
-sancao_resultado   text NN CK in ('nao_triado','limpo','achado') DF='nao_triado'
+sancao_resultado   text NN CK in ('nao_triado','limpo','achado') DF='nao_triado' -- só o conector de sanções grava
 nota_geral         numeric(3,1)
 motivo_bloqueio    text
 observacao_md      text

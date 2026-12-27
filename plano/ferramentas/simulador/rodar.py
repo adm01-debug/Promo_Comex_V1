@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Roda todas as simulações de cenários do dia a dia contra o plano.
 
-Uso: python3 plano/ferramentas/simulador/rodar.py [--rodada N] [--rapido]
+Uso: python3 plano/ferramentas/simulador/rodar.py --rodada N [--rapido]
+A rodada 1 é a linha de base publicada: não a refaça.
 
 Lê o contrato e o manual, descobre quais regras o contrato já define (as "chaves" abaixo) e roda
 os onze simuladores. Grava plano/simulacoes/rodada_N.json. Sai com código 1 se sobrar achado de
@@ -82,9 +83,9 @@ def chaves_do_contrato(k, m):
 
 
 def main():
-    rodada = 1
-    if "--rodada" in sys.argv:
-        rodada = int(sys.argv[sys.argv.index("--rodada") + 1])
+    if "--rodada" not in sys.argv or "--help" in sys.argv:
+        sys.exit(__doc__)
+    rodada = int(sys.argv[sys.argv.index("--rodada") + 1])
     rapido = "--rapido" in sys.argv
     k, m = C.Contrato(), C.Manual()
     riscos = C.riscos_da_pesquisa()

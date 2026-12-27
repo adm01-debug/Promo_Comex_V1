@@ -6,10 +6,10 @@ O sistema ainda não existe: o que se simula aqui é o projeto dele. Cada simula
 
 ## Resultado
 
-| | Rodada 1: plano como estava | Rodada 2: plano corrigido |
+| | Rodada 1: plano como estava | Rodada 3: plano corrigido |
 | --- | --- | --- |
-| Cenários rodados | 100.019 | 105.178 |
-| Verificações feitas | 1.252.250 | 1.351.173 |
+| Cenários rodados | 100.019 | 105.182 |
+| Verificações feitas | 1.252.250 | 1.351.175 |
 | Regras que o contrato definia, das 40 que as simulações cobraram | 0 | 40 |
 | Achados | 54 (4 de bloqueio, 38 de gravidade alta, 11 média, 1 baixa) | 2 (0 em aberto, 2 aceitos com justificativa) |
 
@@ -107,7 +107,7 @@ Premissas:
 
 | Medida | Rodada 1 | Rodada final |
 | --- | --- | --- |
-| estados percorridos | 2682 | 656 |
+| estados percorridos | 2682 | 648 |
 | leituras do contrato percorridas | 4 | 1 |
 
 | Código | Gravidade | Ocorrências | Achado | Exemplo | Correção aplicada no plano | Situação |

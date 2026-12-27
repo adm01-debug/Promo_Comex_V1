@@ -88,14 +88,14 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 2. Escreva `docs/banco/modelos/migracao.sql`: o esqueleto de uma tabela `[PADRAO]`, na ordem de blocos da seção 6 das convenções: tabela → comentários → índices → gatilhos → `enable row level security` → `grant` → política restritiva de empresa → políticas por papel → funções com `revoke` e `grant` → `do $prova$`.
 3. No esqueleto, as colunas padrão vêm como na seção 3 das convenções, e os dois gatilhos padrão são: `a_fill_tenant_id` (`before insert`, executa `public.fill_tenant_id_from_profile()`) e `trg_<tabela>_updated_at` (`before update`, executa `public.comex_marcar_atualizacao()`).
 4. Escreva `docs/banco/modelos/reversao.sql` (desfaz na ordem inversa) e `docs/banco/modelos/teste.test.sql` (estrutura, um caso feliz e dois de recusa).
-5. Escreva `docs/banco/padrao_de_migracao.md` com as regras da lista abaixo e com a tabela "Códigos de erro" (colunas: código, função, mensagem), vazia.
+5. Escreva `docs/banco/padrao_de_migracao.md` com as regras da lista abaixo e com a seção "Códigos de erro", que aponta para `plano/contrato/codigos_de_erro.md`: a lista mora lá, e código novo entra lá, com o próximo número livre, na mesma PR.
 6. Escreva o teste do gatilho e rode `npx supabase db reset` e `npm run teste:banco`.
 
 **Detalhes que não podem faltar**
-- Regras do documento: arquivo criado com `npx supabase migration new <slug>`; um assunto por arquivo; tudo repetível (`if not exists`, `drop policy if exists` antes de `create policy`, `create or replace function`); nomes `ck_`, `uq_`, `fk_`, `idx_`, `trg_`; comentário em português na tabela e em cada coluna; índice em `tenant_id` e em cada coluna de chave estrangeira, além dos índices do contrato.
+- Regras do documento: arquivo criado com `npx supabase migration new <slug>`; um assunto por arquivo; tudo repetível (`if not exists`, `drop policy if exists` antes de `create policy`, `create or replace function`); nomes `ck_`, `uq_`, `fk_`, `idx_`, `trg_`; comentário em português na tabela e em cada coluna; índice em `tenant_id` e em cada coluna de chave estrangeira, além dos índices do contrato; em tabela com `tenant_id`, `codigo` é único por empresa (`tenant_id`, `codigo`); políticas com os nomes `<tabela>_leitura`, `<tabela>_insercao`, `<tabela>_alteracao` e `tenant_isolation_<tabela>`.
 - `grant` sempre explícito, depois de `revoke all on public.<tabela> from anon, authenticated, service_role`: o banco local concede tudo por padrão e o projeto novo da nuvem não concede nada (aviso da Supabase de 28/04/2026, fora de `pesquisa/`), e a migração tem de dar o mesmo resultado nos dois. `authenticated` recebe `select`, `insert` e `update` conforme o grupo de `plano/contrato/permissoes.md`, e nunca `delete`, salvo onde aquele arquivo permitir; `service_role` recebe `all`; `anon`, nada.
 - Política restritiva: `tenant_isolation_<tabela>`, `as restrictive for all to authenticated`, com `using` e `with check` iguais a `public.tenant_in_my_group(tenant_id)`. Em política, escreva `(select auth.uid())`.
-- Função que grava: `security definer`, `set search_path = public, pg_temp`, conferência de quem chama nas primeiras linhas. Códigos: sem sessão, sem papel ou outra empresa → `42501`; argumento inválido → `22023`; regra de negócio → código próprio `CX001` em diante, registrado na tabela "Códigos de erro". Depois: `revoke all ... from public, anon` e `grant execute ... to authenticated, service_role`.
+- Função que grava: `security definer`, `set search_path = public, pg_temp`, conferência de quem chama nas primeiras linhas. Códigos: sem sessão, sem papel ou outra empresa → `42501`; argumento inválido → `22023`; regra de negócio → o código `CX` da função em `plano/contrato/codigos_de_erro.md`, devolvido em `DETAIL`, com a mensagem do mesmo arquivo: `raise exception '<mensagem>' using errcode = 'P0001', detail = '<código>'`. Recusa por papel usa `errcode = '42501'` com `detail = 'CX000'`. Depois: `revoke all ... from public, anon` e `grant execute ... to authenticated, service_role`.
 - A prova confere: tabela existe, RLS ligada, número de políticas, gatilhos presentes e função não executável por `anon`. A reversão traz no cabeçalho: "só rodar em banco sem dado de produção; com dado, pedir decisão do dono".
 - Produção: o executor só aplica migração no banco local. Enquanto não existir o fluxo de aplicação na nuvem (E484), a PR de migração é testada no banco local e segue o caminho normal de PR; a partir da E484, PR com migração fica aberta para o dono.
 - O esqueleto completo só roda depois da E019, porque usa `tenants` e as funções de empresa. A E032 o prova com uma tabela de teste.
@@ -104,7 +104,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 **Pronto quando**
 - [ ] `public.comex_marcar_atualizacao()` existe e `anon` não a executa.
 - [ ] O teste prova as três coisas: `updated_at` muda, `updated_by` é o usuário, `created_*` não mudam.
-- [ ] Os três modelos e o documento existem; o documento tem a ordem de blocos e a tabela "Códigos de erro".
+- [ ] Os três modelos e o documento existem; o documento tem a ordem de blocos e a seção "Códigos de erro", que aponta para o contrato.
 - [ ] `docs/banco/modelos/migracao.sql` começa os privilégios com `revoke all`, não tem `delete` no `grant` de `authenticated` e não tem `grant` para `anon`.
 
 **Como verificar**
@@ -395,24 +395,20 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - **Contrato:** `plano/contrato/permissoes.md` (grupos G01 a G26 e funções de autorização); função `perfil_atual` (`plano/contrato/dados_11_visoes_e_funcoes.md`); resultado em `docs/banco/matriz_de_permissoes.md`
 - **Arquivos:** `scripts/gerar-matriz-permissoes.mjs`, `scripts/gerar-matriz-permissoes.test.mjs`, `docs/banco/matriz_de_permissoes.md`, `supabase/migrations/<carimbo>_funcoes_autorizacao.sql`, `supabase/rollbacks/<carimbo>_revert_funcoes_autorizacao.sql`, `supabase/tests/funcoes_autorizacao.test.sql`
 
-**Correções das simulações (valem sobre o texto abaixo)**
-- Funções de autorização: só as listadas no fim de `permissoes.md`; não crie `comex_pode_ler` nem `comex_pode_escrever`.
-- O banco não esconde coluna (decisão D-13): leitor e assistente leem os valores do processo e do pedido; o que é restrito está em tabela que eles não leem (G05, G08, G19, G20).
-- `perfil_atual()` devolve o formato de `plano/contrato/regras_complementares.md`.
-
 **O que fazer**
 1. Crie `scripts/gerar-matriz-permissoes.mjs`. Ele lê a tabela "Grupos" de `plano/contrato/permissoes.md` e os blocos `### tabela:` do contrato, e grava `docs/banco/matriz_de_permissoes.md` com uma linha por tabela: tabela, arquivo do contrato, grupo, lê, cria e altera, cancela, observação.
-2. Regras de expansão: tabela citada pelo nome num grupo fica nesse grupo; o grupo G01 recebe as demais tabelas de `dados_02_referencia.md` e `marco_tipo`; tabela do molde ou do kit sem grupo recebe "origem" (mantém as políticas de onde veio).
+2. Regras de expansão: tabela citada pelo nome num grupo fica nesse grupo; a exceção escrita em `plano/contrato/regras_complementares.md` ("Exceções e listas") vence o grupo: `custo_categoria` sai com administrador e financeiro em "cria e altera"; o grupo G01 recebe as demais tabelas de `dados_02_referencia.md` e `marco_tipo`; tabela do molde ou do kit sem grupo recebe "origem" (mantém as políticas de onde veio).
 3. O script falha se alguma tabela do contrato ficar sem grupo e sem "origem", ou se um grupo citar tabela que não existe. Com `--conferir`, só compara o arquivo gravado com o que geraria e sai com 1 se diferir.
 4. No fim do documento gerado, acrescente as seções fixas: correspondência entre papel e valor de `app_role`; tabela-verdade das funções de autorização; e "Como virar política" (item abaixo).
 5. Crie a migração `funcoes_autorizacao` com `comex_papel_em(papeis app_role[])` e, apoiadas nela: `comex_ve_financeiro()` (`buyer`, `coordinator`, `finance`, `diretor`, `admin`), `comex_edita_financeiro()` (`finance`, `admin`), `comex_ve_dado_bancario()` (`finance`, `diretor`, `admin`), `comex_pode_forcar_etapa()` (`coordinator`, `diretor`, `admin`) e `comex_pode_configurar()` (`coordinator`, `admin`).
-6. Na mesma migração, crie `perfil_atual() returns jsonb`, que devolve `{ "perfil": {...}, "papeis": [...], "empresas": [...], "empresa_atual_id": ... }` do usuário autenticado, lendo `profiles`, `user_roles`, `user_tenants` com `tenants`, e `current_tenant_id()`.
+6. Na mesma migração, crie `perfil_atual() returns jsonb`, que devolve, do usuário autenticado, o formato de `plano/contrato/regras_complementares.md`: `{ usuario_id, nome, email, papeis[], tenant_id, empresas: [{ tenant_id, nome }] }`. Lê `profiles`, `user_roles`, `user_tenants` com `tenants`, e `current_tenant_id()` para `tenant_id`.
 7. Escreva a prova, a reversão e os testes (do script e do banco).
 
 **Detalhes que não podem faltar**
 - Todas as funções são `stable security definer` com `set search_path = public, pg_temp`, sem execução para `public` e `anon`. `comex_papel_em` responde `exists (select 1 from public.user_roles where user_id = (select auth.uid()) and role = any(papeis))`: sem sessão, devolve falso.
 - `perfil_atual()` sem sessão levanta `42501`. Usuário sem papel recebe `"papeis": []`. A função só devolve dados do próprio usuário.
 - `usuario_pode_exportar` aparece na lista do contrato, mas depende de `excecao_exportacao` e é criada na E192.
+- O banco não esconde coluna (decisão D-13): leitor e assistente leem os valores do processo e do pedido. O que é restrito está em tabela que eles não leem (grupos G05, G08, G19 e G20). Escreva isso no topo da seção "Como virar política".
 - "Como virar política" fixa o padrão para todas as etapas de tabela: política restritiva de empresa primeiro; leitura "todos da empresa" usa `comex_papel_em` com os sete papéis; leitura "todos os autenticados" usa `using (true)` para `authenticated`; escrita usa `comex_papel_em` com os papéis da coluna "cria e altera"; "só por função" quer dizer nenhuma política de escrita; "cancela" é `update` das colunas de cancelamento, conferido por gatilho ou pela função da etapa; `delete` só onde o contrato disser.
 - O documento gerado traz no topo "Gerado por `scripts/gerar-matriz-permissoes.mjs`. Não editar à mão." e tem 187 linhas de tabela: 160 com grupo e 27 de origem.
 - Casos do teste de banco: para cada um dos sete papéis, o resultado das cinco funções booleanas (35 asserções, pela tabela-verdade); sem sessão, todas falsas; usuário sem papel, todas falsas; `perfil_atual()` devolve o papel e a empresa criados no teste; `anon` não executa nenhuma.
@@ -422,14 +418,14 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - [ ] A matriz tem 187 tabelas, nenhuma sem grupo ou origem.
 - [ ] As seis funções `comex_*` e `perfil_atual` existem e `anon` não as executa.
 - [ ] As 35 asserções da tabela-verdade passam.
-- [ ] `node scripts/verificar-contrato.mjs --tipo=funcao` mostra 1 de 52 prontas.
+- [ ] `node scripts/verificar-contrato.mjs --tipo=funcao` mostra 1 pronta (`perfil_atual`).
 
 **Como verificar**
 `node scripts/gerar-matriz-permissoes.mjs --conferir; echo $?` → `0`. ``grep -c '^| `' docs/banco/matriz_de_permissoes.md`` → `187` ou mais. `npx supabase db reset && npm run teste:banco` → verde. Consulta: `select count(*) from pg_proc where proname like 'comex\_%' and pronamespace = 'public'::regnamespace;` → `7` (as seis desta etapa e `comex_marcar_atualizacao`).
 
 **Não fazer**
 - Não criar política em tabela de negócio: cada etapa de tabela cria as suas.
-- Não criar `comex_pode_ler` nem `comex_pode_escrever`: não estão em `plano/contrato/permissoes.md`.
+- Não criar função de autorização fora da lista do fim de `plano/contrato/permissoes.md` (nada de `comex_pode_ler` nem `comex_pode_escrever`).
 - Não editar a matriz à mão nem alterar `plano/contrato/permissoes.md`.
 
 ### E026 — Criar a trilha de auditoria e o registro de segurança no molde do Supply
@@ -548,45 +544,43 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 
 ### E029 — Configurar o cofre de segredos do banco e a cifragem dos dados bancários
 - **Fase:** F01 · **Tipo:** banco
-- **Depende de:** E009, E016, E025, E028
-- **Contrato:** `plano/contrato/dados_00_convencoes.md`, seção 10 (dado sensível); variável `DADOS_BANCARIOS_CHAVE` (`plano/contrato/integracoes.md`, seção 6); `pesquisa/08_padroes_do_ecossistema.md`, seção 9.10
-- **Arquivos:** `supabase/migrations/<carimbo>_cofre_segredos.sql`, `supabase/rollbacks/<carimbo>_revert_cofre_segredos.sql`, `supabase/tests/cofre_segredos.test.sql`, `supabase/functions/_shared/dados_bancarios_cripto.ts`, `supabase/functions/_shared/dados_bancarios_cripto.test.ts`, `docs/operacao/cofre_de_segredos.md`, `docs/banco/dado_sensivel.md`
-
-**Correções das simulações (valem sobre o texto abaixo)**
-- A conta é cifrada **no banco**, com `pgcrypto` (`pgp_sym_encrypt`, AES-256), e a chave `DADOS_BANCARIOS_CHAVE` fica no Vault. Não crie `dados_bancarios_cripto.ts`: esta etapa instala a extensão, cria no Vault os segredos `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER` (valor local de teste gerado na hora) e cria as funções internas `cifrar_conta(text)` e `decifrar_conta(text)`, sem acesso por `authenticated`.
+- **Depende de:** E005, E010, E016, E017, E028
+- **Contrato:** `plano/contrato/dados_00_convencoes.md`, seção 10 (dado sensível); segredos `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER` (`plano/contrato/integracoes.md`, seção 6)
+- **Arquivos:** `supabase/migrations/<carimbo>_cofre_segredos.sql`, `supabase/rollbacks/<carimbo>_revert_cofre_segredos.sql`, `supabase/tests/cofre_segredos.test.sql`, `supabase/seeds/dev/05_cofre.sql`, `docs/operacao/cofre_de_segredos.md`, `docs/banco/dado_sensivel.md`
 
 **O que fazer**
-1. Crie a migração `cofre_segredos`: tire de `anon` e de `authenticated` qualquer privilégio no esquema `vault` e em `vault.decrypted_secrets` (`revoke`, repetível), e prove no bloco final que os dois papéis não têm `usage` no esquema nem `select` na visão.
-2. Leia no corpo de `_invoke_edge_function` (E028) os nomes dos segredos que ela busca no cofre e liste-os em `docs/operacao/cofre_de_segredos.md`: nome, para que serve, quem cria e como criar com `vault.create_secret` (local: o desenvolvedor, com valor próprio; produção: o dono, na E481).
-3. Copie `Promo_Supply_V2:supabase/functions/_shared/xbz_crypto.ts` para `supabase/functions/_shared/dados_bancarios_cripto.ts`, trocando a variável da chave para `DADOS_BANCARIOS_CHAVE` e adaptando os nomes das funções e o formato de saída ao passo 4. O módulo exporta `cifrarConta(texto: string): Promise<string>` e `decifrarConta(cifra: string): Promise<string>`.
-4. Formato da cifra: AES-GCM de 256 bits, vetor aleatório de 12 bytes por operação, saída em texto `v1:<vetor em base64>:<cifra com etiqueta em base64>`.
-5. Escreva `dados_bancarios_cripto.test.ts` com os casos abaixo.
-6. Escreva `docs/banco/dado_sensivel.md` com as regras da lista abaixo, para as etapas E075, E182, E205 e E402 seguirem.
-7. Escreva a reversão e o teste de banco; rode `npx supabase db reset`, `npm run teste:banco` e `deno task verificar`.
+1. Crie a migração `cofre_segredos`. Primeiro bloco: tire de `anon` e de `authenticated` qualquer privilégio no esquema `vault` e em `vault.decrypted_secrets` (`revoke`, repetível).
+2. Na mesma migração, crie `public.cifrar_conta(texto text) returns text` (`language plpgsql`, `volatile`, `security definer`, `set search_path = public, pg_temp`): lê a chave em `vault.decrypted_secrets` com `name = 'DADOS_BANCARIOS_CHAVE'` e devolve `translate(encode(extensions.pgp_sym_encrypt(texto, <chave>, 'cipher-algo=aes256, compress-algo=0'), 'base64'), E'\n', '')`.
+3. Crie `public.decifrar_conta(cifra text) returns text`, com os mesmos atributos, mas `stable`: lê a mesma chave e devolve `extensions.pgp_sym_decrypt(decode(cifra, 'base64'), <chave>)`.
+4. Nas duas: argumento nulo ou vazio levanta `22023`; chave ausente ou vazia no cofre levanta exceção com a mensagem "Segredo DADOS_BANCARIOS_CHAVE ausente no cofre", sem valor padrão. Depois, `revoke all on function ... from public, anon, authenticated, service_role`: só função `security definer` do mesmo dono chama.
+5. Crie `supabase/seeds/dev/05_cofre.sql`, só para o banco local: aborta se `auth.users` tiver e-mail que não termine em `@comex.test`; para `DADOS_BANCARIOS_CHAVE` e `LINK_PUBLICO_PEPPER`, se não houver linha com o nome em `vault.secrets`, chama `vault.create_secret(encode(extensions.gen_random_bytes(32), 'base64'), '<nome>')`. O valor é gerado na hora e não aparece em arquivo.
+6. Leia no corpo de `_invoke_edge_function` (E028) os nomes dos segredos que ela busca no cofre. Escreva `docs/operacao/cofre_de_segredos.md` com esses nomes e os dois do passo 5: para que serve, quem lê, quem cria e como criar com `vault.create_secret` (local: a semente ou o desenvolvedor; produção: o dono, na E481).
+7. Escreva `docs/banco/dado_sensivel.md` com as regras da lista abaixo, para as etapas E075, E182, E205 e E402 seguirem.
+8. Escreva a prova (as duas funções existem e nenhum dos três papéis as executa; `anon` e `authenticated` sem `usage` em `vault`), a reversão e o teste; rode `npx supabase db reset` e `npm run teste:banco`.
 
 **Detalhes que não podem faltar**
-- A chave nunca entra no repositório, em tabela, em log nem no cofre do banco: fica só na variável `DADOS_BANCARIOS_CHAVE` das funções de borda. São 32 bytes aleatórios em base64. Em desenvolvimento, cada pessoa gera a sua em `supabase/functions/.env`. Sem a variável, o módulo levanta erro claro e não cifra com chave padrão.
-- O cofre (`supabase_vault`) guarda só segredo de infraestrutura lido por rotina do banco, como no molde. Nenhum valor de segredo aparece em migração, semente ou documento: só o nome.
-- Regras de `docs/banco/dado_sensivel.md`: dado bancário de fornecedor fica só em `fornecedor_dado_bancario`, nunca em tabela de processo ou de pagamento; a coluna `conta` só aceita texto que comece com `v1:`; a cifragem acontece em função de borda, antes de gravar; a leitura passa por `fornecedor_dado_bancario_ler`, restrita a `comex_ve_dado_bancario()`, e cada leitura grava `audit_logs`; o gatilho de auditoria não copia `conta`; log e resposta de erro nunca trazem a conta; token de link público guarda só o hash; segredo de integração nunca fica em tabela.
-- O prefixo `v1` permite trocar a chave no futuro; o procedimento de troca é descrito no documento e não é implementado aqui.
-- O contrato não lista a função de borda que cifra e decifra a conta: não crie função de borda nesta etapa. O módulo fica pronto para quem for chamar.
-- Casos do teste Deno: cifrar e decifrar devolve o texto original; duas cifras do mesmo texto são diferentes; cifra adulterada em um caractere falha ao decifrar; chave ausente ou de tamanho errado levanta erro; a saída começa com `v1:`.
-- Casos do teste de banco: `anon` e `authenticated` sem `usage` em `vault` e sem `select` em `vault.decrypted_secrets`.
+- A cifra é feita dentro do banco, com `pgcrypto` e AES-256. A chave fica só no cofre; nenhuma função de borda, nem o front, a conhece. Não existe módulo de cifragem em `supabase/functions/_shared/`.
+- O cofre guarda também os segredos de infraestrutura lidos por rotina do banco, como no molde. Nenhum valor de segredo aparece em migração, semente, teste ou documento: só o nome.
+- A migração não cria os segredos: em produção quem cria é o dono. Por isso a prova da migração não exige que eles existam.
+- `LINK_PUBLICO_PEPPER` é a chave do HMAC dos tokens públicos, lida por `criar_link_publico` e `validar_link_publico` (E192). Trocar o valor invalida os links já enviados.
+- Perder `DADOS_BANCARIOS_CHAVE` torna ilegíveis as contas gravadas: o documento manda o dono guardar uma cópia fora do sistema. Trocar a chave exige decifrar e cifrar de novo todas as linhas na mesma transação; descreva o procedimento no documento, sem implementar.
+- Regras de `docs/banco/dado_sensivel.md`: dado bancário fica só em `fornecedor_dado_bancario`, nunca em tabela de processo ou de pagamento; quem cifra é `propor_dado_bancario`, com `cifrar_conta`, e quem decifra é só `fornecedor_dado_bancario_ler`, com `decifrar_conta` (E182); a leitura é restrita a `comex_ve_dado_bancario()` e cada uma grava `audit_logs`; o gatilho de auditoria não copia `conta`; log, atividade, alerta e mensagem de erro nunca trazem a conta; token de link público guarda só o hash; segredo de integração nunca fica em tabela.
+- Casos do teste, dentro da transação: se o segredo não existir (a integração contínua pode rodar sem a semente), o teste cria um com valor aleatório. Cifrar e decifrar devolve o texto original; duas cifras do mesmo texto são diferentes; a cifra de um texto de 8 caracteres tem 60 caracteres ou mais e não tem quebra de linha; cifra adulterada em um caractere falha ao decifrar; sem o segredo, `cifrar_conta` levanta erro; `anon`, `authenticated` e `service_role` recebem `42501` nas duas funções; `anon` e `authenticated` sem `usage` em `vault` e sem `select` em `vault.decrypted_secrets`.
 
 **Pronto quando**
-- [ ] `deno test supabase/functions/_shared/dados_bancarios_cripto.test.ts` passa com os cinco casos.
-- [ ] O teste de banco prova que `anon` e `authenticated` não leem o cofre.
-- [ ] `docs/operacao/cofre_de_segredos.md` lista os nomes dos segredos, sem valor.
-- [ ] `docs/banco/dado_sensivel.md` existe com as regras.
-- [ ] `git grep -n 'DADOS_BANCARIOS_CHAVE=.' -- . ':!plano'` não acha nenhuma linha (nenhum arquivo fora do plano traz valor para a chave).
+- [ ] As duas funções existem, com `search_path` fixo, e nem `authenticated` nem `service_role` as executam.
+- [ ] Depois de `npx supabase db reset`, o cofre local tem os dois segredos, e rodar a semente de novo não duplica nem troca o valor.
+- [ ] O teste de banco passa com os sete casos.
+- [ ] `docs/operacao/cofre_de_segredos.md` lista os nomes dos segredos, sem valor, e `docs/banco/dado_sensivel.md` tem as regras.
+- [ ] `git grep -nE '(DADOS_BANCARIOS_CHAVE|LINK_PUBLICO_PEPPER)=.' -- . ':!plano'` não acha nenhuma linha.
 
 **Como verificar**
-`deno test --allow-env supabase/functions/_shared/dados_bancarios_cripto.test.ts` → `5 passed`. `npx supabase db reset && npm run teste:banco` → verde. Consulta: `select has_schema_privilege('authenticated', 'vault', 'usage'), has_table_privilege('authenticated', 'vault.decrypted_secrets', 'select');` → `f | f`.
+`npx supabase db reset && npm run teste:banco` → verde. Consulta: `select has_function_privilege('authenticated', 'public.decifrar_conta(text)', 'execute'), has_function_privilege('service_role', 'public.decifrar_conta(text)', 'execute'), has_schema_privilege('authenticated', 'vault', 'usage');` → `f | f | f`. Consulta: `select count(*) from vault.secrets where name in ('DADOS_BANCARIOS_CHAVE','LINK_PUBLICO_PEPPER');` → `2`.
 
 **Não fazer**
 - Não criar a tabela `fornecedor_dado_bancario` (E075) nem `fornecedor_dado_bancario_ler` (E182).
 - Não gravar segredo, nem de exemplo, em arquivo versionado.
-- Não usar `pgcrypto` para cifrar a conta: a seção 10 das convenções manda cifrar na função de borda.
+- Não cifrar em função de borda nem copiar o módulo de cifragem do molde.
 
 ### E030 — Configurar o Auth (e-mail, convites, senha, URLs) e criar os buckets do Storage
 - **Fase:** F01 · **Tipo:** infra
@@ -599,7 +593,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 2. Em `[auth.email]`: entrada por e-mail e senha ligada; cadastro aberto desligado; troca de e-mail com confirmação dupla.
 3. Crie os modelos de e-mail em português, `supabase/templates/convite.html` e `supabase/templates/recuperacao.html`, e aponte-os em `[auth.email.template.invite]` e `[auth.email.template.recovery]` (`subject` e `content_path`). O link dos dois leva a `/definir-senha`.
 4. Crie a migração `storage_buckets`: insira em `storage.buckets` os cinco buckets `documentos`, `fotos`, `importacoes`, `relatorios` e `publico`, todos com `public = false`, com `on conflict (id) do nothing`.
-5. Restrinja os tipos de arquivo onde o contrato permite deduzir: `fotos` só imagem; `importacoes` só CSV e XLSX; `relatorios` só CSV, XLSX e PDF. `documentos` e `publico` ficam sem restrição de tipo.
+5. Em todos os buckets, `file_size_limit` de 20 MB (limite de anexo de `plano/contrato/regras_complementares.md`). Restrinja os tipos de arquivo onde o contrato permite deduzir: `fotos` só imagem; `importacoes` só CSV e XLSX; `relatorios` só CSV, XLSX e PDF. `documentos` e `publico` ficam sem restrição de tipo no bucket.
 6. Escreva a prova, a reversão e o teste.
 7. Escreva `docs/operacao/auth_e_storage.md`: o que está no `config.toml`, o que o dono precisa configurar no projeto da nuvem (URLs com o valor de `APP_URL`, envio de e-mail pelo Resend, modelos) e a convenção de caminho do item abaixo.
 8. Rode `npx supabase config validate`, `npx supabase db reset` e `npm run teste:banco`.
@@ -611,13 +605,13 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 - E-mail em produção sai pelo Resend, como no molde. Os dados de SMTP não estão em `pesquisa/`: confira na documentação do Resend antes de preencher, e nunca grave a chave no `config.toml`. Aviso do registro de mudanças da Supabase (03/06/2026): em projeto novo do plano gratuito, os modelos de e-mail só podem ser personalizados com SMTP próprio.
 - No banco local os e-mails caem na caixa de teste do CLI (seção `[local_smtp]`, antigo `[inbucket]`).
 - Aplicar esta configuração no projeto da nuvem mexe em infraestrutura: fica para o dono, nas etapas E481 e E482. Aqui não se usa `config push`.
-- O contrato não define limite de tamanho por bucket: não crie limite próprio; registre em "Decisões pendentes do dono".
-- Casos do teste: os cinco buckets existem; nenhum é público; como `authenticated`, `select count(*) from storage.objects` devolve 0.
+- O contrato aceita como anexo PDF, JPG, PNG, WEBP, XLSX e DOCX. Quem recusa os outros tipos é a tela e a função de borda que recebe o arquivo; o bucket `documentos` fica aberto porque a aba Aduana também anexa XML de declaração e de nota (E365 e E366).
+- Casos do teste: os cinco buckets existem, todos com limite de 20 MB; nenhum é público; como `authenticated`, `select count(*) from storage.objects` devolve 0.
 
 **Pronto quando**
 - [ ] `npx supabase config validate` não aponta erro.
 - [ ] `enable_signup = false`, `enable_anonymous_sign_ins = false` e `minimum_password_length = 10` estão no `config.toml`.
-- [ ] Os cinco buckets existem, todos privados.
+- [ ] Os cinco buckets existem, todos privados e com `file_size_limit = 20971520`.
 - [ ] Um convite criado no painel local chega à caixa de teste com o texto em português e link para `/definir-senha`.
 - [ ] `docs/operacao/auth_e_storage.md` existe, sem chave nem senha.
 
@@ -648,7 +642,7 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 **Detalhes que não podem faltar**
 - Nenhuma senha em arquivo versionado, nem de desenvolvimento. O domínio `comex.test` não existe na internet: nenhum e-mail real é usado.
 - Primeira instrução da semente: abortar com exceção se existir em `auth.users` algum e-mail que não termine em `@comex.test`. Isso impede a semente de rodar em banco que não seja o local.
-- A semente só roda no `db reset` local, pela configuração `[db.seed]` da E005. Nenhum fluxo de produção usa `supabase/seeds/dev/`.
+- A semente é a primeira a rodar (`sql_paths` da E005), antes de `05_cofre.sql` e `10_kit_eventos.sql`. Só roda no `db reset` local, pela configuração `[db.seed]` da E005. Nenhum fluxo de produção usa `supabase/seeds/dev/`.
 - Antes de escrever o `insert` em `auth.users` e `auth.identities`, confira as colunas obrigatórias no banco local (`\d auth.users`); os campos de token de texto ficam como texto vazio, não nulos.
 - Se o molde cria o perfil por gatilho (E019), a semente atualiza o perfil criado em vez de inserir outro.
 - Os identificadores são fixos (por exemplo, terminados em `0001` a `0007`) para que documentos e testes de ponta a ponta possam citá-los. Os testes pgTAP não dependem da semente.
@@ -711,18 +705,15 @@ Contrato desta fase: `plano/contrato/dados_00_convencoes.md`, `plano/contrato/da
 
 ## Anotações de quem escreveu a fase
 
-Pontos vistos durante a escrita. Boa parte foi decidida depois em `plano/contrato/`; onde houver resposta lá ou em `regras_complementares.md`, ela vale. O que não tiver resposta, o executor relata na PR.
+Só ficaram os pontos ainda sem resposta em `plano/contrato/`. O executor relata na PR o que encontrar.
 
-- E017: o contrato dá o nome do gatilho `trg_<tabela>_updated_at`, mas não o da função que ele executa; a etapa usa `comex_marcar_atualizacao()`. Também não há lista dos códigos de erro `CX001` em diante citados em `dados_11_visoes_e_funcoes.md`.
 - E018: `tenants` do molde tem coluna do tipo `enum` `regime_tributario`, e o contrato tem a tabela `regime_tributario` (E055): os dois nomes não cabem no mesmo esquema. A seção 4 de `dados_00_convencoes.md` só cita `app_role` como `enum`, mas as tabelas herdadas usam outros (`tenant_status`, `audit_action_type`).
 - E018 e E019: o roteiro põe `app_role` na E019, mas `user_tenants.role` (E018) precisa do tipo; e as funções `get_user_grupo_id` e `tenant_in_my_group`, listadas com a base multiempresa, leem `profiles` (E019). As etapas resolvem a ordem; o contrato não trata disso.
 - E019: nenhuma etapa do roteiro carrega `permissions` e `role_permissions`. A função `perfil_no_meu_grupo` e o gatilho que cria o perfil não estão na lista de funções a copiar.
 - Parte A.1 de `dados_01_base_e_transversais.md`: manda copiar `trg_assign_numero_sequencial`, mas nenhuma etapa a cria e nenhuma tabela do Comex tem a coluna `numero` que ela exige (a numeração do Comex é de `gerar_codigo`, E168). Não foi incluída.
 - E023: o contrato não define o `time_id` do quadro "Importação" (identificador do time no Departamento Pessoal), e a pesquisa não registra o nome do arquivo do modelo de tarefas do kit.
 - E024: `chave_mestra_alvo` tem chave primária `tabela`, o que impede declarar `parceiro` como fornecedor e transportadora; a entidade empresa do kit é `singu_empresa_id`, e a tabela `empresa` usa `finance_empresa_id`, que não está no registro do kit; o roteiro não diz em que etapa cada alvo é declarado (a E024 aponta E061, E063, E068 e E095).
-- E025: a seção 5 de `dados_00_convencoes.md` cita `comex_pode_ler(tabela)` e `comex_pode_escrever(tabela)`, que não estão em `permissoes.md`; o formato do `jsonb` de `perfil_atual()` não está definido; oito tabelas de `dados_02_referencia.md` caem em dois grupos (G01 e G02 ou G10).
-- E026: o contrato não dá nome ao gatilho genérico de auditoria nem diz quais tabelas são "sensíveis"; ficou para a E205.
+- E025 e E197: `documento_tipo`, `custo_categoria` e as seis tabelas do G02 também cabem no texto do G01 ("todas de `dados_02_referencia.md`"). As etapas usam a regra "grupo que cita a tabela pelo nome vence".
 - E028: `check_rate_limit` precisa de tabela de apoio que o contrato não lista; `dependency_health_history` é citada sem bloco de tabela; para `webhook_events`, `edge_function_calls` e `cron_heartbeats` o grupo G13 (sem política) pode divergir de "manter as políticas da origem".
-- E029: a seção 10 de `dados_00_convencoes.md` manda cifrar `fornecedor_dado_bancario.conta` em função de borda com `DADOS_BANCARIOS_CHAVE`, mas `integracoes.md` não lista função de borda que cifre ou decifre a conta, e a leitura prevista é por função de banco (`fornecedor_dado_bancario_ler`), que não tem acesso à chave. Afeta E075, E182 e E402. Os nomes dos segredos do cofre também não estão no contrato.
-- E030: o contrato não define limite de tamanho nem tipos de arquivo por bucket, não diz se há segundo fator (o molde tem) e não há em `pesquisa/` os dados de SMTP do Resend.
+- E030: o contrato não diz se há segundo fator (o molde tem), e não há em `pesquisa/` os dados de SMTP do Resend.
 - E031: o contrato não diz como os usuários de desenvolvimento recebem senha sem quebrar a regra de não versionar segredo.

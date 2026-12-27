@@ -1,0 +1,294 @@
+{
+ "rodada": 3,
+ "cenarios": 105182,
+ "verificacoes": 1351175,
+ "chaves": {
+  "comprador_propoe_conta": true,
+  "alteracao_cria_linha": true,
+  "alteracao_trava_liberado": true,
+  "verifica_diferente_de_quem_alterou": true,
+  "alcada_guarda_dois": true,
+  "envio_confere_conta": true,
+  "alcada_so_com_dois": true,
+  "avanco_por_evento": true,
+  "rolagem_manual": true,
+  "eta_base_definida": true,
+  "f_pausar": true,
+  "f_cancelar": true,
+  "etapa_inicial": true,
+  "saldo_por_embarque": true,
+  "checklist_idempotente": true,
+  "conta_de_parceiro": true,
+  "marco_qual_evento_vale": true,
+  "free_time_dia_base": true,
+  "data_local_do_fato": true,
+  "radar_base_valor_aduaneiro": true,
+  "radar_encomenda_conta": true,
+  "radar_janela_definida": true,
+  "radar_amostra_fora": true,
+  "radar_por_matriz": true,
+  "radar_data_registro": true,
+  "normalizacao_ampliada": true,
+  "dedup_com_fonte": true,
+  "contagem_entre_fontes": true,
+  "dedup_id_externo": true,
+  "saldo_pela_invoice": true,
+  "alocacao_com_trava": true,
+  "mover_confere_origem": true,
+  "pular_etapas_definido": true,
+  "planejador_desconta_parada": true,
+  "motor_preco_inclui_frete": true,
+  "motor_taxas_cambio": true,
+  "motor_residuo": true,
+  "motor_reserva_rateio": true,
+  "motor_peso_liquido": true,
+  "motor_quantidade_zero": true
+ },
+ "simuladores": [
+  {
+   "codigo": "S01",
+   "nome": "Acesso: cada papel em cada tela",
+   "premissas": [
+    "Visões são `security_invoker = true`: valem as políticas das tabelas de base.",
+    "As tabelas de base de cada visão vêm da descrição da visão no contrato."
+   ],
+   "cenarios": 624,
+   "verificacoes": 1943,
+   "medidas": {
+    "telas com login avaliadas": 107,
+    "papéis": 7
+   },
+   "achados": [
+    {
+     "codigo": "A02",
+     "gravidade": "baixa",
+     "titulo": "Papel admitido na tela não lê uma parte opcional do que a visão junta",
+     "ocorrencias": 18,
+     "exemplos": [
+      "/: assistente não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: leitor não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: assistente não lê pagamento_exterior (G19) via vw_processo_prazos"
+     ],
+     "casos": [
+      "/: assistente não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: leitor não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: assistente não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/: leitor não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/: assistente não lê numerario (G19) via vw_processo_prazos",
+      "/: leitor não lê numerario (G19) via vw_processo_prazos",
+      "/pendencias: assistente não lê pagamento_exterior (G19) via vw_minhas_pendencias",
+      "/pendencias: leitor não lê pagamento_exterior (G19) via vw_minhas_pendencias",
+      "/pendencias: assistente não lê despesa_parceiro (G19) via vw_minhas_pendencias",
+      "/pendencias: leitor não lê despesa_parceiro (G19) via vw_minhas_pendencias",
+      "/pendencias: assistente não lê numerario (G19) via vw_minhas_pendencias",
+      "/pendencias: leitor não lê numerario (G19) via vw_minhas_pendencias",
+      "/processos/calendario: assistente não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/processos/calendario: leitor não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/processos/calendario: assistente não lê numerario (G19) via vw_processo_prazos",
+      "/processos/calendario: leitor não lê numerario (G19) via vw_processo_prazos",
+      "/processos/:id: assistente não lê custo_lancamento (G19) via vw_processo_resumo",
+      "/processos/:id: leitor não lê custo_lancamento (G19) via vw_processo_resumo"
+     ],
+     "onde": "telas_*.md",
+     "correcao": "aceitável se a tela disser o que cada papel deixa de ver",
+     "aceito": "Por desenho: a visão junta trechos de grupos mais restritos por junção opcional; quem não pode ler recebe o trecho vazio (pagamentos e numerários somem do painel, do calendário e das pendências de leitor e assistente). Está na regra geral de dados_11."
+    }
+   ]
+  },
+  {
+   "codigo": "S02",
+   "nome": "Cobertura: riscos, alertas e ações de tela",
+   "premissas": [
+    "Riscos: os 77 do catálogo da pesquisa 06.",
+    "Controle esperado por risco: definido na tabela CONTROLES deste arquivo, a partir da coluna 'dado ou controle no sistema' da pesquisa."
+   ],
+   "cenarios": 140,
+   "verificacoes": 333,
+   "medidas": {
+    "riscos avaliados": 77,
+    "regras de alerta avaliadas": 49,
+    "ações de tela avaliadas": 14
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S03",
+   "nome": "Motor de custo",
+   "premissas": [
+    "Cálculo escrito a partir de plano/contrato/motor_de_custo.md, com decimal e arredondamento por adição.",
+    "20000 entradas sorteadas: 1 a 12 itens, 1 a 8 NCM, preço de US$ 0,30 a US$ 60, câmbio de 4,80 a 6,60, quatro modais, três regimes da empresa."
+   ],
+   "cenarios": 56465,
+   "verificacoes": 124549,
+   "medidas": {
+    "virada do regime em 01/03/2027: variação mediana do desembolso": "-6.0%",
+    "virada do regime: faixa de 90% dos casos": "-12.7% a -3.6%",
+    "casos em que CBS e IBS dentro da base do ICMS mudam o desembolso em mais de 1%": "100%",
+    "entradas recusadas na validação, com mensagem (quantidade zero ou falta de peso líquido)": 1774,
+    "simulações que o cálculo recusa por falta de peso": 0,
+    "simulações com quantidade zero": 0,
+    "simulações com antidumping por quilo sem peso líquido": 0
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S04",
+   "nome": "Pagamento ao exterior e troca de conta bancária",
+   "premissas": [
+    "Seis composições de equipe, com e sem valor acima da alçada.",
+    "Leituras percorridas quando o contrato não fecha a regra: alteração de conta cria linha nova ou altera a existente; a trava de pagamentos pendentes alcança ou não o pagamento já liberado."
+   ],
+   "cenarios": 12,
+   "verificacoes": 648,
+   "medidas": {
+    "estados percorridos": 648,
+    "leituras do contrato percorridas": 1
+   },
+   "achados": [
+    {
+     "codigo": "P04",
+     "gravidade": "alta",
+     "titulo": "Equipe que não consegue pagar: nenhuma sequência permitida chega ao envio com as travas atendidas",
+     "ocorrencias": 4,
+     "exemplos": [
+      "equipe 'dono (administrador e diretor) e comprador, sem financeiro', valor acima da alçada",
+      "equipe 'dono faz tudo (administrador, diretor, financeiro) e comprador', valor acima da alçada",
+      "equipe 'uma pessoa só com todos os papéis'"
+     ],
+     "casos": [
+      "equipe 'dono (administrador e diretor) e comprador, sem financeiro', valor acima da alçada",
+      "equipe 'dono faz tudo (administrador, diretor, financeiro) e comprador', valor acima da alçada",
+      "equipe 'uma pessoa só com todos os papéis'",
+      "equipe 'uma pessoa só com todos os papéis', valor acima da alçada"
+     ],
+     "onde": "permissoes.md (G08), 05_MANUAL",
+     "correcao": "deixar o comprador propor a conta (sem ler de volta) e o financeiro verificar; documentar o mínimo de duas pessoas",
+     "aceito": "Empresa de uma pessoa só não paga ao exterior pelo sistema: a regra de duas pessoas (uma inclui a conta, outra verifica) é a defesa contra o golpe da troca de conta e não tem exceção. Fica escrito na decisão D-14 e no manual, seção 7."
+    }
+   ]
+  },
+  {
+   "codigo": "S05",
+   "nome": "Ciclo de vida do processo no Kanban",
+   "premissas": [
+    "10000 importações sorteadas. Modalidade: 60% direta, 20% conta e ordem, 20% encomenda. Modal: 55% contêiner cheio, 22% carga fracionada, 18% aéreo, 5% courier.",
+    "Sinal de 0%, 30%, 50% ou 100%; 85% com inspeção; 15% com licença; 45% recompra de fornecedor já homologado.",
+    "Linha do tempo: 30% com atraso de produção (40% deles sem aviso do fornecedor), 12% com rolagem, canal verde em 85%; original do conhecimento atrasado em 12%, numerário em 15% e saldo em 10% dos processos.",
+    "As frequências são premissas do gerador, não estatística do setor; servem para achar as situações, não para medir o mercado."
+   ],
+   "cenarios": 10000,
+   "verificacoes": 627372,
+   "medidas": {
+    "processos que precisam de dispensa manual": "0%",
+    "dispensas manuais por processo (média)": 0,
+    "itens do manual com condição marcada": 41,
+    "processos com a carga à frente do cartão": "0%",
+    "problemas reais ocorridos": 28441,
+    "problemas reais avisados por alguma regra": "100%",
+    "alertas por processo (média e máximo)": "8.5 e 100",
+    "pausas, cancelamentos, embarques parciais, voltas de etapa": "414, 280, 1027, 612",
+    "processos com pagamento a parceiro": 5339
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S06",
+   "nome": "Rastreio, datas e free time",
+   "premissas": [
+    "6000 embarques marítimos. 35% rastreados por duas fontes. Em 25% a fonte corrige o horário de um evento já enviado; em 30% reenvia o mesmo evento.",
+    "Previsão de chegada: de 0 a 8 mudanças por embarque, de 1 ou 2 dias cada."
+   ],
+   "cenarios": 6000,
+   "verificacoes": 84328,
+   "medidas": {
+    "embarques com o mesmo marco gravado em mais de um horário": "62%",
+    "embarques em que o dia do marco muda conforme a leitura da regra": "20%",
+    "descargas em que a data em UTC difere da data no porto": "12.2%",
+    "embarques com mudança de previsão": 4010,
+    "contêineres com um dia de diferença no free time conforme a leitura": 3445
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S07",
+   "nome": "Limite do Radar",
+   "premissas": [
+    "4000 empresas simuladas, 24 meses, de 6 a 22 compras cada. 70% das compras diretas, 15% conta e ordem, 15% encomenda; 5% são amostras sem cobertura cambial.",
+    "Valor aduaneiro de 12% a 30% acima do valor da mercadoria na origem.",
+    "Regra da norma: conta o valor aduaneiro das declarações registradas em seis meses consecutivos; vale para o adquirente na conta e ordem e para o encomendante na encomenda; importação sem cobertura cambial não conta."
+   ],
+   "cenarios": 4000,
+   "verificacoes": 337638,
+   "medidas": {
+    "compras avaliadas": 56273
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S08",
+   "nome": "Inteligência: nomes de fornecedor e registros de embarque",
+   "premissas": [
+    "Nomes reais: os fornecedores apurados no estudo (HISTORICO.md) e as fábricas de dados/fabricas_mochila_made_in_china.csv.",
+    "8000 embarques sorteados; 40% chegam por duas fontes. Entre fontes: peso arredondado em 50%, data diferente em 30%, NCM de 6 dígitos em 35%, BL ausente em 45%."
+   ],
+   "cenarios": 8843,
+   "verificacoes": 13713,
+   "medidas": {
+    "nomes reais usados": 106,
+    "grafias geradas": 843,
+    "nomes distintos depois da normalização do contrato": 550,
+    "nomes distintos com a normalização ampliada": 252,
+    "embarques reais": 8000,
+    "linhas gravadas": 12027,
+    "embarques contados duas vezes por virem de duas fontes": 3194
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S09",
+   "nome": "Pedido, alocação, embarque parcial e uso simultâneo",
+   "premissas": [
+    "8000 pedidos: tolerância de quantidade de 0%, 3%, 5% ou 10%; 25% saem em dois ou três embarques; quantidade embarcada varia dentro da tolerância.",
+    "Uso simultâneo: todas as ordens possíveis de 'ler saldo' e 'gravar' entre duas sessões; e dois usuários movendo o mesmo cartão."
+   ],
+   "cenarios": 8098,
+   "verificacoes": 8099,
+   "medidas": {
+    "pedidos com embarque parcial": 1976,
+    "ordens de leitura e gravação percorridas": 54,
+    "combinações de dois usuários no mesmo cartão": 44
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S10",
+   "nome": "Prazos: da necessidade no estoque à data limite do pedido",
+   "premissas": [
+    "5000 datas de necessidade entre março de 2027 e fevereiro de 2028; produção de 25 a 60 dias; trânsito de 35 a 55 dias (marítimo) ou 5 a 9 (aéreo).",
+    "Parada de fábrica considerada: de 25/01 a 21/02/2027 (Ano Novo Chinês em 06/02/2027) e de 01 a 07/10/2027."
+   ],
+   "cenarios": 5000,
+   "verificacoes": 10002,
+   "medidas": {
+    "cenários em que a parada de fábrica muda a data limite do pedido": "31%",
+    "dias de erro de quem planeja sem a parada (média e máximo)": "16 e 28",
+    "necessidades de 2027 cuja data limite do pedido já passou em 27/12/2026": "21%"
+   },
+   "achados": []
+  },
+  {
+   "codigo": "S11",
+   "nome": "Eventos entre sistemas",
+   "premissas": [
+    "6000 processos. Cada um: de 3 a 14 mudanças de etapa (8% voltam etapa), de 0 a 6 mudanças de previsão de chegada (25% voltam para uma data já avisada), um pagamento liberado (5% travados por troca de conta e liberados de novo), 3% cancelados.",
+    "Entrega: cada evento chega de uma a três vezes e 20% fora de ordem; o destino descarta chave de negócio repetida."
+   ],
+   "cenarios": 6000,
+   "verificacoes": 142550,
+   "medidas": {
+    "tipos de evento com chave lidos do contrato": 11
+   },
+   "achados": []
+  }
+ ]
+}

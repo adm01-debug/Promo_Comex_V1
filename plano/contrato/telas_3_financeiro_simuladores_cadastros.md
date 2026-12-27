@@ -5,7 +5,7 @@ Regras gerais de tela em `telas_1_acesso_inicio_processos.md`.
 ## Financeiro
 
 ### tela: /financeiro/pagamentos
-Nome: Pagamentos ao exterior · Módulo: financeiro · Papéis: financeiro, coordenador, diretor, administrador
+Nome: Pagamentos ao exterior · Módulo: financeiro · Papéis: financeiro, coordenador, diretor, administrador, comprador (comprador só lê)
 Objetivo: agenda de tudo o que há para pagar lá fora e o que trava cada pagamento.
 Dados: `vw_pagamento_agenda`, `liberar_pagamento`.
 Componentes: `AgendaPagamentos` (por semana), `TabelaPagamentos`, `SeloTrava` (conta não verificada, condição não cumprida, inspeção reprovada, sem aprovação), `DialogoLiberarPagamento` (confere beneficiário, banco, SWIFT e valor contra a proforma).
@@ -253,7 +253,7 @@ Componentes: `TabelaAuditoria` (quem, quando, o quê, antes e depois), `FiltrosA
 Nome: Parâmetros do sistema · Módulo: configurações · Papéis: administrador
 Dados: `configuracao_sistema`.
 Componentes: `FormularioParametros` (numeração, moeda padrão, estado da sede, tolerâncias da conferência cruzada, remetente de e-mail, teto de gasto com IA, alçada de pagamento, margem de segurança do Radar).
-Regras: a alçada de pagamento só pode ser ligada quando há pelo menos duas pessoas habilitadas a aprovar, uma delas diretor; a tela diz quem são. Sem isso, o campo fica desligado, com a explicação.
+Regras: a alçada nasce em 0 (segunda aprovação em todo pagamento). A tela diz quem está habilitado a aprovar e avisa, em destaque, quando não há duas pessoas, uma delas diretor, porque nesse caso nenhum pagamento sai. Mudar o valor pede motivo e fica na auditoria.
 
 ### tela: /perfil
 Nome: Minha conta · Módulo: configurações · Papéis: todos

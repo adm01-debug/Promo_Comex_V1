@@ -20,12 +20,13 @@ regime: codigo do regime (derivado da data; pode ser forçado para simular)
 empresa: { regime_tributario: simples_nacional|lucro_presumido|lucro_real, uf, contribuinte_icms }
 modalidade: direta|conta_e_ordem|encomenda
 trading?: { uf, taxa_administracao_pct, base_taxa, taxa_minima_brl, repasse_beneficio_pct }
-beneficio?: { tipo, carga_efetiva_interna_pct, carga_efetiva_interestadual_pct, antecipacao_pct, taxa_fundo_pct }
+beneficio?: { tipo, carga_efetiva_interna_pct, carga_efetiva_interestadual_pct, antecipacao_pct, taxa_fundo_pct, aliquota_destacada_interna_pct? }
 uf_importador, uf_destino
 modal: maritimo_fcl|maritimo_lcl|aereo|courier
 incoterm, moeda
 taxas_cambio: { USD: taxa, CNY: taxa, EUR: taxa }   (reais por unidade de cada moeda usada; todo valor de entrada vem com a sua moeda)
-preco_inclui_frete: boolean, preco_inclui_seguro: boolean   (verdadeiro em CIF, CFR, CIP e CPT)
+preco_inclui_frete: boolean    (verdadeiro em CFR, CIF, CPT, CIP e nos de entrega)
+preco_inclui_seguro: boolean   (verdadeiro só em CIF, CIP e nos de entrega; em CFR e CPT o seguro é por nossa conta)
 itens[]: { id, ncm, quantidade, preco_unitario, peso_bruto_kg, peso_liquido_kg, cbm,
            aliquotas: { ii, ipi, pis, cofins, cofins_adicional, icms, fcp, cbs, ibs, is },
            antidumping?: { tipo: especifica|ad_valorem, valor, unidade },
@@ -33,10 +34,12 @@ itens[]: { id, ncm, quantidade, preco_unitario, peso_bruto_kg, peso_liquido_kg, 
 frete_internacional, seguro_internacional  (cada um com a sua moeda; o frete real é sempre informado, mesmo quando já está no preço)
 despesas_no_exterior_ate_destino            (entram no valor aduaneiro)
 despesas[]: { categoria, valor, moeda, base_rateio, entra_na_base_icms: boolean, recuperavel: boolean }
-parametros: { afrmm_pct, tus_base, tus_faixas[], pis_pct, cofins_pct, cbs_pct, ibs_pct, iof_cambio_pct, seguro_padrao_pct }
+parametros: { afrmm_pct, tus_base, tus_faixas[], pis_pct, cofins_pct, cbs_pct, ibs_pct, iof_cambio_pct, seguro_padrao_pct, icms_interestadual_importado_pct }
 opcoes: { cbs_ibs_na_base_icms: boolean (padrão false), ipi_residual: boolean por item (padrão pela lista), agrupar_adicoes: boolean (padrão true) }
-calendario: { data_pedido, pct_sinal, prazo_producao_dias, transit_dias, despacho_dias }
+calendario: { data_pedido, pct_sinal, prazo_producao_dias, transit_dias, despacho_dias, margem_embarque_dias }
 ```
+
+O motor recebe o antidumping já escolhido. Quem o escolhe é `calcular-custo`, pelo país de origem: o corpo e a simulação levam `origem_id` (local de embarque) e, quando o país de origem da mercadoria é outro, `pais_origem_id`. Sem nenhum dos dois, a função calcula sem antidumping e avisa que a conta pode estar incompleta. `ganho_fiscal_proprio` é o da importação direta com benefício (caso H); `ganho_fiscal_repassado`, o da encomenda.
 
 ## 3. Passos do cálculo
 
@@ -72,14 +75,20 @@ calendario: { data_pedido, pct_sinal, prazo_producao_dias, transit_dias, despach
 
 - O ICMS da importação é do estado do importador de registro: da própria empresa na importação direta; do adquirente na conta e ordem; da trading na encomenda. O porto de descarga não muda o ICMS.
 - Sem benefício: vale o cálculo dos passos 12 a 14 com a alíquota interna do estado do importador.
-- Com benefício estadual (importador estabelecido no estado do benefício): o ICMS no desembaraço é `antecipacao_pct` × base, ou zero quando só há diferimento. O custo de ICMS da operação passa a ser a carga efetiva sobre o valor de saída, mais os fundos: `valor_saida × (carga_efetiva_pct + taxa_fundo_pct)`, usando a carga interestadual quando o destino é outro estado.
-- Valor de saída estimado = custo total da importação até a entrada, mais a margem ou taxa da trading.
+- Com benefício estadual (importador estabelecido no estado do benefício), mudam duas coisas:
+  - **Caixa**: o ICMS no desembaraço é `antecipacao_pct` × base do ICMS, ou zero quando só há diferimento.
+  - **Custo**: ganho fiscal = (alíquota destacada na saída − carga efetiva − fundos) × valor de saída. A alíquota destacada é `icms_interestadual_importado_pct` (4%) na saída para outro estado e, na saída dentro do estado, a alíquota que o regime manda destacar (`aliquota_destacada_interna_pct` do benefício; vazia, o ganho é zero, com aviso: nunca use a alíquota interna cheia); a carga efetiva é a correspondente. É a fórmula da pesquisa 05, seção 7. O ganho **diminui** o custo líquido; nunca some a carga efetiva como custo, porque o ICMS da saída não aparece no cenário sem benefício.
+- Custo líquido com benefício = custo líquido do mesmo cenário sem benefício − ganho fiscal. Ganho negativo é possível e aparece como perda.
+- Valor de saída = preço de venda informado × quantidade; sem preço, custo líquido sem benefício ÷ (1 − alíquota destacada), com aviso de que é estimado.
+- Empresa do Simples Nacional não usa estes benefícios na importação direta: o motor recusa a combinação. Na encomenda o benefício é da trading e pode existir.
+- Venda a consumidor final de outro estado, comum em brinde, tem diferencial de alíquota: o motor avisa que o ganho pode sumir.
 
 ### 3.5 Modalidades com trading
 
 - **Conta e ordem**: os tributos federais são os mesmos; soma-se a taxa de administração da trading (`taxa_administracao_pct` × base, respeitado o mínimo). A empresa é quem paga o exterior.
-- **Encomenda**: a trading compra e revende. O custo da empresa é o valor da nota de venda estimado: custo de importação da trading + margem + tributos da saída.
-- **Ganho do benefício repassado** = (crédito de ICMS que a empresa toma na entrada − carga efetiva − fundos) × valor de saída × `repasse_beneficio_pct`. Com saída interestadual de mercadoria importada, o crédito da empresa é de 4%.
+- **Encomenda**: a trading compra e revende. Nota de venda = (custo líquido da trading + margem) ÷ (1 − alíquota destacada + (alíquota destacada − carga efetiva − fundos) × `repasse_beneficio_pct`). A margem é a taxa da trading. Sem benefício, o termo do repasse é zero.
+- O custo líquido da empresa é a nota menos o crédito de ICMS que ela toma na entrada (a alíquota destacada; zero para Simples ou não contribuinte). PIS e COFINS seguem o regime da empresa pela tabela 3.7: no lucro presumido e no Simples não voltam, e o custo tem de mostrá-los. A conferir com o contador.
+- **Ganho repassado** = (alíquota destacada − carga efetiva − fundos) × nota de venda × `repasse_beneficio_pct`. Só existe na encomenda: na conta e ordem o ICMS é do estado do adquirente e o benefício da trading não vale.
 - O resultado mostra em linhas separadas: taxa da trading, ganho fiscal repassado, frete interno adicional do estado de desembaraço até a sede, e o risco fiscal associado (texto vindo de `beneficio_fiscal_uf.riscos_md`).
 - Este trecho é modelo de comparação entre cenários, não apuração fiscal: o resultado traz o aviso "validar com o contador antes de decidir".
 
@@ -107,7 +116,7 @@ A tabela é o padrão das marcas `recuperavel_*` em `tributo`; o administrador a
 - Resíduo: cada parte é arredondada a centavos; o centavo que sobra ou falta vai para o item de maior valor aduaneiro da adição (empate: o de menor ordem). A soma das partes é sempre igual ao total. A função do banco `ratear_custos_processo` usa a mesma regra.
 - Cada despesa é distribuída pela base indicada: valor, peso bruto, volume ou quantidade.
 - **Custo por unidade** = (mercadoria + frete + seguro + tributos + despesas do item) ÷ quantidade. **Custo líquido por unidade** desconta os recuperáveis.
-- **Fator de nacionalização** = custo total ÷ valor da mercadoria em reais.
+- **Fator de nacionalização** = custo total ÷ valor da mercadoria em reais. Só compara cenários do mesmo incoterm: em CIF o frete já está no valor da mercadoria.
 - **Economia** = (preço nacional de referência − custo líquido por unidade) ÷ preço nacional de referência.
 - **Margem** = (preço de venda − custo líquido por unidade) ÷ preço de venda.
 
@@ -117,7 +126,7 @@ O motor recusa, com mensagem dizendo o que falta, em vez de calcular errado: ite
 
 ### 3.9 Calendário de desembolso
 
-A partir de `calendario`, o motor devolve a lista de saídas de caixa com data e valor: sinal na data do pedido; saldo na data da cópia do conhecimento (pedido + produção + margem de embarque); frete e seguro no embarque; tributos e Taxa Siscomex na data prevista do registro; ICMS no desembaraço; despesas de destino e transporte na retirada.
+A partir de `calendario`, o motor devolve a lista de saídas de caixa com data e valor: sinal na data do pedido; saldo na data da cópia do conhecimento (pedido + produção + `margem_embarque_dias`, padrão 10); frete e seguro no embarque; tributos e Taxa Siscomex na data prevista do registro; ICMS no desembaraço; despesas de destino e transporte na retirada.
 
 ### 3.10 Avisos
 
@@ -127,7 +136,7 @@ O motor devolve avisos quando: o NCM tem exigência de órgão; há antidumping;
 
 ```
 { regime, versao_motor, totais: { mercadoria_brl, frete_brl, seguro_brl, valor_aduaneiro, ii, ipi, pis, cofins, antidumping, is, cbs, ibs,
-    taxa_siscomex, afrmm, base_icms, icms, fcp, despesas, taxa_trading, ganho_fiscal_repassado,
+    taxa_siscomex, afrmm, base_icms, icms, fcp, despesas, taxa_trading, ganho_fiscal_proprio, ganho_fiscal_repassado,
     desembolso_total, recuperaveis, custo_liquido_total, fator_nacionalizacao },
   itens[]: { id, ...mesmos campos por item, custo_unitario, custo_unitario_liquido, economia_pct, margem_pct },
   adicoes[], desembolsos[], avisos[], memoria[] }
@@ -178,6 +187,8 @@ As alíquotas dos casos são de teste, não as do NCM real. Entradas comuns: mer
 **Caso F — duas moedas**: mercadoria de CNY 70.000,00 a 0,7800; frete de US$ 2.000,00 e seguro de US$ 50,00 a 5,50. Valor aduaneiro = 54.600,00 + 11.000,00 + 275,00 = R$ 65.875,00.
 
 **Caso G — resíduo**: adição com três itens de valor aduaneiro R$ 100,00, R$ 100,00 e R$ 100,01 e II de 20% (R$ 60,00 no total da adição). As partes arredondadas dão 20,00, 20,00 e 20,00; a soma já fecha. Com valor aduaneiro de R$ 33,33, R$ 33,33 e R$ 33,34 e II de 10% (R$ 10,00), as partes dão 3,33, 3,33 e 3,33: falta um centavo, que vai para o terceiro item (maior valor aduaneiro): 3,33, 3,33 e 3,34.
+
+**Caso H — benefício estadual**: mesmo cenário do caso A, lucro real, importação direta por filial no estado do benefício, saída interestadual a 4%, carga efetiva 2,6%, fundos 0,4%, antecipação de 2,6%, sem preço de venda. ICMS no desembaraço R$ 3.053,56; desembolso R$ 102.858,11; valor de saída estimado R$ 87.566,91; ganho fiscal R$ 875,67; custo líquido R$ 83.188,56, contra R$ 84.064,23 sem benefício. Regra a validar com o contador antes de decidir estado.
 
 **Caso D — Taxa Siscomex por faixas**: 1 adição R$ 154,23; 2 adições R$ 192,79; 3 adições R$ 223,64; 7 adições R$ 331,62; 25 adições R$ 593,79; 60 adições R$ 825,14.
 
