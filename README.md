@@ -1,11 +1,13 @@
 # Promo_Comex_V1
 
-Sistema de importação do ecossistema Promo Brindes. Por enquanto o repositório guarda o estudo que vem antes do sistema: quem fornece para os concorrentes nacionais, quais plataformas de dados existem e onde achar fábricas na China.
+Sistema de importação do ecossistema Promo Brindes. O sistema ainda não foi construído: aqui estão o plano completo de construção, em 500 etapas, e o estudo que veio antes dele: quem fornece para os concorrentes nacionais, quais plataformas de dados existem e onde achar fábricas na China.
 
 ## O que tem aqui
 
 | Arquivo | Conteúdo |
 | --- | --- |
+| `plano/README.md` | **Comece aqui para construir.** Plano em 500 etapas, contrato do banco, das telas e das integrações, manual da importação e simulações. |
+| `pesquisa/` | Dez relatórios: Logcomex, sistemas do setor, portos e estados, riscos, fontes gratuitas, padrões do ecossistema, tributos. |
 | `HISTORICO.md` | Memória do estudo: objetivo, decisões, mapa de fornecedores nacionais e exportadores, sistemas avaliados com ranking, sites de fornecedores, contas abertas, pendências e próximos passos. Ler antes de pesquisar de novo. |
 | `dados/fabricas_mochila_made_in_china.csv` | 100 fábricas auditadas de mochila coletadas no Made-in-China em 27/12/2026, com certificadora, tamanho, tipo de produto, preço e pedido mínimo de dois exemplos. |
 

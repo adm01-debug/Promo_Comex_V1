@@ -1,0 +1,1311 @@
+{
+ "rodada": 1,
+ "cenarios": 100019,
+ "verificacoes": 1252250,
+ "chaves": {
+  "comprador_propoe_conta": false,
+  "alteracao_cria_linha": null,
+  "alteracao_trava_liberado": null,
+  "verifica_diferente_de_quem_alterou": false,
+  "alcada_guarda_dois": false,
+  "envio_confere_conta": false,
+  "alcada_so_com_dois": false,
+  "avanco_por_evento": false,
+  "rolagem_manual": false,
+  "eta_base_definida": false,
+  "f_pausar": false,
+  "f_cancelar": false,
+  "etapa_inicial": false,
+  "saldo_por_embarque": false,
+  "checklist_idempotente": false,
+  "conta_de_parceiro": false,
+  "marco_qual_evento_vale": false,
+  "free_time_dia_base": false,
+  "data_local_do_fato": false,
+  "radar_base_valor_aduaneiro": false,
+  "radar_encomenda_conta": false,
+  "radar_janela_definida": false,
+  "radar_amostra_fora": false,
+  "radar_por_matriz": false,
+  "radar_data_registro": false,
+  "normalizacao_ampliada": false,
+  "dedup_com_fonte": false,
+  "contagem_entre_fontes": false,
+  "dedup_id_externo": false,
+  "saldo_pela_invoice": false,
+  "alocacao_com_trava": false,
+  "mover_confere_origem": false,
+  "pular_etapas_definido": false,
+  "planejador_desconta_parada": false,
+  "motor_preco_inclui_frete": false,
+  "motor_taxas_cambio": false,
+  "motor_residuo": false,
+  "motor_reserva_rateio": false,
+  "motor_peso_liquido": false,
+  "motor_quantidade_zero": false
+ },
+ "simuladores": [
+  {
+   "codigo": "S01",
+   "nome": "Acesso: cada papel em cada tela",
+   "premissas": [
+    "Visões são `security_invoker = true`: valem as políticas das tabelas de base.",
+    "As tabelas de base de cada visão vêm da descrição da visão no contrato."
+   ],
+   "cenarios": 621,
+   "verificacoes": 1951,
+   "medidas": {
+    "telas com login avaliadas": 107,
+    "papéis": 7
+   },
+   "achados": [
+    {
+     "codigo": "A03",
+     "gravidade": "alta",
+     "titulo": "Visão lê tabela de infraestrutura, que ninguém pode ler: o trecho volta sempre vazio",
+     "ocorrencias": 1,
+     "exemplos": [
+      "vw_fonte_saude lê fonte_item_bruto (G13)"
+     ],
+     "casos": [
+      "vw_fonte_saude lê fonte_item_bruto (G13)"
+     ],
+     "onde": "dados_11_visoes_e_funcoes.md, permissoes.md",
+     "correcao": "tirar a tabela da visão e trazer o número por função, ou declarar a visão como exceção com dono definido",
+     "aceito": null
+    },
+    {
+     "codigo": "A02",
+     "gravidade": "baixa",
+     "titulo": "Papel admitido na tela não lê uma parte opcional do que a visão junta",
+     "ocorrencias": 28,
+     "exemplos": [
+      "/: assistente não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: leitor não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: assistente não lê pagamento_exterior (G19) via vw_processo_prazos"
+     ],
+     "casos": [
+      "/: assistente não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: leitor não lê pagamento_exterior (G19) via vw_painel_contadores",
+      "/: assistente não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/: leitor não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/: assistente não lê numerario (G19) via vw_processo_prazos",
+      "/: leitor não lê numerario (G19) via vw_processo_prazos",
+      "/pendencias: assistente não lê pagamento_exterior (G19) via vw_minhas_pendencias",
+      "/pendencias: leitor não lê pagamento_exterior (G19) via vw_minhas_pendencias",
+      "/pendencias: assistente não lê despesa_parceiro (G19) via vw_minhas_pendencias",
+      "/pendencias: leitor não lê despesa_parceiro (G19) via vw_minhas_pendencias",
+      "/pendencias: assistente não lê numerario (G19) via vw_minhas_pendencias",
+      "/pendencias: leitor não lê numerario (G19) via vw_minhas_pendencias",
+      "/processos/calendario: assistente não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/processos/calendario: leitor não lê pagamento_exterior (G19) via vw_processo_prazos",
+      "/processos/calendario: assistente não lê numerario (G19) via vw_processo_prazos",
+      "/processos/calendario: leitor não lê numerario (G19) via vw_processo_prazos",
+      "/processos/:id: assistente não lê custo_lancamento (G19) via vw_processo_resumo",
+      "/processos/:id: leitor não lê custo_lancamento (G19) via vw_processo_resumo",
+      "/inteligencia: assistente não lê fonte_execucao (G12) via vw_fonte_saude",
+      "/inteligencia: comprador não lê fonte_execucao (G12) via vw_fonte_saude",
+      "/inteligencia: diretor não lê fonte_execucao (G12) via vw_fonte_saude",
+      "/inteligencia: financeiro não lê fonte_execucao (G12) via vw_fonte_saude",
+      "/inteligencia: leitor não lê fonte_execucao (G12) via vw_fonte_saude",
+      "/inteligencia: assistente não lê fonte_consumo (G12) via vw_fonte_saude",
+      "/inteligencia: comprador não lê fonte_consumo (G12) via vw_fonte_saude",
+      "/inteligencia: diretor não lê fonte_consumo (G12) via vw_fonte_saude",
+      "/inteligencia: financeiro não lê fonte_consumo (G12) via vw_fonte_saude",
+      "/inteligencia: leitor não lê fonte_consumo (G12) via vw_fonte_saude"
+     ],
+     "onde": "telas_*.md",
+     "correcao": "aceitável se a tela disser o que cada papel deixa de ver",
+     "aceito": null
+    },
+    {
+     "codigo": "A01",
+     "gravidade": "alta",
+     "titulo": "Papel admitido na tela não pode ler o dado principal dela: a tela abre vazia",
+     "ocorrencias": 23,
+     "exemplos": [
+      "/: assistente não lê pagamento_exterior (G19) via vw_pagamento_agenda",
+      "/: leitor não lê pagamento_exterior (G19) via vw_pagamento_agenda",
+      "/processos/:id/embarque: assistente não lê cotacao_frete (G17)"
+     ],
+     "casos": [
+      "/: assistente não lê pagamento_exterior (G19) via vw_pagamento_agenda",
+      "/: leitor não lê pagamento_exterior (G19) via vw_pagamento_agenda",
+      "/processos/:id/embarque: assistente não lê cotacao_frete (G17)",
+      "/processos/:id/embarque: leitor não lê cotacao_frete (G17)",
+      "/pedidos/:id: assistente não lê pagamento_exterior (G19)",
+      "/pedidos/:id: leitor não lê pagamento_exterior (G19)",
+      "/inteligencia: assistente não lê fonte_dados (G12) via vw_fonte_saude",
+      "/inteligencia: comprador não lê fonte_dados (G12) via vw_fonte_saude",
+      "/inteligencia: diretor não lê fonte_dados (G12) via vw_fonte_saude",
+      "/inteligencia: financeiro não lê fonte_dados (G12) via vw_fonte_saude",
+      "/inteligencia: leitor não lê fonte_dados (G12) via vw_fonte_saude",
+      "/simulador: assistente não lê simulacao_custo (G20)",
+      "/simulador: leitor não lê simulacao_custo (G20)",
+      "/simulador/comparar/:id: assistente não lê simulacao_comparacao (G20)",
+      "/simulador/comparar/:id: leitor não lê simulacao_comparacao (G20)",
+      "/simulador/comparar/:id: assistente não lê simulacao_custo (G20)",
+      "/simulador/comparar/:id: leitor não lê simulacao_custo (G20)",
+      "/cadastros/parceiros: assistente não lê parceiro_tabela_preco (G05)",
+      "/cadastros/parceiros: leitor não lê parceiro_tabela_preco (G05)",
+      "/relatorios: assistente não lê custo_lancamento (G19) via vw_custo_previsto_realizado",
+      "/relatorios: leitor não lê custo_lancamento (G19) via vw_custo_previsto_realizado",
+      "/relatorios: assistente não lê fechamento_processo (G19) via vw_economia_importacao",
+      "/relatorios: leitor não lê fechamento_processo (G19) via vw_economia_importacao"
+     ],
+     "onde": "telas_*.md, permissoes.md",
+     "correcao": "alinhar os papéis da tela com o grupo de permissão",
+     "aceito": null
+    },
+    {
+     "codigo": "A04",
+     "gravidade": "media",
+     "titulo": "Tela esconde de um papel o que a regra do banco deixa esse papel ler",
+     "ocorrencias": 18,
+     "exemplos": [
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem pagamento_exterior (G19)",
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem contrato_cambio (G19)",
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem contrato_cambio_vinculo (G19)"
+     ],
+     "casos": [
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem pagamento_exterior (G19)",
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem contrato_cambio (G19)",
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem contrato_cambio_vinculo (G19)",
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem numerario (G19)",
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem prestacao_contas (G19)",
+      "/processos/:id/financeiro: comprador ficam fora da tela, mas leem despesa_parceiro (G19)",
+      "/processos/:id/custos: comprador ficam fora da tela, mas leem custo_lancamento (G19)",
+      "/processos/:id/custos: comprador ficam fora da tela, mas leem custo_rateio (G19)",
+      "/processos/:id/custos: comprador ficam fora da tela, mas leem fechamento_processo (G19)",
+      "/financeiro/cambio: comprador, coordenador ficam fora da tela, mas leem contrato_cambio (G19)",
+      "/financeiro/cambio: comprador, coordenador ficam fora da tela, mas leem contrato_cambio_vinculo (G19)",
+      "/financeiro/cambio: comprador, coordenador ficam fora da tela, mas leem cotacao_cambio_instituicao (G19)",
+      "/financeiro/numerarios: comprador, diretor ficam fora da tela, mas leem numerario (G19)",
+      "/financeiro/numerarios: comprador, diretor ficam fora da tela, mas leem prestacao_contas (G19)",
+      "/financeiro/numerarios: comprador, diretor ficam fora da tela, mas leem despesa_parceiro (G19)",
+      "/financeiro/despesas: comprador, diretor ficam fora da tela, mas leem despesa_parceiro (G19)",
+      "/financeiro/custos: comprador ficam fora da tela, mas leem fechamento_processo (G19)",
+      "/cadastros/tradings: comprador ficam fora da tela, mas leem trading_contrato (G05)"
+     ],
+     "onde": "telas_*.md, permissoes.md",
+     "correcao": "decidir quem está certo e igualar os dois lados",
+     "aceito": null
+    },
+    {
+     "codigo": "A05",
+     "gravidade": "alta",
+     "titulo": "O contrato diz que leitor e assistente não recebem preço nem custo, mas não diz como o banco esconde as colunas",
+     "ocorrencias": 8,
+     "exemplos": [
+      "leitor lê processo_importacao inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "assistente lê processo_importacao inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "leitor lê processo_item inteira pela política do grupo G14; visão `security_invoker` não esconde coluna"
+     ],
+     "casos": [
+      "leitor lê processo_importacao inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "assistente lê processo_importacao inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "leitor lê processo_item inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "assistente lê processo_item inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "leitor lê pedido_exterior inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "assistente lê pedido_exterior inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "leitor lê pedido_item inteira pela política do grupo G14; visão `security_invoker` não esconde coluna",
+      "assistente lê pedido_item inteira pela política do grupo G14; visão `security_invoker` não esconde coluna"
+     ],
+     "onde": "permissoes.md (G14), dados_00_convencoes.md, dados_11_visoes_e_funcoes.md",
+     "correcao": "decidir e escrever: ou os valores vão para tabelas próprias, ou o contrato assume que todo papel com acesso ao processo lê os valores",
+     "aceito": null
+    },
+    {
+     "codigo": "A07",
+     "gravidade": "alta",
+     "titulo": "A agenda de pagamentos mostra a trava 'conta não verificada', mas quem a consulta não pode ler a tabela de contas",
+     "ocorrencias": 1,
+     "exemplos": [
+      "vw_pagamento_agenda precisa de fornecedor_dado_bancario (G08), fechada para comprador e coordenador"
+     ],
+     "casos": [
+      "vw_pagamento_agenda precisa de fornecedor_dado_bancario (G08), fechada para comprador e coordenador"
+     ],
+     "onde": "dados_05_sourcing.md, dados_11_visoes_e_funcoes.md",
+     "correcao": "coluna espelho em fornecedor_exterior, mantida por gatilho, dizendo só se há conta verificada e ativa",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S02",
+   "nome": "Cobertura: riscos, alertas e ações de tela",
+   "premissas": [
+    "Riscos: os 77 do catálogo da pesquisa 06.",
+    "Controle esperado por risco: definido na tabela CONTROLES deste arquivo, a partir da coluna 'dado ou controle no sistema' da pesquisa."
+   ],
+   "cenarios": 125,
+   "verificacoes": 302,
+   "medidas": {
+    "riscos avaliados": 77,
+    "regras de alerta avaliadas": 34,
+    "ações de tela avaliadas": 14
+   },
+   "achados": [
+    {
+     "codigo": "C02",
+     "gravidade": "media",
+     "titulo": "Risco coberto em parte: falta um controle que a pesquisa pede",
+     "ocorrencias": 18,
+     "exemplos": [
+      "Capacidade ou escopo incompatível: falta coluna:fornecedor_exterior.capacidade_mensal",
+      "Fornecedor único: falta alerta:PRODUTO_COM_FORNECEDOR_UNICO",
+      "Reajuste após o sinal: falta alerta:COTACAO_VENCENDO"
+     ],
+     "casos": [
+      "Capacidade ou escopo incompatível: falta coluna:fornecedor_exterior.capacidade_mensal",
+      "Fornecedor único: falta alerta:PRODUTO_COM_FORNECEDOR_UNICO",
+      "Reajuste após o sinal: falta alerta:COTACAO_VENCENDO",
+      "Conta de pessoa física ou offshore: falta texto:funcao:liberar_pagamento~titular",
+      "Variação cambial: falta alerta:CAMBIO_ACIMA_DO_ORCADO",
+      "Antecipado sem embarque: falta alerta:ANTECIPADO_SEM_EMBARQUE",
+      "Valores inconsistentes: falta coluna:conferencia_cruzada.valor_pago",
+      "Atraso de produção: falta alerta:CARGA_PRONTA_VENCIDA",
+      "Atraso de produção: falta alerta:PRODUCAO_SEM_NOTICIA",
+      "Inspeção só no fim: falta item:durante a produção",
+      "Rótulo sem português: falta item:Arte do rótulo",
+      "Lítio recusado: falta item:UN 38.3",
+      "Embarque sem licença: falta alerta:LICENCA_PENDENTE",
+      "Subfaturamento: falta alerta:PRECO_ABAIXO_DA_REFERENCIA",
+      "Ocultação do comprador: falta alerta:ADIANTAMENTO_NA_ENCOMENDA",
+      "Armazenagem cara: falta alerta:ARMAZENAGEM_MUDA_DE_PERIODO",
+      "Falta ou avaria: falta alerta:PRAZO_DE_RECLAMACAO_VENCENDO",
+      "Garantia inexequível: falta visao:vw_fornecedor_credito"
+     ],
+     "onde": "05_MANUAL_DA_IMPORTACAO.md, contrato",
+     "correcao": "criar o controle que falta",
+     "aceito": null
+    },
+    {
+     "codigo": "C01",
+     "gravidade": "alta",
+     "titulo": "Risco do catálogo sem nenhum controle no sistema",
+     "ocorrencias": 3,
+     "exemplos": [
+      "Falta origem ou importador (Embalagem e rotulagem): falta item:Arte do rótulo",
+      "Madeira sem marca IPPC (Embalagem e rotulagem): falta item:IPPC",
+      "Declaração inexata (Despacho aduaneiro): falta item:Rascunho da declaração conferido"
+     ],
+     "casos": [
+      "Falta origem ou importador (Embalagem e rotulagem): falta item:Arte do rótulo",
+      "Madeira sem marca IPPC (Embalagem e rotulagem): falta item:IPPC",
+      "Declaração inexata (Despacho aduaneiro): falta item:Rascunho da declaração conferido"
+     ],
+     "onde": "05_MANUAL_DA_IMPORTACAO.md, contrato",
+     "correcao": "criar o controle que falta",
+     "aceito": null
+    },
+    {
+     "codigo": "C03",
+     "gravidade": "alta",
+     "titulo": "Regra de alerta sem o dado de que precisa para disparar",
+     "ocorrencias": 3,
+     "exemplos": [
+      "DATA_LIMITE_PEDIDO: falta coluna:processo_importacao.data_limite_pedido",
+      "ETA_MUDOU: falta coluna:embarque.eta_avisada",
+      "FORNECEDOR_EM_SANCAO: falta coluna:fornecedor_exterior.sancao_triado_em"
+     ],
+     "casos": [
+      "DATA_LIMITE_PEDIDO: falta coluna:processo_importacao.data_limite_pedido",
+      "ETA_MUDOU: falta coluna:embarque.eta_avisada",
+      "FORNECEDOR_EM_SANCAO: falta coluna:fornecedor_exterior.sancao_triado_em"
+     ],
+     "onde": "contrato",
+     "correcao": "criar a coluna ou a tabela, ou mudar a regra",
+     "aceito": null
+    },
+    {
+     "codigo": "C04",
+     "gravidade": "alta",
+     "titulo": "Etapa com prazo 'conforme o pedido' ou 'conforme a rota' não tem como virar prazo do cartão",
+     "ocorrencias": 1,
+     "exemplos": [
+      "etapas producao, transito: `kanban_etapa.sla_dias` é fixo; produção e trânsito variam por processo"
+     ],
+     "casos": [
+      "etapas producao, transito: `kanban_etapa.sla_dias` é fixo; produção e trânsito variam por processo"
+     ],
+     "onde": "dados_06_processo.md, 05_MANUAL_DA_IMPORTACAO.md",
+     "correcao": "prazo da etapa vindo da data prevista do marco de saída",
+     "aceito": null
+    },
+    {
+     "codigo": "C05",
+     "gravidade": "alta",
+     "titulo": "Ação de tela que mexe em mais de uma tabela não tem função no contrato",
+     "ocorrencias": 14,
+     "exemplos": [
+      "pausar o processo: esperava `pausar_processo` (muda status, congela prazos e alertas, grava motivo)",
+      "retomar o processo pausado: esperava `retomar_processo` (volta o status e recalcula prazos)",
+      "cancelar o processo com motivo: esperava `cancelar_processo` (devolve a alocação dos pedidos, cancela pagamentos previstos, tira o valor previsto do Radar, encerra alertas)"
+     ],
+     "casos": [
+      "pausar o processo: esperava `pausar_processo` (muda status, congela prazos e alertas, grava motivo)",
+      "retomar o processo pausado: esperava `retomar_processo` (volta o status e recalcula prazos)",
+      "cancelar o processo com motivo: esperava `cancelar_processo` (devolve a alocação dos pedidos, cancela pagamentos previstos, tira o valor previsto do Radar, encerra alertas)",
+      "duplicar o processo (recompra): esperava `duplicar_processo` (copia partes, itens e rota; não copia datas, pagamentos nem documentos)",
+      "gerar as parcelas pela condição do pedido: esperava `gerar_parcelas_pedido` (cria sinal e saldo em pagamento_exterior a partir de pct_sinal e dos gatilhos)",
+      "aprovar numerário: esperava `aprovar_numerario` (confere papel e alçada, grava aprovador, publica evento para o Finance)",
+      "aprovar despesa de parceiro: esperava `aprovar_despesa_parceiro` (aprova ou glosa e cria o custo realizado)",
+      "liberar ou barrar o embarque depois da inspeção: esperava `decidir_inspecao` (grava a decisão, destrava ou trava saldo e embarque, abre ocorrência na reprovação)",
+      "verificar a conta bancária do fornecedor: esperava `verificar_dado_bancario` (exige pessoa diferente de quem incluiu ou alterou, grava método e evidência, destrava pagamentos)",
+      "registrar o envio do pagamento: esperava `registrar_envio_pagamento` (confere de novo a conta na hora do envio e grava o comprovante)",
+      "registrar a declaração (número, data, canal): esperava `registrar_declaracao` (grava a declaração, troca o valor previsto do Radar pelo realizado, grava marcos e datas do processo)",
+      "cancelar pedido de compra: esperava `cancelar_pedido` (devolve as quantidades alocadas e cancela parcelas não pagas)",
+      "confirmar o recebimento: esperava `confirmar_recebimento` (soma o recebido no item do processo e do pedido e abre reclamação na divergência)",
+      "forçar a chegada pelo rastreio com pendência aberta: esperava `avancar_processo_por_evento` (o navio chega mesmo com item pendente; o cartão precisa andar e levar a pendência junto)"
+     ],
+     "onde": "dados_11_visoes_e_funcoes.md",
+     "correcao": "criar a função e dizer a etapa que a implementa",
+     "aceito": null
+    },
+    {
+     "codigo": "C06",
+     "gravidade": "media",
+     "titulo": "O mesmo item tem nomes diferentes no contrato e no manual",
+     "ocorrencias": 3,
+     "exemplos": [
+      "regra de alerta: `RISCO_PERDIMENTO` no contrato e `RISCO_ABANDONO` no manual",
+      "marco: `carga_liberada_armador` no contrato e `carga_liberada_pelo_armador` no manual",
+      "marco: `chegada_prevista` no contrato e `chegada` no manual"
+     ],
+     "casos": [
+      "regra de alerta: `RISCO_PERDIMENTO` no contrato e `RISCO_ABANDONO` no manual",
+      "marco: `carga_liberada_armador` no contrato e `carga_liberada_pelo_armador` no manual",
+      "marco: `chegada_prevista` no contrato e `chegada` no manual"
+     ],
+     "onde": "contrato, 05_MANUAL_DA_IMPORTACAO.md",
+     "correcao": "usar um nome só",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S03",
+   "nome": "Motor de custo",
+   "premissas": [
+    "Cálculo escrito a partir de plano/contrato/motor_de_custo.md, com decimal e arredondamento por adição.",
+    "20000 entradas sorteadas: 1 a 12 itens, 1 a 8 NCM, preço de US$ 0,30 a US$ 60, câmbio de 4,80 a 6,60, quatro modais, três regimes da empresa."
+   ],
+   "cenarios": 51284,
+   "verificacoes": 104859,
+   "medidas": {
+    "virada do regime em 01/03/2027: variação mediana do desembolso": "-5.9%",
+    "virada do regime: faixa de 90% dos casos": "-12.7% a -3.6%",
+    "casos em que CBS e IBS dentro da base do ICMS mudam o desembolso em mais de 1%": "100%",
+    "entradas recusadas na validação, com mensagem (quantidade zero ou falta de peso líquido)": 0,
+    "simulações que o cálculo recusa por falta de peso": 3421,
+    "simulações com quantidade zero": 201,
+    "simulações com antidumping por quilo sem peso líquido": 741
+   },
+   "achados": [
+    {
+     "codigo": "M04",
+     "gravidade": "alta",
+     "titulo": "Rateio do frete por peso quebra quando nenhum item tem peso informado",
+     "ocorrencias": 3421,
+     "exemplos": [
+      "11 item(ns), modal maritimo_lcl, pesos em branco",
+      "6 item(ns), modal maritimo_fcl, pesos em branco",
+      "7 item(ns), modal maritimo_fcl, pesos em branco"
+     ],
+     "casos": [
+      "11 item(ns), modal maritimo_lcl, pesos em branco",
+      "6 item(ns), modal maritimo_fcl, pesos em branco",
+      "7 item(ns), modal maritimo_fcl, pesos em branco",
+      "11 item(ns), modal aereo, pesos em branco",
+      "11 item(ns), modal courier, pesos em branco",
+      "5 item(ns), modal maritimo_lcl, pesos em branco",
+      "10 item(ns), modal maritimo_fcl, pesos em branco",
+      "11 item(ns), modal maritimo_fcl, pesos em branco",
+      "8 item(ns), modal maritimo_fcl, pesos em branco",
+      "8 item(ns), modal maritimo_lcl, pesos em branco",
+      "3 item(ns), modal maritimo_lcl, pesos em branco",
+      "4 item(ns), modal maritimo_fcl, pesos em branco",
+      "12 item(ns), modal maritimo_lcl, pesos em branco",
+      "7 item(ns), modal aereo, pesos em branco",
+      "5 item(ns), modal aereo, pesos em branco",
+      "5 item(ns), modal maritimo_fcl, pesos em branco",
+      "2 item(ns), modal maritimo_fcl, pesos em branco",
+      "12 item(ns), modal courier, pesos em branco",
+      "10 item(ns), modal aereo, pesos em branco",
+      "6 item(ns), modal maritimo_lcl, pesos em branco",
+      "8 item(ns), modal aereo, pesos em branco",
+      "1 item(ns), modal maritimo_fcl, pesos em branco",
+      "10 item(ns), modal courier, pesos em branco",
+      "12 item(ns), modal aereo, pesos em branco",
+      "12 item(ns), modal maritimo_fcl, pesos em branco",
+      "10 item(ns), modal maritimo_lcl, pesos em branco",
+      "9 item(ns), modal aereo, pesos em branco",
+      "9 item(ns), modal maritimo_fcl, pesos em branco",
+      "7 item(ns), modal maritimo_lcl, pesos em branco",
+      "2 item(ns), modal aereo, pesos em branco",
+      "9 item(ns), modal maritimo_lcl, pesos em branco",
+      "3 item(ns), modal maritimo_fcl, pesos em branco",
+      "4 item(ns), modal aereo, pesos em branco",
+      "4 item(ns), modal maritimo_lcl, pesos em branco",
+      "9 item(ns), modal courier, pesos em branco",
+      "1 item(ns), modal courier, pesos em branco",
+      "2 item(ns), modal courier, pesos em branco",
+      "6 item(ns), modal aereo, pesos em branco",
+      "6 item(ns), modal courier, pesos em branco",
+      "2 item(ns), modal maritimo_lcl, pesos em branco",
+      "1 item(ns), modal aereo, pesos em branco",
+      "3 item(ns), modal aereo, pesos em branco",
+      "7 item(ns), modal courier, pesos em branco",
+      "8 item(ns), modal courier, pesos em branco",
+      "5 item(ns), modal courier, pesos em branco",
+      "4 item(ns), modal courier, pesos em branco",
+      "1 item(ns), modal maritimo_lcl, pesos em branco",
+      "3 item(ns), modal courier, pesos em branco"
+     ],
+     "onde": "motor_de_custo.md §3.1 passo 2",
+     "correcao": "ordem de reserva da base de rateio: a indicada, depois valor, depois quantidade",
+     "aceito": null
+    },
+    {
+     "codigo": "M06",
+     "gravidade": "alta",
+     "titulo": "Antidumping por quilo sem peso líquido do item: o cálculo não tem como seguir",
+     "ocorrencias": 741,
+     "exemplos": [
+      "item de NCM com direito específico por quilo e peso líquido em branco"
+     ],
+     "casos": [
+      "item de NCM com direito específico por quilo e peso líquido em branco"
+     ],
+     "onde": "motor_de_custo.md §3.1 passo 6",
+     "correcao": "peso líquido obrigatório quando o NCM tem direito por quilo; aviso na tela antes de calcular",
+     "aceito": null
+    },
+    {
+     "codigo": "M05",
+     "gravidade": "media",
+     "titulo": "Item com quantidade ou valor zero (amostra sem valor comercial) quebra a divisão do custo",
+     "ocorrencias": 201,
+     "exemplos": [
+      "11 item(ns), um com quantidade zero",
+      "7 item(ns), um com quantidade zero",
+      "5 item(ns), um com quantidade zero"
+     ],
+     "casos": [
+      "11 item(ns), um com quantidade zero",
+      "7 item(ns), um com quantidade zero",
+      "5 item(ns), um com quantidade zero",
+      "12 item(ns), um com quantidade zero",
+      "10 item(ns), um com quantidade zero",
+      "9 item(ns), um com quantidade zero",
+      "3 item(ns), um com quantidade zero",
+      "8 item(ns), um com quantidade zero",
+      "4 item(ns), um com quantidade zero",
+      "2 item(ns), um com quantidade zero",
+      "6 item(ns), um com quantidade zero"
+     ],
+     "onde": "motor_de_custo.md §3.8",
+     "correcao": "recusar na entrada com mensagem clara, ou tratar amostra como caso próprio",
+     "aceito": null
+    },
+    {
+     "codigo": "M03",
+     "gravidade": "alta",
+     "titulo": "O rateio de um tributo pelos itens sobra ou falta centavo: a soma dos itens não fecha com o total da adição",
+     "ocorrencias": 6325,
+     "exemplos": [
+      "6325 de 15637 simulações (40%)"
+     ],
+     "casos": [
+      "6325 de 15637 simulações (40%)"
+     ],
+     "onde": "motor_de_custo.md §3.8, função ratear_custos_processo",
+     "correcao": "regra de resíduo: o centavo que sobra vai para o item de maior valor aduaneiro; mesma regra no motor e no banco",
+     "aceito": null
+    },
+    {
+     "codigo": "M07",
+     "gravidade": "alta",
+     "titulo": "Preço CIF: o contrato manda informar frete zero, e o AFRMM (8% do frete) some da conta",
+     "ocorrencias": 1831,
+     "exemplos": [
+      "1831 simulações marítimas com preço CIF; custo subestimado em R$ 1876.87 por simulação, em média"
+     ],
+     "casos": [
+      "1831 simulações marítimas com preço CIF; custo subestimado em R$ 1876.87 por simulação, em média"
+     ],
+     "onde": "motor_de_custo.md §2 e §3.1 passo 7",
+     "correcao": "entrada `preco_inclui_frete`: o frete real é sempre informado; só não soma de novo no valor aduaneiro",
+     "aceito": null
+    },
+    {
+     "codigo": "M08",
+     "gravidade": "alta",
+     "titulo": "Uma taxa de câmbio só para tudo: mercadoria em yuan ou euro com frete em dólar sai errada",
+     "ocorrencias": 1268,
+     "exemplos": [
+      "1268 simulações com duas moedas; erro médio de 7.0% na soma de mercadoria e frete"
+     ],
+     "casos": [
+      "1268 simulações com duas moedas; erro médio de 7.0% na soma de mercadoria e frete"
+     ],
+     "onde": "motor_de_custo.md §2",
+     "correcao": "entrada `taxas_cambio` por moeda; cada valor com a sua moeda",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S04",
+   "nome": "Pagamento ao exterior e troca de conta bancária",
+   "premissas": [
+    "Seis composições de equipe, com e sem valor acima da alçada.",
+    "Leituras percorridas quando o contrato não fecha a regra: alteração de conta cria linha nova ou altera a existente; a trava de pagamentos pendentes alcança ou não o pagamento já liberado."
+   ],
+   "cenarios": 48,
+   "verificacoes": 2682,
+   "medidas": {
+    "estados percorridos": 2682,
+    "leituras do contrato percorridas": 4
+   },
+   "achados": [
+    {
+     "codigo": "P01",
+     "gravidade": "bloqueio",
+     "titulo": "Dinheiro enviado para conta não verificada: a conta mudou depois da liberação e o envio seguiu",
+     "ocorrencias": 8,
+     "exemplos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro': dono cadastra a conta → fin verifica a conta → condição cumprida e pedido de liberação → dono libera → dono altera a conta → dono fecha o câmbio → dono envia",
+      "equipe 'dois financeiros, diretor, comprador, administrador de TI': fin1 cadastra a conta → fin2 verifica a conta → condição cumprida e pedido de liberação → fin1 libera → fin1 altera a conta → fin1 fecha o câmbio → fin1 envia"
+     ],
+     "casos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro': dono cadastra a conta → fin verifica a conta → condição cumprida e pedido de liberação → dono libera → dono altera a conta → dono fecha o câmbio → dono envia",
+      "equipe 'dois financeiros, diretor, comprador, administrador de TI': fin1 cadastra a conta → fin2 verifica a conta → condição cumprida e pedido de liberação → fin1 libera → fin1 altera a conta → fin1 fecha o câmbio → fin1 envia"
+     ],
+     "onde": "dados_11 (registrar_alteracao_dado_bancario, liberar_pagamento)",
+     "correcao": "a alteração de conta devolve para 'a liberar' todo pagamento ainda não enviado, e o envio confere a conta de novo",
+     "aceito": null
+    },
+    {
+     "codigo": "P02",
+     "gravidade": "bloqueio",
+     "titulo": "A mesma pessoa altera a conta e verifica a própria alteração",
+     "ocorrencias": 8,
+     "exemplos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro': dono cadastra a conta → fin altera a conta → fin verifica a conta → condição cumprida e pedido de liberação → dono libera → dono fecha o câmbio → dono envia",
+      "equipe 'dois financeiros, diretor, comprador, administrador de TI': fin1 cadastra a conta → fin2 altera a conta → fin2 verifica a conta → condição cumprida e pedido de liberação → fin1 libera → fin1 fecha o câmbio → fin1 envia"
+     ],
+     "casos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro': dono cadastra a conta → fin altera a conta → fin verifica a conta → condição cumprida e pedido de liberação → dono libera → dono fecha o câmbio → dono envia",
+      "equipe 'dois financeiros, diretor, comprador, administrador de TI': fin1 cadastra a conta → fin2 altera a conta → fin2 verifica a conta → condição cumprida e pedido de liberação → fin1 libera → fin1 fecha o câmbio → fin1 envia"
+     ],
+     "onde": "permissoes.md (G08), dados_05 (fornecedor_dado_bancario)",
+     "correcao": "quem verifica tem de ser diferente de quem incluiu e de quem fez a última alteração",
+     "aceito": null
+    },
+    {
+     "codigo": "P03",
+     "gravidade": "alta",
+     "titulo": "Pagamento acima da alçada sai com uma aprovação só: não há onde guardar o segundo aprovador",
+     "ocorrencias": 8,
+     "exemplos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro': dono cadastra a conta → fin verifica a conta → condição cumprida e pedido de liberação → dono libera → dono fecha o câmbio → dono envia",
+      "equipe 'dois financeiros, diretor, comprador, administrador de TI': fin1 cadastra a conta → fin2 verifica a conta → condição cumprida e pedido de liberação → fin1 libera → fin1 fecha o câmbio → fin1 envia"
+     ],
+     "casos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro': dono cadastra a conta → fin verifica a conta → condição cumprida e pedido de liberação → dono libera → dono fecha o câmbio → dono envia",
+      "equipe 'dois financeiros, diretor, comprador, administrador de TI': fin1 cadastra a conta → fin2 verifica a conta → condição cumprida e pedido de liberação → fin1 libera → fin1 fecha o câmbio → fin1 envia"
+     ],
+     "onde": "dados_09 (pagamento_exterior), dados_11 (liberar_pagamento)",
+     "correcao": "colunas do segundo aprovador e situação 'aguardando segunda aprovação'",
+     "aceito": null
+    },
+    {
+     "codigo": "P04",
+     "gravidade": "alta",
+     "titulo": "Equipe que não consegue pagar: nenhuma sequência permitida chega ao envio com as travas atendidas",
+     "ocorrencias": 40,
+     "exemplos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro', valor acima da alçada",
+      "equipe 'dono (administrador e diretor) e comprador, sem financeiro'",
+      "equipe 'dono (administrador e diretor) e comprador, sem financeiro', valor acima da alçada"
+     ],
+     "casos": [
+      "equipe 'dono (administrador e diretor), comprador, financeiro', valor acima da alçada",
+      "equipe 'dono (administrador e diretor) e comprador, sem financeiro'",
+      "equipe 'dono (administrador e diretor) e comprador, sem financeiro', valor acima da alçada",
+      "equipe 'dono faz tudo (administrador, diretor, financeiro) e comprador'",
+      "equipe 'dono faz tudo (administrador, diretor, financeiro) e comprador', valor acima da alçada",
+      "equipe 'dois financeiros, diretor, comprador, administrador de TI', valor acima da alçada",
+      "equipe 'um financeiro, um diretor, um comprador, sem administrador no dia a dia'",
+      "equipe 'um financeiro, um diretor, um comprador, sem administrador no dia a dia', valor acima da alçada",
+      "equipe 'uma pessoa só com todos os papéis'",
+      "equipe 'uma pessoa só com todos os papéis', valor acima da alçada"
+     ],
+     "onde": "permissoes.md (G08), 05_MANUAL",
+     "correcao": "deixar o comprador propor a conta (sem ler de volta) e o financeiro verificar; documentar o mínimo de duas pessoas",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S05",
+   "nome": "Ciclo de vida do processo no Kanban",
+   "premissas": [
+    "10000 importações sorteadas. Modalidade: 60% direta, 20% conta e ordem, 20% encomenda. Modal: 55% contêiner cheio, 22% carga fracionada, 18% aéreo, 5% courier.",
+    "Sinal de 0%, 30%, 50% ou 100%; 85% com inspeção; 15% com licença; 45% recompra de fornecedor já homologado.",
+    "Linha do tempo: 30% com atraso de produção (40% deles sem aviso do fornecedor), 12% com rolagem, canal verde em 85%; original do conhecimento atrasado em 12%, numerário em 15% e saldo em 10% dos processos.",
+    "As frequências são premissas do gerador, não estatística do setor; servem para achar as situações, não para medir o mercado."
+   ],
+   "cenarios": 10000,
+   "verificacoes": 547157,
+   "medidas": {
+    "processos que precisam de dispensa manual": "100%",
+    "dispensas manuais por processo (média)": 7.54,
+    "itens do manual com condição marcada": 0,
+    "processos com a carga à frente do cartão": "25%",
+    "problemas reais ocorridos": 28441,
+    "problemas reais avisados por alguma regra": "60%",
+    "alertas por processo (média e máximo)": "8.5 e 100",
+    "pausas, cancelamentos, embarques parciais, voltas de etapa": "414, 280, 1027, 612",
+    "processos com pagamento a parceiro": 5339
+   },
+   "achados": [
+    {
+     "codigo": "K07",
+     "gravidade": "alta",
+     "titulo": "Segundo embarque de um pedido já em produção nasce na etapa de planejamento, com os itens de cotação e sinal de novo",
+     "ocorrencias": 1027,
+     "exemplos": [
+      "embarque parcial 2 de um pedido com sinal já pago"
+     ],
+     "casos": [
+      "embarque parcial 2 de um pedido com sinal já pago"
+     ],
+     "onde": "dados_11 (criar_processo)",
+     "correcao": "criar_processo aceita etapa inicial e herda do pedido o que já foi feito",
+     "aceito": null
+    },
+    {
+     "codigo": "K08",
+     "gravidade": "alta",
+     "titulo": "Embarque parcial: não há regra para dividir o sinal pago e calcular o saldo de cada embarque",
+     "ocorrencias": 1027,
+     "exemplos": [
+      "pedido com sinal de 30% saindo em dois embarques",
+      "pedido com sinal de 100% saindo em dois embarques",
+      "pedido com sinal de 50% saindo em dois embarques"
+     ],
+     "casos": [
+      "pedido com sinal de 30% saindo em dois embarques",
+      "pedido com sinal de 100% saindo em dois embarques",
+      "pedido com sinal de 50% saindo em dois embarques",
+      "pedido com sinal de 0% saindo em dois embarques"
+     ],
+     "onde": "dados_09, dados_11",
+     "correcao": "saldo do embarque = valor da invoice do embarque menos a parte do sinal proporcional ao valor embarcado",
+     "aceito": null
+    },
+    {
+     "codigo": "K10",
+     "gravidade": "alta",
+     "titulo": "Pagamento a parceiro (trading na encomenda, inspetora no exterior) esbarra na trava de conta verificada: só fornecedor tem cadastro de conta",
+     "ocorrencias": 5339,
+     "exemplos": [
+      "modalidade direta, inspeção paga por remessa",
+      "modalidade conta_e_ordem, inspeção paga por remessa",
+      "modalidade encomenda"
+     ],
+     "casos": [
+      "modalidade direta, inspeção paga por remessa",
+      "modalidade conta_e_ordem, inspeção paga por remessa",
+      "modalidade encomenda",
+      "modalidade encomenda, inspeção paga por remessa"
+     ],
+     "onde": "dados_05 (fornecedor_dado_bancario), dados_11 (liberar_pagamento)",
+     "correcao": "conta bancária também para parceiro; pagamento em reais a parceiro nacional segue pelo Finance, sem a trava",
+     "aceito": null
+    },
+    {
+     "codigo": "K09",
+     "gravidade": "media",
+     "titulo": "Voltar uma etapa e avançar de novo: o contrato não diz se a lista de verificação é copiada outra vez nem o que acontece com o marco já gravado",
+     "ocorrencias": 612,
+     "exemplos": [
+      "reinspeção: o cartão volta de 'embarque' para 'inspeção' e avança de novo"
+     ],
+     "casos": [
+      "reinspeção: o cartão volta de 'embarque' para 'inspeção' e avança de novo"
+     ],
+     "onde": "dados_11 (mover_processo_etapa, instanciar_checklist_etapa)",
+     "correcao": "ao reentrar, reabrir só os itens marcados e nunca duplicar; o marco de saída guarda a última data",
+     "aceito": null
+    },
+    {
+     "codigo": "K05",
+     "gravidade": "alta",
+     "titulo": "Pausar e retomar um processo não têm regra: prazos, alertas e semáforo continuam correndo",
+     "ocorrencias": 414,
+     "exemplos": [
+      "processo pausado à espera de decisão do cliente"
+     ],
+     "casos": [
+      "processo pausado à espera de decisão do cliente"
+     ],
+     "onde": "dados_11",
+     "correcao": "funções pausar_processo e retomar_processo",
+     "aceito": null
+    },
+    {
+     "codigo": "K06",
+     "gravidade": "alta",
+     "titulo": "Cancelar um processo não tem regra: a quantidade continua alocada no pedido, o valor continua previsto no Radar e os pagamentos previstos ficam na agenda",
+     "ocorrencias": 280,
+     "exemplos": [
+      "cancelamento com sinal de 100% e valor de US$ 9000",
+      "cancelamento com sinal de 50% e valor de US$ 80000",
+      "cancelamento com sinal de 30% e valor de US$ 80000"
+     ],
+     "casos": [
+      "cancelamento com sinal de 100% e valor de US$ 9000",
+      "cancelamento com sinal de 50% e valor de US$ 80000",
+      "cancelamento com sinal de 30% e valor de US$ 80000",
+      "cancelamento com sinal de 50% e valor de US$ 28000",
+      "cancelamento com sinal de 30% e valor de US$ 45000",
+      "cancelamento com sinal de 30% e valor de US$ 28000",
+      "cancelamento com sinal de 30% e valor de US$ 9000",
+      "cancelamento com sinal de 30% e valor de US$ 15000",
+      "cancelamento com sinal de 0% e valor de US$ 9000",
+      "cancelamento com sinal de 0% e valor de US$ 15000",
+      "cancelamento com sinal de 100% e valor de US$ 45000",
+      "cancelamento com sinal de 100% e valor de US$ 4000",
+      "cancelamento com sinal de 30% e valor de US$ 4000",
+      "cancelamento com sinal de 50% e valor de US$ 4000",
+      "cancelamento com sinal de 100% e valor de US$ 28000",
+      "cancelamento com sinal de 50% e valor de US$ 15000",
+      "cancelamento com sinal de 50% e valor de US$ 9000",
+      "cancelamento com sinal de 50% e valor de US$ 45000",
+      "cancelamento com sinal de 0% e valor de US$ 4000",
+      "cancelamento com sinal de 100% e valor de US$ 80000",
+      "cancelamento com sinal de 0% e valor de US$ 28000",
+      "cancelamento com sinal de 100% e valor de US$ 15000",
+      "cancelamento com sinal de 0% e valor de US$ 45000",
+      "cancelamento com sinal de 0% e valor de US$ 80000"
+     ],
+     "onde": "dados_11",
+     "correcao": "função cancelar_processo",
+     "aceito": null
+    },
+    {
+     "codigo": "K01",
+     "gravidade": "alta",
+     "titulo": "Itens obrigatórios que não se aplicam ao processo travam a etapa e precisam ser dispensados à mão, um por um",
+     "ocorrencias": 9985,
+     "exemplos": [
+      "100% dos processos; média de 7.5 dispensas por processo; máximo 33"
+     ],
+     "casos": [
+      "100% dos processos; média de 7.5 dispensas por processo; máximo 33"
+     ],
+     "onde": "dados_06 (kanban_etapa_item_modelo), 05_MANUAL §2",
+     "correcao": "condição por item (tem sinal, exige inspeção, modal, primeira compra...) avaliada ao copiar a lista para o processo",
+     "aceito": null
+    },
+    {
+     "codigo": "K02",
+     "gravidade": "alta",
+     "titulo": "A carga chega e o cartão fica preso em 'em trânsito', porque um item obrigatório ainda está pendente",
+     "ocorrencias": 2535,
+     "exemplos": [
+      "25% dos processos; cartão atrasado em média 3.0 dias em relação à carga"
+     ],
+     "casos": [
+      "25% dos processos; cartão atrasado em média 3.0 dias em relação à carga"
+     ],
+     "onde": "dados_11 (mover_processo_etapa, registrar_evento_rastreio)",
+     "correcao": "evento físico move o cartão e leva a pendência junto: ela continua visível e trava a saída seguinte",
+     "aceito": null
+    },
+    {
+     "codigo": "K03",
+     "gravidade": "alta",
+     "titulo": "Problema real que nenhuma regra de alerta avisa",
+     "ocorrencias": 11468,
+     "exemplos": [
+      "armazenagem virou de período no terminal: 3497 casos",
+      "declaração em canal amarelo, vermelho ou cinza: 1475 casos",
+      "atraso de produção sem aviso do fornecedor: 1208 casos"
+     ],
+     "casos": [
+      "armazenagem virou de período no terminal: 3497 casos",
+      "declaração em canal amarelo, vermelho ou cinza: 1475 casos",
+      "atraso de produção sem aviso do fornecedor: 1208 casos",
+      "cotação do fornecedor venceu antes do pedido: 1088 casos",
+      "câmbio subiu mais de 5% entre o pedido e o saldo: 997 casos",
+      "falta ou avaria com prazo de reclamação correndo: 775 casos",
+      "embarcou sem seguro contratado: 674 casos",
+      "produto ainda não ativo no Catálogo perto da chegada: 618 casos",
+      "carga rolada: 480 casos",
+      "previsão de chegada escorregou 5 dias ou mais em passos pequenos: 450 casos",
+      "licença ainda não deferida perto do embarque: 206 casos"
+     ],
+     "onde": "05_MANUAL §5, dados_10",
+     "correcao": "criar a regra de alerta",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S06",
+   "nome": "Rastreio, datas e free time",
+   "premissas": [
+    "6000 embarques marítimos. 35% rastreados por duas fontes. Em 25% a fonte corrige o horário de um evento já enviado; em 30% reenvia o mesmo evento.",
+    "Previsão de chegada: de 0 a 8 mudanças por embarque, de 1 ou 2 dias cada."
+   ],
+   "cenarios": 6000,
+   "verificacoes": 84328,
+   "medidas": {
+    "embarques com o mesmo marco gravado em mais de um horário": "62%",
+    "embarques em que o dia do marco muda conforme a leitura da regra": "20%",
+    "descargas em que a data em UTC difere da data no porto": "12.2%",
+    "embarques com mudança de previsão": 4010,
+    "contêineres com um dia de diferença no free time conforme a leitura": 3445
+   },
+   "achados": [
+    {
+     "codigo": "R01",
+     "gravidade": "alta",
+     "titulo": "Quando o mesmo marco chega com horários diferentes (correção da fonte ou segunda fonte), o contrato não diz qual vale",
+     "ocorrencias": 1224,
+     "exemplos": [
+      "1224 de 6000 embarques: o dia de atracação ou de descarga muda conforme se use o último recebido, o mais tarde ou o primeiro"
+     ],
+     "casos": [
+      "1224 de 6000 embarques: o dia de atracação ou de descarga muda conforme se use o último recebido, o mais tarde ou o primeiro"
+     ],
+     "onde": "dados_11 (registrar_evento_rastreio, registrar_marco), dados_07 (rastreio_evento)",
+     "correcao": "vale o evento real mais recente recebido da fonte de maior prioridade; os demais ficam na linha do tempo",
+     "aceito": null
+    },
+    {
+     "codigo": "R02",
+     "gravidade": "alta",
+     "titulo": "Alerta de mudança de previsão de chegada: o contrato não diz contra o que comparar",
+     "ocorrencias": 727,
+     "exemplos": [
+      "em 4010 embarques com mudança: comparando com a previsão anterior, 87 embarques escorregaram 5 dias ou mais sem nenhum aviso; comparando com a primeira previsão, 640 avisaram uma vez e ficaram calados enquanto o atraso crescia; comparando com a última previsão avisada, 6505 avisos no total, sem silêncio"
+     ],
+     "casos": [
+      "em 4010 embarques com mudança: comparando com a previsão anterior, 87 embarques escorregaram 5 dias ou mais sem nenhum aviso; comparando com a primeira previsão, 640 avisaram uma vez e ficaram calados enquanto o atraso crescia; comparando com a última previsão avisada, 6505 avisos no total, sem silêncio"
+     ],
+     "onde": "05_MANUAL §5 (ETA_MUDOU), dados_07 (embarque)",
+     "correcao": "comparar com a última previsão avisada, guardada em coluna própria",
+     "aceito": null
+    },
+    {
+     "codigo": "R03",
+     "gravidade": "alta",
+     "titulo": "Free time: o contrato não diz se o dia da descarga conta como primeiro dia",
+     "ocorrencias": 3445,
+     "exemplos": [
+      "3445 de 6000 contêineres devolvidos depois do prazo têm um dia de diferença na cobrança; em média US$ 130 por contêiner"
+     ],
+     "casos": [
+      "3445 de 6000 contêineres devolvidos depois do prazo têm um dia de diferença na cobrança; em média US$ 130 por contêiner"
+     ],
+     "onde": "dados_07 (embarque.free_time_fim, conteiner)",
+     "correcao": "campo dizendo se o dia base conta; padrão: conta, que é a leitura mais cara, e o usuário ajusta pelo contrato do armador",
+     "aceito": null
+    },
+    {
+     "codigo": "R04",
+     "gravidade": "alta",
+     "titulo": "O contrato não diz em que fuso se tira a data de um evento: tirando do instante em UTC, a descarga cai no dia seguinte e o free time conta errado",
+     "ocorrencias": 735,
+     "exemplos": [
+      "735 de 6000 descargas (12.2%) acontecem entre 21h e meia-noite no porto, quando em UTC já é o dia seguinte"
+     ],
+     "casos": [
+      "735 de 6000 descargas (12.2%) acontecem entre 21h e meia-noite no porto, quando em UTC já é o dia seguinte"
+     ],
+     "onde": "dados_00_convencoes.md, dados_07 (embarque, conteiner)",
+     "correcao": "regra única: campo `date` guarda a data local do lugar do fato; hora fica em `timestamptz`; tela em horário de Brasília",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S07",
+   "nome": "Limite do Radar",
+   "premissas": [
+    "4000 empresas simuladas, 24 meses, de 6 a 22 compras cada. 70% das compras diretas, 15% conta e ordem, 15% encomenda; 5% são amostras sem cobertura cambial.",
+    "Valor aduaneiro de 12% a 30% acima do valor da mercadoria na origem.",
+    "Regra da norma: conta o valor aduaneiro das declarações registradas em seis meses consecutivos; vale para o adquirente na conta e ordem e para o encomendante na encomenda; importação sem cobertura cambial não conta."
+   ],
+   "cenarios": 4000,
+   "verificacoes": 337638,
+   "medidas": {
+    "compras avaliadas": 56273
+   },
+   "achados": [
+    {
+     "codigo": "D01",
+     "gravidade": "alta",
+     "titulo": "Radar: o contrato não diz que o limite conta pelo valor aduaneiro; contando pelo valor da mercadoria, a resposta 'cabe' sai errada",
+     "ocorrencias": 4488,
+     "exemplos": [
+      "4488 de 56273 compras (8.0%)"
+     ],
+     "casos": [
+      "4488 de 56273 compras (8.0%)"
+     ],
+     "onde": "dados_08 (radar_movimento), dados_11 (radar_saldo)",
+     "correcao": "valor aduaneiro em dólar, como manda o art. 17, §1º",
+     "aceito": null
+    },
+    {
+     "codigo": "D02",
+     "gravidade": "bloqueio",
+     "titulo": "Radar: o manual diz que na encomenda só é preciso estar habilitado; a norma diz que o limite também vale para o encomendante",
+     "ocorrencias": 3843,
+     "exemplos": [
+      "3843 de 56273 compras (6.8%) mudam de resposta se a encomenda não for contada"
+     ],
+     "casos": [
+      "3843 de 56273 compras (6.8%) mudam de resposta se a encomenda não for contada"
+     ],
+     "onde": "05_MANUAL §1.1, dados_06 (consome_radar)",
+     "correcao": "corrigir a tabela de modalidades: a encomenda consome o limite do encomendante; trading não é saída para estourar o limite",
+     "aceito": null
+    },
+    {
+     "codigo": "D03",
+     "gravidade": "media",
+     "titulo": "Radar: 'seis meses' pode ser lido como seis meses de calendário ou 180 dias; a resposta muda na borda da janela",
+     "ocorrencias": 247,
+     "exemplos": [
+      "247 de 56273 compras (0.4%)"
+     ],
+     "casos": [
+      "247 de 56273 compras (0.4%)"
+     ],
+     "onde": "dados_11 (radar_saldo, vw_radar_uso)",
+     "correcao": "seis meses de calendário contados para trás da data, e margem de segurança configurável",
+     "aceito": null
+    },
+    {
+     "codigo": "D04",
+     "gravidade": "media",
+     "titulo": "Radar: amostra sem cobertura cambial não conta no limite, mas nada no contrato desmarca `consome_radar` nesse caso",
+     "ocorrencias": 925,
+     "exemplos": [
+      "925 de 56273 compras (1.6%)"
+     ],
+     "casos": [
+      "925 de 56273 compras (1.6%)"
+     ],
+     "onde": "dados_06 (processo_importacao.consome_radar), dados_11 (criar_processo)",
+     "correcao": "campo de cobertura cambial no processo; sem cobertura, não consome",
+     "aceito": null
+    },
+    {
+     "codigo": "D05",
+     "gravidade": "alta",
+     "titulo": "Radar: a habilitação é da empresa inteira; com filial cadastrada como outra linha, cada uma mostra um saldo próprio e a soma estoura",
+     "ocorrencias": 1567,
+     "exemplos": [
+      "1567 de 56273 compras (2.8%)"
+     ],
+     "casos": [
+      "1567 de 56273 compras (2.8%)"
+     ],
+     "onde": "dados_03 (empresa.matriz_id), dados_11 (radar_saldo)",
+     "correcao": "radar_saldo soma matriz e filiais",
+     "aceito": null
+    },
+    {
+     "codigo": "D06",
+     "gravidade": "media",
+     "titulo": "Radar: a compra entra na janela pela data do registro da declaração; a data prevista escorrega e o valor muda de janela",
+     "ocorrencias": 2105,
+     "exemplos": [
+      "2105 de 56273 compras (3.7%) mudam de resposta entre a data prevista e a data real do registro"
+     ],
+     "casos": [
+      "2105 de 56273 compras (3.7%) mudam de resposta entre a data prevista e a data real do registro"
+     ],
+     "onde": "dados_08 (radar_movimento), dados_11 (recalcular_previsoes_processo)",
+     "correcao": "ao mudar a previsão de chegada, mover a data prevista do movimento; ao registrar, trocar pelo valor e pela data reais",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S08",
+   "nome": "Inteligência: nomes de fornecedor e registros de embarque",
+   "premissas": [
+    "Nomes reais: os fornecedores apurados no estudo (HISTORICO.md) e as fábricas de dados/fabricas_mochila_made_in_china.csv.",
+    "8000 embarques sorteados; 40% chegam por duas fontes. Entre fontes: peso arredondado em 50%, data diferente em 30%, NCM de 6 dígitos em 35%, BL ausente em 45%."
+   ],
+   "cenarios": 8843,
+   "verificacoes": 13713,
+   "medidas": {
+    "nomes reais usados": 106,
+    "grafias geradas": 843,
+    "nomes distintos depois da normalização do contrato": 550,
+    "nomes distintos com a normalização ampliada": 252,
+    "embarques reais": 8000,
+    "linhas gravadas": 11639,
+    "embarques contados duas vezes por virem de duas fontes": 2806
+   },
+   "achados": [
+    {
+     "codigo": "I01",
+     "gravidade": "alta",
+     "titulo": "A lista de sufixos do contrato deixa a mesma empresa com vários nomes: cada grafia vira um item na fila de conferência manual",
+     "ocorrencias": 298,
+     "exemplos": [
+      "106 empresas viram 550 nomes; com a lista ampliada (Import and Export, Company, Limited, cidade entre parênteses) viram 252"
+     ],
+     "casos": [
+      "106 empresas viram 550 nomes; com a lista ampliada (Import and Export, Company, Limited, cidade entre parênteses) viram 252"
+     ],
+     "onde": "dados_11 (normalizar_nome_empresa)",
+     "correcao": "ampliar a lista de equivalências e sugerir a junção por semelhança, com confirmação em lote",
+     "aceito": null
+    },
+    {
+     "codigo": "I03",
+     "gravidade": "alta",
+     "titulo": "O mesmo embarque visto por duas fontes vira duas linhas, e `relacao_comercial.qtd_embarques` não diz como contar",
+     "ocorrencias": 2806,
+     "exemplos": [
+      "2806 de 8000 embarques ficam em dobro (35%); somar as fontes incha o número de embarques de cada fornecedor"
+     ],
+     "casos": [
+      "2806 de 8000 embarques ficam em dobro (35%); somar as fontes incha o número de embarques de cada fornecedor"
+     ],
+     "onde": "dados_04 (embarque_registro, relacao_comercial), dados_11 (consolidar_relacoes_comerciais)",
+     "correcao": "chave com a fonte; contagem por fonte lado a lado; número principal = o da fonte com mais registros no período",
+     "aceito": null
+    },
+    {
+     "codigo": "I04",
+     "gravidade": "media",
+     "titulo": "Chave de deduplicação sem a fonte: quando duas fontes trazem o registro idêntico, a segunda é recusada e o sistema deixa de saber que ela também viu",
+     "ocorrencias": 388,
+     "exemplos": [
+      "388 registros recusados"
+     ],
+     "casos": [
+      "388 registros recusados"
+     ],
+     "onde": "dados_04 (embarque_registro.hash_dedup)",
+     "correcao": "incluir a fonte na chave",
+     "aceito": null
+    },
+    {
+     "codigo": "I05",
+     "gravidade": "media",
+     "titulo": "Quando a fonte reenvia o mesmo registro com o peso corrigido, a chave muda e o embarque duplica dentro da mesma fonte",
+     "ocorrencias": 833,
+     "exemplos": [
+      "833 duplicatas"
+     ],
+     "casos": [
+      "833 duplicatas"
+     ],
+     "onde": "dados_04 (embarque_registro)",
+     "correcao": "quando a fonte dá identificador próprio, ele é a chave; a chave calculada fica para fonte sem identificador",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S09",
+   "nome": "Pedido, alocação, embarque parcial e uso simultâneo",
+   "premissas": [
+    "8000 pedidos: tolerância de quantidade de 0%, 3%, 5% ou 10%; 25% saem em dois ou três embarques; quantidade embarcada varia dentro da tolerância.",
+    "Uso simultâneo: todas as ordens possíveis de 'ler saldo' e 'gravar' entre duas sessões; e dois usuários movendo o mesmo cartão."
+   ],
+   "cenarios": 8098,
+   "verificacoes": 8099,
+   "medidas": {
+    "pedidos com embarque parcial": 1976,
+    "ordens de leitura e gravação percorridas": 54,
+    "combinações de dois usuários no mesmo cartão": 44
+   },
+   "achados": [
+    {
+     "codigo": "E01",
+     "gravidade": "alta",
+     "titulo": "As parcelas nascem do valor do pedido; a quantidade embarcada varia dentro da tolerância e o saldo a pagar é o da invoice",
+     "ocorrencias": 5962,
+     "exemplos": [
+      "5962 de 8000 pedidos (75%); diferença média de US$ 808.73 entre o saldo gerado e o devido"
+     ],
+     "casos": [
+      "5962 de 8000 pedidos (75%); diferença média de US$ 808.73 entre o saldo gerado e o devido"
+     ],
+     "onde": "dados_09 (pagamento_exterior), dados_11",
+     "correcao": "ao aprovar a invoice, recalcular o saldo: invoice menos sinal já pago; diferença acima da tolerância abre divergência",
+     "aceito": null
+    },
+    {
+     "codigo": "E02",
+     "gravidade": "alta",
+     "titulo": "Duas pessoas alocando o mesmo item do pedido ao mesmo tempo passam do saldo: a função lê o saldo e grava sem travar a linha",
+     "ocorrencias": 32,
+     "exemplos": [
+      "32 de 54 ordens possíveis terminam com mais quantidade alocada do que pedida"
+     ],
+     "casos": [
+      "32 de 54 ordens possíveis terminam com mais quantidade alocada do que pedida"
+     ],
+     "onde": "dados_11 (alocar_item_pedido)",
+     "correcao": "travar a linha do item do pedido antes de conferir o saldo",
+     "aceito": null
+    },
+    {
+     "codigo": "E03",
+     "gravidade": "alta",
+     "titulo": "Dois usuários movem o mesmo cartão: o pedido do segundo, feito com o quadro desatualizado, é executado a partir de outra etapa",
+     "ocorrencias": 44,
+     "exemplos": [
+      "44 de 44 combinações têm efeito diferente do pretendido; em 22 o cartão anda duas etapas de uma vez (A volta de 'sinal' para 'pedido', B, que ainda via 'sinal', avança para 'produção': o cartão sai de 'pedido' direto para 'produção')"
+     ],
+     "casos": [
+      "44 de 44 combinações têm efeito diferente do pretendido; em 22 o cartão anda duas etapas de uma vez (A volta de 'sinal' para 'pedido', B, que ainda via 'sinal', avança para 'produção': o cartão sai de 'pedido' direto para 'produção')"
+     ],
+     "onde": "dados_11 (mover_processo_etapa), telas_1 (/processos)",
+     "correcao": "a função recebe a etapa de onde o usuário viu o cartão e recusa se já mudou",
+     "aceito": null
+    },
+    {
+     "codigo": "E04",
+     "gravidade": "media",
+     "titulo": "Mover o cartão mais de uma etapa de uma vez: o contrato não diz se pode, nem o que acontece com os itens obrigatórios das etapas puladas",
+     "ocorrencias": 1,
+     "exemplos": [
+      "arrastar de 'pedido' direto para 'produção', sem passar por 'sinal'"
+     ],
+     "casos": [
+      "arrastar de 'pedido' direto para 'produção', sem passar por 'sinal'"
+     ],
+     "onde": "dados_11 (mover_processo_etapa)",
+     "correcao": "avanço normal só para a próxima etapa que se aplica; pular exige forçar, e os itens das etapas puladas entram como pendência",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S10",
+   "nome": "Prazos: da necessidade no estoque à data limite do pedido",
+   "premissas": [
+    "5000 datas de necessidade entre março de 2027 e fevereiro de 2028; produção de 25 a 60 dias; trânsito de 35 a 55 dias (marítimo) ou 5 a 9 (aéreo).",
+    "Parada de fábrica considerada: de 25/01 a 21/02/2027 (Ano Novo Chinês em 06/02/2027) e de 01 a 07/10/2027."
+   ],
+   "cenarios": 5000,
+   "verificacoes": 10002,
+   "medidas": {
+    "cenários em que a parada de fábrica muda a data limite do pedido": "31%",
+    "dias de erro de quem planeja sem a parada (média e máximo)": "16 e 28",
+    "necessidades de 2027 cuja data limite do pedido já passou em 27/12/2026": "21%"
+   },
+   "achados": [
+    {
+     "codigo": "Z01",
+     "gravidade": "alta",
+     "titulo": "O processo não tem onde guardar a data de necessidade nem a data limite do pedido: o item da etapa de planejamento e o alerta DATA_LIMITE_PEDIDO ficam sem dado",
+     "ocorrencias": 1,
+     "exemplos": [
+      "as duas datas só existem em `plano_importacao`, que é o plano de compras do mês"
+     ],
+     "casos": [
+      "as duas datas só existem em `plano_importacao`, que é o plano de compras do mês"
+     ],
+     "onde": "dados_06 (processo_importacao)",
+     "correcao": "duas colunas no processo, preenchidas pelo planejador de prazos",
+     "aceito": null
+    },
+    {
+     "codigo": "Z02",
+     "gravidade": "alta",
+     "titulo": "O contrato não diz que os dias de fábrica parada não contam como dias de produção: a data limite do pedido sai tarde demais",
+     "ocorrencias": 1547,
+     "exemplos": [
+      "1547 de 5000 cenários; erro médio de 16 dias"
+     ],
+     "casos": [
+      "1547 de 5000 cenários; erro médio de 16 dias"
+     ],
+     "onde": "telas_3 (planejador de prazos), dados_02 (feriado)",
+     "correcao": "o planejador pula os períodos de `feriado` com tipo parada de fábrica ao contar a produção",
+     "aceito": null
+    }
+   ]
+  },
+  {
+   "codigo": "S11",
+   "nome": "Eventos entre sistemas",
+   "premissas": [
+    "6000 processos. Cada um: de 3 a 14 mudanças de etapa (8% voltam etapa), de 0 a 6 mudanças de previsão de chegada (25% voltam para uma data já avisada), um pagamento liberado (5% travados por troca de conta e liberados de novo), 3% cancelados.",
+    "Entrega: cada evento chega de uma a três vezes e 20% fora de ordem; o destino descarta chave de negócio repetida."
+   ],
+   "cenarios": 6000,
+   "verificacoes": 141519,
+   "medidas": {
+    "tipos de evento com chave lidos do contrato": 9
+   },
+   "achados": [
+    {
+     "codigo": "V01",
+     "gravidade": "alta",
+     "titulo": "A previsão de chegada volta para uma data já avisada e o evento é descartado como repetido: o destino fica com a data errada",
+     "ocorrencias": 688,
+     "exemplos": [
+      "688 de 6000 processos terminam com o Estoki esperando a carga em outra data"
+     ],
+     "casos": [
+      "688 de 6000 processos terminam com o Estoki esperando a carga em outra data"
+     ],
+     "onde": "integracoes.md §5.3 (importacao.chegada_prevista)",
+     "correcao": "chave de negócio com a sequência do aviso, não só com a data",
+     "aceito": null
+    },
+    {
+     "codigo": "V03",
+     "gravidade": "bloqueio",
+     "titulo": "Pagamento liberado, travado por troca de conta e liberado de novo: o Finance não fica sabendo da trava nem da segunda liberação e paga pela primeira",
+     "ocorrencias": 294,
+     "exemplos": [
+      "294 de 6000 processos (todos os que tiveram a conta trocada depois da liberação)"
+     ],
+     "casos": [
+      "294 de 6000 processos (todos os que tiveram a conta trocada depois da liberação)"
+     ],
+     "onde": "integracoes.md §5.3 (pagamento_exterior.solicitado)",
+     "correcao": "evento novo `pagamento_exterior.suspenso` e chave do pedido de pagamento com o número da liberação",
+     "aceito": null
+    },
+    {
+     "codigo": "V04",
+     "gravidade": "alta",
+     "titulo": "Processo cancelado sem evento: o Estoki continua com a previsão de recebimento e as tarefas continuam abertas",
+     "ocorrencias": 152,
+     "exemplos": [
+      "152 de 6000 processos cancelados"
+     ],
+     "casos": [
+      "152 de 6000 processos cancelados"
+     ],
+     "onde": "integracoes.md §5.3, dados_11 (cancelar_processo)",
+     "correcao": "evento novo `importacao.cancelada`",
+     "aceito": null
+    }
+   ]
+  }
+ ]
+}

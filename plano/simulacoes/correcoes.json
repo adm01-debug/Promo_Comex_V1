@@ -1,0 +1,12 @@
+{
+ "P01": "Conta alterada devolve para \"a liberar\" todo pagamento não enviado, e o envio confere a conta de novo (`registrar_envio_pagamento`).",
+ "P02": "Quem verifica tem de ser diferente de quem incluiu e de quem alterou (`verificar_dado_bancario`).",
+ "P03": "Situação `aguardando_segunda_aprovacao` e colunas do segundo aprovador.",
+ "P04": "Comprador propõe a conta sem lê-la; financeiro ou administrador verifica. Mínimo de duas pessoas.",
+ "C01": "Itens novos no manual: arte do rótulo, marca IPPC, rascunho da declaração conferido.",
+ "C02": "Quinze regras de alerta novas, colunas e visão de crédito com fornecedor.",
+ "C03": "Colunas `data_limite_pedido`, `eta_avisada` e triagem de sanções.",
+ "A01": "Papéis das telas e grupos de permissão alinhados; dado restrito marcado na tela.",
+ "A05": "Regra escrita: o banco não esconde coluna; quem não pode ver preço não recebe acesso (decisão D-13 do dono).",
+ "D02": "Manual e função corrigidos: a encomenda consome o limite do encomendante (IN RFB 1.984/2020, art. 17, § 3º)."
+}
