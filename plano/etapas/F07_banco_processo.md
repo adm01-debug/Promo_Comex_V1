@@ -507,10 +507,10 @@ select column_name, is_generated from information_schema.columns
 
 **O que fazer**
 1. Abra `### tabela: processo_item` no contrato e as "Regras comuns da fase".
-2. Crie a tabela com as 25 colunas do contrato, as padrão e as de cancelamento.
+2. Crie a tabela com as 27 colunas do contrato, as padrão e as de cancelamento.
 3. Declare as duas colunas geradas:
    - `valor_total numeric(18,2) GENERATED ALWAYS AS (round(quantidade * preco_unitario, 2)) STORED`;
-   - `economia_pct numeric(6,2) GENERATED ALWAYS AS (CASE WHEN preco_nacional_ref_brl > 0 AND coalesce(custo_unit_realizado_brl, custo_unit_previsto_brl) IS NOT NULL THEN greatest(round((preco_nacional_ref_brl - coalesce(custo_unit_realizado_brl, custo_unit_previsto_brl)) / preco_nacional_ref_brl * 100, 2), -9999.99) END) STORED`.
+   - `economia_pct numeric(6,2) GENERATED ALWAYS AS (CASE WHEN preco_nacional_ref_brl > 0 AND coalesce(custo_unit_liquido_realizado_brl, custo_unit_liquido_previsto_brl) IS NOT NULL THEN greatest(round((preco_nacional_ref_brl - coalesce(custo_unit_liquido_realizado_brl, custo_unit_liquido_previsto_brl)) / preco_nacional_ref_brl * 100, 2), -9999.99) END) STORED`.
 4. Chaves estrangeiras: `processo_id` para `processo_importacao` com `ON DELETE CASCADE`; `pedido_item_id`, `produto_id`, `ncm_id`, `fabricante_fornecedor_id` (`fornecedor_exterior`), `pais_origem_id` e `unidade_id` com `RESTRICT`. `conteiner_id` é tardia (E128): só `uuid`.
 5. Restrições: `quantidade > 0`; `preco_unitario >= 0`; pesos, `cbm`, `caixas` e `quantidade_recebida` não negativos; `ck_processo_item_pesos` com `peso_bruto_kg >= peso_liquido_kg` quando os dois existem; os três custos e o preço nacional não negativos.
 6. Índices do contrato: `(processo_id, ordem)`, `(produto_id)` e `(pedido_item_id)`; mais `(ncm_id)`, `(fabricante_fornecedor_id)`, `(pais_origem_id)`, `(unidade_id)` e `(conteiner_id)`.
@@ -519,15 +519,15 @@ select column_name, is_generated from information_schema.columns
 
 **Detalhes que não podem faltar**
 - Cada linha aloca parte ou todo de um item de pedido neste processo. `pedido_item_id` nulo é item digitado sem pedido.
-- `economia_pct` usa o custo realizado quando existe e o previsto quando não. O piso de -9999,99 evita erro de estouro quando o custo é muito maior que o preço nacional.
+- `economia_pct` usa o custo **líquido** realizado quando existe e o líquido previsto quando não: é a mesma base do motor e de `fechamento_processo`. O piso de -9999,99 evita erro de estouro quando o custo é muito maior que o preço nacional.
 - `fabricante_fornecedor_id` só é preenchido quando o fabricante real difere do exportador. A declaração pede os dois.
-- `exige_licenca` e `tem_antidumping` são gravados por `verificar_conformidade_processo` (E180). `custo_unit_previsto_brl` e `custo_unit_realizado_brl`, por `ratear_custos_processo` (E184) e pela simulação.
-- Colunas de valor (regra comum 10, lidas por todos os papéis): `preco_unitario`, `valor_total`, `custo_unit_previsto_brl`, `custo_unit_realizado_brl`, `preco_nacional_ref_brl` e `economia_pct`.
+- `exige_licenca` e `tem_antidumping` são gravados por `verificar_conformidade_processo` (E180). `custo_unit_previsto_brl`, `custo_unit_realizado_brl` e os dois líquidos, por `ratear_custos_processo` (E184) e pela simulação.
+- Colunas de valor (regra comum 10, lidas por todos os papéis): `preco_unitario`, `valor_total`, `custo_unit_previsto_brl`, `custo_unit_realizado_brl`, os dois líquidos, `preco_nacional_ref_brl` e `economia_pct`.
 - Políticas: leitura para todos da empresa; inserção e alteração para `buyer`, `coordinator` e `admin`; cancelar para `coordinator` e `admin`.
-- Casos do teste: quantidade 250 e preço 3,1999 dão `valor_total = 799.98`; preço nacional 10 e custo previsto 7,50 dão `economia_pct = 25.00`; com custo realizado 8 passa a 20.00; sem preço nacional fica nulo; preço nacional 0,01 e custo 5 dão -9999.99; `quantidade = 0` (recusa `23514`); gravar `economia_pct` direto (recusa `428C9`); assistente insere (recusa `42501`).
+- Casos do teste: quantidade 250 e preço 3,1999 dão `valor_total = 799.98`; preço nacional 10 e custo líquido previsto 7,50 dão `economia_pct = 25.00`; com custo líquido realizado 8 passa a 20.00; só com custo total, sem líquido, fica nulo; sem preço nacional fica nulo; preço nacional 0,01 e custo líquido 5 dão -9999.99; `quantidade = 0` (recusa `23514`); gravar `economia_pct` direto (recusa `428C9`); assistente insere (recusa `42501`).
 
 **Pronto quando**
-- [ ] A tabela tem as 25 colunas do contrato na ordem, as padrão e as de cancelamento.
+- [ ] A tabela tem as 27 colunas do contrato na ordem, as padrão e as de cancelamento.
 - [ ] `valor_total` e `economia_pct` são colunas geradas.
 - [ ] `conteiner_id` existe sem chave estrangeira; as outras 7 chaves existem.
 - [ ] Os 3 índices do contrato existem.
