@@ -30,7 +30,7 @@ Por cima dos quatro, o sistema carrega a experiência do setor: manual por etapa
 | Conhecimento | Manual, glossário, riscos, assistente, decisões, lições | `dados_10`, `telas_3` |
 | Cadastros e configurações | Produtos, NCM, parceiros, empresas, tradings, locais, tabelas, parâmetros fiscais, Kanban, alertas, usuários, integrações, auditoria | `dados_02`, `dados_03`, `telas_3` |
 
-Números do contrato: 187 tabelas, 100 domínios, 28 visões, 99 funções de banco, 57 funções de borda e 115 telas.
+Números do contrato: 187 tabelas, 100 domínios, 28 visões, 100 funções de banco, 57 funções de borda e 115 telas.
 
 ## 4. Arquitetura
 

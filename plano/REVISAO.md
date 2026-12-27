@@ -2,6 +2,8 @@
 
 Feita em 27/12/2026 por cinco leitores que não escreveram as etapas. Revisão de texto contra o contrato; nada foi executado em banco. As 190 correções das simulações foram embutidas no texto das etapas.
 
+Os relatórios completos, com as gravidades média e baixa e o que cada revisor não conferiu, estão em `revisao/`.
+
 ## Em aberto
 
 - A conferir com o contador (`PERGUNTAS_AO_CONTADOR.md`): benefício estadual (motor, 3.4, 3.5 e caso H), ICMS e fundo por estado, despesas na base do ICMS.

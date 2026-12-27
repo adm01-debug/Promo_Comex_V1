@@ -12,6 +12,7 @@ Contrato de tudo o que roda fora do banco e de tudo o que entra ou sai do sistem
 - Toda chamada de saída passa pelo `_shared/http` (tempo limite, novas tentativas com espera crescente, disjuntor) e grava `integracao_chamada_log`.
 - Conector de fonte usa o executor comum (`_shared/fonte`): abre `fonte_execucao`, grava o bruto em `fonte_item_bruto`, conta, grava `fonte_consumo` e para se a fonte bateu o teto mensal.
 - Rotina agendada grava batimento em `cron_heartbeats`.
+- Execução manual de fonte, pelo botão "Executar agora" de `/inteligencia/fontes`: usa o usuário logado, nunca o segredo da rotina. Uma execução por vez em cada fonte (409 `JA_EM_ANDAMENTO`) e intervalo de 10 minutos entre duas manuais da mesma fonte (429). Não muda a agenda da rotina.
 - Cada função tem `index.ts`, `schema.ts` (zod de entrada e saída) e `index.test.ts`.
 
 ## 2. Funções de borda
@@ -32,13 +33,13 @@ Gera as variações pedidas (porto e estado, modalidade, modal, incoterm, quanti
 ### 2.2 Fontes abertas e oficiais
 
 ### borda: fonte-bcb-ptax
-Câmbio oficial diário. Dólar e euro pela API da PTAX; yuan, rúpia e dólar de Hong Kong pelo arquivo diário de fechamento do Banco Central; serviço público de referência como reserva quando o oficial falhar, marcado com fonte própria. Aut.: rotina. Agenda: dias úteis, 13h30 e 19h. Grava: `cotacao_moeda`. Segredos: nenhum.
+Câmbio oficial diário. Dólar e euro pela API da PTAX; yuan, rúpia e dólar de Hong Kong pelo arquivo diário de fechamento do Banco Central; serviço público de referência como reserva quando o oficial falhar, marcado com fonte própria. Aut.: rotina e manual (administrador). Agenda: dias úteis, 13h30 e 19h. Grava: `cotacao_moeda`. Segredos: nenhum.
 
 ### borda: fonte-siscomex-ncm
-Baixa a tabela NCM pública em JSON e atualiza `ncm`, fechando vigência do que saiu. Aut.: rotina. Agenda: semanal. Grava: `ncm`.
+Baixa a tabela NCM pública em JSON e atualiza `ncm`, fechando vigência do que saiu. Aut.: rotina e manual (administrador). Agenda: semanal. Grava: `ncm`.
 
 ### borda: fonte-siscomex-atributos
-Baixa os atributos exigidos por NCM. Atualiza `ncm_exigencia` (qual órgão pede atributo para qual NCM) e guarda o dicionário de atributos usado em `produto_catalogo_pu`. Aut.: rotina. Agenda: semanal. Grava: `ncm_exigencia`, `fonte_item_bruto`.
+Baixa os atributos exigidos por NCM. Atualiza `ncm_exigencia` (qual órgão pede atributo para qual NCM) e guarda o dicionário de atributos usado em `produto_catalogo_pu`. Aut.: rotina e manual (administrador). Agenda: semanal. Grava: `ncm_exigencia`, `fonte_item_bruto`.
 
 ### borda: fonte-aliquotas-ncm
 Lê a planilha vigente da tarifa externa comum (imposto de importação) e a planilha da TIPI (IPI), e grava `ncm_aliquota` com vigência, sem apagar a linha anterior. O endereço da planilha da tarifa muda de nome a cada atualização: a função lê o endereço na página oficial. Aut.: rotina e manual. Agenda: mensal. Grava: `ncm_aliquota`.
@@ -53,16 +54,16 @@ Consulta o UN Comtrade para o preço de exportação declarado pelo país de ori
 Consulta um CNPJ em três provedores públicos, com alternância quando um falha ou limita. Preenche razão social, endereço, situação, atividade e filiais. Aut.: usuário e rotina. Grava: `importador_cnpj`, `parceiro`, `empresa`.
 
 ### borda: fonte-anatel
-Baixa o arquivo aberto de produtos homologados, lê em fluxo e grava as homologações. Liga solicitante a importador nacional pelo CNPJ e fabricante a fornecedor por semelhança de nome; o que não ligar vai para a fila de nomes. Cria evidência de fábrica. Aut.: rotina. Agenda: semanal. Grava: `homologacao_anatel`, `fornecedor_classe_evidencia`, `resolucao_entidade_fila`.
+Baixa o arquivo aberto de produtos homologados, lê em fluxo e grava as homologações. Liga solicitante a importador nacional pelo CNPJ e fabricante a fornecedor por semelhança de nome; o que não ligar vai para a fila de nomes. Cria evidência de fábrica. Aut.: rotina e manual (administrador). Agenda: semanal. Grava: `homologacao_anatel`, `fornecedor_classe_evidencia`, `resolucao_entidade_fila`.
 
 ### borda: fonte-feriados
-Feriados do Brasil, da China (com os dias de compensação) e da Índia. Aut.: rotina. Agenda: mensal. Grava: `feriado`.
+Feriados do Brasil, da China (com os dias de compensação) e da Índia. Aut.: rotina e manual (administrador). Agenda: mensal. Grava: `feriado`.
 
 ### borda: fonte-unlocode
 Carga dos portos e aeroportos do Brasil, da China, da Índia e de Hong Kong. Aut.: manual. Grava: `local_logistico`.
 
 ### borda: fonte-defesa-comercial
-Lê a página oficial de medidas em vigor e atualiza antidumping e medidas parecidas por NCM e país. Mudança detectada abre alerta para revisão humana antes de valer no cálculo. Aut.: rotina. Agenda: semanal. Grava: `medida_defesa_comercial`, `fonte_item_bruto`.
+Lê a página oficial de medidas em vigor e atualiza antidumping e medidas parecidas por NCM e país. Mudança detectada abre alerta para revisão humana antes de valer no cálculo. Aut.: rotina e manual (administrador). Agenda: semanal. Grava: `medida_defesa_comercial`, `fonte_item_bruto`.
 
 ### borda: fonte-sancoes
 Baixa as listas públicas de sanções e confere fornecedores e bancos de fornecedor por nome. Achado abre alerta crítico. Além da rodada semanal, confere na hora o fornecedor novo e o banco de toda conta incluída por `propor_dado_bancario`. Grava em `fornecedor_exterior` a data e o resultado da triagem (`sancao_triado_em`, `sancao_resultado`): triagem limpa também fica registrada e é a evidência do item de diligência. Aut.: rotina e manual. Agenda: semanal. Grava: `fonte_item_bruto`, `alerta`, `fornecedor_exterior`.
@@ -71,7 +72,7 @@ Baixa as listas públicas de sanções e confere fornecedores e bancos de fornec
 Consulta o registro de empresas de Hong Kong e o identificador LEI para confirmar existência, data e situação de um fornecedor. Aut.: usuário. Grava: `fornecedor_exterior`, `fornecedor_classe_evidencia`.
 
 ### borda: fonte-indice-frete
-Série dos índices públicos de frete. Aut.: rotina. Agenda: semanal. Grava: `indice_frete`.
+Série dos índices públicos de frete. Aut.: rotina e manual (administrador). Agenda: semanal. Grava: `indice_frete`.
 
 ### borda: fonte-portal-unico
 Conector autenticado do Portal Único, desligado até a empresa ter chave de acesso: tratamento tributário e administrativo por NCM, simulação de tratamento administrativo, situação e valores calculados da DUIMP. Aut.: rotina e usuário. Grava: `ncm_exigencia`, `declaracao_importacao`. Segredos: `PORTAL_UNICO_CLIENT_ID`, `PORTAL_UNICO_CLIENT_SECRET`, `PORTAL_UNICO_ROLE_TYPE`, `PORTAL_UNICO_AMBIENTE`.

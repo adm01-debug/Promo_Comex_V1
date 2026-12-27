@@ -72,6 +72,9 @@ Código devolvido em `DETAIL`; a mensagem vai para a tela. Função nova acresce
 | `CX110` | `resolver_alerta` | Escreva como o alerta foi resolvido. |
 | `CX111` | `resolver_alerta` | Este alerta só se resolve com a verificação da conta. |
 | `CX112` | `adiar_alerta` | Informe a data e o motivo; alerta crítico adia no máximo 3 dias. |
+| `CX113` | `desfazer_vinculo_cambio` | O pagamento já foi enviado ou o processo já foi fechado: este câmbio não pode ser desfeito. |
+| `CX114` | `desfazer_vinculo_cambio` | Informe o motivo. |
+| `CX115` | `contrato_cambio_conferir_cancelamento` | Desfaça os vínculos antes de cancelar o contrato de câmbio. |
 | `CX120` | `criar_link_publico` | Este tipo de link está desligado nas configurações. |
 | `CX121` | `reenviar_evento` | Só o administrador reenvia eventos. |
 | `CX122` | `painel_indicadores` | O período é inválido. |

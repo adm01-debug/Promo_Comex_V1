@@ -709,7 +709,7 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 ### E183 — Criar vincular_cambio_pagamento, aprovar_numerario, aprovar_despesa_parceiro e os gatilhos de saldo do contrato de câmbio
 - **Fase:** F12 · **Tipo:** banco
 - **Depende de:** E025, E060, E067, E142, E143, E144, E147, E148, E149, E152, E167, E168, E169, E182
-- **Contrato:** `vincular_cambio_pagamento`, `aprovar_numerario`, `aprovar_despesa_parceiro`, `conferir_prestacao_contas`, `registrar_pagamento_numerario` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
+- **Contrato:** `vincular_cambio_pagamento`, `desfazer_vinculo_cambio`, `aprovar_numerario`, `aprovar_despesa_parceiro`, `conferir_prestacao_contas`, `registrar_pagamento_numerario` (`plano/contrato/dados_11_visoes_e_funcoes.md`)
 - **Arquivos:** `supabase/migrations/<carimbo>_vincular_cambio_pagamento.sql`, `supabase/rollbacks/<carimbo>_revert_vincular_cambio_pagamento.sql`, `supabase/tests/vincular_cambio_pagamento.test.sql`
 
 **O que fazer**
@@ -719,6 +719,8 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 4. Crie `aprovar_numerario`, `registrar_pagamento_numerario` e `conferir_prestacao_contas`.
 5. Crie `aprovar_despesa_parceiro`: aprove ou glose; aprovada, crie o custo realizado e grave `custo_lancamento_id`.
 6. Publique `numerario.aprovado` na aprovação.
+7. Crie `desfazer_vinculo_cambio(vinculo_id, motivo)`: trave o contrato e depois o pagamento, na mesma ordem de `vincular_cambio_pagamento`; confira papel, motivo e situação; cancele o vínculo e os lançamentos de custo com `origem_id` dele; se não restar vínculo ativo, passe o pagamento de `cambio_fechado` para `liberado`.
+8. Crie o gatilho `contrato_cambio_conferir_cancelamento`: recusa cancelar contrato com vínculo ativo.
 
 **Detalhes que não podem faltar**
 - Glosa, recusa e contestação exigem motivo. Valores de `decisao`: numerário, `aprovar` ou `recusar`; prestação, `aprovar` ou `contestar`; despesa, `aprovar` ou `glosar`.
@@ -728,12 +730,15 @@ Rode `supabase db reset` e `npm run teste:banco`. No teste pgTAP, rode a sequên
 - `conferir_prestacao_contas`: aprovar passa a prestação a `aprovada` (ou `encerrada`, com saldo zero) e o numerário a `encerrado`; o saldo vai na atividade só como sentido (devolver ou complementar), sem valor. Contestar deixa o numerário em `prestado_contas`.
 - Custo da despesa aprovada: `realizado`, origem `despesa_parceiro`, categoria e moeda da despesa, taxa do dia, `data_competencia` igual à data dela. Categoria inexistente: erro `22023`.
 - A despesa acima da tabela do parceiro mostra a diferença antes da aprovação.
-- Contrato com vínculo não é cancelado sem desfazer o vínculo; vínculo de pagamento enviado não se desfaz.
-- Erros: `CX085` em `vincular_cambio_pagamento` ("O valor passa do saldo do contrato de câmbio."); `CX086` em `vincular_cambio_pagamento` ("A moeda do contrato é diferente da moeda do pagamento."); `CX087` em `aprovar_numerario` ("Este numerário já foi decidido."); `CX088` em `aprovar_despesa_parceiro` ("A glosa exige motivo.").
+- Contrato com vínculo não é cancelado sem desfazer o vínculo; vínculo de pagamento enviado não se desfaz. Desfazer não mexe em `liberado_por` nem em `segundo_aprovador_id`: valor, favorecido e conta são os mesmos. Vincular de novo o mesmo par reativa a linha cancelada (E149) e cria lançamentos novos.
+- Erros: `CX085` em `vincular_cambio_pagamento` ("O valor passa do saldo do contrato de câmbio."); `CX086` em `vincular_cambio_pagamento` ("A moeda do contrato é diferente da moeda do pagamento."); `CX087` em `aprovar_numerario` ("Este numerário já foi decidido."); `CX088` em `aprovar_despesa_parceiro` ("A glosa exige motivo."); `CX113` e `CX114` em `desfazer_vinculo_cambio`; `CX115` no gatilho de cancelamento do contrato.
 
 **Pronto quando**
 - [ ] Vincular acima do saldo é recusado.
 - [ ] Moeda diferente é recusada.
+- [ ] Desfazer um vínculo devolve o saldo, cancela os custos dele e volta o pagamento a `liberado` com as aprovações; com pagamento enviado ou processo fechado dá `CX113`; sem motivo, `CX114`.
+- [ ] Pagamento com dois câmbios só volta a `liberado` quando o segundo vínculo é desfeito.
+- [ ] Cancelar contrato com vínculo ativo dá `CX115`.
 - [ ] Aprovar a mesma despesa duas vezes não duplica o custo.
 - [ ] Prestação aprovada encerra o numerário com o saldo.
 - [ ] Financeiro sozinho aprova numerário de qualquer valor; comprador e diretor recebem `CX000`.
