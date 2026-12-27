@@ -12,7 +12,7 @@ As sete respondem na máquina de execução. Versões medidas em 27/12/2026:
 | node | Rodar o front, os scripts `.mjs` e as ferramentas de teste | `node --version` | v24.19.0 | E004 |
 | npm | Único gerenciador de pacotes (sem bun, yarn nem pnpm) | `npm --version` | 11.17.0 | E004 |
 | docker | Rodar o banco local do Supabase CLI em contêiner | `docker info` | 29.10.2 | E005 |
-| deno | Rodar os scripts e os testes das funções de borda | `deno --version` | 2.9.5 | E009 |
+| deno | Rodar os scripts e os testes das funções de borda | `deno --version` | 2.9.9 | E009 |
 | python | Rodar o validador do plano | `python3 --version` | 3.12.3 | E001 |
 | psql | Consultar o banco local e a conferência de migração | `psql --version` | 19.0 | E005 |
 
