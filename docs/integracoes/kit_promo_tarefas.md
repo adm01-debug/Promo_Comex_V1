@@ -77,6 +77,7 @@ Ordem obrigatória: acessos -> eventos -> tarefas -> chaves mestras.
 | Etapa | Migração | Modelo embutido | O que cria |
 | --- | --- | --- | --- |
 | E021 | `20261228172000_kit_acessos.sql` | `promo_acessos_modelo.sql` | `acesso_usuario`, `acesso_papeis`, `acesso_delegacao`, `acesso_auditoria` e as funções `acesso_*` |
+| E022 | `20261228173000_kit_eventos.sql` | `promo_eventos_modelo.sql` | `outbox`, `outbox_entregas`, `evento_destinos`, `evento_publicacao_falha`, `evento_inbox`, `evento_inbox_erros`, `contratos_produzidos`, as views `evento_*` e as funções `eventos_*` |
 
 O texto do modelo entra na migração entre as linhas `-- INICIO modelo do kit: ...` e
 `-- FIM modelo do kit`, sem alteração. Depois da linha de fim fica a prova do
@@ -96,4 +97,40 @@ o sha256 de cada uma. Migração nova entra com
 posterior ao último commit, então migração nova usa a data do próprio commit.
 
 `acesso_usuario.colaborador_id` é a pessoa do Departamento Pessoal; as tabelas do
-Comex guardam `auth.users.id`. O nome do sistema no kit é `comex`.
+Comex guardam `auth.users.id`.
+
+## O nome do sistema no kit é `comex`
+
+O kit não tem tabela de sistemas: o nome curto é texto livre, fixado pelo uso
+coerente (pesquisa 08, seção 9.2). No Comex ele é **`comex`** e vai em `p_origem`
+de toda chamada a `eventos_publicar`. O mesmo nome aparece em
+`tarefa_quadros.sistema` e `regras_tarefa.sistema`.
+
+## Barramento de eventos
+
+As sete tabelas do barramento não têm política de RLS: são infraestrutura e só
+`service_role` e funções `security definer` chegam nelas. O aplicativo logado nem
+tem privilégio de `select`. A prova da E022 aborta a migração se aparecer política
+ou se `anon`/`authenticated` ganharem execução em `eventos_publicar`,
+`eventos_destino_salvar` ou `eventos_rota_testar`.
+
+Endereço de destino muda por ambiente e nunca entra em migração. No banco local o
+destino de laço `comex` vem de `supabase/seeds/dev/10_kit_eventos.sql`
+(`http://127.0.0.1:54321/functions/v1/eventos-inbox`, tipo `kit.rota.teste`,
+`segredo_env = PROMO_EVENTOS_COMEX`). Em produção os destinos são cadastrados na
+E294. `segredo_env` guarda só o NOME da variável, nunca o segredo.
+
+O kit compara o tipo do evento com `evento_destinos.tipos` por **igualdade**: um
+destino só recebe o tipo exato que assinou (`'a.b' = any(tipos)`), e não o prefixo
+dele. `outbox.tipo` exige o formato `dominio.fato` (com ponto).
+
+O gatilho `trg_evento_inbox_processar` e as views `evento_fila_saude`,
+`evento_fila_motivos`, `evento_rota_saude`, `evento_rota_entrada` e
+`evento_inbox_sem_tratador` vêm no modelo. A reversão precisa dropar, nesta ordem:
+gatilho, views, funções e tabelas.
+
+Limitação do kit 0.23.1 registrada: `eventos_publicar` **não valida o formato do
+tipo** antes de procurar destino. Tipo sem ponto sai como `sem_destino_ativo` e
+deixa uma linha em `evento_publicacao_falha`; a recusa efetiva é a check de
+`outbox.tipo` (`23514`). Nada inválido chega à fila, mas a linha de falha é espúria.
+Vale pedido de mudança no repositório do kit.
