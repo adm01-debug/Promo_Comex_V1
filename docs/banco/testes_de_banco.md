@@ -88,3 +88,22 @@ Padrão adotado (E025, `supabase/tests/funcoes_autorizacao.test.sql`): a troca v
 e a medição no `select`, na **mesma** instrução, com asserções que pedem verdadeiro e falso. Só assim
 uma pergunta que responde sempre falso é denunciada. Toda prova com troca de papel tem de ter prova
 negativa: alterar o papel na migração e ver o teste ficar vermelho.
+
+## Troca de sessão dentro da consulta: o valor não é atualizado
+
+Medido na E026, no teste da trilha de auditoria. `select testes.entrar_como(...)` funciona como comando
+solto: o comando seguinte já roda na sessão nova. Mas dentro da **mesma** instrução o valor não muda:
+
+```sql
+-- devolve 0: a política enxerga a sessão anterior
+select count(*) from public.audit_logs
+ where testes.entrar_como((select uid from quem where chave = 'admin')) is null;
+
+-- devolve 3: troca como comando, medição no comando seguinte
+select testes.entrar_como((select uid from quem where chave = 'admin'));
+select count(*) from public.audit_logs;
+```
+
+Em E025 a troca dentro do `where` bastou porque as funções `comex_*` são `security definer` e leem
+`auth.uid()` por conta própria; a leitura de **tabela** com RLS, que usa o papel da sessão, exige a troca
+antes da consulta. Para asserção de política, o formato que funciona é o de baixo.
