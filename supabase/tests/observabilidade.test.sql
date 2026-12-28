@@ -2,7 +2,7 @@
 -- infraestrutura não é alcançável por authenticated, o vigia acusa heartbeat
 -- parado e o limite de taxa libera abaixo e barra acima.
 begin;
-select plan(34);
+select plan(36);
 
 -- Forma -------------------------------------------------------------------
 select has_table('public'::name, 'cron_heartbeats'::name, '1 cron_heartbeats existe');
@@ -99,36 +99,47 @@ select isnt((select retry_after_seconds from public.check_rate_limit('10.0.0.1',
 select testes.sair();
 
 -- Isolamento de empresa (como authenticated) -----------------------------
--- Dois grupos de empresas distintos: o alerta da empresa do outro grupo nao
--- pode aparecer para o usuario do primeiro.
-create temporary table _emp on commit drop as
-select testes.criar_empresa('Grupo A') as a, testes.criar_empresa('Grupo B') as b;
+-- Dois grupos distintos: o alerta da empresa do outro grupo nao pode aparecer
+-- para o usuario do primeiro. Os ids ficam em configuracao de sessao porque
+-- uma tabela temporaria nao e legivel para o papel authenticated.
+create temporary table _prova (chave text primary key, valor text) on commit drop;
 
-grant select on _emp to authenticated;
+do $$
+declare
+  v_a uuid := testes.criar_empresa('Grupo A');
+  v_b uuid := testes.criar_empresa('Grupo B');
+begin
+  insert into _prova values ('grupo_a', v_a::text), ('grupo_b', v_b::text);
 
-select testes.entrar_como(testes.criar_usuario('prova.alerta@observabilidade.local',
-                                              'admin', (select a from _emp)));
+  insert into public.system_alerts (tenant_id, alert_type, severity, message)
+  values (v_a, 'prova.grupo.a', 'LOW', 'alerta do grupo A'),
+         (v_b, 'prova.grupo.b', 'LOW', 'alerta do grupo B');
+end;
+$$;
 
-insert into public.system_alerts (tenant_id, alert_type, severity, message)
-select a, 'prova.grupo.a', 'LOW', 'alerta do grupo A' from _emp;
+select ok(testes.criar_usuario('prova.alerta@observabilidade.local', 'admin',
+           (select valor::uuid from _prova where chave = 'grupo_a')) is not null,
+  '24 o administrador da empresa e criado');
 
-select testes.entrar_como_servico();
+do $$
+begin
+  perform testes.entrar_como((select id from auth.users
+                                where email = 'prova.alerta@observabilidade.local'));
+end;
+$$;
 
-insert into public.system_alerts (tenant_id, alert_type, severity, message)
-select b, 'prova.grupo.b', 'LOW', 'alerta do grupo B' from _emp;
-
-select testes.entrar_como(testes.criar_usuario('prova.alerta2@observabilidade.local',
-                                              'admin', (select a from _emp)));
-
+select throws_ok($$ insert into public.system_alerts (alert_type, severity) values ('prova.x', 'LOW') $$,
+  '42501', null,
+  '25 authenticated nao grava alerta a mao: a linha nasce do servico');
 select is((select count(*) from public.system_alerts where alert_type = 'prova.grupo.a'),
-  1::bigint, '18 o administrador ve o alerta da propria empresa');
+  1::bigint, '26 o administrador ve o alerta da propria empresa');
 select is((select count(*) from public.system_alerts where alert_type = 'prova.grupo.b'),
-  0::bigint, '19 o administrador nao ve o alerta de outro grupo');
-select is((select count(*) from public.system_alerts where alert_type = 'prova.grupo.a'
-             and resolved_at is null), 1::bigint,
-  '20 o alerta da propria empresa aparece aberto');
+  0::bigint, '27 o administrador nao ve o alerta de outro grupo');
+select is((select count(*) from public.system_alerts
+            where alert_type = 'prova.grupo.a' and resolved_at is null),
+  1::bigint, '28 o alerta da propria empresa aparece aberto');
 
 select testes.sair();
 
-select * from finish();
+-- Reversao e limpeza ficam no arquivo de reversao; o teste so desfaz.select * from finish();
 rollback;
