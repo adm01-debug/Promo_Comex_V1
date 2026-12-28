@@ -24,7 +24,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 - [ ] **E015** Criar o projeto Supabase do Promo Comex e registrar o ref oficial (exige aprovação do dono: custo)
 - [x] **E016** Habilitar as extensões: pgcrypto, pg_trgm, unaccent, pg_cron, pg_net, pgtap e supabase_vault
-- [ ] **E017** Criar o padrão de migração (modelo com prova e reversão) e os gatilhos padrão de updated_at e autoria
+- [x] **E017** Criar o padrão de migração (modelo com prova e reversão) e os gatilhos padrão de updated_at e autoria
 - [ ] **E018** Criar a base multiempresa no molde do Supply: organizations, tenants, user_tenants, user_organizations e funções
 - [ ] **E019** Criar perfis e papéis no molde do Supply: profiles, user_roles, app_role, permissions, role_permissions e funções
 - [ ] **E020** Instalar o kit promo-tarefas pelo sincronizador, gravar a trava de versão e ligar a conferência na integração contínua
