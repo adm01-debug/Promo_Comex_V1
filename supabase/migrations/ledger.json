@@ -29,6 +29,11 @@
       "sha256": "748f6ddde46ae8030385a155d99c57fa8122a1330c8c0ad0d0842a37a711827a"
     },
     {
+      "arquivo": "20261228174000_kit_tarefas.sql",
+      "aplicada_em": null,
+      "sha256": "0d3fb85a417ccd97f94960dff2f0ca7fe98e96070f54608332fd94d8ae010849"
+    },
+    {
       "arquivo": "20261228192653_gatilhos_padrao.sql",
       "aplicada_em": null,
       "sha256": "a5763c38f1fe6bba9b4e900524039f9676440a6fc8fdb618e0c318846bc6c3a2"

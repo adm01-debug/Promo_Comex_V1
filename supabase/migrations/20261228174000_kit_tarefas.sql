@@ -4639,7 +4639,6 @@ grant execute on function public.tarefas_pode(text, uuid, uuid, text) to authent
 do $quadro$
 declare
   v_quadro uuid;
-  v_faltando text;
 begin
   select q.id into v_quadro
     from public.tarefa_quadros q
@@ -4665,11 +4664,27 @@ begin
      select 1 from public.tarefa_colunas x where x.quadro_id = v_quadro and x.status = c.status
    );
 
+  -- A coluna do quadro e o que manda: a tarefa nasce na coluna do seu status.
+  -- Sem ela a tarefa cai no backlog por engano.
+  update public.tarefa_colunas x
+     set nome = c.nome, posicao = c.pos, ativo = true
+    from (values
+      ('Backlog', 'backlog', 0),
+      ('A fazer', 'todo', 1),
+      ('Em andamento', 'doing', 2),
+      ('Aguardando', 'waiting', 3),
+      ('Concluído', 'done', 4),
+      ('Cancelado', 'cancelled', 5)
+    ) as c(nome, status, pos)
+   where x.quadro_id = v_quadro and x.status = c.status
+     and (x.nome, x.posicao, x.ativo) is distinct from (c.nome, c.pos, true);
+
   -- O time `importacao` no de-para do Departamento Pessoal. O time_id do quadro e
   -- provisório ate o DP fixar o identificador do time (ver PROGRESSO.md).
   insert into public.tarefa_times_dp (dp_departamento, time_id)
   values ('importacao', 'importacao')
-  on conflict (dp_departamento) do update set time_id = excluded.time_id;
+  on conflict (dp_departamento) do update set time_id = excluded.time_id
+   where public.tarefa_times_dp.time_id <> excluded.time_id;
 end $quadro$;
 
 -- -----------------------------------------------------------------------------
@@ -4725,11 +4740,14 @@ begin
       v_faltando := v_faltando || format('quadro importacao com %s colunas (esperado 6)', v_colunas);
     end if;
     if exists (
-      select 1 from unnest(array['backlog','todo','doing','waiting','done','cancelled']) s
+      select 1 from (values ('backlog','Backlog',0), ('todo','A fazer',1), ('doing','Em andamento',2),
+                            ('waiting','Aguardando',3), ('done','Concluído',4), ('cancelled','Cancelado',5)
+                     ) as e(status, nome, pos)
        where not exists (select 1 from public.tarefa_colunas c
-                          where c.quadro_id = v_quadro and c.status = s and c.ativo)
+                          where c.quadro_id = v_quadro and c.status = e.status and c.ativo
+                            and c.nome = e.nome and c.posicao = e.pos)
     ) then
-      v_faltando := v_faltando || 'quadro importacao sem uma das seis colunas de status';
+      v_faltando := v_faltando || 'quadro importacao sem uma das seis colunas de status (nome e posicao)';
     end if;
   end if;
 

@@ -78,6 +78,7 @@ Ordem obrigatória: acessos -> eventos -> tarefas -> chaves mestras.
 | --- | --- | --- | --- |
 | E021 | `20261228172000_kit_acessos.sql` | `promo_acessos_modelo.sql` | `acesso_usuario`, `acesso_papeis`, `acesso_delegacao`, `acesso_auditoria` e as funções `acesso_*` |
 | E022 | `20261228173000_kit_eventos.sql` | `promo_eventos_modelo.sql` | `outbox`, `outbox_entregas`, `evento_destinos`, `evento_publicacao_falha`, `evento_inbox`, `evento_inbox_erros`, `contratos_produzidos`, as views `evento_*` e as funções `eventos_*` |
+| E023 | `20261228174000_kit_tarefas.sql` | `promo_tarefas_modelo.sql` | `tarefas`, `tarefa_quadros`, `tarefa_colunas`, `tarefa_checklist`, `tarefa_eventos`, `tarefa_inbox`, `regras_tarefa` e mais 15 tabelas auxiliares do motor, a view `tarefa_inbox_sem_tratador`, as funções `tarefas_*` e o quadro `comex`/`importacao` |
 
 O texto do modelo entra na migração entre as linhas `-- INICIO modelo do kit: ...` e
 `-- FIM modelo do kit`, sem alteração. Depois da linha de fim fica a prova do
@@ -134,3 +135,29 @@ tipo** antes de procurar destino. Tipo sem ponto sai como `sem_destino_ativo` e
 deixa uma linha em `evento_publicacao_falha`; a recusa efetiva é a check de
 `outbox.tipo` (`23514`). Nada inválido chega à fila, mas a linha de falha é espúria.
 Vale pedido de mudança no repositório do kit.
+
+## Tarefas
+
+`20261228174000_kit_tarefas.sql` (E023) embute `promo_tarefas_modelo.sql` e, depois
+do modelo, cria o quadro **Importação** do Comex: `sistema = 'comex'`,
+`slug = 'importacao'`, `time_id = 'importacao'`, `tipo = 'time'`, `distribuicao = 'fila'`,
+`exigir_resultado = 'regra'`, e as seis colunas (Backlog/`backlog`, A fazer/`todo`,
+Em andamento/`doing`, Aguardando/`waiting`, Concluído/`done`, Cancelado/`cancelled`).
+
+O bloco do quadro é repetível e **reafirma** o que está lá: se alguém renomeou uma
+coluna, a migração devolve o nome e a posição do plano; se o quadro já existe, não
+cria outro. A prova do hospedeiro aborta a migração se faltar uma das seis colunas com
+o nome e a posição certos, se `authenticated` tiver `DELETE` em `tarefas` (o kit não
+apaga) ou se o quadro não estiver ativo.
+
+`time_id = 'importacao'` é provisório: é o identificador do time no Departamento
+Pessoal, que o contrato ainda não define (registrado em `PROGRESSO.md`).
+
+Este quadro recebe as tarefas que as etapas do processo geram. O Kanban do processo
+de importação é outro objeto: `kanban_etapa`, sobre a própria entidade (E109).
+
+A reversão segue a ordem que o catálogo manda, porque as 74 funções do motor têm
+dependência cruzada e o kit não tem sobrecarga: **gatilho → view → tabelas →
+funções presas em `CHECK` (cascade) → todas as `tarefas_*`/`promo_tarefas_*` do
+catálogo (cascade) → o que o modelo acrescentou em `acesso_usuario`**. Ela termina com
+uma prova que aborta se sobrar função, tabela, gatilho ou view do motor.

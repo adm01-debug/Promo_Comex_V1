@@ -30,7 +30,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E020** Instalar o kit promo-tarefas pelo sincronizador, gravar a trava de versão e ligar a conferência na integração contínua
 - [x] **E021** Aplicar o modelo de acessos do kit
 - [x] **E022** Aplicar o modelo de eventos do kit e registrar o sistema comex
-- [ ] **E023** Aplicar o modelo de tarefas do kit e criar o quadro Importação
+- [x] **E023** Aplicar o modelo de tarefas do kit e criar o quadro Importação
 - [ ] **E024** Aplicar o modelo de chaves mestras do kit
 - [ ] **E025** Escrever a matriz de permissões por papel e tabela e criar as funções de autorização do Comex
 - [ ] **E026** Criar a trilha de auditoria e o registro de segurança no molde do Supply
