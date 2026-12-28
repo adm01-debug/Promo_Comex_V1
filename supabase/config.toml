@@ -421,6 +421,38 @@ port = 54327
 backend = "postgres"
 
 # Experimental features may be deprecated any time
+# Modulo promo-tarefas (E020): as quatro funcoes autenticam por conta propria e o
+# gateway nao pode exigir JWT -- verify_jwt = true derrubaria cada uma antes da
+# conferencia. Blocos copiados de Promo_Supply_V2:supabase/config.toml.
+
+# Outbox do kit (RB-004): esvazia `outbox_entregas`. Quem chama e o cron
+# `eventos-despachante-1min` (agendamento na E228) com `x-cron-secret` lido de
+# `vault.decrypted_secrets` em tempo de execucao; crons que usam
+# public._invoke_edge_function mandam `Authorization: Bearer <edge_invoke_service_key>`.
+# O portao da propria funcao (supabase/functions/eventos-despachante/autorizacao.ts)
+# aceita x-cron-secret igual a PROMO_EVENTOS_CRON_SECRET ou token conferido pela RPC
+# `eventos_despachante_autorizado` (comparacao em tempo constante) e recusa o resto
+# com 401. SUPABASE_SERVICE_ROLE_KEY NAO autoriza: pode ser a anon key do front.
+[functions.eventos-despachante]
+verify_jwt = false
+
+# Inbox de eventos do barramento: recebe o evento assinado com HMAC-SHA256
+# (x-webhook-signature, segredo PROMO_EVENTOS_COMEX), fail-closed -- sem segredo
+# responde 500, assinatura invalida 401, antes de qualquer leitura do corpo ou do
+# banco.
+[functions.eventos-inbox]
+verify_jwt = false
+
+# Recebe o evento do barramento assinado com HMAC-SHA256 (x-webhook-signature,
+# segredo PROMO_TAREFAS_WEBHOOK_SECRETS, mesmo desenho do eventos-inbox) e responde
+# 401/500 sozinho.
+[functions.tarefas-inbox]
+verify_jwt = false
+
+# API HMAC do kit para os sistemas donos.
+[functions.tarefas-api]
+verify_jwt = false
+
 [experimental]
 # Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
 s3_host = "env(S3_HOST)"

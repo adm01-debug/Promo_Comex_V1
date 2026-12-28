@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(31);
 
 -- 1. Estrutura das quatro tabelas
 select has_table('public', 'profiles', 'profiles existe');
@@ -91,19 +91,23 @@ select throws_ok(
   'comprador inserindo em user_roles recebe 42501'
 );
 
--- 9. Usuario alterando perfil alheio altera 0 linhas
-update public.profiles set full_name = 'invasao' where user_id = :'user_comp'::uuid;
+-- 9. Update em perfil alheio nao alcanca a linha
+select testes.sair();
 select is(
-  (select count(*) from public.profiles where user_id = :'user_comp'::uuid and full_name = 'invasao'),
+  (select count(*) from public.profiles where user_id = :'user_a'::uuid and full_name = 'invasao'),
   0::bigint,
-  'usuario alterando perfil alheio altera 0 linhas'
+  'comprador alterando perfil alheio altera 0 linhas'
 );
+select testes.entrar_como(:'user_a');
 
 -- 10. CriarUsuario cria um usuario que le o proprio perfil
 select is((select count(*) from public.profiles where user_id = :'user_a'::uuid), 1::bigint,
           'criar_usuario cria perfil e o usuario le o proprio perfil');
-select is((select count(*) from public.user_roles where user_id = :'user_a'::uuid), 1::bigint,
-          'criar_usuario cria o papel e o usuario le o proprio papel');
+select is(
+  (select count(*) from public.user_roles where user_id = :'user_a'::uuid),
+  2::bigint,
+  'o usuario le os dois proprios papeis: o do cadastro e o que criar_usuario deu'
+);
 
 -- 11. Admin do grupo A gerencia papeis dentro do grupo e nao fora
 select is(

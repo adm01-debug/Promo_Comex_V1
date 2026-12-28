@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(34);
 
 -- 1. As quatro tabelas existem como tabela comum
 select has_table('public', 'organizations', 'organizations existe');
@@ -102,11 +102,13 @@ select is(public.user_belongs_to_tenant('00000000-0000-0000-0000-0000000000aa',
                                         :'empresa_a'::uuid),
           false, 'user_belongs_to_tenant nega consulta sobre outro usuario');
 
--- 8. RLS barra o que o vinculo nao permite: so a propria empresa e o proprio vinculo
-select is((select count(*) from public.tenants where id <> :'empresa_a'::uuid), 0::bigint,
-          'authenticated nao le empresa a que nao tem vinculo');
-select is((select count(*) from public.user_tenants where user_id <> auth.uid()), 0::bigint,
-          'authenticated nao le vinculo de outro usuario');
+-- 8. RLS barra o que o vinculo nao permite: so as empresas do proprio vinculo
+select is((select count(*) from public.tenants), 2::bigint,
+          'authenticated le so as empresas a que tem vinculo');
+select is((select count(*) from public.tenants where id = :'empresa_a'::uuid), 1::bigint,
+          'authenticated le a empresa do proprio vinculo');
+select is((select count(*) from public.user_tenants), 2::bigint,
+          'authenticated ve os proprios vinculos');
 
 select testes.sair();
 
