@@ -71,3 +71,20 @@ rollback;
 
 As funções de fábrica de dados (`testes.criar_empresa`, `testes.criar_usuario`) entram junto com as
 tabelas correspondentes, nas etapas E018 e E019, no mesmo arquivo de auxiliares.
+
+## Trocar de sessão e medir na mesma instrução
+
+O `testes.entrar_como(uid)` faz dois `set_config` com escopo de transação. Separar a troca da
+medição em dois comandos funciona enquanto o primeiro comando realmente roda antes do segundo, mas
+não dá para confiar nisso:
+
+- `pg_prove` fecha cada comando em transação própria. O `set_config(..., true)` da troca morre no
+  `commit` do comando, e a asserção seguinte mede a sessão de `postgres`, sem `auth.uid()`. O teste
+  fica verde por acidente: tudo responde falso.
+- Um `insert ... select` guarda o valor medido, mas o valor guardado é só a prova do passado. Quando a
+  troca anterior morre, o `insert` grava a sessão errada e nenhuma asserção percebe.
+
+Padrão adotado (E025, `supabase/tests/funcoes_autorizacao.test.sql`): a troca vai na cláusula `where`
+e a medição no `select`, na **mesma** instrução, com asserções que pedem verdadeiro e falso. Só assim
+uma pergunta que responde sempre falso é denunciada. Toda prova com troca de papel tem de ter prova
+negativa: alterar o papel na migração e ver o teste ficar vermelho.
