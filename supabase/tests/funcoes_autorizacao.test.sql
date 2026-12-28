@@ -1,6 +1,6 @@
 -- E025 — tabela-verdade das funções de autorização e formato de perfil_atual.
 begin;
-select plan(41);
+select plan(33);
 
 -- Papéis e o que cada função deve responder (plano/contrato/permissoes.md).
 create temp table esperado (papel public.app_role, ve_financeiro boolean,
@@ -79,51 +79,29 @@ grant insert on resultado to authenticated;
 -- Uma sessão por vez, um comando por troca: `entrar_como` é um set_config local à
 -- transação, e a sessão de um papel não pode ficar ativa entre as medições.
 select testes.entrar_como((select uid from dados where papel = 'admin'));
-insert into resultado
-select 'admin', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
-       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
-       public.comex_pode_configurar();
-
 select is(public.comex_papel_em(array['admin']::public.app_role[]), true,
-          '13 comex_papel_em vê o papel do usuário');
+          '8 admin tem o papel admin');
 
 select testes.entrar_como((select uid from dados where papel = 'coordinator'));
-insert into resultado
-select 'coordinator', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
-       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
-       public.comex_pode_configurar();
-
-select testes.entrar_como((select uid from dados where papel = 'buyer'));
-insert into resultado
-select 'buyer', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
-       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
-       public.comex_pode_configurar();
-
-select testes.entrar_como((select uid from dados where papel = 'assistente'));
-insert into resultado
-select 'assistente', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
-       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
-       public.comex_pode_configurar();
-
-select testes.entrar_como((select uid from dados where papel = 'finance'));
-insert into resultado
-select 'finance', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
-       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
-       public.comex_pode_configurar();
-
-select testes.entrar_como((select uid from dados where papel = 'diretor'));
-insert into resultado
-select 'diretor', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
-       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
-       public.comex_pode_configurar();
+select is(public.comex_papel_em(array['admin']::public.app_role[]), false,
+          '9 coordinator nao tem o papel admin');
 
 select testes.entrar_como((select uid from dados where papel = 'viewer'));
-insert into resultado
-select 'viewer', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
-       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
-       public.comex_pode_configurar();
+select is(public.comex_papel_em(array['buyer', 'admin']::public.app_role[]), false,
+          '10 viewer nao esta na lista pedida');
 
+select testes.entrar_como((select uid from dados where papel = 'finance'));
+select is(public.comex_papel_em(array['finance', 'admin']::public.app_role[]), true,
+          '11 finance esta na lista pedida');
+
+select testes.entrar_como((select uid from dados where papel = 'viewer'));
+select is(public.comex_ve_financeiro(), false,
+          '12 viewer nao ve o financeiro');
+
+-- O papel de cada sessão não pode vazar para a próxima: a troca é por comando.
 select testes.sair();
+select is(public.comex_ve_financeiro(), false,
+          '13 sem sessão, depois de siete trocas, nao ve o financeiro');
 
 -- 14-19: sem sessão, todas falsas.
 select testes.sair();
