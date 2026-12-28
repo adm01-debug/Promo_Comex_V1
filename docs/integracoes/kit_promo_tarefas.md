@@ -79,6 +79,7 @@ Ordem obrigatória: acessos -> eventos -> tarefas -> chaves mestras.
 | E021 | `20261228172000_kit_acessos.sql` | `promo_acessos_modelo.sql` | `acesso_usuario`, `acesso_papeis`, `acesso_delegacao`, `acesso_auditoria` e as funções `acesso_*` |
 | E022 | `20261228173000_kit_eventos.sql` | `promo_eventos_modelo.sql` | `outbox`, `outbox_entregas`, `evento_destinos`, `evento_publicacao_falha`, `evento_inbox`, `evento_inbox_erros`, `contratos_produzidos`, as views `evento_*` e as funções `eventos_*` |
 | E023 | `20261228174000_kit_tarefas.sql` | `promo_tarefas_modelo.sql` | `tarefas`, `tarefa_quadros`, `tarefa_colunas`, `tarefa_checklist`, `tarefa_eventos`, `tarefa_inbox`, `regras_tarefa` e mais 15 tabelas auxiliares do motor, a view `tarefa_inbox_sem_tratador`, as funções `tarefas_*` e o quadro `comex`/`importacao` |
+| E024 | `20261228175000_kit_chaves_mestras.sql` | `modelo_chaves_mestras.sql` | `chave_mestra_registro` (as 9 chaves do dono), `chave_mestra_alvo`, as funções `chaves_mestras_aplicar`/`chaves_sem_dono` e a view `vw_chaves_sem_dono` |
 
 O texto do modelo entra na migração entre as linhas `-- INICIO modelo do kit: ...` e
 `-- FIM modelo do kit`, sem alteração. Depois da linha de fim fica a prova do
@@ -161,3 +162,61 @@ dependência cruzada e o kit não tem sobrecarga: **gatilho → view → tabelas
 funções presas em `CHECK` (cascade) → todas as `tarefas_*`/`promo_tarefas_*` do
 catálogo (cascade) → o que o modelo acrescentou em `acesso_usuario`**. Ela termina com
 uma prova que aborta se sobrar função, tabela, gatilho ou view do motor.
+
+## Chaves mestras
+
+`20261228175000_kit_chaves_mestras.sql` (E024) fecha a ordem do kit
+(acessos → eventos → tarefas → chaves mestras). Ele não cria tabela de negócio: traz
+o **catálogo** que diz, para cada entidade do ecossistema, qual coluna carrega a chave
+do sistema dono, de que tipo e quem é o dono.
+
+As nove entidades e suas colunas:
+
+| Entidade | Coluna | Tipo | Dono |
+| --- | --- | --- | --- |
+| empresa | `singu_empresa_id` | uuid | Singu |
+| contato | `singu_contato_id` | uuid | Singu |
+| fornecedor | `singu_fornecedor_id` | uuid | Singu |
+| transportadora | `singu_transportadora_id` | uuid | Singu |
+| cliente | `cnpj` | text | Singu |
+| produto | `gifts_produto_id` | uuid | Gifts |
+| variante | `gifts_variante_id` | uuid | Gifts |
+| tecnica | `gifts_tecnica_id` | uuid | Gifts |
+| colaborador | `dp_colaborador_id` | uuid | DP V3 |
+
+O `cnpj` do cliente é **alfanumérico de 14 posições** (IN RFB 2.229/2024): gravar a
+chave nunca remove os não-dígitos, porque a letra faz parte dela.
+
+**A regra que vale daqui para frente:** cada sistema guarda a chave do dono e não
+copia o cadastro. Toda chave de outro sistema tem o formato `<sistema>_<entidade>_id`
+(`gifts_produto_id`, `singu_fornecedor_id`, `dp_colaborador_id`). O que amarra os
+sistemas hoje é o id do Bitrix24, que vai ser desligado — esta é a substituição.
+
+`chave_mestra_alvo` começa vazia, de propósito: declarar é dizer "esta minha tabela é
+cliente/fornecedor/…", e `chaves_mestras_aplicar()` só cria coluna em tabela que existe.
+O Comex declara as suas quando a tabela nasce:
+
+| Declaração prevista | Tabela do Comex | Coluna criada | Etapa |
+| --- | --- | --- | --- |
+| produto | `produto` | `gifts_produto_id` | E061 |
+| fornecedor | `importador_nacional` | `singu_fornecedor_id` | E063 |
+| fornecedor **ou** transportadora | `parceiro` | uma das duas | E068 |
+| empresa | `empresa` | `singu_empresa_id` | E095 |
+
+O relatório do rombo é `select * from vw_chaves_sem_dono;` — uma linha por tabela
+declarada com quantos registros ainda não têm a chave do dono e o percentual. É o
+número que dimensiona a migração de dado antes de qualquer integração.
+
+O catálogo é de `service_role`: o app não lê nem escreve. A leitura por `authenticated`
+é recusada com `42501` (sem `GRANT`), não devolve zero linha — o app nem descobre o
+nome das entidades.
+
+A reversão dropa view → funções → `chave_mestra_alvo` → `chave_mestra_registro` e
+aborta se sobrar objeto. Se já houver tabela declarada, ela **não** remove as colunas
+de chave (coluna com dado é migração de dado, não rollback): só avisa.
+
+Dois pontos abertos estão em `PROGRESSO.md` (`D-03` e `D-04`): a chave primária de
+`chave_mestra_alvo` é `tabela`, o que impede declarar `parceiro` como fornecedor e
+transportadora ao mesmo tempo; e a entidade `empresa` do catálogo usa
+`singu_empresa_id`, enquanto a tabela `empresa` do Comex usa `finance_empresa_id`,
+que não está entre as nove.
