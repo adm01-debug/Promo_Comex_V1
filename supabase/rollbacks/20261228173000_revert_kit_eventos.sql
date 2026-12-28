@@ -1,0 +1,28 @@
+-- Reversao de 20261228173000_kit_eventos.sql (E022).
+-- Objetos do modelo na ordem inversa. As assinaturas sao as completas (sem os
+-- defaults): com defaults o drop nao casa.
+
+drop table if exists public.contratos_produzidos;
+drop table if exists public.evento_inbox_erros;
+drop table if exists public.evento_publicacao_falha;
+drop table if exists public.evento_inbox;
+drop table if exists public.outbox_entregas;
+drop table if exists public.outbox;
+drop table if exists public.evento_destinos;
+
+drop function if exists public.eventos_rota_testar(text, text);
+drop function if exists public.eventos_destino_ativar(text, boolean);
+drop function if exists public.eventos_destino_salvar(text, text, text[], text, boolean, integer);
+drop function if exists public.eventos_segredo_destino(text);
+drop function if exists public.eventos_cron_valido(text);
+drop function if exists public.eventos_republicar_sem_destino(text, integer);
+drop function if exists public.eventos_reenviar_janela(text, timestamptz, timestamptz);
+drop function if exists public.eventos_reprocessar_sem_tratador(text, timestamptz, integer);
+drop function if exists public.eventos_reprocessar_entrada(uuid);
+drop function if exists public.eventos_reenfileirar(uuid, text);
+drop function if exists public.evento_inbox_ao_receber();
+drop function if exists public.evento_inbox_processar(uuid, text);
+drop function if exists public.eventos_receber(uuid, text, text, timestamptz, jsonb, jsonb, text);
+drop function if exists public.eventos_finalizar(uuid, text, boolean, text);
+drop function if exists public.eventos_reservar_lote(integer);
+drop function if exists public.eventos_publicar(text, text, jsonb, jsonb, text, integer);

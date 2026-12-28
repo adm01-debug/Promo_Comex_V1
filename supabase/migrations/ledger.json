@@ -24,6 +24,11 @@
       "sha256": "bcb9c60064f0f1f40e167a00b8f9932bd5554adb60d7b57582fba55535a1252c"
     },
     {
+      "arquivo": "20261228173000_kit_eventos.sql",
+      "aplicada_em": null,
+      "sha256": "a997dd94117eb9e7d32cababbe2c632618cda8db3ceb82f660c047fa4f01ed31"
+    },
+    {
       "arquivo": "20261228192653_gatilhos_padrao.sql",
       "aplicada_em": null,
       "sha256": "a5763c38f1fe6bba9b4e900524039f9676440a6fc8fdb618e0c318846bc6c3a2"
