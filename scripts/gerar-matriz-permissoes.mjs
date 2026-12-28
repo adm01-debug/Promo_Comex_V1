@@ -96,7 +96,15 @@ export function lerTabelas(contrato = CONTRATO) {
 
 /** Nome de cada tabela citada dentro da célula "Tabelas" de um grupo. */
 function nomesCitados(celula) {
-  return [...celula.matchAll(/`([a-z][a-z0-9_]*)`/g)].map((m) => m[1]);
+  return [...celula.matchAll(/`([A-Za-z][A-Za-z0-9_]*)`/g)].map((m) => m[1]);
+}
+
+/**
+ * A célula do grupo pode citar a tabela em CamelCase; o contrato a declara em
+ * minúsculas. Quem já existe como declarado fica; o resto cai para minúsculas.
+ */
+function nomesDaCelula(celula, tabelas) {
+  return nomesCitados(celula).map((n) => (tabelas.has(n) ? n : n.toLowerCase()));
 }
 
 export function montarMatriz({ contrato = CONTRATO } = {}) {
@@ -105,7 +113,7 @@ export function montarMatriz({ contrato = CONTRATO } = {}) {
 
   const doGrupo = new Map();
   for (const [codigo, g] of grupos) {
-    for (const nome of nomesCitados(g.tabelas)) {
+    for (const nome of nomesDaCelula(g.tabelas, tabelas)) {
       if (doGrupo.has(nome)) {
         throw new Error(`${nome}: citada no ${doGrupo.get(nome)} e no ${codigo}`);
       }
