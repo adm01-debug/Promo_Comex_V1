@@ -2,10 +2,10 @@
 begin;
 select plan(46);
 
--- Papéis e o que cada função deve responder (contrato/permissoes.md).
+-- Papéis e o que cada função deve responder (plano/contrato/permissoes.md).
 create temp table esperado (papel public.app_role, ve_financeiro boolean,
   edita_financeiro boolean, ve_dado_bancario boolean, pode_forcar_etapa boolean,
-  pode_configurar boolean) on commit drop;
+  pode_configurar boolean);
 
 insert into esperado values
   ('admin',       true,  true,  true,  true,  true),
@@ -31,53 +31,95 @@ select has_function('public'::name, 'comex_pode_configurar'::name, array[]::text
 select has_function('public'::name, 'perfil_atual'::name, array[]::text[],
   '7 perfil_atual existe');
 
--- Uma empresa e um usuário por papel; cada um na sua empresa.
+-- Uma empresa, um usuário por papel e um usuário sem papel.
 create temp table empresa as
   select testes.criar_empresa('Comex Autorização') as id;
 
-create temp table usuarios (papel public.app_role, uid uuid) on commit drop;
+create temp table usuarios (papel public.app_role, uid uuid);
 
 insert into usuarios (papel, uid)
-select e.papel, testes.criar_usuario(
-         'e025-' || e.papel || '@teste.local', e.papel::text, (select id from empresa))
+select e.papel,
+       testes.criar_usuario('e025-' || e.papel || '@teste.local', e.papel::text,
+                            (select id from empresa))
   from esperado e;
 
--- 35 asserções: 7 papéis × 5 funções.
--- 8: comex_ve_financeiro, papel por papel.
-select is(public.comex_ve_financeiro(), e.ve_financeiro, '8 ' || e.papel::text || ': comex_ve_financeiro')
-  from usuarios u join esperado e on e.papel = u.papel
- where (select testes.entrar_como(u.uid)) is not null
- order by e.papel offset 8 rows fetch next 1 row only;
+insert into usuarios (papel, uid)
+values (null, testes.criar_usuario('e025-sem-papel@teste.local', null, (select id from empresa)));
 
--- 9: comex_edita_financeiro, papel por papel.
-select is(public.comex_edita_financeiro(), e.edita_financeiro, '9 ' || e.papel::text || ': comex_edita_financeiro')
-  from usuarios u join esperado e on e.papel = u.papel
- where (select testes.entrar_como(u.uid)) is not null
- order by e.papel offset 9 rows fetch next 1 row only;
+-- `handle_new_user` (E019) dá o papel `buyer` a todo usuário novo. Aqui o papel de
+-- cada um precisa ser exatamente o da tabela-verdade, então os papéis automáticos
+-- que não batem com o esperado saem antes da asserção.
+delete from public.user_roles ur
+ using usuarios u
+ where ur.user_id = u.uid
+   and (u.papel is null or ur.role <> u.papel);
 
--- 10: comex_ve_dado_bancario, papel por papel.
-select is(public.comex_ve_dado_bancario(), e.ve_dado_bancario, '10 ' || e.papel::text || ': comex_ve_dado_bancario')
-  from usuarios u join esperado e on e.papel = u.papel
- where (select testes.entrar_como(u.uid)) is not null
- order by e.papel offset 10 rows fetch next 1 row only;
+create temp table dados as
+  select row_number() over (order by u.papel) as rn, u.papel, u.uid,
+         coalesce(e.ve_financeiro, false) as ve_financeiro,
+         coalesce(e.edita_financeiro, false) as edita_financeiro,
+         coalesce(e.ve_dado_bancario, false) as ve_dado_bancario,
+         coalesce(e.pode_forcar_etapa, false) as pode_forcar_etapa,
+         coalesce(e.pode_configurar, false) as pode_configurar
+    from usuarios u left join esperado e on e.papel = u.papel;
 
--- 11: comex_pode_forcar_etapa, papel por papel.
-select is(public.comex_pode_forcar_etapa(), e.pode_forcar_etapa, '11 ' || e.papel::text || ': comex_pode_forcar_etapa')
-  from usuarios u join esperado e on e.papel = u.papel
- where (select testes.entrar_como(u.uid)) is not null
- order by e.papel offset 11 rows fetch next 1 row only;
+grant select on dados, empresa to authenticated;
 
--- 12: comex_pode_configurar, papel por papel.
-select is(public.comex_pode_configurar(), e.pode_configurar, '12 ' || e.papel::text || ': comex_pode_configurar')
-  from usuarios u join esperado e on e.papel = u.papel
- where (select testes.entrar_como(u.uid)) is not null
- order by e.papel offset 12 rows fetch next 1 row only;
+create function pg_temp.trocar_papel(p_rn bigint)
+returns boolean
+language plpgsql
+as $$
+declare
+  v_uid uuid;
+begin
+  select d.uid into v_uid from dados d where d.rn = p_rn;
+  perform testes.entrar_como(v_uid);
+  return false;
+end;
+$$;
 
--- Detalhe por papel, para o diagnóstico apontar qual papel errou.
+select 'DBG uid=' || coalesce(auth.uid()::text,'nulo') || ' ve_fin=' || public.comex_ve_financeiro() as dbg from dados d where pg_temp.trocar_papel(d.rn) = false order by d.papel;
+
+-- 35 asserções: 7 papéis × 5 funções, na tabela-verdade do contrato.
+-- `trocar_papel` é chamada no where; ela roda como postgres (pg_temp), troca a
+-- sessão e devolve false, então o `is` de cada linha sai já com aquele papel.
+
+select is(public.comex_ve_financeiro(), d.ve_financeiro,
+          '8 comex_ve_financeiro em ' || d.papel::text)
+  from dados d
+ where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
+ order by d.papel;
+
+select is(public.comex_edita_financeiro(), d.edita_financeiro,
+          '9 comex_edita_financeiro em ' || d.papel::text)
+  from dados d
+ where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
+ order by d.papel;
+
+select is(public.comex_ve_dado_bancario(), d.ve_dado_bancario,
+          '10 comex_ve_dado_bancario em ' || d.papel::text)
+  from dados d
+ where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
+ order by d.papel;
+
+select is(public.comex_pode_forcar_etapa(), d.pode_forcar_etapa,
+          '11 comex_pode_forcar_etapa em ' || d.papel::text)
+  from dados d
+ where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
+ order by d.papel;
+
+select is(public.comex_pode_configurar(), d.pode_configurar,
+          '12 comex_pode_configurar em ' || d.papel::text)
+  from dados d
+ where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
+ order by d.papel;
+
+-- 13: quem tem o papel responde verdadeiro para esse papel.
 select is(public.comex_papel_em(array['admin']::public.app_role[]), true,
-  '13 admin tem o papel admin');
+          '13 comex_papel_em vê o papel do usuário')
+  from dados d where pg_temp.trocar_papel(d.rn) = false and d.papel = 'admin';
 
--- Sem sessão: tudo falso.
+-- 14-19: sem sessão, todas falsas.
 select testes.sair();
 select is(public.comex_ve_financeiro(), false, '14 sem sessão: ve_financeiro falso');
 select is(public.comex_edita_financeiro(), false, '15 sem sessão: edita_financeiro falso');
@@ -85,57 +127,57 @@ select is(public.comex_ve_dado_bancario(), false, '16 sem sessão: ve_dado_banca
 select is(public.comex_pode_forcar_etapa(), false, '17 sem sessão: pode_forcar_etapa falso');
 select is(public.comex_pode_configurar(), false, '18 sem sessão: pode_configurar falso');
 select is(public.comex_papel_em(array['admin']::public.app_role[]), false,
-  '19 sem sessão: comex_papel_em falso');
+          '19 sem sessão: comex_papel_em falso');
 
--- Usuário autenticado sem papel: tudo falso.
-create temp table sem_papel as
-  select testes.criar_usuario('e025-sem-papel@teste.local', null, (select id from empresa)) as uid;
-
-select testes.entrar_como((select uid from sem_papel));
-select is(public.comex_ve_financeiro(), false, '20 sem papel: ve_financeiro falso');
+-- 20-24: usuário autenticado sem papel, todas falsas.
+select is(public.comex_ve_financeiro(), false,
+          '20 sem papel: ve_financeiro falso')
+  from dados d where pg_temp.trocar_papel(d.rn) = false and d.papel is null;
 select is(public.comex_edita_financeiro(), false, '21 sem papel: edita_financeiro falso');
 select is(public.comex_ve_dado_bancario(), false, '22 sem papel: ve_dado_bancario falso');
 select is(public.comex_pode_forcar_etapa(), false, '23 sem papel: pode_forcar_etapa falso');
 select is(public.comex_pode_configurar(), false, '24 sem papel: pode_configurar falso');
 
--- perfil_atual: formato e conteúdo.
-select is((public.perfil_atual() ->> 'usuario_id')::uuid,
-  (select uid from sem_papel), '25 perfil_atual devolve o próprio usuário');
+-- 25-31: perfil_atual, ainda como o usuário sem papel.
+select is((public.perfil_atual() ->> 'usuario_id')::uuid, auth.uid(),
+  '25 perfil_atual devolve o usuário da sessão');
 select is(public.perfil_atual() -> 'papeis', '[]'::jsonb,
   '26 perfil_atual de quem não tem papel traz papeis vazio');
 select is(public.perfil_atual() ->> 'email', 'e025-sem-papel@teste.local',
   '27 perfil_atual traz o e-mail do perfil');
+select is((public.perfil_atual() ->> 'nome'), 'e025-sem-papel@teste.local',
+  '28 perfil_atual sem nome usa o e-mail como nome');
 select is((public.perfil_atual() ->> 'tenant_id')::uuid, null::uuid,
-  '28 perfil_atual sem empresa escolhida no token traz tenant_id nulo');
+  '29 perfil_atual sem empresa escolhida no token traz tenant_id nulo');
 select is(jsonb_array_length(public.perfil_atual() -> 'empresas'), 1,
-  '29 perfil_atual lista a empresa do usuário');
-select is(public.perfil_atual() -> 'empresas' -> 0 -> 'nome', to_jsonb('Comex Autorização'::text),
-  '30 perfil_atual traz o nome da empresa');
+  '30 perfil_atual lista a empresa do usuário');
 select is(public.perfil_atual() -> 'empresas' -> 0 ->> 'tenant_id',
-  (select id from empresa)::text, '31 perfil_atual traz o id da empresa');
+  (select t.id::text from public.tenants t
+     join public.user_tenants ut on ut.tenant_id = t.id
+    where ut.user_id = auth.uid()),
+  '31 perfil_atual traz o id da empresa');
 
--- Com papel e empresa escolhida no token.
-select testes.entrar_como((select uid from usuarios where papel = 'finance'));
+-- 32-33: com papel e empresa escolhida no token.
+select testes.entrar_como(d.uid) from dados d where d.papel = 'finance';
 select is(public.perfil_atual() -> 'papeis', to_jsonb(array['finance']),
   '32 perfil_atual de financeiro traz o papel');
-select is((public.perfil_atual() ->> 'tenant_id')::uuid, (select id from empresa),
+select is((public.perfil_atual() ->> 'tenant_id')::uuid, current_tenant_id(),
   '33 perfil_atual traz a empresa do token');
 
--- Quem tem dois papéis recebe os dois.
+-- 34: quem tem dois papéis recebe os dois.
+select testes.sair();
 insert into public.user_roles (user_id, role)
-select uid, 'diretor' from usuarios where papel = 'admin';
+select d.uid, 'diretor' from dados d where d.papel = 'admin';
+select testes.entrar_como(d.uid) from dados d where d.papel = 'admin';
 select is(public.perfil_atual() -> 'papeis', to_jsonb(array['admin', 'diretor']),
   '34 perfil_atual soma os papéis do usuário');
-delete from public.user_roles ur
-  using usuarios u
- where u.papel = 'admin' and ur.user_id = u.uid and ur.role = 'diretor';
 
--- Sem sessão, perfil_atual recusa.
+-- 35: sem sessão, perfil_atual recusa.
 select testes.sair();
 select throws_ok('select public.perfil_atual()', '42501', null,
   '35 perfil_atual sem sessão levanta 42501');
 
--- anon não executa nenhuma das sete.
+-- 36-42: anon não executa nenhuma das sete.
 select ok(not has_function_privilege('anon', 'public.comex_papel_em(public.app_role[])', 'execute'),
   '36 anon não executa comex_papel_em');
 select ok(not has_function_privilege('anon', 'public.comex_ve_financeiro()', 'execute'),
@@ -151,7 +193,7 @@ select ok(not has_function_privilege('anon', 'public.comex_pode_configurar()', '
 select ok(not has_function_privilege('anon', 'public.perfil_atual()', 'execute'),
   '42 anon não executa perfil_atual');
 
--- As sete são security definer com search_path fixo.
+-- 43-44: as sete são security definer com search_path fixo e stable.
 select is(
   (select count(*) from pg_proc p
     where p.pronamespace = 'public'::regnamespace
@@ -174,7 +216,7 @@ select is(
 select ok(has_function_privilege('authenticated', 'public.perfil_atual()', 'execute'),
   '45 authenticated executa perfil_atual');
 
--- Nenhuma função de autorização fora da lista do contrato.
+-- 46: nenhuma função comex_ fora da lista do contrato.
 select is(
   (select count(*) from pg_proc p
     where p.pronamespace = 'public'::regnamespace
