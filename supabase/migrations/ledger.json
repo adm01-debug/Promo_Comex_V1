@@ -52,6 +52,11 @@
       "arquivo": "20261228200000_auditoria.sql",
       "aplicada_em": null,
       "sha256": "3ee32f25c32acda1ceb3f33e50e44fc2f5bb5b4751cffcd772e3dcabb2ebba2a"
+    },
+    {
+      "arquivo": "20261228210000_notificacoes.sql",
+      "aplicada_em": null,
+      "sha256": "29863d8833994364534ffd6efab054b993b244f8232fc75fcecec8c5bcfb5f45"
     }
   ]
 }

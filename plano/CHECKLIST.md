@@ -34,7 +34,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E024** Aplicar o modelo de chaves mestras do kit
 - [x] **E025** Escrever a matriz de permissões por papel e tabela e criar as funções de autorização do Comex
 - [x] **E026** Criar a trilha de auditoria e o registro de segurança no molde do Supply
-- [ ] **E027** Criar notificações no molde do Supply
+- [x] **E027** Criar notificações no molde do Supply
 - [ ] **E028** Criar a observabilidade no molde do Supply: batimentos, alertas de sistema, saúde de dependências e idempotência de webhook
 - [ ] **E029** Configurar o cofre de segredos do banco e a cifragem dos dados bancários
 - [ ] **E030** Configurar o Auth (e-mail, convites, senha, URLs) e criar os buckets do Storage
