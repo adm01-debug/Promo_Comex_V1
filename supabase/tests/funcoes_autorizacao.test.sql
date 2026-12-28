@@ -69,16 +69,12 @@ create function pg_temp.trocar_papel(p_rn bigint)
 returns boolean
 language plpgsql
 as $$
-declare
-  v_uid uuid;
 begin
-  select d.uid into v_uid from dados d where d.rn = p_rn;
-  perform testes.entrar_como(v_uid);
+  perform testes.entrar_como(d.uid) from dados d where d.rn = p_rn;
   return false;
 end;
 $$;
 
-select 'DBG uid=' || coalesce(auth.uid()::text,'nulo') || ' ve_fin=' || public.comex_ve_financeiro() as dbg from dados d where pg_temp.trocar_papel(d.rn) = false order by d.papel;
 
 -- 35 asserções: 7 papéis × 5 funções, na tabela-verdade do contrato.
 -- `trocar_papel` é chamada no where; ela roda como postgres (pg_temp), troca a
