@@ -1,0 +1,32 @@
+{
+  "confirm_project_ref": "promo-comex-v1",
+  "migrations_dir": ".",
+  "config_toml": "../config.toml",
+  "migrations": [
+    {
+      "arquivo": "20261227211538_extensoes.sql",
+      "aplicada_em": null,
+      "sha256": "1db667aa016a3ee6f5cce16b84a22dd8e57d976cd5aa403b4481ade34481d9e3"
+    },
+    {
+      "arquivo": "20261228170000_multiempresa.sql",
+      "aplicada_em": null,
+      "sha256": "ff6aabe9212f0a9aea807279badba51c5a1efb0dc78d327420560805970a09f4"
+    },
+    {
+      "arquivo": "20261228171000_perfis_papeis.sql",
+      "aplicada_em": null,
+      "sha256": "c19a8c48f1a19db77485343ca0ec4457f4c5861ff6b70c016a6b0c439ec30223"
+    },
+    {
+      "arquivo": "20261228172000_kit_acessos.sql",
+      "aplicada_em": null,
+      "sha256": "bcb9c60064f0f1f40e167a00b8f9932bd5554adb60d7b57582fba55535a1252c"
+    },
+    {
+      "arquivo": "20261228192653_gatilhos_padrao.sql",
+      "aplicada_em": null,
+      "sha256": "a5763c38f1fe6bba9b4e900524039f9676440a6fc8fdb618e0c318846bc6c3a2"
+    }
+  ]
+}

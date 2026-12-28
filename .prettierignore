@@ -8,6 +8,9 @@ pesquisa
 dados
 supabase
 src/vendor
+# scripts do kit promo-tarefas: tambem sao copia, nao se editam
+scripts/check-promo-tarefas.mjs
+scripts/check-migrations.mjs
 src/integrations/supabase/types.ts
 src/dominio/valores.ts
 # modelo de variáveis: não é código
