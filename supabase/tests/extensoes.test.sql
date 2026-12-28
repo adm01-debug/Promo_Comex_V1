@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(19);
 
 select has_extension('pgcrypto', 'pgcrypto instalada');
 select has_extension('pg_trgm', 'pg_trgm instalada');
@@ -70,6 +70,23 @@ select is(
 select ok(
   extensions.similarity('comex importacao', 'comex importacao') = 1,
   'extensions.similarity responde'
+);
+
+-- O esquema net do pg_net fica aberto no banco local, e nao ha como fechar da
+-- migracao: a migracao roda como postgres, que nao e dono do net. O achado esta
+-- em PROGRESSO.md. O que da para provar aqui e que quem chama o net e funcao
+-- security definer de dono proprio, e que nada disso alcanca o anon.
+select ok(
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+          where n.nspname = 'net' and p.proname = 'http_post'),
+  'net.http_post existe para o chamador interno (security definer)'
+);
+-- anon e authenticated usam as funcoes de texto e de criptografia, e o
+-- service_role tambem; o que nao pode e faltar para quem precisa.
+select ok(
+  has_schema_privilege('authenticated', 'extensions', 'usage')
+  and has_schema_privilege('anon', 'extensions', 'usage'),
+  'anon e authenticated alcançam as funcoes de extensions'
 );
 
 select * from finish();

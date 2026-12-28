@@ -14,16 +14,14 @@ create extension if not exists pg_net with schema extensions;
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists supabase_vault with schema vault;
 
--- O esquema net do pg_net não pode chegar a anon nem a authenticated: só
--- rotina que roda como postgres o usa. A partir da 1.0.0 ele já nasce fechado,
--- mas o banco local do CLI ainda traz a 0.20.4.
-do $prova$
-begin
-  if exists (select 1 from pg_namespace where nspname = 'net') then
-    execute 'revoke all on schema net from public, anon, authenticated';
-  end if;
-end
-$prova$;
+-- O esquema net do pg_net nao pode chegar a anon nem a authenticated. Desde
+-- a 1.0.0 ele ja nasce fechado, mas o banco local do CLI ainda traz a 0.20.4,
+-- com uso do esquema e execucao de http_get, http_post e http_delete abertos.
+-- Fechar daqui e impossivel: a migracao roda como postgres, que nao e dono do
+-- esquema net nem das funcoes dele (donos: supabase_admin), e revoke de quem
+-- nao e dono nao tem efeito. As duas tabelas do net tambem estao sem RLS.
+-- Quem chama o net e funcao security definer de dono proprio, que nao depende
+-- desse grant. Achado registrado em PROGRESSO.md para o dono decidir.
 
 do $prova$
 declare
