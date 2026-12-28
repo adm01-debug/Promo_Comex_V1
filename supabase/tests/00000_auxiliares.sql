@@ -65,6 +65,44 @@ end;
 $$;
 
 grant execute on function testes.criar_empresa(text) to anon, authenticated, service_role;
+
+create or replace function testes.criar_usuario(p_email text, p_papel text, p_tenant_id uuid)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_uid uuid := gen_random_uuid();
+  v_org uuid;
+begin
+  insert into auth.users (id, email, aud, role)
+  values (v_uid, p_email, 'authenticated', 'authenticated');
+
+  select organization_id into v_org from public.tenants where id = p_tenant_id;
+
+  update public.profiles
+     set tenant_id = p_tenant_id,
+         current_organization_id = v_org
+   where user_id = v_uid;
+
+  if p_papel is not null then
+    insert into public.user_roles (user_id, role)
+    values (v_uid, p_papel::public.app_role)
+    on conflict (user_id, role) do nothing;
+  end if;
+
+  insert into public.user_tenants (user_id, tenant_id, role, is_default)
+  values (v_uid, p_tenant_id, coalesce(p_papel::public.app_role, 'viewer'), true)
+  on conflict (user_id, tenant_id) do nothing;
+
+  insert into public.user_organizations (user_id, organization_id, role, is_default)
+  values (v_uid, v_org, 'member', true)
+  on conflict (user_id, organization_id) do nothing;
+
+  return v_uid;
+end;
+$$;
+
+grant execute on function testes.criar_usuario(text, text, uuid) to anon, authenticated, service_role;
 select plan(1);
 select ok(true, 'auxiliares instalados');
 select * from finish();

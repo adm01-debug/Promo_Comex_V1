@@ -23,6 +23,7 @@ Registro de execução do plano de `plano/`. A rotina de fechamento de cada etap
 | E015 | aguardando dono | 28/12/2026 | — | cria projeto Supabase com custo mensal: espera aprovação escrita do dono antes de abrir PR (D-01) |
 | E016 | aguardando dono | 28/12/2026 | #13 | `npx supabase db reset` código 0; `npm run teste:banco` → `Tests=23, Result: PASS`; teste negativo com `unaccent` em `lixo` deu `Failed test 10` |
 | E017 | aguardando dono | 28/12/2026 | #13 | `db reset` código 0; `npm run teste:banco` → `Tests=43, Result: PASS`; teste negativo sem o `revoke` de `authenticated` deu `ERROR: E017: authenticated nao pode executar`; modelo de migração e de reversão rodados no banco com `psql`, código 0 |
+| E018 | aguardando dono | 28/12/2026 | #13 | `db reset` código 0; `npm run teste:banco` → `Files=5, Tests=76, Result: PASS`; consultas do pronto-quando → `4` tabelas com RLS e `7` valores em `app_role`; reversão rodada com `psql` código 0 (0 tabelas e 0 tipos sobraram); teste negativo sem o `revoke` de `anon` deu `ERROR: E018: anon nao pode ler public.tenants` |
 
 ## Aguardando o dono
 
