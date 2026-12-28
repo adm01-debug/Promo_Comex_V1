@@ -20,6 +20,8 @@ Registro de execução do plano de `plano/`. A rotina de fechamento de cada etap
 | E012 | aguardando dono | 27/12/2026 | #13 | `node scripts/validar-ambiente.mjs` → `48 variáveis conferidas`, código 0; `npx vitest run` → 18 testes |
 | E013 | aguardando dono | 27/12/2026 | #13 | `node scripts/verificar-contrato.mjs` → 495 pendentes, código 0; `--estrito` código 1; 30 testes |
 | E014 | aguardando dono | 27/12/2026 | #13 | este arquivo, a seção "Como marcar uma etapa" e o checklist |
+| E015 | aguardando dono | 28/12/2026 | — | cria projeto Supabase com custo mensal: espera aprovação escrita do dono antes de abrir PR (D-01) |
+| E016 | aguardando dono | 28/12/2026 | #13 | `npx supabase db reset` código 0; `npm run teste:banco` → `Tests=23, Result: PASS`; teste negativo com `unaccent` em `lixo` deu `Failed test 10` |
 
 ## Aguardando o dono
 
@@ -27,10 +29,14 @@ Registro de execução do plano de `plano/`. A rotina de fechamento de cada etap
 | --- | --- | --- | --- |
 | #13 | E003 | arquivo em `.github/`, que a regra 8 reserva ao dono | 27/12/2026 |
 | #13 | E011 | `.github/workflows/main.yml` é fluxo de integração contínua, reservado ao dono pela regra 8 | 27/12/2026 |
+| — | E015 | criar o projeto Supabase do Comex tem custo mensal; a etapa pede aprovação escrita antes da PR | 28/12/2026 |
+| #13 | E016 | migração de banco; o `pg_net` fica aberto para `anon` e a correção depende do dono (ver Achados) | 28/12/2026 |
 
 A PR #13 reúne as etapas E001 a E014 e também a fase F16B do plano (as nove plataformas de venda da China). Enquanto ela estiver aberta, as etapas acima ficam em `aguardando dono` e não em `concluída`.
 
 ## Achados
+
+- 28/12/2026, E016: **`pg_net` fica aberto para `anon` e `authenticated` no banco local e não há como fechar pela migração.** O esquema `net` tem uso por PUBLIC e `http_get`, `http_post` e `http_delete` têm `EXECUTE` para `anon`, `authenticated` e `service_role`; as tabelas `net._http_response` e `net.http_request_queue` estão sem RLS. A migração roda como `postgres`, que não é dono do esquema nem das funções (donos: `supabase_admin`), e `revoke` de quem não é dono não tem efeito — conferido: `has_schema_privilege('authenticated','net','usage')` continua `t` depois do `revoke`. Só `psql` como `supabase_admin` fecha, e o CLI não permite escolher o usuário de migração nem o de teste. Na nuvem, o `pg_net` 1.0.0 já nasce fechado, o que só resolve parte: as duas tabelas seguem sem RLS. Quem chama o `net` é função `security definer` de dono próprio, que não depende desse grant. Proposta para o dono: um script `scripts/fechar-net.sh` rodado por ele com a senha do `supabase_admin`, ou aceitar o estado da nuvem e seguir.
 
 - 27/12/2026, E013: a soma dos itens do contrato subiu de 484 para 495 depois da F16B (190 tabelas, 28 visões, 101 funções, 60 funções de borda e 116 telas). O texto da etapa cita 484; a contagem real é do contrato atual.
 - 27/12/2026, E012: `plano/contrato/integracoes.md`, seção 6, não lista os nomes concretos de `PROMO_EVENTOS_<DESTINO>` nem os valores aceitos de `VITE_APP_ENV` e de `PORTAL_UNICO_AMBIENTE`. O padrão entrou comentado no `.env.example` e os nomes nascem na E301.
