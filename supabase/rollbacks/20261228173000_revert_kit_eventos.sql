@@ -3,6 +3,9 @@
 -- das tabelas e as funcoes tambem; dropar tabela primeiro para no meio do caminho.
 -- As assinaturas sao as completas (sem os defaults): com defaults o drop nao casa.
 
+-- O gatilho da inbox depende de evento_inbox_ao_receber(): sai antes das views.
+drop trigger if exists trg_evento_inbox_processar on public.evento_inbox;
+
 drop view if exists public.evento_rota_saude;
 drop view if exists public.evento_rota_entrada;
 drop view if exists public.evento_fila_motivos;
