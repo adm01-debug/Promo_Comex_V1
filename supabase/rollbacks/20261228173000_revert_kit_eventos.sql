@@ -1,14 +1,13 @@
 -- Reversao de 20261228173000_kit_eventos.sql (E022).
--- Objetos do modelo na ordem inversa. As assinaturas sao as completas (sem os
--- defaults): com defaults o drop nao casa.
+-- Ordem obrigatoria: gatilho -> views -> funcoes -> tabelas. As views dependem
+-- das tabelas e as funcoes tambem; dropar tabela primeiro para no meio do caminho.
+-- As assinaturas sao as completas (sem os defaults): com defaults o drop nao casa.
 
-drop table if exists public.contratos_produzidos;
-drop table if exists public.evento_inbox_erros;
-drop table if exists public.evento_publicacao_falha;
-drop table if exists public.evento_inbox;
-drop table if exists public.outbox_entregas;
-drop table if exists public.outbox;
-drop table if exists public.evento_destinos;
+drop view if exists public.evento_rota_saude;
+drop view if exists public.evento_rota_entrada;
+drop view if exists public.evento_fila_motivos;
+drop view if exists public.evento_fila_saude;
+drop view if exists public.evento_inbox_sem_tratador;
 
 drop function if exists public.eventos_rota_testar(text, text);
 drop function if exists public.eventos_destino_ativar(text, boolean);
@@ -26,3 +25,11 @@ drop function if exists public.eventos_receber(uuid, text, text, timestamptz, js
 drop function if exists public.eventos_finalizar(uuid, text, boolean, text);
 drop function if exists public.eventos_reservar_lote(integer);
 drop function if exists public.eventos_publicar(text, text, jsonb, jsonb, text, integer);
+
+drop table if exists public.contratos_produzidos;
+drop table if exists public.evento_inbox_erros;
+drop table if exists public.evento_publicacao_falha;
+drop table if exists public.evento_inbox;
+drop table if exists public.outbox_entregas;
+drop table if exists public.outbox;
+drop table if exists public.evento_destinos;
