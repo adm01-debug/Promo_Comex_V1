@@ -1,4 +1,4 @@
--- Reversão de 20261229153000_perfis_papeis.sql (E019).
+-- Reversão de 20261228171000_perfis_papeis.sql (E019).
 -- Desfaz na ordem inversa; não toca nas tabelas e funções da E018.
 
 drop trigger if exists on_auth_user_created on auth.users;

@@ -6,7 +6,7 @@
 -- Função extra copiada da origem, fora da lista do contrato: perfil_no_meu_grupo(uuid, uuid),
 -- usada pelas políticas de admin de profiles e user_roles (20261207340000 do molde).
 -- RLS: oito tabelas ligadas; permissões = só o que alguma política cobre.
--- Idempotente. Reversão em supabase/rollbacks/20261229153000_revert_perfis_papeis.sql
+-- Idempotente. Reversão em supabase/rollbacks/20261228171000_revert_perfis_papeis.sql
 
 -- 1. Tipo app_role, garantido sem recriar
 do $tipo$

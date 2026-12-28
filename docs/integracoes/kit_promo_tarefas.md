@@ -70,3 +70,30 @@ criterio.
 `node scripts/check-promo-tarefas.mjs` sai com 0. A conferencia na integracao
 continua ja esta ligada pelo fluxo da E011, que roda esse script quando o
 arquivo existe.
+## Migrações do kit aplicadas
+
+Ordem obrigatória: acessos -> eventos -> tarefas -> chaves mestras.
+
+| Etapa | Migração | Modelo embutido | O que cria |
+| --- | --- | --- | --- |
+| E021 | `20261228172000_kit_acessos.sql` | `promo_acessos_modelo.sql` | `acesso_usuario`, `acesso_papeis`, `acesso_delegacao`, `acesso_auditoria` e as funções `acesso_*` |
+
+O texto do modelo entra na migração entre as linhas `-- INICIO modelo do kit: ...` e
+`-- FIM modelo do kit`, sem alteração. Depois da linha de fim fica a prova do
+hospedeiro, que aborta a migração se faltar tabela, RLS ou função.
+
+Conferência do texto:
+
+```bash
+sed -n '/^-- INICIO modelo do kit/,/^-- FIM modelo do kit/p' \
+  supabase/migrations/*_kit_acessos.sql | sed '1d;$d' \
+  | diff - supabase/promo-tarefas/promo_acessos_modelo.sql
+```
+
+O kit também exige `supabase/migrations/ledger.json`: lista fechada das migrações com
+o sha256 de cada uma. Migração nova entra com
+`node scripts/check-migrations.mjs --registrar`. O carimbo do nome não pode ser
+posterior ao último commit, então migração nova usa a data do próprio commit.
+
+`acesso_usuario.colaborador_id` é a pessoa do Departamento Pessoal; as tabelas do
+Comex guardam `auth.users.id`. O nome do sistema no kit é `comex`.
