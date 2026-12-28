@@ -82,7 +82,7 @@ create index if not exists cron_heartbeats_status_idx
 create table if not exists public.system_alerts (
   id                   uuid primary key default gen_random_uuid(),
   created_at           timestamptz not null default now(),
-  tenant_id            uuid references public.empresa(id) on delete cascade,
+  tenant_id            uuid references public.tenants(id) on delete cascade,
   alert_type           text not null,
   severity             text not null,
   message              text,
@@ -475,3 +475,654 @@ comment on function public.check_rate_limit(text, text, integer, integer) is
 
 revoke all on function public.check_rate_limit(text, text, integer, integer) from public, anon;
 grant execute on function public.check_rate_limit(text, text, integer, integer) to authenticated, service_role;
+-- 8.5 cron_watchdog — a vigia das rotinas agendadas.
+--    Corpo igual ao da origem (correções de 13/12/2026 inclusive), com três
+--    ajustes de vocabulário: alert_type prefixado por `cron_watchdog.` e
+--    `cron_heartbeat.`, severity em maiúsculas e o alerta de entrega travada
+--    com o mesmo tipo da origem.
+create or replace function public.cron_watchdog()
+returns void
+language plpgsql
+security definer
+set search_path = public, cron, extensions, pg_temp
+as $$
+declare
+  v_job              record;
+  v_periodo_seg      integer;
+  v_sla_seg          integer;
+  v_idade_seg        integer;
+  v_base             timestamptz;
+  v_falhas_janela    integer;
+  v_execucoes_janela integer;
+  v_janela_seg       integer;
+  v_sem_rodar_seg    integer;
+  v_min_falhas       integer;
+  v_alert_type       text;
+  v_hb               record;
+  v_dispatch_travados integer;
+  v_hb_periodo_seg   integer;
+  v_hb_folga_seg     integer;
+  v_hb_job_run       timestamptz;
+  v_dead_letter_type constant text := 'alert_dispatch_dead_letter';
+begin
+  perform public.resolve_stale_system_error_alerts();
+
+  -- Ancora os jobs novos; sem isso não há como saber desde quando observamos.
+  insert into public.cron_watchdog_seen (jobid, jobname)
+  select j.jobid, j.jobname from cron.job j where j.active
+  on conflict (jobid) do nothing;
+
+  -- Esquece jobs que deixaram de existir ou de estar ativos.
+  delete from public.cron_watchdog_seen s
+   where not exists (select 1 from cron.job j where j.jobid = s.jobid and j.active);
+
+  for v_job in
+    select j.jobid, j.jobname, j.schedule, s.first_seen, lr.last_run
+      from cron.job j
+      join public.cron_watchdog_seen s on s.jobid = j.jobid
+      left join lateral (
+        select max(d.start_time) as last_run
+          from cron.job_run_details d
+         where d.jobid = j.jobid
+      ) lr on true
+     where j.active
+  loop
+    -- Período real pelo campo mais específico do cron (dow > dom > mês).
+    v_periodo_seg := case
+      when v_job.schedule ~ '^\S+\s+\S+\s+\*\s+\*\s+\*\s*$' then
+        case
+          when split_part(v_job.schedule, ' ', 2) = '*' then
+            case
+              when split_part(v_job.schedule, ' ', 1) = '*' then 60
+              when split_part(v_job.schedule, ' ', 1) ~ '^\*/[0-9]+$'
+                then substring(split_part(v_job.schedule, ' ', 1) from 3)::integer * 60
+              else 3600
+            end
+          when split_part(v_job.schedule, ' ', 2) ~ '^\*/[0-9]+$'
+            then substring(split_part(v_job.schedule, ' ', 2) from 3)::integer * 3600
+          else 86400
+        end
+      when split_part(v_job.schedule, ' ', 5) <> '*' then 604800
+      when split_part(v_job.schedule, ' ', 6) <> '*' then 2592000
+      when split_part(v_job.schedule, ' ', 3) ~ '^\*/[0-9]+$'
+        then substring(split_part(v_job.schedule, ' ', 3) from 3)::integer * 86400
+      when split_part(v_job.schedule, ' ', 3) <> '*' then 2678400
+      else 2592000
+    end;
+
+    v_sla_seg := greatest(v_periodo_seg * 3, 600);
+
+    if v_job.last_run is null then
+      -- Sem histórico: usa a âncora, com folga de 1 período + 1 h, para não
+      -- acusar parada antes do primeiro slot esperado.
+      v_base := v_job.first_seen;
+      v_idade_seg := extract(epoch from now() - v_base)::integer;
+      v_sla_seg := greatest(v_periodo_seg + 3600, 600);
+    else
+      v_idade_seg := extract(epoch from now() - v_job.last_run)::integer;
+    end if;
+
+    v_alert_type := 'cron_watchdog.stalled.' || v_job.jobname;
+
+    if v_idade_seg > v_sla_seg then
+      -- Um alerta aberto por job.
+      if not exists (
+        select 1 from public.system_alerts
+         where alert_type = v_alert_type and resolved_at is null
+      ) then
+        insert into public.system_alerts (alert_type, severity, message, metadata, source)
+        values (
+          v_alert_type,
+          'HIGH',
+          format('Rotina %s parada (última execução: %s, sem rodar há %sh, limite: %s min, agenda: %s)',
+                 v_job.jobname,
+                 coalesce(v_job.last_run::text, 'nunca'),
+                 greatest(v_idade_seg, 0) / 3600,
+                 v_sla_seg / 60,
+                 v_job.schedule),
+          jsonb_build_object(
+            'job', v_job.jobname,
+            'schedule', v_job.schedule,
+            'last_run', v_job.last_run,
+            'first_seen', v_job.first_seen,
+            'period_seconds', v_periodo_seg,
+            'sla_minutes', v_sla_seg / 60,
+            'age_seconds', v_idade_seg
+          ),
+          'cron_watchdog'
+        );
+      else
+        update public.system_alerts
+           set metadata = jsonb_build_object(
+                 'job', v_job.jobname,
+                 'schedule', v_job.schedule,
+                 'last_run', v_job.last_run,
+                 'first_seen', v_job.first_seen,
+                 'period_seconds', v_periodo_seg,
+                 'sla_minutes', v_sla_seg / 60,
+                 'age_seconds', v_idade_seg
+               )
+         where alert_type = v_alert_type and resolved_at is null;
+      end if;
+    else
+      update public.system_alerts
+         set resolved_at = now()
+       where alert_type = v_alert_type and resolved_at is null;
+    end if;
+
+    -- Janela por tempo (a retenção de cron.job_run_details é de 7 dias).
+    v_janela_seg := least(v_periodo_seg * 3, 604800);
+
+    select (count(*) filter (where d.status = 'failed'))::integer,
+           (count(*) filter (where d.status <> 'running'))::integer
+      into v_falhas_janela, v_execucoes_janela
+      from cron.job_run_details d
+     where d.jobid = v_job.jobid
+       and d.start_time > now() - make_interval(secs => v_janela_seg);
+
+    v_min_falhas := case when v_periodo_seg * 2 > v_janela_seg then 1 else 2 end;
+
+    if v_execucoes_janela > 0
+       and v_falhas_janela = v_execucoes_janela
+       and v_falhas_janela >= v_min_falhas then
+      v_alert_type := 'cron_watchdog.failing.' || v_job.jobname;
+      if not exists (
+        select 1 from public.system_alerts
+         where alert_type = v_alert_type and resolved_at is null
+      ) then
+        insert into public.system_alerts (alert_type, severity, message, metadata, source)
+        values (
+          v_alert_type,
+          'HIGH',
+          format('Rotina %s falhou nas %s execuções dos últimos %s min (agenda: %s)',
+                 v_job.jobname, v_falhas_janela, v_janela_seg / 60, v_job.schedule),
+          jsonb_build_object(
+            'job', v_job.jobname,
+            'schedule', v_job.schedule,
+            'failures_in_window', v_falhas_janela,
+            'runs_in_window', v_execucoes_janela,
+            'window_seconds', v_janela_seg,
+            'period_seconds', v_periodo_seg
+          ),
+          'cron_watchdog'
+        );
+      end if;
+    else
+      update public.system_alerts
+         set resolved_at = now()
+       where alert_type = 'cron_watchdog.failing.' || v_job.jobname
+         and resolved_at is null;
+    end if;
+
+    -- Job ativo que não rodou na sua janela: folga de 1,5 período, piso de 6 h.
+    v_alert_type := 'cron_watchdog.sem_execucao.' || v_job.jobname;
+
+    v_sem_rodar_seg := case
+      when v_job.last_run is null then 2147483647
+      else extract(epoch from now() - v_job.last_run)::integer
+    end;
+
+    if v_execucoes_janela = 0
+       and v_sem_rodar_seg >= greatest((v_periodo_seg * 3) / 2, 21600) then
+      if not exists (
+        select 1 from public.system_alerts
+         where alert_type = v_alert_type and resolved_at is null
+      ) then
+        insert into public.system_alerts (alert_type, severity, message, metadata, source)
+        values (
+          v_alert_type,
+          'HIGH',
+          format('Rotina %s está ativa (agenda: %s) e %s',
+                 v_job.jobname,
+                 v_job.schedule,
+                 case when v_job.last_run is null
+                      then 'nunca registrou execução desde que o vigia observa'
+                      else format('não tem execução há %s min: o agendador não a dispara',
+                                  v_sem_rodar_seg / 60)
+                 end),
+          jsonb_build_object(
+            'job', v_job.jobname,
+            'schedule', v_job.schedule,
+            'runs_in_window', 0,
+            'window_seconds', v_janela_seg,
+            'sem_execucao_seconds', case when v_job.last_run is null then null
+                                         else v_sem_rodar_seg end,
+            'period_seconds', v_periodo_seg
+          ),
+          'cron_watchdog'
+        );
+      end if;
+    else
+      update public.system_alerts
+         set resolved_at = now()
+       where alert_type = v_alert_type and resolved_at is null;
+    end if;
+  end loop;
+
+  -- cron_heartbeats: o lado da função de borda que cron.job_run_details não vê.
+  for v_hb in
+    select h.job_name, h.last_run_at, h.last_status, h.last_error, h.run_count, lr.last_run
+      from public.cron_heartbeats h
+      left join lateral (
+        select max(d.start_time) as last_run
+          from cron.job j
+          join cron.job_run_details d on d.jobid = j.jobid
+         where j.active
+           and (j.jobname = h.job_name or j.command ilike '%' || h.job_name || '%')
+      ) lr on true
+     where h.run_count > 0
+     order by h.job_name
+  loop
+    v_alert_type := 'cron_heartbeat.error.' || v_hb.job_name;
+
+    if v_hb.last_status = 'error' then
+      if not exists (
+        select 1 from public.system_alerts
+         where alert_type = v_alert_type and resolved_at is null
+      ) then
+        insert into public.system_alerts (alert_type, severity, message, metadata, source)
+        values (
+          v_alert_type,
+          'HIGH',
+          format('Rotina %s falhou na última execução (%s): %s',
+                 v_hb.job_name, v_hb.last_run_at,
+                 coalesce(v_hb.last_error, 'sem mensagem')),
+          jsonb_build_object(
+            'job', v_hb.job_name,
+            'source', 'cron_heartbeats',
+            'last_status', v_hb.last_status,
+            'last_run_at', v_hb.last_run_at,
+            'last_error', v_hb.last_error,
+            'run_count', v_hb.run_count
+          ),
+          'cron_watchdog'
+        );
+      end if;
+    else
+      update public.system_alerts
+         set resolved_at = now()
+       where alert_type = v_alert_type and resolved_at is null;
+    end if;
+
+    -- O job foi disparado pelo agendador depois do último batimento (além da
+    -- folga proporcional): a função de borda não executou ou morreu antes de
+    -- registrar.
+    v_alert_type := 'cron_heartbeat.stale.' || v_hb.job_name;
+
+    select min(case
+                 when split_part(j.schedule, ' ', 1) ~ '^\*/[0-9]+$'
+                   then substring(split_part(j.schedule, ' ', 1) from 3)::integer * 60
+                 when split_part(j.schedule, ' ', 1) <> '*'
+                   or split_part(j.schedule, ' ', 2) <> '*' then 3600
+                 when split_part(j.schedule, ' ', 3) <> '*'
+                   or split_part(j.schedule, ' ', 4) <> '*'
+                   or split_part(j.schedule, ' ', 5) <> '*'
+                   or split_part(j.schedule, ' ', 6) <> '*' then 86400
+                 else 60
+               end)
+      into v_hb_periodo_seg
+      from cron.job j
+     where j.active
+       and (j.jobname = v_hb.job_name or j.command ilike '%' || v_hb.job_name || '%');
+
+    if v_hb_periodo_seg is null then
+      v_hb_folga_seg := 3600;
+    else
+      v_hb_folga_seg := least(greatest(v_hb_periodo_seg * 2, 3600), 10800);
+    end if;
+
+    select max(d.start_time)
+      into v_hb_job_run
+      from cron.job j
+      join cron.job_run_details d on d.jobid = j.jobid
+     where j.active
+       and (j.jobname = v_hb.job_name or j.command ilike '%' || v_hb.job_name || '%');
+
+    -- Guarda de corrida: o agendador dispara no minuto exato e a função de
+    -- borda grava o batimento segundos depois. Janela de 30 min = duas rodadas
+    -- do vigia; o defeito real (função que nunca grava) continua sendo pego.
+    if v_hb_job_run is not null
+       and v_hb_job_run > now() - interval '30 minutes' then
+      continue;
+    end if;
+
+    if v_hb_job_run is not null
+       and v_hb_job_run > v_hb.last_run_at + make_interval(secs => v_hb_folga_seg) then
+      if not exists (
+        select 1 from public.system_alerts
+         where alert_type = v_alert_type and resolved_at is null
+      ) then
+        insert into public.system_alerts (alert_type, severity, message, metadata, source)
+        values (
+          v_alert_type,
+          'HIGH',
+          format('Rotina %s foi disparada em %s mas o batimento parou em %s: a função de borda não executou ou falhou antes de registrar',
+                 v_hb.job_name, v_hb_job_run, v_hb.last_run_at),
+          jsonb_build_object(
+            'job', v_hb.job_name,
+            'source', 'cron_heartbeats',
+            'last_status', v_hb.last_status,
+            'last_heartbeat', v_hb.last_run_at,
+            'last_job_run', v_hb_job_run,
+            'run_count', v_hb.run_count
+          ),
+          'cron_watchdog'
+        );
+      else
+        update public.system_alerts
+           set metadata = jsonb_build_object(
+                 'job', v_hb.job_name,
+                 'source', 'cron_heartbeats',
+                 'last_status', v_hb.last_status,
+                 'last_heartbeat', v_hb.last_run_at,
+                 'last_job_run', v_hb_job_run,
+                 'run_count', v_hb.run_count
+               )
+         where alert_type = v_alert_type and resolved_at is null;
+      end if;
+    else
+      update public.system_alerts
+         set resolved_at = now()
+       where alert_type = v_alert_type and resolved_at is null;
+    end if;
+  end loop;
+
+  -- Alerta que travou na entrega sem avisar ninguém.
+  select count(*)::integer
+    into v_dispatch_travados
+    from public.system_alerts
+   where resolved_at is null
+     and alert_type <> v_dead_letter_type
+     and dispatch_status in ('failed', 'exhausted')
+     and created_at < now() - interval '2 hours';
+
+  if v_dispatch_travados > 0 then
+    if not exists (
+      select 1 from public.system_alerts
+       where alert_type = v_dead_letter_type and resolved_at is null
+    ) then
+      insert into public.system_alerts (alert_type, severity, message, metadata, source)
+      values (
+        v_dead_letter_type,
+        'HIGH',
+        format('%s alertas abertos não foram entregues a nenhum canal (falha de envio há mais de 2 h)',
+               v_dispatch_travados),
+        jsonb_build_object(
+          'pending_alerts', v_dispatch_travados,
+          'checked_at', now(),
+          'source', 'cron_watchdog'
+        ),
+        'cron_watchdog'
+      );
+    else
+      update public.system_alerts
+         set metadata = jsonb_build_object(
+               'pending_alerts', v_dispatch_travados,
+               'checked_at', now(),
+               'source', 'cron_watchdog'
+             )
+       where alert_type = v_dead_letter_type and resolved_at is null;
+    end if;
+  else
+    update public.system_alerts
+       set resolved_at = now()
+     where alert_type = v_dead_letter_type and resolved_at is null;
+  end if;
+end;
+$$;
+
+comment on function public.cron_watchdog() is
+  'Vigia das rotinas agendadas: acusa rotina parada, rotina que falha, batimento parado e alerta travado no envio. Chamada a cada 15 minutos pelo agendador (E228).';
+
+revoke all on function public.cron_watchdog() from public, anon, authenticated;
+grant execute on function public.cron_watchdog() to service_role;
+-- ---------------------------------------------------------------------------
+-- 9. Gatilhos de atualização e autoria
+-- ---------------------------------------------------------------------------
+drop trigger if exists trg_cron_heartbeats_updated_at on public.cron_heartbeats;
+create trigger trg_cron_heartbeats_updated_at
+  before update on public.cron_heartbeats
+  for each row execute function public.comex_marcar_atualizacao();
+
+drop trigger if exists trg_system_alerts_updated_at on public.system_alerts;
+create trigger trg_system_alerts_updated_at
+  before update on public.system_alerts
+  for each row execute function public.comex_marcar_atualizacao();
+
+drop trigger if exists trg_dependency_health_updated_at on public.dependency_health;
+create trigger trg_dependency_health_updated_at
+  before update on public.dependency_health
+  for each row execute function public.comex_marcar_atualizacao();
+
+drop trigger if exists trg_webhook_events_updated_at on public.webhook_events;
+create trigger trg_webhook_events_updated_at
+  before update on public.webhook_events
+  for each row execute function public.comex_marcar_atualizacao();
+
+-- ---------------------------------------------------------------------------
+-- 10. RLS
+--     G13 (cron_heartbeats, edge_function_calls, webhook_events) e as tabelas
+--     de apoio do limite de taxa e do vigia: RLS ligada, nenhuma política.
+--     system_alerts, dependency_health e dependency_health_history: políticas.
+-- ---------------------------------------------------------------------------
+alter table public.cron_heartbeats           enable row level security;
+alter table public.edge_function_calls       enable row level security;
+alter table public.webhook_events            enable row level security;
+alter table public.rate_limit_logs           enable row level security;
+alter table public.cron_watchdog_seen        enable row level security;
+alter table public.system_alerts             enable row level security;
+alter table public.dependency_health         enable row level security;
+alter table public.dependency_health_history enable row level security;
+
+-- system_alerts: o time vê o alerta da sua empresa e o alerta global (sem
+-- empresa); só o administrador marca como resolvido, e só da própria empresa.
+drop policy if exists alertas_le on public.system_alerts;
+create policy alertas_le on public.system_alerts
+  for select to authenticated
+  using (
+    case
+      when public.comex_papel_em(array['admin', 'diretor', 'coordinator', 'buyer', 'finance']::public.app_role[])
+        then (tenant_id is null or public.tenant_in_my_group(tenant_id))
+      else false
+    end
+  );
+
+drop policy if exists alertas_admin_resolve on public.system_alerts;
+create policy alertas_admin_resolve on public.system_alerts
+  for update to authenticated
+  using (
+    public.comex_papel_em(array['admin']::public.app_role[])
+    and (tenant_id is null or public.tenant_in_my_group(tenant_id))
+  )
+  with check (
+    public.comex_papel_em(array['admin']::public.app_role[])
+    and (tenant_id is null or public.tenant_in_my_group(tenant_id))
+  );
+
+-- dependency_health: retrato de infraestrutura, comum às empresas (D-11).
+-- Lê o administrador; quem grava é a função de borda, com service_role.
+drop policy if exists saude_dependencias_le_admin on public.dependency_health;
+create policy saude_dependencias_le_admin on public.dependency_health
+  for select to authenticated
+  using (public.comex_papel_em(array['admin']::public.app_role[]));
+
+drop policy if exists saude_dependencias_hist_le_admin on public.dependency_health_history;
+create policy saude_dependencias_hist_le_admin on public.dependency_health_history
+  for select to authenticated
+  using (public.comex_papel_em(array['admin']::public.app_role[]));
+
+drop policy if exists saude_dependencias_hist_grava_admin on public.dependency_health_history;
+create policy saude_dependencias_hist_grava_admin on public.dependency_health_history
+  for insert to authenticated
+  with check (public.comex_papel_em(array['admin']::public.app_role[]));
+
+-- ---------------------------------------------------------------------------
+-- 11. Privilégios
+-- ---------------------------------------------------------------------------
+revoke all on public.cron_heartbeats           from anon, authenticated;
+revoke all on public.edge_function_calls       from anon, authenticated;
+revoke all on public.webhook_events            from anon, authenticated;
+revoke all on public.rate_limit_logs           from anon, authenticated;
+revoke all on public.cron_watchdog_seen        from anon, authenticated;
+
+revoke all on public.system_alerts             from anon;
+revoke all on public.dependency_health         from anon;
+revoke all on public.dependency_health_history from anon;
+
+grant all on public.cron_heartbeats           to service_role;
+grant all on public.edge_function_calls       to service_role;
+grant all on public.webhook_events            to service_role;
+grant all on public.rate_limit_logs           to service_role;
+grant all on public.cron_watchdog_seen        to service_role;
+grant all on public.system_alerts             to service_role;
+grant all on public.dependency_health         to service_role;
+grant all on public.dependency_health_history to service_role;
+
+grant select, update on public.system_alerts             to authenticated;
+grant select         on public.dependency_health         to authenticated;
+grant select, insert on public.dependency_health_history to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 12. Prova
+-- ---------------------------------------------------------------------------
+do $prova$
+declare
+  v_faltando text;
+begin
+  -- As oito tabelas existem.
+  select string_agg(t, ', ') into v_faltando
+    from unnest(array['cron_heartbeats', 'system_alerts', 'dependency_health',
+                      'dependency_health_history', 'edge_function_calls',
+                      'webhook_events', 'rate_limit_logs', 'cron_watchdog_seen']) t
+   where not exists (
+     select 1 from pg_class c
+       join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relname = t and c.relkind = 'r'
+   );
+
+  if v_faltando is not null then
+    raise exception 'E028: tabelas ausentes: %', v_faltando;
+  end if;
+
+  -- RLS ligada nas oito.
+  select string_agg(c.relname, ', ') into v_faltando
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public'
+     and c.relname in ('cron_heartbeats', 'system_alerts', 'dependency_health',
+                       'dependency_health_history', 'edge_function_calls',
+                       'webhook_events', 'rate_limit_logs', 'cron_watchdog_seen')
+     and not c.relrowsecurity;
+
+  if v_faltando is not null then
+    raise exception 'E028: RLS desligada em: %', v_faltando;
+  end if;
+
+  -- As cinco tabelas de infraestrutura não têm política nenhuma.
+  select string_agg(distinct tablename, ', ') into v_faltando
+    from pg_policies
+   where schemaname = 'public'
+     and tablename in ('cron_heartbeats', 'edge_function_calls', 'webhook_events',
+                       'rate_limit_logs', 'cron_watchdog_seen');
+
+  if v_faltando is not null then
+    raise exception 'E028: G13 tem política, contrariando permissoes.md: %', v_faltando;
+  end if;
+
+  -- authenticated não alcança a infraestrutura por privilégio de tabela.
+  select string_agg(t, ', ') into v_faltando
+    from unnest(array['cron_heartbeats', 'edge_function_calls', 'webhook_events',
+                      'rate_limit_logs', 'cron_watchdog_seen']) t
+   where has_table_privilege('authenticated', 'public.' || t, 'select')
+      or has_table_privilege('authenticated', 'public.' || t, 'insert')
+      or has_table_privilege('authenticated', 'public.' || t, 'update')
+      or has_table_privilege('authenticated', 'public.' || t, 'delete');
+
+  if v_faltando is not null then
+    raise exception 'E028: authenticated tem privilégio em infraestrutura: %', v_faltando;
+  end if;
+
+  -- anon não alcança nenhuma das oito.
+  select string_agg(t, ', ') into v_faltando
+    from unnest(array['cron_heartbeats', 'system_alerts', 'dependency_health',
+                      'dependency_health_history', 'edge_function_calls',
+                      'webhook_events', 'rate_limit_logs', 'cron_watchdog_seen']) t
+   where has_table_privilege('anon', 'public.' || t, 'select');
+
+  if v_faltando is not null then
+    raise exception 'E028: anon lê: %', v_faltando;
+  end if;
+
+  -- Nenhuma política de system_alerts libera insert livre.
+  if exists (
+    select 1 from pg_policies
+     where schemaname = 'public' and tablename = 'system_alerts'
+       and cmd = 'INSERT' and with_check = 'true'
+  ) then
+    raise exception 'E028: política de insert livre em system_alerts';
+  end if;
+
+  -- As cinco funções existem.
+  select string_agg(f, ', ') into v_faltando
+    from unnest(array['upsert_cron_heartbeat(text,text,text)',
+                      'resolve_stale_system_error_alerts()',
+                      '_invoke_edge_function(text)',
+                      'check_rate_limit(text,text,integer,integer)',
+                      'cron_watchdog()']) f
+   where to_regprocedure('public.' || f) is null;
+
+  if v_faltando is not null then
+    raise exception 'E028: funções ausentes: %', v_faltando;
+  end if;
+
+  select string_agg(p.proname, ', ') into v_faltando
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public'
+     and p.proname in ('upsert_cron_heartbeat', 'resolve_stale_system_error_alerts',
+                       '_invoke_edge_function', 'check_rate_limit', 'cron_watchdog')
+     and not exists (
+       select 1 from unnest(p.proconfig) c where c like 'search_path=%'
+     );
+
+  if v_faltando is not null then
+    raise exception 'E028: função sem search_path fixo: %', v_faltando;
+  end if;
+
+  -- anon não executa nenhuma das cinco.
+  select string_agg(f, ', ') into v_faltando
+    from unnest(array['public.upsert_cron_heartbeat(text,text,text)',
+                      'public.resolve_stale_system_error_alerts()',
+                      'public._invoke_edge_function(text)',
+                      'public.check_rate_limit(text,text,integer,integer)',
+                      'public.cron_watchdog()']) f
+   where has_function_privilege('anon', f, 'execute');
+
+  if v_faltando is not null then
+    raise exception 'E028: anon executa: %', v_faltando;
+  end if;
+
+  -- authenticated não executa as que mexem em infraestrutura de rotina.
+  select string_agg(f, ', ') into v_faltando
+    from unnest(array['public.upsert_cron_heartbeat(text,text,text)',
+                      'public.resolve_stale_system_error_alerts()',
+                      'public._invoke_edge_function(text)',
+                      'public.cron_watchdog()']) f
+   where has_function_privilege('authenticated', f, 'execute');
+
+  if v_faltando is not null then
+    raise exception 'E028: authenticated executa função de rotina: %', v_faltando;
+  end if;
+
+  -- Esta migração não agenda rotina (isso é a E228). Os dois jobs que existem
+  -- vêm do kit de tarefas (20261228174000) e não podem ser tocados aqui.
+  if exists (
+    select 1 from cron.job
+     where jobname not in ('promo-tarefas-varrer-atrasos', 'promo-tarefas-robos')
+  ) then
+    raise exception 'E028: esta migração não agenda rotina';
+  end if;
+end;
+$prova$;
+
+commit;
