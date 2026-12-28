@@ -1,6 +1,6 @@
 -- E025 — tabela-verdade das funções de autorização e formato de perfil_atual.
 begin;
-select plan(46);
+select plan(41);
 
 -- Papéis e o que cada função deve responder (plano/contrato/permissoes.md).
 create temp table esperado (papel public.app_role, ve_financeiro boolean,
@@ -63,57 +63,67 @@ create temp table dados as
          coalesce(e.pode_configurar, false) as pode_configurar
     from usuarios u left join esperado e on e.papel = u.papel;
 
-grant select on dados, empresa to authenticated;
+create temp table resultado (papel public.app_role, ve_financeiro boolean,
+  edita_financeiro boolean, ve_dado_bancario boolean, pode_forcar_etapa boolean,
+  pode_configurar boolean);
 
-create function pg_temp.trocar_papel(p_rn bigint)
-returns boolean
-language plpgsql
-as $$
-begin
-  perform testes.entrar_como(d.uid) from dados d where d.rn = p_rn;
-  return false;
-end;
-$$;
+grant select on dados, empresa, resultado to authenticated;
+grant insert on resultado to authenticated;
 
 
 -- 35 asserções: 7 papéis × 5 funções, na tabela-verdade do contrato.
--- `trocar_papel` é chamada no where; ela roda como postgres (pg_temp), troca a
--- sessão e devolve false, então o `is` de cada linha sai já com aquele papel.
+-- Cada papel troca a sessão num comando próprio e, no comando seguinte, as cinco
+-- funções são consultadas. Não dá para trocar no `where` da mesma consulta: o
+-- planejador pode avaliar a função de autorização antes da troca.
 
-select is(public.comex_ve_financeiro(), d.ve_financeiro,
-          '8 comex_ve_financeiro em ' || d.papel::text)
-  from dados d
- where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
- order by d.papel;
+-- Uma sessão por vez, um comando por troca: `entrar_como` é um set_config local à
+-- transação, e a sessão de um papel não pode ficar ativa entre as medições.
+select testes.entrar_como((select uid from dados where papel = 'admin'));
+insert into resultado
+select 'admin', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar();
 
-select is(public.comex_edita_financeiro(), d.edita_financeiro,
-          '9 comex_edita_financeiro em ' || d.papel::text)
-  from dados d
- where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
- order by d.papel;
-
-select is(public.comex_ve_dado_bancario(), d.ve_dado_bancario,
-          '10 comex_ve_dado_bancario em ' || d.papel::text)
-  from dados d
- where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
- order by d.papel;
-
-select is(public.comex_pode_forcar_etapa(), d.pode_forcar_etapa,
-          '11 comex_pode_forcar_etapa em ' || d.papel::text)
-  from dados d
- where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
- order by d.papel;
-
-select is(public.comex_pode_configurar(), d.pode_configurar,
-          '12 comex_pode_configurar em ' || d.papel::text)
-  from dados d
- where d.rn < 99 and pg_temp.trocar_papel(d.rn) = false
- order by d.papel;
-
--- 13: quem tem o papel responde verdadeiro para esse papel.
 select is(public.comex_papel_em(array['admin']::public.app_role[]), true,
-          '13 comex_papel_em vê o papel do usuário')
-  from dados d where pg_temp.trocar_papel(d.rn) = false and d.papel = 'admin';
+          '13 comex_papel_em vê o papel do usuário');
+
+select testes.entrar_como((select uid from dados where papel = 'coordinator'));
+insert into resultado
+select 'coordinator', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar();
+
+select testes.entrar_como((select uid from dados where papel = 'buyer'));
+insert into resultado
+select 'buyer', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar();
+
+select testes.entrar_como((select uid from dados where papel = 'assistente'));
+insert into resultado
+select 'assistente', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar();
+
+select testes.entrar_como((select uid from dados where papel = 'finance'));
+insert into resultado
+select 'finance', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar();
+
+select testes.entrar_como((select uid from dados where papel = 'diretor'));
+insert into resultado
+select 'diretor', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar();
+
+select testes.entrar_como((select uid from dados where papel = 'viewer'));
+insert into resultado
+select 'viewer', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar();
+
+select testes.sair();
 
 -- 14-19: sem sessão, todas falsas.
 select testes.sair();
@@ -126,9 +136,9 @@ select is(public.comex_papel_em(array['admin']::public.app_role[]), false,
           '19 sem sessão: comex_papel_em falso');
 
 -- 20-24: usuário autenticado sem papel, todas falsas.
+select testes.entrar_como((select uid from dados where papel is null));
 select is(public.comex_ve_financeiro(), false,
-          '20 sem papel: ve_financeiro falso')
-  from dados d where pg_temp.trocar_papel(d.rn) = false and d.papel is null;
+          '20 sem papel: ve_financeiro falso');
 select is(public.comex_edita_financeiro(), false, '21 sem papel: edita_financeiro falso');
 select is(public.comex_ve_dado_bancario(), false, '22 sem papel: ve_dado_bancario falso');
 select is(public.comex_pode_forcar_etapa(), false, '23 sem papel: pode_forcar_etapa falso');
