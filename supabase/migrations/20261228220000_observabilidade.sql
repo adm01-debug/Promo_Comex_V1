@@ -881,7 +881,9 @@ grant execute on function public.cron_watchdog() to service_role;
 -- ---------------------------------------------------------------------------
 drop trigger if exists trg_cron_heartbeats_updated_at on public.cron_heartbeats;
 create trigger trg_cron_heartbeats_updated_at
-  before update on public.cron_heartbeats
+  before update of job_name, last_run_at, last_status, last_error,
+    run_count, success_count, error_count
+  on public.cron_heartbeats
   for each row execute function public.comex_marcar_atualizacao();
 
 drop trigger if exists trg_system_alerts_updated_at on public.system_alerts;

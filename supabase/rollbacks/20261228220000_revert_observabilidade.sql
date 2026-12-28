@@ -52,6 +52,7 @@ $guarda$;
 drop function if exists public.check_rate_limit(text, text, integer, integer);
 drop function if exists public._invoke_edge_function(text);
 drop function if exists public.resolve_stale_system_error_alerts();
+drop function if exists public.cron_watchdog();
 drop function if exists public.upsert_cron_heartbeat(text, text, text);
 
 -- Tabelas (os gatilhos, índices e políticas caem junto)

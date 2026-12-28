@@ -2,7 +2,7 @@
 -- infraestrutura não é alcançável por authenticated, o vigia acusa heartbeat
 -- parado e o limite de taxa libera abaixo e barra acima.
 begin;
-select plan(31);
+select plan(34);
 
 -- Forma -------------------------------------------------------------------
 select has_table('public'::name, 'cron_heartbeats'::name, '1 cron_heartbeats existe');
@@ -95,6 +95,38 @@ select is((select allowed from public.check_rate_limit('10.0.0.1', '/prova', 2, 
   false, '30 na terceira, acima do limite de 2, a chamada e barrada');
 select isnt((select retry_after_seconds from public.check_rate_limit('10.0.0.1', '/prova', 2, 60)),
   null, '31 barrada informa quando tentar de novo');
+
+select testes.sair();
+
+-- Isolamento de empresa (como authenticated) -----------------------------
+-- Dois grupos de empresas distintos: o alerta da empresa do outro grupo nao
+-- pode aparecer para o usuario do primeiro.
+create temporary table _emp on commit drop as
+select testes.criar_empresa('Grupo A') as a, testes.criar_empresa('Grupo B') as b;
+
+grant select on _emp to authenticated;
+
+select testes.entrar_como(testes.criar_usuario('prova.alerta@observabilidade.local',
+                                              'admin', (select a from _emp)));
+
+insert into public.system_alerts (tenant_id, alert_type, severity, message)
+select a, 'prova.grupo.a', 'LOW', 'alerta do grupo A' from _emp;
+
+select testes.entrar_como_servico();
+
+insert into public.system_alerts (tenant_id, alert_type, severity, message)
+select b, 'prova.grupo.b', 'LOW', 'alerta do grupo B' from _emp;
+
+select testes.entrar_como(testes.criar_usuario('prova.alerta2@observabilidade.local',
+                                              'admin', (select a from _emp)));
+
+select is((select count(*) from public.system_alerts where alert_type = 'prova.grupo.a'),
+  1::bigint, '18 o administrador ve o alerta da propria empresa');
+select is((select count(*) from public.system_alerts where alert_type = 'prova.grupo.b'),
+  0::bigint, '19 o administrador nao ve o alerta de outro grupo');
+select is((select count(*) from public.system_alerts where alert_type = 'prova.grupo.a'
+             and resolved_at is null), 1::bigint,
+  '20 o alerta da propria empresa aparece aberto');
 
 select testes.sair();
 
