@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap;
-select plan(18);
+select plan(20);
 
 -- 1. As duas tabelas do contrato existem, com RLS e chave primaria
 select has_table('public', 'chave_mestra_registro', 'chave_mestra_registro existe');
@@ -84,9 +84,12 @@ select throws_ok(
   '42501', null,
   'authenticated nao declara alvo');
 
-select is(
-  (select count(*)::int from public.chave_mestra_registro), 0,
-  'authenticated le zero entidade do catalogo');
+-- Sem GRANT de SELECT, a recusa e na leitura: o app nao descobre nem o nome
+-- das entidades do dono (42501, nao zero linha).
+select throws_ok(
+  $$ select count(*) from public.chave_mestra_registro $$,
+  '42501', null,
+  'authenticated nao le o catalogo (nem zero linha: recusa de privilegio)');
 
 select throws_ok(
   $$ select public.chaves_mestras_aplicar() $$,
