@@ -33,9 +33,18 @@ const EXCECOES = {
 // Tabelas sem grupo e sem regra de expansão, com o destino que o plano fixa para
 // elas (E025) e o porquê. Nenhuma entra aqui por conveniência: só o que o plano decide.
 const DESTINO_FIXO = {
-  busca_plataforma: { grupo: "G07", nota: "Busca de fornecedor em plataforma de venda: grava o achado na lista de sourcing (G07)." },
-  busca_plataforma_passo: { grupo: "G07", nota: "Cada passo da busca, mesma autorização da busca." },
-  marketplace_catalogo: { grupo: "G11", nota: "Catálogo das plataformas de venda: inteligência de fontes, não cadastro de fornecedor." },
+  busca_plataforma: {
+    grupo: "G07",
+    nota: "Busca de fornecedor em plataforma de venda: grava o achado na lista de sourcing (G07).",
+  },
+  busca_plataforma_passo: {
+    grupo: "G07",
+    nota: "Cada passo da busca, mesma autorização da busca.",
+  },
+  marketplace_catalogo: {
+    grupo: "G11",
+    nota: "Catálogo das plataformas de venda: inteligência de fontes, não cadastro de fornecedor.",
+  },
 };
 
 // Tabela de infraestrutura que o G13 cita e o contrato não declara em bloco proprio.
@@ -63,7 +72,10 @@ export function lerGrupos(contrato = CONTRATO) {
   for (let i = inicio + 2; i < linhas.length; i++) {
     const linha = linhas[i];
     if (!linha.startsWith("| G")) break;
-    const c = linha.split("|").slice(1, -1).map((s) => s.trim());
+    const c = linha
+      .split("|")
+      .slice(1, -1)
+      .map((s) => s.trim());
     const [codigo, ...nome] = c[0].split(" ");
     if (grupos.has(codigo)) throw new Error(`permissoes.md: grupo ${codigo} repetido`);
     grupos.set(codigo, {
@@ -76,13 +88,16 @@ export function lerGrupos(contrato = CONTRATO) {
       observacao: c[5] ?? "",
     });
   }
-  if (grupos.size !== 26) throw new Error(`permissoes.md: esperava 26 grupos, achei ${grupos.size}`);
+  if (grupos.size !== 26)
+    throw new Error(`permissoes.md: esperava 26 grupos, achei ${grupos.size}`);
   return grupos;
 }
 
 export function lerTabelas(contrato = CONTRATO) {
   const tabelas = new Map();
-  for (const arquivo of readdirSync(contrato).filter((f) => /^dados_\d\d.*\.md$/.test(f)).sort()) {
+  for (const arquivo of readdirSync(contrato)
+    .filter((f) => /^dados_\d\d.*\.md$/.test(f))
+    .sort()) {
     const texto = readFileSync(join(contrato, arquivo), "utf8");
     for (const m of texto.matchAll(/^### tabela: (\S+)/gm)) {
       if (tabelas.has(m[1])) {
@@ -122,7 +137,9 @@ export function montarMatriz({ contrato = CONTRATO } = {}) {
   }
 
   const referencia = new Set(
-    [...readFileSync(join(contrato, REFERENCIA), "utf8").matchAll(/^### tabela: (\S+)/gm)].map((m) => m[1]),
+    [...readFileSync(join(contrato, REFERENCIA), "utf8").matchAll(/^### tabela: (\S+)/gm)].map(
+      (m) => m[1],
+    ),
   );
   referencia.add("marco_tipo");
 
@@ -180,11 +197,13 @@ export function renderizar({ linhas, semBloco = [] }, dataGeracao) {
       "A fonte é `plano/contrato/permissoes.md` (grupos) e os blocos `### tabela:` de `plano/contrato/dados_*.md`.",
   );
   out.push("");
-  out.push(`Tabelas: **${linhas.length}** (${comGrupo} com grupo, ${deOrigem} com as políticas da origem).`);
+  out.push(
+    `Tabelas: **${linhas.length}** (${comGrupo} com grupo, ${deOrigem} com as políticas da origem).`,
+  );
   out.push("");
   out.push(
     "Cada etapa de tabela do plano cria as políticas do grupo desta linha. " +
-      "\"Origem\" quer dizer que a tabela veio do molde ou do kit e mantém as políticas de onde veio: " +
+      '"Origem" quer dizer que a tabela veio do molde ou do kit e mantém as políticas de onde veio: ' +
       "esta etapa não as recria nem as altera.",
   );
   out.push("");
@@ -242,7 +261,7 @@ export function renderizar({ linhas, semBloco = [] }, dataGeracao) {
   out.push("## Como virar política");
   out.push("");
   out.push(
-    "Estas regras valem para **todas** as etapas de tabela. A coluna \"Cria e altera\" desta matriz " +
+    'Estas regras valem para **todas** as etapas de tabela. A coluna "Cria e altera" desta matriz ' +
       "é a lista de papéis que entra na política de escrita.",
   );
   out.push("");
@@ -262,19 +281,19 @@ export function renderizar({ linhas, semBloco = [] }, dataGeracao) {
     `2. **Leitura \"todos da empresa\"** → \`using (comex_papel_em(array[${SETE.split(", ")
       .map((p) => `'${PAPEIS[p]}'`)
       .join(", ")}]::public.app_role[]) and tenant_id = public.current_tenant_id())\`. ` +
-      "Os sete papéis, porque \"todos\" é todo mundo que tem acesso ao Comex.",
+      'Os sete papéis, porque "todos" é todo mundo que tem acesso ao Comex.',
   );
   out.push(
-    "3. **Leitura \"todos os autenticados\"** (tabela sem `tenant_id`) → `using (true)` para o papel " +
+    '3. **Leitura "todos os autenticados"** (tabela sem `tenant_id`) → `using (true)` para o papel ' +
       "`authenticated`. Não acrescente filtro por empresa onde a tabela não tem `tenant_id`: a referência é " +
       "do ecossistema, não de uma empresa.",
   );
   out.push(
-    "4. **Escrita** → `comex_papel_em` com os papéis da coluna \"Cria e altera\", nas políticas de `insert` e " +
-      "de `update`. A coluna \"Cancela\" entra separada, restrita às colunas de cancelamento.",
+    '4. **Escrita** → `comex_papel_em` com os papéis da coluna "Cria e altera", nas políticas de `insert` e ' +
+      'de `update`. A coluna "Cancela" entra separada, restrita às colunas de cancelamento.',
   );
   out.push(
-    "5. **\"Só por função\"** quer dizer **nenhuma** política de escrita: a gravação entra por função " +
+    '5. **"Só por função"** quer dizer **nenhuma** política de escrita: a gravação entra por função ' +
       "`SECURITY DEFINER`, que confere o papel de novo. É assim no histórico do processo (G15), nos alertas " +
       "(G22), na assistente (G23) e nos vínculos externos (G26).",
   );
@@ -307,18 +326,24 @@ function principal(argv) {
     }
     const gravado = readFileSync(SAIDA, "utf8");
     if (gravado !== conteudo) {
-      console.error("matriz diferente do contrato. Rode `node scripts/gerar-matriz-permissoes.mjs`.");
+      console.error(
+        "matriz diferente do contrato. Rode `node scripts/gerar-matriz-permissoes.mjs`.",
+      );
       return 1;
     }
     console.log(`matriz confere: ${matriz.linhas.length} tabelas`);
-    if (matriz.semBloco.length) console.warn(`aviso: G13 cita sem bloco no contrato: ${matriz.semBloco.join(", ")}`);
+    if (matriz.semBloco.length)
+      console.warn(`aviso: G13 cita sem bloco no contrato: ${matriz.semBloco.join(", ")}`);
     return 0;
   }
   mkdirSync(dirname(SAIDA), { recursive: true });
   writeFileSync(SAIDA, conteudo, "utf8");
   const comGrupo = matriz.linhas.filter((l) => l.grupo !== "origem").length;
-  console.log(`matriz gravada: ${matriz.linhas.length} tabelas (${comGrupo} com grupo, ${matriz.linhas.length - comGrupo} de origem)`);
-  if (matriz.semBloco.length) console.warn(`aviso: G13 cita sem bloco no contrato: ${matriz.semBloco.join(", ")}`);
+  console.log(
+    `matriz gravada: ${matriz.linhas.length} tabelas (${comGrupo} com grupo, ${matriz.linhas.length - comGrupo} de origem)`,
+  );
+  if (matriz.semBloco.length)
+    console.warn(`aviso: G13 cita sem bloco no contrato: ${matriz.semBloco.join(", ")}`);
   return 0;
 }
 

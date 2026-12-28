@@ -7,7 +7,8 @@ import { lerGrupos, lerTabelas, montarMatriz, renderizar } from "./gerar-matriz-
 /** Contrato mínimo em pasta temporária, com só o que a matriz precisa. */
 function contratoFalso(arquivos) {
   const pasta = mkdtempSync(join(tmpdir(), "matriz-"));
-  for (const [nome, texto] of Object.entries(arquivos)) writeFileSync(join(pasta, nome), texto, "utf8");
+  for (const [nome, texto] of Object.entries(arquivos))
+    writeFileSync(join(pasta, nome), texto, "utf8");
   return pasta;
 }
 
@@ -83,8 +84,10 @@ const BASE = {
   "permissoes.md": PERMISSOES_OK,
   "dados_02_referencia.md": "### tabela: ref1\n",
   "dados_01_base_e_transversais.md": "### tabela: profiles\n### tabela: outbox\n",
-  "dados_03_empresas_parceiros_produtos.md":
-    Array.from({ length: 26 }, (_, i) => `### tabela: t${String(i + 1).padStart(2, "0")}\n`).join(""),
+  "dados_03_empresas_parceiros_produtos.md": Array.from(
+    { length: 26 },
+    (_, i) => `### tabela: t${String(i + 1).padStart(2, "0")}\n`,
+  ).join(""),
 };
 
 describe("montarMatriz", () => {
@@ -167,7 +170,10 @@ describe("renderizar", () => {
   it("avisa a lacuna conhecida de codigo_sequencia e amostragem_aql", () => {
     const contrato = contratoFalso({
       ...BASE,
-      "permissoes.md": PERMISSOES_OK.replace("`t13`", "`t13`, `codigo_sequencia`, `amostragem_aql`"),
+      "permissoes.md": PERMISSOES_OK.replace(
+        "`t13`",
+        "`t13`, `codigo_sequencia`, `amostragem_aql`",
+      ),
       "dados_05_sourcing.md": "",
     });
     const matriz = montarMatriz({ contrato });
@@ -197,7 +203,9 @@ describe("matriz versionada", () => {
     const { linhas } = montarMatriz();
     const tabelas = readdirSync("plano/contrato")
       .filter((f) => /^dados_\d\d.*\.md$/.test(f))
-      .flatMap((f) => [...readFileSync(join("plano/contrato", f), "utf8").matchAll(/^### tabela: (\S+)/gm)]);
+      .flatMap((f) => [
+        ...readFileSync(join("plano/contrato", f), "utf8").matchAll(/^### tabela: (\S+)/gm),
+      ]);
     expect(linhas).toHaveLength(tabelas.length);
     expect(linhas.filter((l) => !l.grupo)).toHaveLength(0);
     expect(linhas.filter((l) => l.grupo === "origem")).toHaveLength(27);

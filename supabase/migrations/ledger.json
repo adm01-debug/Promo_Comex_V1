@@ -39,6 +39,11 @@
       "sha256": "a25c48ff3ba67101a56f27cb706af987395bf1529a2d0ec9d72f4d9d1e2a2c1b"
     },
     {
+      "arquivo": "20261228180000_funcoes_autorizacao.sql",
+      "aplicada_em": null,
+      "sha256": "9e6cdb8758cf63f0fac5790360fb71f517f4d2d7025f17cd67d9c5365e0cfb78"
+    },
+    {
       "arquivo": "20261228192653_gatilhos_padrao.sql",
       "aplicada_em": null,
       "sha256": "a5763c38f1fe6bba9b4e900524039f9676440a6fc8fdb618e0c318846bc6c3a2"

@@ -1,6 +1,6 @@
 -- E025 — tabela-verdade das funções de autorização e formato de perfil_atual.
 begin;
-select plan(33);
+select plan(47);
 
 -- Papéis e o que cada função deve responder (plano/contrato/permissoes.md).
 create temp table esperado (papel public.app_role, ve_financeiro boolean,
@@ -72,81 +72,112 @@ grant insert on resultado to authenticated;
 
 
 -- 35 asserções: 7 papéis × 5 funções, na tabela-verdade do contrato.
--- Cada papel troca a sessão num comando próprio e, no comando seguinte, as cinco
--- funções são consultadas. Não dá para trocar no `where` da mesma consulta: o
--- planejador pode avaliar a função de autorização antes da troca.
+-- Cada papel entra pela cláusula `where` e, na mesma instrução, as cinco perguntas
+-- são medidas: o planejador não pode inverter a ordem entre a troca e a medição.
+insert into resultado
+select 'admin', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar()
+ where testes.entrar_como((select uid from dados where papel = 'admin')) is null;
 
--- Uma sessão por vez, um comando por troca: `entrar_como` é um set_config local à
--- transação, e a sessão de um papel não pode ficar ativa entre as medições.
-select testes.entrar_como((select uid from dados where papel = 'admin'));
 select is(public.comex_papel_em(array['admin']::public.app_role[]), true,
           '8 admin tem o papel admin');
 
-select testes.entrar_como((select uid from dados where papel = 'coordinator'));
+insert into resultado
+select 'coordinator', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar()
+ where testes.entrar_como((select uid from dados where papel = 'coordinator')) is null;
+
 select is(public.comex_papel_em(array['admin']::public.app_role[]), false,
           '9 coordinator nao tem o papel admin');
 
-select testes.entrar_como((select uid from dados where papel = 'viewer'));
+insert into resultado
+select 'viewer', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar()
+ where testes.entrar_como((select uid from dados where papel = 'viewer')) is null;
+
 select is(public.comex_papel_em(array['buyer', 'admin']::public.app_role[]), false,
           '10 viewer nao esta na lista pedida');
+select is(public.comex_ve_financeiro(), false, '11 viewer nao ve o financeiro');
 
-select testes.entrar_como((select uid from dados where papel = 'finance'));
-select is(public.comex_papel_em(array['finance', 'admin']::public.app_role[]), true,
-          '11 finance esta na lista pedida');
+insert into resultado
+select 'buyer', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar()
+ where testes.entrar_como((select uid from dados where papel = 'buyer')) is null;
 
-select testes.entrar_como((select uid from dados where papel = 'viewer'));
-select is(public.comex_ve_financeiro(), false,
-          '12 viewer nao ve o financeiro');
+select is(public.comex_ve_financeiro(), true, '12 buyer ve o financeiro');
 
--- O papel de cada sessão não pode vazar para a próxima: a troca é por comando.
+insert into resultado
+select 'assistente', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar()
+ where testes.entrar_como((select uid from dados where papel = 'assistente')) is null;
+
+insert into resultado
+select 'finance', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar()
+ where testes.entrar_como((select uid from dados where papel = 'finance')) is null;
+
+select is(public.comex_ve_financeiro(), true, '13 finance ve o financeiro');
+
+insert into resultado
+select 'diretor', public.comex_ve_financeiro(), public.comex_edita_financeiro(),
+       public.comex_ve_dado_bancario(), public.comex_pode_forcar_etapa(),
+       public.comex_pode_configurar()
+ where testes.entrar_como((select uid from dados where papel = 'diretor')) is null;
+
 select testes.sair();
 select is(public.comex_ve_financeiro(), false,
-          '13 sem sessão, depois de siete trocas, nao ve o financeiro');
+          '14 sem sessão não vê o financeiro depois das sete trocas');
 
--- 14-19: sem sessão, todas falsas.
+-- sem sessão, todas falsas.
 select testes.sair();
-select is(public.comex_ve_financeiro(), false, '14 sem sessão: ve_financeiro falso');
-select is(public.comex_edita_financeiro(), false, '15 sem sessão: edita_financeiro falso');
-select is(public.comex_ve_dado_bancario(), false, '16 sem sessão: ve_dado_bancario falso');
-select is(public.comex_pode_forcar_etapa(), false, '17 sem sessão: pode_forcar_etapa falso');
-select is(public.comex_pode_configurar(), false, '18 sem sessão: pode_configurar falso');
+select is(public.comex_ve_financeiro(), false, '15 sem sessão: ve_financeiro falso');
+select is(public.comex_edita_financeiro(), false, '16 sem sessão: edita_financeiro falso');
+select is(public.comex_ve_dado_bancario(), false, '17 sem sessão: ve_dado_bancario falso');
+select is(public.comex_pode_forcar_etapa(), false, '18 sem sessão: pode_forcar_etapa falso');
+select is(public.comex_pode_configurar(), false, '19 sem sessão: pode_configurar falso');
 select is(public.comex_papel_em(array['admin']::public.app_role[]), false,
-          '19 sem sessão: comex_papel_em falso');
+          '20 sem sessão: comex_papel_em falso');
 
--- 20-24: usuário autenticado sem papel, todas falsas.
+-- usuário autenticado sem papel, todas falsas.
 select testes.entrar_como((select uid from dados where papel is null));
 select is(public.comex_ve_financeiro(), false,
-          '20 sem papel: ve_financeiro falso');
-select is(public.comex_edita_financeiro(), false, '21 sem papel: edita_financeiro falso');
-select is(public.comex_ve_dado_bancario(), false, '22 sem papel: ve_dado_bancario falso');
-select is(public.comex_pode_forcar_etapa(), false, '23 sem papel: pode_forcar_etapa falso');
-select is(public.comex_pode_configurar(), false, '24 sem papel: pode_configurar falso');
+          '21 sem papel: ve_financeiro falso');
+select is(public.comex_edita_financeiro(), false, '22 sem papel: edita_financeiro falso');
+select is(public.comex_ve_dado_bancario(), false, '23 sem papel: ve_dado_bancario falso');
+select is(public.comex_pode_forcar_etapa(), false, '24 sem papel: pode_forcar_etapa falso');
+select is(public.comex_pode_configurar(), false, '25 sem papel: pode_configurar falso');
 
--- 25-31: perfil_atual, ainda como o usuário sem papel.
+-- perfil_atual, ainda como o usuário sem papel.
 select is((public.perfil_atual() ->> 'usuario_id')::uuid, auth.uid(),
-  '25 perfil_atual devolve o usuário da sessão');
+  '26 perfil_atual devolve o usuário da sessão');
 select is(public.perfil_atual() -> 'papeis', '[]'::jsonb,
-  '26 perfil_atual de quem não tem papel traz papeis vazio');
+  '27 perfil_atual de quem não tem papel traz papeis vazio');
 select is(public.perfil_atual() ->> 'email', 'e025-sem-papel@teste.local',
-  '27 perfil_atual traz o e-mail do perfil');
+  '28 perfil_atual traz o e-mail do perfil');
 select is((public.perfil_atual() ->> 'nome'), 'e025-sem-papel@teste.local',
-  '28 perfil_atual sem nome usa o e-mail como nome');
+  '29 perfil_atual sem nome usa o e-mail como nome');
 select is((public.perfil_atual() ->> 'tenant_id')::uuid, null::uuid,
-  '29 perfil_atual sem empresa escolhida no token traz tenant_id nulo');
+  '30 perfil_atual sem empresa escolhida no token traz tenant_id nulo');
 select is(jsonb_array_length(public.perfil_atual() -> 'empresas'), 1,
-  '30 perfil_atual lista a empresa do usuário');
+  '31 perfil_atual lista a empresa do usuário');
 select is(public.perfil_atual() -> 'empresas' -> 0 ->> 'tenant_id',
   (select t.id::text from public.tenants t
      join public.user_tenants ut on ut.tenant_id = t.id
     where ut.user_id = auth.uid()),
-  '31 perfil_atual traz o id da empresa');
+  '32 perfil_atual traz o id da empresa');
 
--- 32-33: com papel e empresa escolhida no token.
+-- com papel e empresa escolhida no token.
 select testes.entrar_como(d.uid) from dados d where d.papel = 'finance';
 select is(public.perfil_atual() -> 'papeis', to_jsonb(array['finance']),
-  '32 perfil_atual de financeiro traz o papel');
+  '33 perfil_atual de financeiro traz o papel');
 select is((public.perfil_atual() ->> 'tenant_id')::uuid, current_tenant_id(),
-  '33 perfil_atual traz a empresa do token');
+  '34 perfil_atual traz a empresa do token');
 
 -- 34: quem tem dois papéis recebe os dois.
 select testes.sair();
@@ -154,30 +185,30 @@ insert into public.user_roles (user_id, role)
 select d.uid, 'diretor' from dados d where d.papel = 'admin';
 select testes.entrar_como(d.uid) from dados d where d.papel = 'admin';
 select is(public.perfil_atual() -> 'papeis', to_jsonb(array['admin', 'diretor']),
-  '34 perfil_atual soma os papéis do usuário');
+  '35 perfil_atual soma os papéis do usuário');
 
 -- 35: sem sessão, perfil_atual recusa.
 select testes.sair();
 select throws_ok('select public.perfil_atual()', '42501', null,
-  '35 perfil_atual sem sessão levanta 42501');
+  '36 perfil_atual sem sessão levanta 42501');
 
--- 36-42: anon não executa nenhuma das sete.
+-- anon não executa nenhuma das sete.
 select ok(not has_function_privilege('anon', 'public.comex_papel_em(public.app_role[])', 'execute'),
-  '36 anon não executa comex_papel_em');
+  '37 anon não executa comex_papel_em');
 select ok(not has_function_privilege('anon', 'public.comex_ve_financeiro()', 'execute'),
-  '37 anon não executa comex_ve_financeiro');
+  '38 anon não executa comex_ve_financeiro');
 select ok(not has_function_privilege('anon', 'public.comex_edita_financeiro()', 'execute'),
-  '38 anon não executa comex_edita_financeiro');
+  '39 anon não executa comex_edita_financeiro');
 select ok(not has_function_privilege('anon', 'public.comex_ve_dado_bancario()', 'execute'),
-  '39 anon não executa comex_ve_dado_bancario');
+  '40 anon não executa comex_ve_dado_bancario');
 select ok(not has_function_privilege('anon', 'public.comex_pode_forcar_etapa()', 'execute'),
-  '40 anon não executa comex_pode_forcar_etapa');
+  '41 anon não executa comex_pode_forcar_etapa');
 select ok(not has_function_privilege('anon', 'public.comex_pode_configurar()', 'execute'),
-  '41 anon não executa comex_pode_configurar');
+  '42 anon não executa comex_pode_configurar');
 select ok(not has_function_privilege('anon', 'public.perfil_atual()', 'execute'),
-  '42 anon não executa perfil_atual');
+  '43 anon não executa perfil_atual');
 
--- 43-44: as sete são security definer com search_path fixo e stable.
+-- as sete são security definer com search_path fixo e stable.
 select is(
   (select count(*) from pg_proc p
     where p.pronamespace = 'public'::regnamespace
@@ -186,7 +217,7 @@ select is(
                         'comex_pode_configurar', 'perfil_atual')
       and p.prosecdef
       and p.proconfig @> array['search_path=public, pg_temp']),
-  7::bigint, '43 as sete são security definer com search_path fixo');
+  7::bigint, '44 as sete são security definer com search_path fixo');
 
 select is(
   (select count(*) from pg_proc p
@@ -195,10 +226,10 @@ select is(
                         'comex_ve_dado_bancario', 'comex_pode_forcar_etapa',
                         'comex_pode_configurar', 'perfil_atual')
       and p.provolatile = 's'),
-  7::bigint, '44 as sete são stable');
+  7::bigint, '45 as sete são stable');
 
 select ok(has_function_privilege('authenticated', 'public.perfil_atual()', 'execute'),
-  '45 authenticated executa perfil_atual');
+  '46 authenticated executa perfil_atual');
 
 -- 46: nenhuma função comex_ fora da lista do contrato.
 select is(
@@ -208,7 +239,7 @@ select is(
       and p.proname not in ('comex_papel_em', 'comex_ve_financeiro', 'comex_edita_financeiro',
                             'comex_ve_dado_bancario', 'comex_pode_forcar_etapa',
                             'comex_pode_configurar', 'comex_marcar_atualizacao')),
-  0::bigint, '46 nenhuma função comex_ fora da lista do contrato');
+  0::bigint, '47 nenhuma função comex_ fora da lista do contrato');
 
 select * from finish();
 rollback;

@@ -32,7 +32,7 @@ security definer
 set search_path = public, pg_temp
 as $$
   select public.comex_papel_em(
-    array['coordinator', 'finance', 'diretor', 'admin']::public.app_role[]
+    array['buyer', 'coordinator', 'finance', 'diretor', 'admin']::public.app_role[]
   );
 $$;
 
