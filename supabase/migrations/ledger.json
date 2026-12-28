@@ -47,6 +47,11 @@
       "arquivo": "20261228192653_gatilhos_padrao.sql",
       "aplicada_em": null,
       "sha256": "a5763c38f1fe6bba9b4e900524039f9676440a6fc8fdb618e0c318846bc6c3a2"
+    },
+    {
+      "arquivo": "20261228200000_auditoria.sql",
+      "aplicada_em": null,
+      "sha256": "3ee32f25c32acda1ceb3f33e50e44fc2f5bb5b4751cffcd772e3dcabb2ebba2a"
     }
   ]
 }

@@ -256,7 +256,7 @@ comment on function public.audit_logs_bloquear_alteracao() is
 
 drop trigger if exists z_audit_logs_append_only on public.audit_logs;
 create trigger z_audit_logs_append_only
-  before delete on public.audit_logs
+  before update or delete on public.audit_logs
   for each row execute function public.audit_logs_bloquear_alteracao();
 
 -- Truncate não dispara gatilho for each row; precisa do seu próprio.
