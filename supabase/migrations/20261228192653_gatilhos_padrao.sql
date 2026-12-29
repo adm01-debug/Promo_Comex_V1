@@ -11,11 +11,18 @@ set search_path = public, pg_temp
 as $$
 begin
   new.updated_at := now();
-  new.updated_by := coalesce(auth.uid(), new.updated_by);
+
+  -- Tabela de infraestrutura (G13, E028: cron_heartbeats, edge_function_calls,
+  -- webhook_events, rate_limit_logs) não guarda autoria: checar a coluna antes.
+  if to_jsonb(new) ? 'updated_by' then
+    new.updated_by := coalesce(auth.uid(), new.updated_by);
+  end if;
 
   -- created_at e created_by são imutáveis, mesmo que o cliente os envie.
-  new.created_at := old.created_at;
-  new.created_by := old.created_by;
+  if to_jsonb(new) ? 'created_by' then
+    new.created_at := old.created_at;
+    new.created_by := old.created_by;
+  end if;
 
   return new;
 end;
