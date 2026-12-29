@@ -127,7 +127,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E102** Criar fornecedor_classe_evidencia
 - [x] **E103** Criar homologacao_anatel
 - [x] **E104** Criar preco_referencia_ncm
-- [ ] **E105** Criar monitoramento e monitoramento_achado
+- [x] **E105** Criar monitoramento e monitoramento_achado
 - [ ] **E106** Criar layout_importacao
 - [ ] **E107** Criar importacao_arquivo e importacao_arquivo_erro
 - [ ] **E108** Criar cobertura_fonte

@@ -182,6 +182,11 @@
       "arquivo": "20261229230100_preco_referencia_ncm.sql",
       "aplicada_em": null,
       "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
+    },
+    {
+      "arquivo": "20261229240100_monitoramento.sql",
+      "aplicada_em": null,
+      "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
     }
   ]
 }
