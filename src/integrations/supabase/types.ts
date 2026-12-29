@@ -79,6 +79,38 @@ export type Database = {
                   Relationships: [
 
                   ]
+                },"anexo": {
+                  Row: {
+                    "bucket": string,"caminho": string,"cancelado_em": string | null,"cancelado_por": string | null,"categoria": string | null,"compartilhavel": boolean,"created_at": string,"created_by": string | null,"descricao": string | null,"entidade_id": string,"entidade_tipo": string,"enviado_por": string | null,"enviado_por_link_id": string | null,"hash_sha256": string,"id": string,"motivo_cancelamento": string | null,"nome_arquivo": string,"substitui_id": string | null,"tamanho_bytes": number,"tenant_id": string,"tipo_mime": string,"updated_at": string,"updated_by": string | null,"versao": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"caminho": string,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"categoria"?: string | null,"compartilhavel"?: boolean,"created_at"?: string,"created_by"?: string | null,"descricao"?: string | null,"entidade_id": string,"entidade_tipo": string,"enviado_por"?: string | null,"enviado_por_link_id"?: string | null,"hash_sha256": string,"id"?: string,"motivo_cancelamento"?: string | null,"nome_arquivo": string,"substitui_id"?: string | null,"tamanho_bytes": number,"tenant_id": string,"tipo_mime": string,"updated_at"?: string,"updated_by"?: string | null,"versao"?: number
+                  }
+                  Update: {
+                    "bucket"?: string,"caminho"?: string,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"categoria"?: string | null,"compartilhavel"?: boolean,"created_at"?: string,"created_by"?: string | null,"descricao"?: string | null,"entidade_id"?: string,"entidade_tipo"?: string,"enviado_por"?: string | null,"enviado_por_link_id"?: string | null,"hash_sha256"?: string,"id"?: string,"motivo_cancelamento"?: string | null,"nome_arquivo"?: string,"substitui_id"?: string | null,"tamanho_bytes"?: number,"tenant_id"?: string,"tipo_mime"?: string,"updated_at"?: string,"updated_by"?: string | null,"versao"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "anexo_enviado_por_link_id_fkey"
+      columns: ["enviado_por_link_id"]
+isOneToOne: false
+      referencedRelation: "link_publico"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "anexo_substitui_id_fkey"
+      columns: ["substitui_id"]
+isOneToOne: false
+      referencedRelation: "anexo"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "anexo_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action_type": Database["public"]['Enums']["audit_action_type"],"created_at": string,"entity_description": string | null,"entity_id": string | null,"entity_type": Database["public"]['Enums']["audit_entity_type"],"hash_anterior": string,"id": string,"ip_address": string | null,"metadata": Json | null,"new_values": Json | null,"old_values": Json | null,"organization_id": string | null,"registro_hash": string,"sequencia": number,"tenant_id": string | null,"user_agent": string | null,"user_email": string | null,"user_id": string | null,"user_name": string | null,"audit_log_conteudo_canonico": string | null
@@ -270,6 +302,68 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"embarque_registro": {
+                  Row: {
+                    "agente_carga_nome_bruto": string | null,"armador_bruto": string | null,"bl_numero": string | null,"bl_pai_numero": string | null,"campos_ausentes": (string)[],"codigo_hs": string | null,"consignatario_e_agente": boolean,"conteineres": (string)[],"created_at": string,"created_by": string | null,"dado_espelho": boolean,"data_chegada": string | null,"data_embarque": string | null,"data_registro": string,"descricao_produto": string | null,"execucao_id": string | null,"exportador_endereco": string | null,"exportador_nome_bruto": string | null,"fabricante_nome_bruto": string | null,"fcl_lcl": string | null,"fonte_id": string,"fornecedor_id": string | null,"frete_usd": number | null,"hash_dedup": string,"id": string,"id_externo": string | null,"importador_cnpj": string | null,"importador_id": string | null,"importador_nome_bruto": string,"incoterm_codigo": string | null,"item_bruto_id": string | null,"modal": string | null,"moeda_codigo": string | null,"navio": string | null,"ncm_codigo": string | null,"ncm_digitos": number | null,"notify_nome_bruto": string | null,"origem_valor": string,"pais_origem_id": string | null,"pais_reportante_id": string | null,"peso_bruto_kg": number | null,"peso_liquido_kg": number | null,"porto_destino_bruto": string | null,"porto_destino_id": string | null,"porto_origem_bruto": string | null,"porto_origem_id": string | null,"preco_por_kg_usd": number | null,"quantidade": number | null,"tenant_id": string,"teus": number | null,"tipo_bl": string,"tipo_conteiner": string | null,"unidade_bruta": string | null,"updated_at": string,"updated_by": string | null,"valor_total": number | null,"valor_usd": number | null,"viagem": string | null,"volumes": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agente_carga_nome_bruto"?: string | null,"armador_bruto"?: string | null,"bl_numero"?: string | null,"bl_pai_numero"?: string | null,"campos_ausentes"?: (string)[],"codigo_hs"?: string | null,"consignatario_e_agente"?: boolean,"conteineres"?: (string)[],"created_at"?: string,"created_by"?: string | null,"dado_espelho"?: boolean,"data_chegada"?: string | null,"data_embarque"?: string | null,"data_registro": string,"descricao_produto"?: string | null,"execucao_id"?: string | null,"exportador_endereco"?: string | null,"exportador_nome_bruto"?: string | null,"fabricante_nome_bruto"?: string | null,"fcl_lcl"?: string | null,"fonte_id": string,"fornecedor_id"?: string | null,"frete_usd"?: number | null,"hash_dedup": string,"id"?: string,"id_externo"?: string | null,"importador_cnpj"?: string | null,"importador_id"?: string | null,"importador_nome_bruto": string,"incoterm_codigo"?: string | null,"item_bruto_id"?: string | null,"modal"?: string | null,"moeda_codigo"?: string | null,"navio"?: string | null,"ncm_codigo"?: string | null,"ncm_digitos"?: number | null,"notify_nome_bruto"?: string | null,"origem_valor"?: string,"pais_origem_id"?: string | null,"pais_reportante_id"?: string | null,"peso_bruto_kg"?: number | null,"peso_liquido_kg"?: number | null,"porto_destino_bruto"?: string | null,"porto_destino_id"?: string | null,"porto_origem_bruto"?: string | null,"porto_origem_id"?: string | null,"preco_por_kg_usd"?: never,"quantidade"?: number | null,"tenant_id": string,"teus"?: number | null,"tipo_bl"?: string,"tipo_conteiner"?: string | null,"unidade_bruta"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"valor_total"?: number | null,"valor_usd"?: number | null,"viagem"?: string | null,"volumes"?: number | null
+                  }
+                  Update: {
+                    "agente_carga_nome_bruto"?: string | null,"armador_bruto"?: string | null,"bl_numero"?: string | null,"bl_pai_numero"?: string | null,"campos_ausentes"?: (string)[],"codigo_hs"?: string | null,"consignatario_e_agente"?: boolean,"conteineres"?: (string)[],"created_at"?: string,"created_by"?: string | null,"dado_espelho"?: boolean,"data_chegada"?: string | null,"data_embarque"?: string | null,"data_registro"?: string,"descricao_produto"?: string | null,"execucao_id"?: string | null,"exportador_endereco"?: string | null,"exportador_nome_bruto"?: string | null,"fabricante_nome_bruto"?: string | null,"fcl_lcl"?: string | null,"fonte_id"?: string,"fornecedor_id"?: string | null,"frete_usd"?: number | null,"hash_dedup"?: string,"id"?: string,"id_externo"?: string | null,"importador_cnpj"?: string | null,"importador_id"?: string | null,"importador_nome_bruto"?: string,"incoterm_codigo"?: string | null,"item_bruto_id"?: string | null,"modal"?: string | null,"moeda_codigo"?: string | null,"navio"?: string | null,"ncm_codigo"?: string | null,"ncm_digitos"?: number | null,"notify_nome_bruto"?: string | null,"origem_valor"?: string,"pais_origem_id"?: string | null,"pais_reportante_id"?: string | null,"peso_bruto_kg"?: number | null,"peso_liquido_kg"?: number | null,"porto_destino_bruto"?: string | null,"porto_destino_id"?: string | null,"porto_origem_bruto"?: string | null,"porto_origem_id"?: string | null,"preco_por_kg_usd"?: never,"quantidade"?: number | null,"tenant_id"?: string,"teus"?: number | null,"tipo_bl"?: string,"tipo_conteiner"?: string | null,"unidade_bruta"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"valor_total"?: number | null,"valor_usd"?: number | null,"viagem"?: string | null,"volumes"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "embarque_registro_execucao_id_fkey"
+      columns: ["execucao_id"]
+isOneToOne: false
+      referencedRelation: "fonte_execucao"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_item_bruto_id_fkey"
+      columns: ["item_bruto_id"]
+isOneToOne: false
+      referencedRelation: "fonte_item_bruto"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_pais_origem_id_fkey"
+      columns: ["pais_origem_id"]
+isOneToOne: false
+      referencedRelation: "pais"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_pais_reportante_id_fkey"
+      columns: ["pais_reportante_id"]
+isOneToOne: false
+      referencedRelation: "pais"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"empresa": {
                   Row: {
@@ -475,6 +569,236 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"fornecedor_alias": {
+                  Row: {
+                    "cancelado_em": string | null,"cancelado_por": string | null,"confirmado": boolean,"created_at": string,"created_by": string | null,"fonte_id": string | null,"fornecedor_id": string,"id": string,"idioma": string,"motivo_cancelamento": string | null,"nome_bruto": string,"nome_normalizado": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"confirmado"?: boolean,"created_at"?: string,"created_by"?: string | null,"fonte_id"?: string | null,"fornecedor_id": string,"id"?: string,"idioma"?: string,"motivo_cancelamento"?: string | null,"nome_bruto": string,"nome_normalizado": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"confirmado"?: boolean,"created_at"?: string,"created_by"?: string | null,"fonte_id"?: string | null,"fornecedor_id"?: string,"id"?: string,"idioma"?: string,"motivo_cancelamento"?: string | null,"nome_bruto"?: string,"nome_normalizado"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fornecedor_alias_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_alias_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_alias_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fornecedor_classe_evidencia": {
+                  Row: {
+                    "anexo_id": string | null,"aponta_para": string,"automatica": boolean,"cancelado_em": string | null,"cancelado_por": string | null,"created_at": string,"created_by": string | null,"descricao": string,"fonte_id": string | null,"fonte_url": string | null,"fornecedor_id": string,"id": string,"motivo_cancelamento": string | null,"observado_em": string,"peso": number,"registrado_por": string | null,"tenant_id": string,"tipo": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anexo_id"?: string | null,"aponta_para": string,"automatica"?: boolean,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"descricao": string,"fonte_id"?: string | null,"fonte_url"?: string | null,"fornecedor_id": string,"id"?: string,"motivo_cancelamento"?: string | null,"observado_em": string,"peso": number,"registrado_por"?: string | null,"tenant_id": string,"tipo": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "anexo_id"?: string | null,"aponta_para"?: string,"automatica"?: boolean,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"descricao"?: string,"fonte_id"?: string | null,"fonte_url"?: string | null,"fornecedor_id"?: string,"id"?: string,"motivo_cancelamento"?: string | null,"observado_em"?: string,"peso"?: number,"registrado_por"?: string | null,"tenant_id"?: string,"tipo"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fornecedor_classe_evidencia_anexo_id_fkey"
+      columns: ["anexo_id"]
+isOneToOne: false
+      referencedRelation: "anexo"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_classe_evidencia_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_classe_evidencia_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_classe_evidencia_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fornecedor_exterior": {
+                  Row: {
+                    "aceita_inspecao_terceiro": boolean | null,"aceita_trade_assurance": boolean | null,"area_m2": number | null,"busca": unknown,"cancelado_em": string | null,"cancelado_por": string | null,"capacidade_mensal": string | null,"capital_registrado": string | null,"categorias": (string)[],"certificacoes": (string)[],"cidade": string | null,"classe": string,"classe_pontuacao": number,"classe_revisada_em": string | null,"classe_revisada_por": string | null,"codigo": string,"codigo_registro": string | null,"condicao_pagamento_usual": string | null,"created_at": string,"created_by": string | null,"data_fundacao": string | null,"email_geral": string | null,"endereco": string | null,"endereco_fabrica": string | null,"escopo_registrado": string | null,"exporta_direto": boolean | null,"faturamento_declarado": string | null,"funcionarios": number | null,"grupo_id": string | null,"id": string,"incoterm_usual": string | null,"mercados": (string)[],"moq_usual": string | null,"motivo_bloqueio": string | null,"motivo_cancelamento": string | null,"nome_curto": string | null,"nome_en": string,"nome_local": string | null,"nota_geral": number | null,"observacao_md": string | null,"origem": string,"origem_detalhe": string | null,"pais_id": string,"porto_embarque_id": string | null,"prazo_producao_dias": number | null,"produtos_principais": (string)[],"provincia": string | null,"sancao_resultado": string,"sancao_triado_em": string | null,"singu_fornecedor_id": string | null,"site": string | null,"status": string,"telefone": string | null,"tem_conta_verificada": boolean,"tenant_id": string,"tipo_declarado": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aceita_inspecao_terceiro"?: boolean | null,"aceita_trade_assurance"?: boolean | null,"area_m2"?: number | null,"busca"?: unknown,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"capacidade_mensal"?: string | null,"capital_registrado"?: string | null,"categorias"?: (string)[],"certificacoes"?: (string)[],"cidade"?: string | null,"classe"?: string,"classe_pontuacao"?: number,"classe_revisada_em"?: string | null,"classe_revisada_por"?: string | null,"codigo": string,"codigo_registro"?: string | null,"condicao_pagamento_usual"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_fundacao"?: string | null,"email_geral"?: string | null,"endereco"?: string | null,"endereco_fabrica"?: string | null,"escopo_registrado"?: string | null,"exporta_direto"?: boolean | null,"faturamento_declarado"?: string | null,"funcionarios"?: number | null,"grupo_id"?: string | null,"id"?: string,"incoterm_usual"?: string | null,"mercados"?: (string)[],"moq_usual"?: string | null,"motivo_bloqueio"?: string | null,"motivo_cancelamento"?: string | null,"nome_curto"?: string | null,"nome_en": string,"nome_local"?: string | null,"nota_geral"?: number | null,"observacao_md"?: string | null,"origem": string,"origem_detalhe"?: string | null,"pais_id": string,"porto_embarque_id"?: string | null,"prazo_producao_dias"?: number | null,"produtos_principais"?: (string)[],"provincia"?: string | null,"sancao_resultado"?: string,"sancao_triado_em"?: string | null,"singu_fornecedor_id"?: string | null,"site"?: string | null,"status"?: string,"telefone"?: string | null,"tem_conta_verificada"?: boolean,"tenant_id": string,"tipo_declarado"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "aceita_inspecao_terceiro"?: boolean | null,"aceita_trade_assurance"?: boolean | null,"area_m2"?: number | null,"busca"?: unknown,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"capacidade_mensal"?: string | null,"capital_registrado"?: string | null,"categorias"?: (string)[],"certificacoes"?: (string)[],"cidade"?: string | null,"classe"?: string,"classe_pontuacao"?: number,"classe_revisada_em"?: string | null,"classe_revisada_por"?: string | null,"codigo"?: string,"codigo_registro"?: string | null,"condicao_pagamento_usual"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_fundacao"?: string | null,"email_geral"?: string | null,"endereco"?: string | null,"endereco_fabrica"?: string | null,"escopo_registrado"?: string | null,"exporta_direto"?: boolean | null,"faturamento_declarado"?: string | null,"funcionarios"?: number | null,"grupo_id"?: string | null,"id"?: string,"incoterm_usual"?: string | null,"mercados"?: (string)[],"moq_usual"?: string | null,"motivo_bloqueio"?: string | null,"motivo_cancelamento"?: string | null,"nome_curto"?: string | null,"nome_en"?: string,"nome_local"?: string | null,"nota_geral"?: number | null,"observacao_md"?: string | null,"origem"?: string,"origem_detalhe"?: string | null,"pais_id"?: string,"porto_embarque_id"?: string | null,"prazo_producao_dias"?: number | null,"produtos_principais"?: (string)[],"provincia"?: string | null,"sancao_resultado"?: string,"sancao_triado_em"?: string | null,"singu_fornecedor_id"?: string | null,"site"?: string | null,"status"?: string,"telefone"?: string | null,"tem_conta_verificada"?: boolean,"tenant_id"?: string,"tipo_declarado"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fornecedor_exterior_grupo_id_fkey"
+      columns: ["grupo_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_exterior_pais_id_fkey"
+      columns: ["pais_id"]
+isOneToOne: false
+      referencedRelation: "pais"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_exterior_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"homologacao_anatel": {
+                  Row: {
+                    "categoria": string | null,"created_at": string,"created_by": string | null,"data_homologacao": string | null,"execucao_id": string | null,"fabricante_nome": string,"fabricante_pais": string | null,"fornecedor_id": string | null,"id": string,"importador_id": string | null,"modelo": string | null,"nome_comercial": string | null,"numero_homologacao": string,"solicitante_cnpj": string,"solicitante_nome": string | null,"tenant_id": string,"tipo_produto": string | null,"updated_at": string,"updated_by": string | null,"validade": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_homologacao"?: string | null,"execucao_id"?: string | null,"fabricante_nome": string,"fabricante_pais"?: string | null,"fornecedor_id"?: string | null,"id"?: string,"importador_id"?: string | null,"modelo"?: string | null,"nome_comercial"?: string | null,"numero_homologacao": string,"solicitante_cnpj": string,"solicitante_nome"?: string | null,"tenant_id": string,"tipo_produto"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"validade"?: string | null
+                  }
+                  Update: {
+                    "categoria"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_homologacao"?: string | null,"execucao_id"?: string | null,"fabricante_nome"?: string,"fabricante_pais"?: string | null,"fornecedor_id"?: string | null,"id"?: string,"importador_id"?: string | null,"modelo"?: string | null,"nome_comercial"?: string | null,"numero_homologacao"?: string,"solicitante_cnpj"?: string,"solicitante_nome"?: string | null,"tenant_id"?: string,"tipo_produto"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"validade"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "homologacao_anatel_execucao_id_fkey"
+      columns: ["execucao_id"]
+isOneToOne: false
+      referencedRelation: "fonte_execucao"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "homologacao_anatel_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "homologacao_anatel_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "homologacao_anatel_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"importador_alias": {
+                  Row: {
+                    "cancelado_em": string | null,"cancelado_por": string | null,"confirmado": boolean,"created_at": string,"created_by": string | null,"fonte_id": string | null,"id": string,"importador_id": string,"motivo_cancelamento": string | null,"nome_bruto": string,"nome_normalizado": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"confirmado"?: boolean,"created_at"?: string,"created_by"?: string | null,"fonte_id"?: string | null,"id"?: string,"importador_id": string,"motivo_cancelamento"?: string | null,"nome_bruto": string,"nome_normalizado": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"confirmado"?: boolean,"created_at"?: string,"created_by"?: string | null,"fonte_id"?: string | null,"id"?: string,"importador_id"?: string,"motivo_cancelamento"?: string | null,"nome_bruto"?: string,"nome_normalizado"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "importador_alias_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "importador_alias_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "importador_alias_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"importador_cnpj": {
+                  Row: {
+                    "cancelado_em": string | null,"cancelado_por": string | null,"cidade": string | null,"cnae_principal": string | null,"cnpj": string,"consultado_em": string | null,"created_at": string,"created_by": string | null,"data_abertura": string | null,"endereco": string | null,"fonte_id": string | null,"id": string,"importador_id": string,"motivo_cancelamento": string | null,"nome_fantasia": string | null,"radar_consultado_em": string | null,"radar_modalidade": string | null,"radar_situacao": string | null,"razao_social": string | null,"situacao_cadastral": string | null,"tenant_id": string,"tipo": string,"uf_id": string | null,"updated_at": string,"updated_by": string | null,"vinculo_evidencia": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"cidade"?: string | null,"cnae_principal"?: string | null,"cnpj": string,"consultado_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_abertura"?: string | null,"endereco"?: string | null,"fonte_id"?: string | null,"id"?: string,"importador_id": string,"motivo_cancelamento"?: string | null,"nome_fantasia"?: string | null,"radar_consultado_em"?: string | null,"radar_modalidade"?: string | null,"radar_situacao"?: string | null,"razao_social"?: string | null,"situacao_cadastral"?: string | null,"tenant_id": string,"tipo": string,"uf_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vinculo_evidencia"?: string | null
+                  }
+                  Update: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"cidade"?: string | null,"cnae_principal"?: string | null,"cnpj"?: string,"consultado_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data_abertura"?: string | null,"endereco"?: string | null,"fonte_id"?: string | null,"id"?: string,"importador_id"?: string,"motivo_cancelamento"?: string | null,"nome_fantasia"?: string | null,"radar_consultado_em"?: string | null,"radar_modalidade"?: string | null,"radar_situacao"?: string | null,"razao_social"?: string | null,"situacao_cadastral"?: string | null,"tenant_id"?: string,"tipo"?: string,"uf_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vinculo_evidencia"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "importador_cnpj_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "importador_cnpj_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "importador_cnpj_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "importador_cnpj_uf_id_fkey"
+      columns: ["uf_id"]
+isOneToOne: false
+      referencedRelation: "uf"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"importador_nacional": {
+                  Row: {
+                    "cancelado_em": string | null,"cancelado_por": string | null,"codigo": string,"created_at": string,"created_by": string | null,"grupo_economico": string | null,"id": string,"monitorado": boolean,"motivo_cancelamento": string | null,"nome_comercial": string,"observacao_md": string | null,"papel": string,"prioridade": number,"razao_social_principal": string | null,"segmento": string | null,"singu_fornecedor_id": string | null,"site": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"codigo": string,"created_at"?: string,"created_by"?: string | null,"grupo_economico"?: string | null,"id"?: string,"monitorado"?: boolean,"motivo_cancelamento"?: string | null,"nome_comercial": string,"observacao_md"?: string | null,"papel": string,"prioridade"?: number,"razao_social_principal"?: string | null,"segmento"?: string | null,"singu_fornecedor_id"?: string | null,"site"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"codigo"?: string,"created_at"?: string,"created_by"?: string | null,"grupo_economico"?: string | null,"id"?: string,"monitorado"?: boolean,"motivo_cancelamento"?: string | null,"nome_comercial"?: string,"observacao_md"?: string | null,"papel"?: string,"prioridade"?: number,"razao_social_principal"?: string | null,"segmento"?: string | null,"singu_fornecedor_id"?: string | null,"site"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "importador_nacional_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"integracao_chamada_log": {
                   Row: {
                     "correlacao_id": string | null,"destino": string,"duracao_ms": number | null,"erro": string | null,"execucao_id": string | null,"id": string,"metodo": string,"ocorrido_em": string,"operacao": string,"status_http": number | null,"tentativa": number,"url_sem_segredo": string
@@ -489,6 +813,52 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"layout_importacao": {
+                  Row: {
+                    "cancelado_em": string | null,"cancelado_por": string | null,"codificacao": string | null,"created_at": string,"created_by": string | null,"fonte_id": string,"formato": string,"formato_data": string | null,"id": string,"linha_cabecalho": number,"mapeamento": NonNullable<Json>,"motivo_cancelamento": string | null,"nome": string,"padrao": boolean,"separador": string | null,"separador_decimal": string | null,"tenant_id": string,"transformacoes": NonNullable<Json>,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"codificacao"?: string | null,"created_at"?: string,"created_by"?: string | null,"fonte_id": string,"formato": string,"formato_data"?: string | null,"id"?: string,"linha_cabecalho"?: number,"mapeamento": NonNullable<Json>,"motivo_cancelamento"?: string | null,"nome": string,"padrao"?: boolean,"separador"?: string | null,"separador_decimal"?: string | null,"tenant_id": string,"transformacoes"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "cancelado_em"?: string | null,"cancelado_por"?: string | null,"codificacao"?: string | null,"created_at"?: string,"created_by"?: string | null,"fonte_id"?: string,"formato"?: string,"formato_data"?: string | null,"id"?: string,"linha_cabecalho"?: number,"mapeamento"?: NonNullable<Json>,"motivo_cancelamento"?: string | null,"nome"?: string,"padrao"?: boolean,"separador"?: string | null,"separador_decimal"?: string | null,"tenant_id"?: string,"transformacoes"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "layout_importacao_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "layout_importacao_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"link_publico": {
+                  Row: {
+                    "acessos": number,"created_at": string,"created_by": string | null,"destinatario_email": string | null,"destinatario_nome": string | null,"entidade_id": string,"entidade_tipo": string,"expira_em": string,"id": string,"idioma": string,"processo_id": string | null,"revogado_em": string | null,"revogado_por": string | null,"tenant_id": string,"tipo": string,"token_hash": string,"ultimo_acesso_em": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acessos"?: number,"created_at"?: string,"created_by"?: string | null,"destinatario_email"?: string | null,"destinatario_nome"?: string | null,"entidade_id": string,"entidade_tipo": string,"expira_em": string,"id"?: string,"idioma"?: string,"processo_id"?: string | null,"revogado_em"?: string | null,"revogado_por"?: string | null,"tenant_id": string,"tipo": string,"token_hash": string,"ultimo_acesso_em"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "acessos"?: number,"created_at"?: string,"created_by"?: string | null,"destinatario_email"?: string | null,"destinatario_nome"?: string | null,"entidade_id"?: string,"entidade_tipo"?: string,"expira_em"?: string,"id"?: string,"idioma"?: string,"processo_id"?: string | null,"revogado_em"?: string | null,"revogado_por"?: string | null,"tenant_id"?: string,"tipo"?: string,"token_hash"?: string,"ultimo_acesso_em"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "link_publico_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"marketplace_catalogo": {
                   Row: {
                     "api_url": string | null,"api_variavel_segredo": string | null,"conferido_em": string | null,"conferido_estado": string | null,"created_at": string,"created_by": string | null,"id": string,"idiomas": (string)[],"intervalo_ms": number,"liberado_em": string | null,"liberado_por_id": string | null,"modo": string,"nome": string,"nota_liberacao_md": string | null,"paginas_por_busca": number,"pais": string,"parametros": NonNullable<Json>,"plataforma": Database["public"]['Enums']["plataforma_fornecedor"],"respeita_robots": boolean,"seletores": NonNullable<Json>,"termos_uso_md": string | null,"updated_at": string,"updated_by": string | null,"url_base": string,"url_busca_padrao": string | null
@@ -502,6 +872,76 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"monitoramento": {
+                  Row: {
+                    "ativo": boolean,"cancelado_em": string | null,"cancelado_por": string | null,"created_at": string,"created_by": string | null,"fontes": (string)[],"fornecedor_id": string | null,"frequencia_cron": string,"id": string,"importador_id": string | null,"motivo_cancelamento": string | null,"ncm_codigo": string | null,"nome": string,"notificar_usuarios": (string)[] | null,"palavra_chave": string | null,"resumo_ultima_rodada": Json | null,"tenant_id": string,"tipo": string,"ultima_rodada_em": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"fontes"?: (string)[],"fornecedor_id"?: string | null,"frequencia_cron"?: string,"id"?: string,"importador_id"?: string | null,"motivo_cancelamento"?: string | null,"ncm_codigo"?: string | null,"nome": string,"notificar_usuarios"?: (string)[] | null,"palavra_chave"?: string | null,"resumo_ultima_rodada"?: Json | null,"tenant_id": string,"tipo": string,"ultima_rodada_em"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "ativo"?: boolean,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"fontes"?: (string)[],"fornecedor_id"?: string | null,"frequencia_cron"?: string,"id"?: string,"importador_id"?: string | null,"motivo_cancelamento"?: string | null,"ncm_codigo"?: string | null,"nome"?: string,"notificar_usuarios"?: (string)[] | null,"palavra_chave"?: string | null,"resumo_ultima_rodada"?: Json | null,"tenant_id"?: string,"tipo"?: string,"ultima_rodada_em"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "monitoramento_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monitoramento_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monitoramento_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"monitoramento_achado": {
+                  Row: {
+                    "acao_tomada": string | null,"created_at": string,"created_by": string | null,"dados": NonNullable<Json>,"descricao": string | null,"detectado_em": string,"fornecedor_id": string | null,"id": string,"importador_id": string | null,"monitoramento_id": string,"tenant_id": string,"tipo": string,"titulo": string,"updated_at": string,"updated_by": string | null,"visto_em": string | null,"visto_por": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acao_tomada"?: string | null,"created_at"?: string,"created_by"?: string | null,"dados"?: NonNullable<Json>,"descricao"?: string | null,"detectado_em"?: string,"fornecedor_id"?: string | null,"id"?: string,"importador_id"?: string | null,"monitoramento_id": string,"tenant_id": string,"tipo": string,"titulo": string,"updated_at"?: string,"updated_by"?: string | null,"visto_em"?: string | null,"visto_por"?: string | null
+                  }
+                  Update: {
+                    "acao_tomada"?: string | null,"created_at"?: string,"created_by"?: string | null,"dados"?: NonNullable<Json>,"descricao"?: string | null,"detectado_em"?: string,"fornecedor_id"?: string | null,"id"?: string,"importador_id"?: string | null,"monitoramento_id"?: string,"tenant_id"?: string,"tipo"?: string,"titulo"?: string,"updated_at"?: string,"updated_by"?: string | null,"visto_em"?: string | null,"visto_por"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "monitoramento_achado_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monitoramento_achado_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monitoramento_achado_monitoramento_id_fkey"
+      columns: ["monitoramento_id"]
+isOneToOne: false
+      referencedRelation: "monitoramento"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monitoramento_achado_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"notification_preferences": {
                   Row: {
@@ -637,6 +1077,44 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"preco_referencia_ncm": {
+                  Row: {
+                    "ano_mes": string,"created_at": string,"created_by": string | null,"fonte_id": string | null,"frete_usd": number | null,"id": string,"ncm_codigo": string,"origem": string,"pais_origem_id": string,"peso_liquido_kg": number | null,"preco_medio_kg_usd": number | null,"preco_medio_unid_usd": number | null,"quantidade_estatistica": number | null,"seguro_usd": number | null,"tenant_id": string,"uf_id": string | null,"updated_at": string,"updated_by": string | null,"urf": string | null,"valor_fob_usd": number | null,"via": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ano_mes": string,"created_at"?: string,"created_by"?: string | null,"fonte_id"?: string | null,"frete_usd"?: number | null,"id"?: string,"ncm_codigo": string,"origem": string,"pais_origem_id": string,"peso_liquido_kg"?: number | null,"preco_medio_kg_usd"?: number | null,"preco_medio_unid_usd"?: number | null,"quantidade_estatistica"?: number | null,"seguro_usd"?: number | null,"tenant_id": string,"uf_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"urf"?: string | null,"valor_fob_usd"?: number | null,"via"?: string | null
+                  }
+                  Update: {
+                    "ano_mes"?: string,"created_at"?: string,"created_by"?: string | null,"fonte_id"?: string | null,"frete_usd"?: number | null,"id"?: string,"ncm_codigo"?: string,"origem"?: string,"pais_origem_id"?: string,"peso_liquido_kg"?: number | null,"preco_medio_kg_usd"?: number | null,"preco_medio_unid_usd"?: number | null,"quantidade_estatistica"?: number | null,"seguro_usd"?: number | null,"tenant_id"?: string,"uf_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"urf"?: string | null,"valor_fob_usd"?: number | null,"via"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "preco_referencia_ncm_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "preco_referencia_ncm_pais_origem_id_fkey"
+      columns: ["pais_origem_id"]
+isOneToOne: false
+      referencedRelation: "pais"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "preco_referencia_ncm_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "preco_referencia_ncm_uf_id_fkey"
+      columns: ["uf_id"]
+isOneToOne: false
+      referencedRelation: "uf"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_url": string | null,"created_at": string,"current_organization_id": string | null,"department": string | null,"email": string | null,"empresa_default_id": string | null,"full_name": string | null,"id": string,"phone": string | null,"preferred_locale": string,"tenant_id": string | null,"updated_at": string,"user_id": string
@@ -706,6 +1184,70 @@ isOneToOne: false
       columns: ["quadro_id"]
 isOneToOne: false
       referencedRelation: "tarefa_quadros"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"relacao_comercial": {
+                  Row: {
+                    "ativa_ultimos_12m": boolean,"contagem_por_fonte": NonNullable<Json>,"created_at": string,"created_by": string | null,"fonte_principal_id": string | null,"fontes": (string)[],"fornecedor_id": string,"id": string,"importador_id": string,"ncms_principais": NonNullable<Json>,"participacao_embarques_pct": number | null,"participacao_valor_pct": number | null,"peso_total_kg": number | null,"portos_origem": NonNullable<Json>,"primeiro_embarque": string | null,"qtd_embarques": number,"recalculada_em": string,"serie_mensal": NonNullable<Json>,"tenant_id": string,"ultimo_embarque": string | null,"updated_at": string,"updated_by": string | null,"valor_total_usd": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativa_ultimos_12m"?: boolean,"contagem_por_fonte"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"fonte_principal_id"?: string | null,"fontes"?: (string)[],"fornecedor_id": string,"id"?: string,"importador_id": string,"ncms_principais"?: NonNullable<Json>,"participacao_embarques_pct"?: number | null,"participacao_valor_pct"?: number | null,"peso_total_kg"?: number | null,"portos_origem"?: NonNullable<Json>,"primeiro_embarque"?: string | null,"qtd_embarques"?: number,"recalculada_em"?: string,"serie_mensal"?: NonNullable<Json>,"tenant_id": string,"ultimo_embarque"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"valor_total_usd"?: number | null
+                  }
+                  Update: {
+                    "ativa_ultimos_12m"?: boolean,"contagem_por_fonte"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"fonte_principal_id"?: string | null,"fontes"?: (string)[],"fornecedor_id"?: string,"id"?: string,"importador_id"?: string,"ncms_principais"?: NonNullable<Json>,"participacao_embarques_pct"?: number | null,"participacao_valor_pct"?: number | null,"peso_total_kg"?: number | null,"portos_origem"?: NonNullable<Json>,"primeiro_embarque"?: string | null,"qtd_embarques"?: number,"recalculada_em"?: string,"serie_mensal"?: NonNullable<Json>,"tenant_id"?: string,"ultimo_embarque"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"valor_total_usd"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "relacao_comercial_fonte_principal_id_fkey"
+      columns: ["fonte_principal_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"resolucao_entidade_fila": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"desfeito_em": string | null,"fonte_id": string | null,"id": string,"nome_bruto": string,"nome_normalizado": string,"registros_afetados": number,"resolvido_em": string | null,"resolvido_id": string | null,"resolvido_por": string | null,"similaridade": number | null,"status": string,"sugestao_id": string | null,"tenant_id": string,"tipo": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"desfeito_em"?: string | null,"fonte_id"?: string | null,"id"?: string,"nome_bruto": string,"nome_normalizado": string,"registros_afetados"?: number,"resolvido_em"?: string | null,"resolvido_id"?: string | null,"resolvido_por"?: string | null,"similaridade"?: number | null,"status"?: string,"sugestao_id"?: string | null,"tenant_id": string,"tipo": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"desfeito_em"?: string | null,"fonte_id"?: string | null,"id"?: string,"nome_bruto"?: string,"nome_normalizado"?: string,"registros_afetados"?: number,"resolvido_em"?: string | null,"resolvido_id"?: string | null,"resolvido_por"?: string | null,"similaridade"?: number | null,"status"?: string,"sugestao_id"?: string | null,"tenant_id"?: string,"tipo"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "resolucao_entidade_fila_fonte_id_fkey"
+      columns: ["fonte_id"]
+isOneToOne: false
+      referencedRelation: "fonte_dados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "resolucao_entidade_fila_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     }
                   ]
@@ -1511,6 +2053,9 @@ isOneToOne: false
                            },
 "has_role":
 { Args: { "_role": Database["public"]['Enums']["app_role"],"_user_id": string }; Returns: boolean
+                           },
+"normalizar_nome_empresa":
+{ Args: { "nome": string }; Returns: string
                            },
 "perfil_atual":
 { Args: Record<PropertyKey, never>; Returns: Json
