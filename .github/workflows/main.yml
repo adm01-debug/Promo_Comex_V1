@@ -103,6 +103,8 @@ jobs:
         run: npm ci
       - name: Subir o banco do zero
         run: npx supabase db start
+      - name: Migracoes do diretorio x ledger
+        run: node scripts/check-migrations.mjs --ledger supabase/migrations/ledger.json
       - name: Testes de banco (pgTAP)
         run: npx supabase test db
       - name: Tipos do banco
