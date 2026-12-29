@@ -152,6 +152,11 @@
       "arquivo": "20261229180000_resolucao_entidade_fila.sql",
       "aplicada_em": null,
       "sha256": "c3539c0f1647cfe6baad4b85925b572e9519fdb39c8e57227e3c4b4ab75c47bc"
+    },
+    {
+      "arquivo": "20261229190000_relacao_comercial.sql",
+      "aplicada_em": null,
+      "sha256": "db4aad1698c11da687b0ab3e76c270577996bab8b0ab94c94567dd6ed623921f"
     }
   ]
 }
