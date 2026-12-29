@@ -172,6 +172,11 @@
       "arquivo": "20261229220000_fornecedor_classe_evidencia.sql",
       "aplicada_em": null,
       "sha256": "c37a25ecf2236194f33a7d24d62ea95800e66f4216a4361dd50c37928ea9da1b"
+    },
+    {
+      "arquivo": "20261229230000_homologacao_anatel.sql",
+      "aplicada_em": null,
+      "sha256": "06571e96e9ede69cfd3f14a1864377319dd827a4ccf285680d7c80fabf0672a5"
     }
   ]
 }
