@@ -267,7 +267,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F14
 
-- [ ] **E221** Criar a estrutura de supabase/functions e o _shared de CORS, cabeçalhos de segurança e resposta padrão
+- [x] **E221** Criar a estrutura de supabase/functions e o _shared de CORS, cabeçalhos de segurança e resposta padrão
 - [ ] **E222** Criar o _shared de autenticação: usuário, papel, empresa, segredo de rotina e cliente de serviço
 - [ ] **E223** Criar o _shared de log estruturado, identificador de requisição e registro em integracao_chamada_log
 - [ ] **E224** Criar o _shared de HTTP: tempo limite, novas tentativas, disjuntor e limite de taxa
@@ -323,7 +323,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 ## F16B
 
 - [x] **E267** Criar o catálogo de leitura das plataformas chinesas de venda
-- [ ] **E268** Criar o leitor de páginas públicas de marketplace
+- [x] **E268** Criar o leitor de páginas públicas de marketplace
 - [ ] **E269** Criar a busca de fornecedor em tempo real nas plataformas
 - [ ] **E270** Criar consolidar_busca_plataforma
 - [ ] **E271** Criar a leitura de perfil de fornecedor pela página da plataforma
