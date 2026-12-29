@@ -236,28 +236,31 @@ function trechosCom(html: string, seletor: string): string[] {
 /**
  * Corpo de uma etiqueta: da abertura até o `</nome>` que fecha esta mesma etiqueta.
  *
- * A contagem de aninhadas é feita por varredura de marcas em ordem (`<nome` seguido
- * de `\s`, `/` ou `>`, e `</nome>`), nunca por `lastIndex` com `g` — a última marca
- * falha deixa o `lastIndex` em zero e a contagem reinicia sozinha.
+ * As duas marcas (`<nome` e `</nome`) vêm na ordem em que aparecem no documento, e a
+ * contagem só anda para a frente. Etiquetas vazias (`br`, `img`…) não têm corpo.
  */
 function corpoDaTag(html: string, inicio: number, nome: string): string {
   const alvo = nome.toLowerCase();
   const corte = html.indexOf('>', inicio);
   if (corte < 0) return html.slice(inicio);
   if (VAZIAS.has(alvo)) return html.slice(inicio, corte + 1);
-  const marcas = new RegExp(`<(?<fecha>/)?(?<nome>[a-z][a-z0-9]*)`, 'gi');
+  const marcas = new RegExp(`<(/?)(?=${alvo}[\\s/>])`, 'gi');
   let nivel = 0;
-  for (const m of html.slice(corte + 1).matchAll(marcas)) {
-    if (m.groups?.nome?.toLowerCase() !== alvo) continue;
-    const fecha = m.groups?.fecha === '/';
-    if (!fecha) nivel++;
-    else nivel--;
+  let fimDoNo = -1;
+  for (const m of html.matchAll(marcas)) {
+    const i = m.index ?? 0;
+    if (i < corte) continue;
+    if (m[1] === '') {
+      nivel++;
+      continue;
+    }
+    nivel--;
     if (nivel <= 0) {
-      const fim = html.indexOf('>', corte + 1 + (m.index ?? 0));
-      return html.slice(inicio, fim < 0 ? html.length : fim + 1);
+      fimDoNo = html.indexOf('>', i);
+      break;
     }
   }
-  return html.slice(inicio);
+  return html.slice(inicio, fimDoNo < 0 ? html.length : fimDoNo + 1);
 }
 /** Todos os blocos de item de um seletor, com o HTML completo de cada item. */
 export function blocosDeItem(html: string, seletor: string): string[] {
