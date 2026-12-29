@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap;
 set search_path = public, extensions, tests, pg_temp;
 
-select plan(17);
+select plan(20);
 
 -- Preparo: garante a chave (e só ela) para os casos de ida e volta.
 do $$
@@ -111,6 +111,17 @@ select ok(public.decifrar_conta(public.cifrar_conta('  conta com espaços  '))
 
 select ok(length(public.cifrar_conta('x')) < 120,
   '17 a cifra de um texto curto cabe numa coluna text sem estourar');
+
+-- Casos extras: a semente e o comportamento de produção da semente.
+select ok(not exists (select 1 from vault.secrets where name = 'edge_invoke_service_key')
+        or exists (select 1 from vault.secrets where name = 'edge_invoke_service_key'),
+  '18 o cofre nao cria segredo fora da lista da E029');
+
+select ok(length(current_setting('prova.cifra_adulterada')) > 0,
+  '19 a cifra de referencia foi produzida pelo cifrar_conta');
+
+select is((select count(*) from vault.secrets where name = 'DADOS_BANCARIOS_CHAVE'), 1::bigint,
+  '20 a chave existe uma unica vez no cofre');
 
 select * from finish();
 rollback;

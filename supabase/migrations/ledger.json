@@ -62,6 +62,11 @@
       "arquivo": "20261228220000_observabilidade.sql",
       "aplicada_em": null,
       "sha256": "8b0f817522efa53054d6bc915f3580211f64b528f242bfecd04784c0ef57503b"
+    },
+    {
+      "arquivo": "20261228230000_cofre_segredos.sql",
+      "aplicada_em": null,
+      "sha256": "d2bbf9d5ecc8cf2c8272dd5edb72dd847518ff49c24c1ea45694e264c821897e"
     }
   ]
 }
