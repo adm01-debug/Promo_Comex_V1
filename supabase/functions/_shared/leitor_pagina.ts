@@ -534,13 +534,21 @@ export function interpretarRobots(txt: string): { vedados: string[]; crawlDelayM
  * de um caminho exato não abre o que vem embaixo dele (`/search/company` libera
  * `/search/company` e `?termo=`, não `/search/company/abc`).
  */
+/** O caminho da regra casa com o caminho pedido? `Disallow` casa por prefixo; `Allow` sem barra final casa o próprio caminho. */
+export function casouCaminho(regra: string, caminho: string): boolean {
+  if (caminho === regra) return true;
+  const resto = caminho.slice(regra.length);
+  if (resto.length === 0 || !caminho.startsWith(regra)) return false;
+  return regra.endsWith('/') || resto.startsWith('?');
+}
+
 export function robotsVeda(vedados: string[], caminho: string): boolean {
   let melhorPermitido = -1;
   let melhorVedado = -1;
   for (const r of vedados) {
     const liberando = r.startsWith('!');
     const p = liberando ? r.slice(1) : r;
-    const casa = caminho === p || (caminho.startsWith(p) && (p.endsWith('/') || caminho.charAt(p.length) === '?'));
+    const casa = casouCaminho(p, caminho);
     if (!casa) continue;
     if (liberando) melhorPermitido = Math.max(melhorPermitido, p.length);
     else melhorVedado = Math.max(melhorVedado, p.length);
