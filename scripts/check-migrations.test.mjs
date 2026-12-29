@@ -1,5 +1,5 @@
 // Teste de regressao: uma migration nova fora do ledger (ou vazia, ou com data
-// que nao existe) reprova a verificacao â€” a mesma que roda no job "Banco".
+// que nao existe) reprova a verificacao ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â a mesma que roda no job "Banco".
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -29,10 +29,14 @@ function conferir(raiz) {
   const script = join(__dirname, "check-migrations.mjs");
   const ledger = join(raiz, "supabase", "migrations", "ledger.json");
   try {
-    execFileSync(process.execPath, [script, "--ledger", ledger, "--data-commit", "2026-12-30T00:00:00Z"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    execFileSync(
+      process.execPath,
+      [script, "--ledger", ledger, "--data-commit", "2027-06-01T00:00:00Z"],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
     return { codigo: 0, saida: "", erro: "" };
   } catch (erro) {
     return { codigo: erro.status, saida: erro.stdout ?? "", erro: erro.stderr ?? "" };
@@ -49,7 +53,10 @@ describe("check-migrations", () => {
   });
 
   it("reprova migration no diretorio que ninguem registrou no ledger", () => {
-    const raiz = repo({ migrations: { "20261230120000_esquecida.sql": "select 2;\n" }, ledger: [] });
+    const raiz = repo({
+      migrations: { "20261230120000_esquecida.sql": "select 2;\n" },
+      ledger: [],
+    });
     const { codigo, erro: saida } = conferir(raiz);
     expect(codigo).toBe(1);
     expect(saida).toContain("migration_fora_do_ledger 20261230120000_esquecida.sql");
@@ -67,16 +74,16 @@ describe("check-migrations", () => {
     const raiz = repo({
       migrations: {
         "20260230120000_fevereiro30.sql": "select 2;\n",
-        "20270101000000_futura.sql": "select 2;\n",
+        "20280101000000_futura.sql": "select 2;\n",
       },
       ledger: [
         { arquivo: "20260230120000_fevereiro30.sql", aplicada_em: null, sha256: "" },
-        { arquivo: "20270101000000_futura.sql", aplicada_em: null, sha256: "" },
+        { arquivo: "20280101000000_futura.sql", aplicada_em: null, sha256: "" },
       ],
     });
     const saida = conferir(raiz).erro;
     expect(saida).toContain("data_invalida 20260230120000_fevereiro30.sql data_inexistente");
-    expect(saida).toContain("data_invalida 20270101000000_futura.sql futura_em_relacao_ao_commit");
+    expect(saida).toContain("data_invalida 20280101000000_futura.sql futura_em_relacao_ao_commit");
   });
 
   it("reprova ledger que aponta para outro projeto", () => {
@@ -85,7 +92,15 @@ describe("check-migrations", () => {
       ledger: [{ arquivo: "20261230120000_ok.sql", aplicada_em: null, sha256: "" }],
     });
     const caminho = join(raiz, "supabase", "migrations", "ledger.json");
-    writeFileSync(caminho, JSON.stringify({ confirm_project_ref: "outro", migrations_dir: ".", config_toml: "../config.toml", migrations: [] }));
+    writeFileSync(
+      caminho,
+      JSON.stringify({
+        confirm_project_ref: "outro",
+        migrations_dir: ".",
+        config_toml: "../config.toml",
+        migrations: [],
+      }),
+    );
     expect(conferir(raiz).erro).toContain("project_ref_divergente");
   });
 });
