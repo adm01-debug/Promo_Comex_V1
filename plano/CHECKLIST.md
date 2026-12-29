@@ -119,7 +119,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E094** Criar fonte_consumo
 - [x] **E095** Criar importador_nacional
 - [x] **E096** Criar importador_cnpj
-- [ ] **E097** Criar a função normalizar_nome_empresa, com testes de nomes reais
+- [x] **E097** Criar a função normalizar_nome_empresa, com testes de nomes reais
 - [ ] **E098** Criar importador_alias e fornecedor_alias, com índices de semelhança
 - [ ] **E099** Criar embarque_registro (camada prata), com todos os índices
 - [ ] **E100** Criar resolucao_entidade_fila
