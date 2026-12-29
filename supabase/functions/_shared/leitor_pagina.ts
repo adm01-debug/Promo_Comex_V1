@@ -196,120 +196,136 @@ export function atributo(tag: string, nome: string): string | null {
   return m[2] ?? m[3] ?? m[4] ?? null;
 }
 
-/** Trechos (a etiqueta de abertura inteira) que casam com o seletor de classe ou dados. */
+/**
+ * Regex de uma parte do seletor: classe (`.x`), dado (`[x]`, `[x="y"]`) ou etiqueta (`div`).
+ * A parte que descreve a etiqueta sempre vem presa ao nome dela, senão `[^>]*` recua
+ * dentro da etiqueta e o `class=`/`data-` de uma etiqueta anterior casa no lugar errado
+ * (`<div class="p"><span class="price">`: o seletor `.price` não pode casar no `<div`).
+ */
+function regexDe(parte: string, comAbertura: boolean): RegExp | null {
+  const classe = parte.match(/^\.([\w-]+)$/);
+  const dado = parte.match(/^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
+  const etiqueta = parte.match(/^([a-z][a-z0-9]*)$/i);
+  const nome = comAbertura ? '(<[a-z][a-z0-9]*)\\b' : '<[a-z][a-z0-9]*\\b';
+  let condicao: string | null = null;
+  if (classe) condicao = `\\bclass\\s*=\\s*["'][^"']*\\b${classe[1]}\\b[^"']*["']`;
+  else if (dado) {
+    const valor = dado[2] === undefined
+      ? `=["']?[^"'>\\s]*`
+      : `=["']?${dado[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']?`;
+    condicao = `\\b${dado[1]}${valor}`;
+  } else if (etiqueta) {
+    return new RegExp(comAbertura ? `<(${etiqueta[1]})\\b[^>]*>` : `<${etiqueta[1]}\\b`, 'gi');
+  }
+  if (condicao === null) return null;
+  // etiqueta + condição presa ao nome, com o resto da etiqueta livre até o `>`
+  const prefixo = comAbertura ? "(<[a-z][a-z0-9]*)\\b" : "<[a-z][a-z0-9]*\\b";
+  return new RegExp(prefixo + "[^>]*?" + condicao + "[^>]*>", "gis");
+}
+
+/** Trechos (a etiqueta de abertura inteira) que casam com o seletor. */
 function trechosCom(html: string, seletor: string): string[] {
-  const alvos = seletor.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
   const saida: string[] = [];
-  for (const alvo of alvos) {
-    // só o que o catálogo usa: classe (`.x`), dado (`[x]`, `[x="y"]`) e etiqueta (`div`).
-    const classe = alvo.match(/^\.([\w-]+)$/);
-    const dado = alvo.match(/^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
-    const etiqueta = alvo.match(/^([a-z][a-z0-9]*)$/i);
-    let re: RegExp;
-    if (classe) {
-      re = new RegExp(`<([a-z][a-z0-9]*)\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${classe[1]}\\b[^"']*["'][^>]*>`, 'gi');
-    } else if (dado) {
-      const valor = dado[2] === undefined
-        ? `=["']?[^"'>\\s]*`
-        : `=["']?${dado[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']?`;
-      re = new RegExp(`<([a-z][a-z0-9]*)\\b[^>]*\\b${dado[1]}${valor}[^>]*>`, 'gi');
-    } else if (etiqueta) {
-      re = new RegExp(`<(${etiqueta[1]})\\b[^>]*>`, 'gi');
-    } else {
-      continue;
-    }
+  for (const alvo of seletor.split(',').map((s) => s.trim()).filter((s) => s.length > 0)) {
+    const re = regexDe(alvo, true);
+    if (!re) continue;
     for (const m of html.matchAll(re)) if (m[0]) saida.push(m[0]);
   }
   return saida;
 }
-
-/** Corpo de uma etiqueta `<div class="x">…</div>`, contando as aninhadas do mesmo nome. */
+/**
+ * Corpo de uma etiqueta: da abertura até o `</nome>` que fecha esta mesma etiqueta.
+ *
+ * A contagem de aninhadas é feita por varredura de marcas em ordem (`<nome` seguido
+ * de `\s`, `/` ou `>`, e `</nome>`), nunca por `lastIndex` com `g` — a última marca
+ * falha deixa o `lastIndex` em zero e a contagem reinicia sozinha.
+ */
 function corpoDaTag(html: string, inicio: number, nome: string): string {
-  const abre = new RegExp(`<${nome}\\b`, 'gi');
-  const fecha = new RegExp(`</${nome}\\s*>`, 'gi');
+  const alvo = nome.toLowerCase();
+  const corte = html.indexOf('>', inicio);
+  if (corte < 0) return html.slice(inicio);
+  if (VAZIAS.has(alvo)) return html.slice(inicio, corte + 1);
+  const marcas = new RegExp(`<(?<fecha>/)?(?<nome>[a-z][a-z0-9]*)`, 'gi');
   let nivel = 0;
-  let pos = inicio;
-  while (pos < html.length) {
-    abre.lastIndex = pos;
-    fecha.lastIndex = pos;
-    const a = abre.exec(html);
-    const f = fecha.exec(html);
-    if (!f) break;
-    if (a && a.index < f.index) {
-      const vazia = VAZIAS.has(nome.toLowerCase());
-      const autocierre = /\/>\s*$/.test(a[0]);
-      if (!vazia && !autocierre) nivel++;
-      pos = a.index + a[0].length;
-      continue;
+  for (const m of html.slice(corte + 1).matchAll(marcas)) {
+    if (m.groups?.nome?.toLowerCase() !== alvo) continue;
+    const fecha = m.groups?.fecha === '/';
+    if (!fecha) nivel++;
+    else nivel--;
+    if (nivel <= 0) {
+      const fim = html.indexOf('>', corte + 1 + (m.index ?? 0));
+      return html.slice(inicio, fim < 0 ? html.length : fim + 1);
     }
-    nivel--;
-    pos = f.index + f[0].length;
-    if (nivel === 0) return html.slice(inicio, pos);
   }
   return html.slice(inicio);
 }
-
 /** Todos os blocos de item de um seletor, com o HTML completo de cada item. */
 export function blocosDeItem(html: string, seletor: string): string[] {
   const saida: string[] = [];
   const alvo = seletor.split(',').map((s) => s.trim()).filter((s) => s.length > 0)[0];
   if (!alvo) return saida;
-  const classe = alvo.match(/^\.([\w-]+)$/);
-  const dado = alvo.match(/^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
-  const etiqueta = alvo.match(/^([a-z][a-z0-9]*)$/i);
-  let re: RegExp;
-  if (classe) {
-    re = new RegExp(`<([a-z][a-z0-9]*)\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${classe[1]}\\b[^"']*["'][^>]*>`, 'gi');
-  } else if (dado) {
-    const valor = dado[2] === undefined
-      ? `=["']?[^"'>\\s]*`
-      : `=["']?${dado[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']?`;
-    re = new RegExp(`<([a-z][a-z0-9]*)\\b[^>]*\\b${dado[1]}${valor}[^>]*>`, 'gi');
-  } else if (etiqueta) {
-    re = new RegExp(`<(${etiqueta[1]})\\b[^>]*>`, 'gi');
-  } else {
-    return saida;
-  }
+  const re = regexDe(alvo, true);
+  if (!re) return saida;
   let consumido = 0;
   for (const m of html.matchAll(re)) {
     if (m.index === undefined || m.index < consumido) continue; // já está dentro do bloco anterior
-    const bloco = corpoDaTag(html, m.index, m[1].toLowerCase());
+    const nome = (m[0].match(/^<([a-z][a-z0-9]*)/i)?.[1] ?? 'div').toLowerCase();
+    const bloco = corpoDaTag(html, m.index, nome);
     consumido = m.index + bloco.length;
     saida.push(bloco);
   }
   return saida;
 }
 
-/** Primeiro valor de um sub-seletor dentro de um item: o texto, ou o atributo pedido. */
-function primeiro(bloco: string, seletor: string | undefined, attr?: string): string | null {
+/**
+ * Primeiro valor de um sub-seletor dentro de um item: o texto, ou o atributo pedido.
+ * A posição vem do próprio casamento: `indexOf` acha a mesma marca antes, dentro de
+ * outra etiqueta, e aí o corpo lido seria de outra coisa.
+ */
+export function primeiro(bloco: string, seletor: string | undefined, attr?: string): string | null {
   if (!seletor) return null;
-  const tags = trechosCom(bloco, seletor);
-  if (tags.length === 0) return null;
+  const pos = posicaoDe(bloco, seletor);
+  if (!pos) return null;
   if (attr) {
-    const valor = atributo(tags[0], attr);
+    const valor = atributo(bloco.slice(pos.inicio), attr);
     return valor === null ? null : valor.trim();
   }
-  const pos = bloco.indexOf(tags[0]);
-  const nome = (tags[0].match(/^<([a-z][a-z0-9]*)/i)?.[1] ?? 'div').toLowerCase();
-  const bruto = corpoDaTag(bloco, pos, nome).replace(tags[0], '');
-  const limpo = texto(bruto);
+  let saida = corpoDaTag(bloco, pos.inicio, pos.nome);
+  if (saida.startsWith(pos.abertura)) saida = saida.slice(pos.abertura.length);
+  const limpo = texto(saida);
   return limpo.length > 0 ? limpo : null;
 }
 
-/** Todos os textos de um sub-seletor: os selos aparecem como lista. */
+/** Todos os textos de um sub-seletor: os selos aparecem como lista, sem repetir. */
 function todos(bloco: string, seletor: string | undefined): string[] {
   if (!seletor) return [];
-  const tags = trechosCom(bloco, seletor);
   const saida: string[] = [];
-  for (const tag of tags) {
-    const pos = bloco.indexOf(tag);
-    const nome = (tag.match(/^<([a-z][a-z0-9]*)/i)?.[1] ?? 'span').toLowerCase();
-    const limpo = texto(corpoDaTag(bloco, pos, nome).replace(tag, ''));
-    if (limpo.length > 0) saida.push(limpo);
+  for (const alvo of seletor.split(',').map((s) => s.trim()).filter((s) => s.length > 0)) {
+    const re = regexDe(alvo, true);
+    if (!re) continue;
+    for (const m of bloco.matchAll(re)) {
+      if (m.index === undefined || !m[0]) continue;
+      const nome = (m[0].match(/^<([a-z][a-z0-9]*)/i)?.[1] ?? 'span').toLowerCase();
+      const limpo = texto(corpoDaTag(bloco, m.index, nome).replace(m[0], ''));
+      if (limpo.length > 0 && !saida.includes(limpo)) saida.push(limpo);
+    }
   }
   return saida;
 }
 
+/** Onde o primeiro casamento do seletor começa, com o nome da etiqueta e a abertura. */
+function posicaoDe(bloco: string, seletor: string): { inicio: number; nome: string; abertura: string } | null {
+  for (const alvo of seletor.split(',').map((s) => s.trim()).filter((s) => s.length > 0)) {
+    const re = regexDe(alvo, true);
+    if (!re) continue;
+    for (const m of bloco.matchAll(re)) {
+      if (m.index === undefined || !m[0]) continue;
+      const nome = (m[0].match(/^<([a-z][a-z0-9]*)/i)?.[1] ?? 'div').toLowerCase();
+      return { inicio: m.index, nome, abertura: m[0] };
+    }
+  }
+  return null;
+}
 /** Moeda declarada no preço (`US$`, `CNY`, `R$`); `null` quando o site não diz. */
 export function moedaDoPreco(preco: string | null): string | null {
   if (!preco) return null;
@@ -523,15 +539,13 @@ export async function lerPagina(
   const buscar = cfg.buscar ?? ((u: string, init: RequestInit) => fetch(u, init));
   const alvo = enderecoSeguro(url);
 
+  let intervalo = catalogo.intervalo_ms;
   if (catalogo.respeita_robots) {
     const regras = await lerRobots(url, cfg);
     if (robotsVeda(regras.vedados, alvo.pathname + alvo.search)) throw new VedaPeloRobots(url);
-    if (regras.crawlDelayMs > 0) {
-      await esperarVez(alvo.host, Math.max(catalogo.intervalo_ms, regras.crawlDelayMs), agora, dormir);
-    }
+    intervalo = Math.max(intervalo, regras.crawlDelayMs);
   }
-  await esperarVez(alvo.host, catalogo.intervalo_ms, agora, dormir);
-
+  await esperarVez(alvo.host, intervalo, agora, dormir);
   const cabecalhos: Record<string, string> = { ...CABECALHOS_PADRAO };
   const doCatalogo = (catalogo.parametros ?? {}) as Record<string, unknown>;
   if (doCatalogo.cabecalho && typeof doCatalogo.cabecalho === 'object') {

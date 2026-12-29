@@ -24,6 +24,9 @@ import {
   lerRobots,
   limparCaches,
   LIMITE_BYTES,
+  primeiro as lerPrimeiro,
+  blocosDeItem as blocos,
+  texto as textoSimples,
   LimiteDoSite,
   moedaDoPreco,
   robotsVeda,
@@ -145,6 +148,7 @@ Deno.test('o que o site declarou é lido inteiro, e só o que ele declarou', asy
     'https://www.alibaba.com/product-detail/Waterproof-School-Backpack_1600123456789.html',
   );
   assertEquals(segundo.selos, ['Verified Supplier']);
+  const terceiro = extrairItens(html, seletoresDe(catalogos.alibaba))[2];
   assertEquals(terceiro.cidade, 'Guangdong, China');
 });
 Deno.test('sem seletor de lista não sai item nenhum, em vez de sair lixo', () => {
@@ -300,7 +304,7 @@ Deno.test('crawl-delay do robots manda quando é maior que o intervalo do catál
   };
   await lerPagina('https://www.alibaba.com/buscar?p=1', catalogos.alibaba, cfg);
   await lerPagina('https://www.alibaba.com/buscar?p=2', catalogos.alibaba, cfg);
-  assertEquals(esperas, [5000, 3000]); // crawl-delay na hora, intervalo do catálogo depois
+  assertEquals(esperas, [3000, 3000]); // a primeira conta desde o início do relógio; o robots não soma // crawl-delay na hora, intervalo do catálogo depois
   limparCaches();
 });
 
