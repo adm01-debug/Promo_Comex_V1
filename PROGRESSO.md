@@ -146,3 +146,22 @@ A PR #13 reúne as etapas E001 a E014 e também a fase F16B do plano (as nove pl
 - **D-21** — `busca_plataforma` usa `id bigint identity`, a única tabela do Comex com id numérico: o código visível
   `BSP-000123` sai do próprio id no gatilho, sem depender da função de sequência que só chega na E094.
 - **D-22** — a E268 não usa `cheerio` nem outra dependência: o extrator de HTML é próprio, por tokenizador de etiquetas, e os seletores de cada plataforma moram no catálogo (`marketplace_catalogo`), não no código. O robô se apresenta como `promoBot` / `promoComex` e o casamento de agente usa `includes('promo')`, porque a RFC 9309 compara por prefixo e o nome do robô no `robots.txt` real das plataformas não é padronizado. Semântica de caminho: `Disallow`/`Allow` de pasta exigem barra final para cobrir subcaminho; regra sem barra final só casa o caminho exato e a consulta (`?`). Consequência prática: `Disallow: /product/search` **não** veda `/product/search/busca` — para vedar a árvore inteira a plataforma precisa publicar `/product/search/` com barra. As fixtures são HTML capturado e ficam fora do `deno fmt` e do `prettier`, porque o formatador reescreveria o texto que o teste precisa ler como veio do site.
+- **D-23** — o gerador de domínios (E038) lê o contrato e acha **733** valores em **100** domínios, e não os 724 que o
+  plano cita. O contrato é a fonte; a diferença são valores acrescentados depois da revisão do plano.
+- **D-24** — `vinculo_externo` foi criada sem colunas de cancelamento. A tabela é gravada apenas por função
+  (`security definer`) e por serviço; o desligamento de um vínculo é a `situacao = 'divergente'` ou o `delete` do
+  serviço, e não há política de cancelamento para o usuário comum. Se o contrato passar a exigir cancelamento pela
+  UI, a política entra na etapa da tela que a usar.
+- **D-25** — `vinculo_externo.id_externo` é texto livre (o identificador do outro sistema pode ser número, UUID ou
+  chave composta) e `ultimo_evento_id` fica **sem** chave estrangeira: o serviço de eventos é genérico e pode
+  apontar para a tabela de outbox, que nasce em etapa posterior. A unicidade é do trio
+  `(sistema, entidade_local, id_local)`, que é o lado de cá do vínculo.
+- **D-26** — `integracao_chamada_log.execucao_id` fica **sem** chave estrangeira até a `fonte_execucao` existir (E092).
+  A coluna aceita nulo e serve só para agrupar chamadas; integridade referencial aqui custaria uma ordem de migração
+  que o plano não prevê. A chave entra na E092, com nota na migração.
+- **D-27** — `integracao_chamada_log` **não** tem `tenant_id` nem colunas de autoria: é log de infraestrutura do
+  grupo G13, fechado para `anon` e `authenticated`, e só o serviço grava. A empresa da chamada, quando importa, vem
+  pelo `correlacao_id` / `execucao_id`, que apontam para o registro de negócio correspondente.
+- **D-28** — a limpeza de 180 dias do `integracao_chamada_log` é da `rotina_limpar_infra` (E191). Por isso a tabela
+  **não** tem grant de `delete` para `service_role` nem gatilho de `updated_at`: a rotina dona apaga diretamente,
+  como as demais tabelas de infraestrutura.
