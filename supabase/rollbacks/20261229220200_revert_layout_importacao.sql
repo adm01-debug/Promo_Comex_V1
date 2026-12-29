@@ -1,6 +1,6 @@
 -- ------------------------------------------------------------------
 -- Reversao da E106 (layout_importacao).
--- Desfaz tudo o que a migration 20261229240200_layout_importacao.sql criou.
+-- Desfaz tudo o que a migration 20261229220200_layout_importacao.sql criou.
 -- ------------------------------------------------------------------
 do $rb$
 declare

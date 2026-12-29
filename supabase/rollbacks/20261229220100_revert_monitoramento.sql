@@ -1,6 +1,6 @@
 -- ------------------------------------------------------------------
 -- Reversao da E105 (monitoramento e monitoramento_achado).
--- Desfaz tudo o que a migration 20261229240100_monitoramento.sql criou.
+-- Desfaz tudo o que a migration 20261229220100_monitoramento.sql criou.
 -- ------------------------------------------------------------------
 do $rb$
 declare
