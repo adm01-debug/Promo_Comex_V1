@@ -177,6 +177,11 @@
       "arquivo": "20261229230000_homologacao_anatel.sql",
       "aplicada_em": null,
       "sha256": "06571e96e9ede69cfd3f14a1864377319dd827a4ccf285680d7c80fabf0672a5"
+    },
+    {
+      "arquivo": "20261229230100_preco_referencia_ncm.sql",
+      "aplicada_em": null,
+      "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     }
   ]
 }
