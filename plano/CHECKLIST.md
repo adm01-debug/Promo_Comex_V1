@@ -90,7 +90,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F05
 
-- [ ] **E071** Criar fornecedor_exterior, com busca e índices de semelhança
+- [x] **E071** Criar fornecedor_exterior, com busca e índices de semelhança
 - [ ] **E072** Criar fornecedor_contato
 - [ ] **E073** Criar fornecedor_perfil_plataforma
 - [ ] **E074** Criar fornecedor_certificacao
