@@ -286,7 +286,7 @@ Deno.test('crawl-delay do robots manda quando é maior que o intervalo do catál
   const html = await ler('alibaba_busca.html');
   let relogio = 0;
   const esperas: number[] = [];
-  CACHE_ROBOTS.clear();
+  limparCaches();
   CACHE_ROBOTS.set('www.alibaba.com', {
     vedados: interpretarRobots(robots).vedados,
     crawlDelayMs: 5000,
@@ -302,9 +302,13 @@ Deno.test('crawl-delay do robots manda quando é maior que o intervalo do catál
     },
     buscar: () => Promise.resolve(comEndereco(html, 'https://www.alibaba.com/b') as unknown as Response),
   };
-  await lerPagina('https://www.alibaba.com/buscar?p=1', catalogos.alibaba, cfg);
-  await lerPagina('https://www.alibaba.com/buscar?p=2', catalogos.alibaba, cfg);
-  assertEquals(esperas, [3000, 3000]); // a primeira conta desde o início do relógio; o robots não soma // crawl-delay na hora, intervalo do catálogo depois
+  await lerPagina('https://www.alibaba.com/item/1', catalogos.alibaba, cfg);
+  assertEquals(esperas, []); // primeira leitura do domínio não espera
+  const marca = relogio;
+  await lerPagina('https://www.alibaba.com/item/2', catalogos.alibaba, cfg);
+  // A segunda espera os 5 s do robots, que são maiores que os 3 s do catálogo.
+  assertEquals(esperas, [5000]);
+  assertEquals(relogio - marca, 5000);
   limparCaches();
 });
 
