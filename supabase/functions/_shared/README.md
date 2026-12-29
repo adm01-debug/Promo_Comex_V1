@@ -68,6 +68,9 @@ resposta não autenticada não revelar o contrato.
 | Nome              | Para quê                                                            |
 | ----------------- | ------------------------------------------------------------------- |
 | `ALLOWED_ORIGINS` | Origens autorizadas, separadas por vírgula. Ausente = só localhost. |
+| `CRON_SECRET` | Segredo da rotina agendada (`x-cron-secret`). Ausente = rotina recusa tudo. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Injetadas pela plataforma em toda função de borda. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Cliente de serviço. Só depois de autenticar; nunca em log. |
 
 ## Testes
 
