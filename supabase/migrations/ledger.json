@@ -127,6 +127,11 @@
       "arquivo": "20261229130100_importador_cnpj.sql",
       "aplicada_em": null,
       "sha256": "3a394ffaf8d0321a9e63745d6ca628aff6bfb130556efd79bac853cb4aa91450"
+    },
+    {
+      "arquivo": "20261229140000_normalizar_nome_empresa.sql",
+      "aplicada_em": null,
+      "sha256": "0dd5c37f9d6c87c0717dff4fc551853fa59cec64e64c0feb4f7d090237869e4e"
     }
   ]
 }
