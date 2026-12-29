@@ -124,7 +124,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E099** Criar embarque_registro (camada prata), com todos os índices
 - [x] **E100** Criar resolucao_entidade_fila
 - [x] **E101** Criar relacao_comercial (camada ouro)
-- [ ] **E102** Criar fornecedor_classe_evidencia
+- [x] **E102** Criar fornecedor_classe_evidencia
 - [ ] **E103** Criar homologacao_anatel
 - [ ] **E104** Criar preco_referencia_ncm
 - [ ] **E105** Criar monitoramento e monitoramento_achado

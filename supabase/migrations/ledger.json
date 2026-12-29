@@ -167,6 +167,11 @@
       "arquivo": "20261229210000_anexo.sql",
       "aplicada_em": null,
       "sha256": "1ba364f985eb4831d118051cb51b68103fc5abdcf4365911ad26c3681fdf06d2"
+    },
+    {
+      "arquivo": "20261229220000_fornecedor_classe_evidencia.sql",
+      "aplicada_em": null,
+      "sha256": "c37a25ecf2236194f33a7d24d62ea95800e66f4216a4361dd50c37928ea9da1b"
     }
   ]
 }
