@@ -102,6 +102,11 @@
       "arquivo": "20261229120300_fonte_consumo.sql",
       "aplicada_em": null,
       "sha256": "b4659b231cf80baec704f548b571edbc245c1ab3705a299258adba4ced4a5103"
+    },
+    {
+      "arquivo": "20261229120500_integracao_chamada_log_url.sql",
+      "aplicada_em": null,
+      "sha256": "4db5b6e6d169aff969bc9231a038f9f266ecffc94a0c57721a4e2689609647ee"
     }
   ]
 }

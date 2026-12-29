@@ -269,7 +269,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 - [x] **E221** Criar a estrutura de supabase/functions e o _shared de CORS, cabeçalhos de segurança e resposta padrão
 - [x] **E222** Criar o _shared de autenticação: usuário, papel, empresa, segredo de rotina e cliente de serviço
-- [ ] **E223** Criar o _shared de log estruturado, identificador de requisição e registro em integracao_chamada_log
+- [x] **E223** Criar o _shared de log estruturado, identificador de requisição e registro em integracao_chamada_log
 - [ ] **E224** Criar o _shared de HTTP: tempo limite, novas tentativas, disjuntor e limite de taxa
 - [ ] **E225** Criar o _shared de validação com zod, contrato único de erro e idempotência de entrada
 - [ ] **E226** Criar o executor de fonte: abre a execução, grava o bruto, conta, mede consumo e respeita o teto de gasto
