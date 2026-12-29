@@ -44,7 +44,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 ## F02
 
 - [ ] **E033** Criar configuracao_sistema, com os parâmetros iniciais, e excecao_exportacao
-- [ ] **E034** Criar link_publico (token com hash, validade e revogação)
+- [x] **E034** Criar link_publico (token com hash, validade e revogação)
 - [ ] **E035** Criar anexo, com versão, hash e ligação a qualquer entidade
 - [ ] **E036** Criar comentario e atividade
 - [ ] **E037** Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario

@@ -157,6 +157,11 @@
       "arquivo": "20261229190000_relacao_comercial.sql",
       "aplicada_em": null,
       "sha256": "db4aad1698c11da687b0ab3e76c270577996bab8b0ab94c94567dd6ed623921f"
+    },
+    {
+      "arquivo": "20261229200000_link_publico.sql",
+      "aplicada_em": null,
+      "sha256": "c21974d9c82d2d13fc6ee0e9e86a2b09c52762592508eb0b1fff01757b7e96c7"
     }
   ]
 }
