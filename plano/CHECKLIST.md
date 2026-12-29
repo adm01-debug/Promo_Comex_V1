@@ -54,7 +54,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F03
 
-- [ ] **E041** Criar pais e uf, com carga de países (ISO) e das 27 unidades da federação
+- [x] **E041** Criar pais e uf, com carga de países (ISO) e das 27 unidades da federação
 - [ ] **E042** Criar moeda e cotacao_moeda, com carga das moedas USD, CNY, INR, EUR e BRL
 - [ ] **E043** Criar incoterm, com carga dos 11 termos de 2020 e a matriz de responsabilidades
 - [ ] **E044** Criar unidade_medida, com carga
@@ -77,7 +77,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F04
 
-- [ ] **E061** Criar a função validar_cnpj e a tabela empresa
+- [x] **E061** Criar a função validar_cnpj e a tabela empresa
 - [ ] **E062** Criar empresa_habilitacao
 - [ ] **E063** Criar parceiro
 - [ ] **E064** Criar parceiro_contato
