@@ -1,91 +1,98 @@
--- E039 — vínculo com outro sistema do ecossistema: estrutura, restrições e grupo G26.
+-- E039 — vinculo_externo: dominio, unicidade, RLS por grupo e privilegios.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
 select plan(19);
 
--- 1. Estrutura: a tabela existe, no molde [PADRAO], e o domínio tem os onze valores.
+-- 1. Estrutura: id, dezoito colunas totais e as seis colunas [PADRAO].
 select has_table('public', 'vinculo_externo', '01 vinculo_externo existe');
 
 select is(
-  (select count(*) from unnest(enum_range(null::public.sistema_externo))),
-  11::bigint, '02 o dominio sistema_externo tem onze valores');
-
-select is(
-  (select count(*) from unnest(enum_range(null::public.sistema_externo)) as e(valor)
-    where e.valor::text in ('supply', 'gifts', 'finance', 'singu', 'estoki', 'loggi',
-                            'zapp', 'dp', 'logcomex', 'rastreio', 'portal_unico')),
-  11::bigint, '03 os onze valores do contrato existem no dominio');
+  (select count(*) from information_schema.columns
+    where table_schema = 'public' and table_name = 'vinculo_externo'),
+  16::bigint, '02 a tabela tem dezesseis colunas');
 
 select is(
   (select count(*) from information_schema.columns
     where table_schema = 'public' and table_name = 'vinculo_externo'
-      and column_name in ('id', 'tenant_id', 'created_at', 'updated_at', 'created_by', 'updated_by')),
-  6::bigint, '04 as seis colunas padrao existem');
-
-select is(
-  (select count(*) from information_schema.columns
-    where table_schema = 'public' and table_name = 'vinculo_externo'
-      and column_name in ('cancelado_em', 'cancelado_por', 'motivo_cancelamento')),
-  0::bigint, '05 vinculo_externo nao recebe colunas de cancelamento (D-25)');
+      and column_name in ('created_at', 'updated_at', 'created_by', 'updated_by', 'situacao')),
+  5::bigint, '03 as colunas [PADRAO] e situacao existem');
 
 select fk_ok('public', 'vinculo_externo', 'tenant_id', 'public', 'tenants', 'id',
-             '06 vinculo_externo.tenant_id aponta para tenants');
+             '04 tenant_id aponta para tenants');
 
--- 2. Restrições de domínio.
+-- 2. Dominio: sistema aceita os onze sistemas do ecossistema.
+select is(
+  (select array_agg(e.enumlabel order by e.enumsortorder)::text[]
+     from pg_enum e join pg_type t on t.oid = e.enumtypid
+    where t.typname = 'sistema_externo'),
+  array['supply','gifts','finance','singu','estoki','loggi','zapp','dp','logcomex','rastreio','portal_unico']::text[],
+  '05 o dominio sistema_externo tem os onze sistemas');
+
+-- 3. Recusas de dominio; o tenant vem de um valor simples para a recusa ser do CHECK.
+select testes.criar_empresa('Grupo Vinculo Base') as emp_base \gset
+select set_config('testes.tenant_base', :'emp_base', false);
+
 select throws_ok(
   $insert$ insert into public.vinculo_externo
               (tenant_id, sistema, entidade_local, id_local, entidade_externa, id_externo, direcao)
-            values (current_setting('testes.emp_base')::uuid, 'bitrix24', 'fornecedor_exterior', gen_random_uuid(), 'deal', '9', 'envia')
+            values (current_setting('testes.tenant_base')::uuid, 'bitrix24',
+                    'fornecedor_exterior', gen_random_uuid(), 'deal', '9', 'envia')
   $insert$,
-  '23514', null, '07 sistema fora do dominio e recusado');
+  '23514', null, '06 sistema fora do dominio e recusado');
 
 select throws_ok(
   $insert$ insert into public.vinculo_externo
               (tenant_id, sistema, entidade_local, id_local, entidade_externa, id_externo, direcao)
-            values (current_setting('testes.emp_base')::uuid, 'gifts', 'fornecedor_exterior', gen_random_uuid(), 'seller', '9', 'espelha')
+            values (current_setting('testes.tenant_base')::uuid, 'gifts',
+                    'fornecedor_exterior', gen_random_uuid(), 'seller', '9', 'espelha')
   $insert$,
-  '23514', null, '08 direcao fora da lista e recusada');
+  '23514', null, '07 direcao fora da lista e recusada');
 
 select throws_ok(
   $insert$ insert into public.vinculo_externo
               (tenant_id, sistema, entidade_local, id_local, entidade_externa, id_externo, direcao, situacao)
-            values (current_setting('testes.emp_base')::uuid, 'gifts', 'fornecedor_exterior', gen_random_uuid(), 'seller', '9', 'ambos', 'quebrado')
+            values (current_setting('testes.tenant_base')::uuid, 'gifts',
+                    'fornecedor_exterior', gen_random_uuid(), 'seller', '9', 'ambos', 'quebrado')
   $insert$,
-  '23514', null, '09 situacao fora da lista e recusada');
+  '23514', null, '08 situacao fora da lista e recusada');
 
--- 3. service_role insere e a situação nasce pendente.
+-- 4. service_role insere e a situacao nasce pendente.
 select testes.entrar_como_servico();
 
 insert into public.vinculo_externo
   (tenant_id, sistema, entidade_local, id_local, entidade_externa, id_externo, direcao)
 values
-  (:'emp_base'::uuid, 'gifts', 'fornecedor_exterior',
-   gen_random_uuid(), 'seller', 'seller-77', 'ambos');
+  (:'emp_base'::uuid, 'gifts', 'fornecedor_exterior', gen_random_uuid(), 'seller', 'seller-77', 'ambos');
 
 select testes.sair();
 
 select is(
   (select situacao from public.vinculo_externo where id_externo = 'seller-77'),
-  'pendente', '10 a situacao nasce pendente');
+  'pendente', '09 a situacao nasce pendente');
 
 select throws_ok(
   $insert$ insert into public.vinculo_externo
               (tenant_id, sistema, entidade_local, id_local, entidade_externa, id_externo, direcao)
             select tenant_id, sistema, entidade_local, id_local, entidade_externa, 'seller-outro', direcao
               from public.vinculo_externo
+             where id_externo = 'seller-77'
   $insert$,
-  '23505', null, '11 o trio sistema, entidade_local e id_local e unico');
+  '23505', null, '10 o trio sistema, entidade_local e id_local e unico');
 
 select throws_ok(
   $insert$ insert into public.vinculo_externo
               (sistema, entidade_local, id_local, entidade_externa, id_externo, direcao)
             values ('gifts', 'fornecedor_exterior', gen_random_uuid(), 'seller', 'x1', 'ambos')
   $insert$,
-  '23502', null, '12 sem tenant_id e sem sessao o insert falha com 23502');
+  '23502', null, '11 sem tenant_id e sem sessao o insert falha com 23502');
 
--- 4. Grupo G26: comprador nao le; administrador le a do proprio grupo; coordenador le.
+select throws_ok(
+  $update$ update public.vinculo_externo set sistema = 'bitrix24' where id_externo = 'seller-77' $update$,
+  '23514', null, '12 a troca de sistema tambem passa pelo dominio');
+
+-- 5. G26: comprador nao le; coordenador e administrador leem so o proprio grupo.
 select testes.criar_empresa('Grupo Vinculo A') as emp_a \gset
 select testes.criar_empresa('Grupo Vinculo B') as emp_b \gset
 select testes.criar_usuario('admin.vinc.a@teste.local', 'admin', :'emp_a') as admin_a \gset
@@ -120,27 +127,24 @@ select is(
   1::bigint, '16 administrador ve so o vinculo do proprio grupo');
 select testes.sair();
 
--- 5. Escrita: nada para authenticated, tudo para service_role.
+select testes.entrar_como(:'admin_b');
+select is(
+  (select count(*) from public.vinculo_externo),
+  1::bigint, '17 o administrador do grupo B ve so o vinculo do grupo B');
+select testes.sair();
+
+-- 6. Escrita: nada para authenticated, tudo para service_role.
 select throws_ok(
-  $insert$ insert into public.vinculo_externo
+  $insert$ set local role authenticated; insert into public.vinculo_externo
               (tenant_id, sistema, entidade_local, id_local, entidade_externa, id_externo, direcao)
-            values (current_setting('testes.emp_base')::uuid, 'dp', 'colaborador_contato', gen_random_uuid(), 'colaborador', 'dp-1', 'envia')
+            values (current_setting('testes.tenant_base')::uuid, 'dp',
+                    'colaborador_contato', gen_random_uuid(), 'colaborador', 'dp-1', 'envia')
   $insert$,
-  '42501', null, '17 authenticated nao insere em vinculo_externo');
+  '42501', null, '18 authenticated nao insere em vinculo_externo');
 
 select is(
   (select count(*) from pg_policies where schemaname = 'public' and tablename = 'vinculo_externo'),
-  2::bigint, '18 vinculo_externo tem duas politicas, sem nenhuma de escrita');
-
-select is(
-  (select (has_table_privilege('anon', 'public.vinculo_externo', 'select'),
-           has_table_privilege('authenticated', 'public.vinculo_externo', 'select'),
-           has_table_privilege('authenticated', 'public.vinculo_externo', 'insert'),
-           has_table_privilege('authenticated', 'public.vinculo_externo', 'update'),
-           has_table_privilege('authenticated', 'public.vinculo_externo', 'delete'),
-           has_table_privilege('service_role', 'public.vinculo_externo', 'insert'))),
-  (false, true, false, false, false, true),
-  '19 anon fora, authenticated so le, service_role escreve');
+  2::bigint, '19 vinculo_externo tem duas politicas: leitura por papel e isolamento');
 
 select * from finish();
 

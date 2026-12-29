@@ -72,6 +72,26 @@
       "arquivo": "20261229080000_marketplace_catalogo.sql",
       "aplicada_em": null,
       "sha256": "f6ebf661973dafd07de00fdbd76f872d341f25de3f6dc0295877799a17da290a"
+    },
+    {
+      "arquivo": "20261229110000_vinculo_externo.sql",
+      "aplicada_em": null,
+      "sha256": "9db8ee364998ba6904a3607c2195eab645cacaec7da8f99a566d25acfd317888"
+    },
+    {
+      "arquivo": "20261229110100_integracao_chamada_log.sql",
+      "aplicada_em": null,
+      "sha256": "582d0c0ff5cf2ef925267994142c39d40ae07b25aa5d02540ff9424399807f4f"
+    },
+    {
+      "arquivo": "20261229120000_fonte_dados.sql",
+      "aplicada_em": null,
+      "sha256": "628c1e3953a815190e2f811ce8d270890de16ea5a68544dc98294a5f716629b8"
+    },
+    {
+      "arquivo": "20261229120100_fonte_execucao.sql",
+      "aplicada_em": null,
+      "sha256": "cf86568fbddb7f062935a080f71fb6e3c2e55a57fff4dc8bef3cc53416028f30"
     }
   ]
 }

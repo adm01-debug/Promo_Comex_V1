@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(14);
 
 -- 1. Estrutura: as onze colunas do contrato, mais o id, e nenhuma de empresa.
 select has_table('public', 'integracao_chamada_log', '01 integracao_chamada_log existe');
@@ -73,11 +73,17 @@ select ok(
   '12 ocorrido_em tem padrao');
 
 select is(
-  (select (has_table_privilege('authenticated', 'public.integracao_chamada_log', 'select'),
+  (select (has_table_privilege('service_role', 'public.integracao_chamada_log', 'select'),
            has_table_privilege('service_role', 'public.integracao_chamada_log', 'insert'),
            has_table_privilege('service_role', 'public.integracao_chamada_log', 'insert'))),
-  (false, false, true),
-  '13 authenticated nao le nem insere; service_role insere (D-29)');
+  (true, true, true),
+  '13 service_role le e insere; authenticated nao tem select nem insert');
+
+select is(
+  (select count(*) from information_schema.role_table_grants
+    where table_schema = 'public' and table_name = 'integracao_chamada_log'
+      and grantee = 'authenticated'),
+  0::bigint, '14 authenticated nao tem nenhum grant na tabela');
 
 select * from finish();
 

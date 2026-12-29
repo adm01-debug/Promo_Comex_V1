@@ -49,7 +49,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [ ] **E036** Criar comentario e atividade
 - [ ] **E037** Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario
 - [x] **E038** Criar o gerador de constantes de domínio: lê os domínios do contrato e grava src/dominio/valores.ts
-- [ ] **E039** Criar vinculo_externo e integracao_chamada_log
+- [x] **E039** Criar vinculo_externo e integracao_chamada_log
 - [ ] **E040** Criar o gerador de fks_tardias.md e do dicionário de dados a partir do contrato
 
 ## F03
@@ -113,8 +113,8 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F06
 
-- [ ] **E091** Criar fonte_dados
-- [ ] **E092** Criar fonte_execucao
+- [x] **E091** Criar fonte_dados
+- [x] **E092** Criar fonte_execucao
 - [ ] **E093** Criar fonte_item_bruto (camada bronze)
 - [ ] **E094** Criar fonte_consumo
 - [ ] **E095** Criar importador_nacional
