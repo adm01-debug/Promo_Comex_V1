@@ -147,6 +147,11 @@
       "arquivo": "20261229170000_embarque_registro.sql",
       "aplicada_em": null,
       "sha256": "4b8d247ad56f9ec03ea854fd535c66465761ffb48673b646f2f71201e2fccd07"
+    },
+    {
+      "arquivo": "20261229180000_resolucao_entidade_fila.sql",
+      "aplicada_em": null,
+      "sha256": "c3539c0f1647cfe6baad4b85925b572e9519fdb39c8e57227e3c4b4ab75c47bc"
     }
   ]
 }
