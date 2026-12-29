@@ -36,7 +36,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E026** Criar a trilha de auditoria e o registro de segurança no molde do Supply
 - [x] **E027** Criar notificações no molde do Supply
 - [x] **E028** Criar a observabilidade no molde do Supply: batimentos, alertas de sistema, saúde de dependências e idempotência de webhook
-- [ ] **E029** Configurar o cofre de segredos do banco e a cifragem dos dados bancários
+- [x] **E029** Configurar o cofre de segredos do banco e a cifragem dos dados bancários
 - [ ] **E030** Configurar o Auth (e-mail, convites, senha, URLs) e criar os buckets do Storage
 - [ ] **E031** Criar o script de geração de tipos do banco e as sementes de desenvolvimento (grupo, empresa, um usuário por papel)
 - [ ] **E032** Testar a base: papéis, isolamento por empresa, auditoria, gatilhos padrão e rota de eventos
