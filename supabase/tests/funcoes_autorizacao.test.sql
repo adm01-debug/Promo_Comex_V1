@@ -238,7 +238,8 @@ select is(
       and p.proname like 'comex\_%'
       and p.proname not in ('comex_papel_em', 'comex_ve_financeiro', 'comex_edita_financeiro',
                             'comex_ve_dado_bancario', 'comex_pode_forcar_etapa',
-                            'comex_pode_configurar', 'comex_marcar_atualizacao')),
+                            'comex_pode_configurar', 'comex_marcar_atualizacao',
+                            'comex_normalizar_termo_busca')),
   0::bigint, '47 nenhuma função comex_ fora da lista do contrato');
 
 select * from finish();
