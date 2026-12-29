@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+dados/*.csv -text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary
+*.xlsx binary
+*.ico binary
+*.woff2 binary
+
+src/integrations/supabase/types.ts linguist-generated=true
+src/dominio/valores.ts linguist-generated=true
+src/vendor/promo-tarefas/** linguist-vendored=true
+supabase/promo-tarefas/** linguist-vendored=true

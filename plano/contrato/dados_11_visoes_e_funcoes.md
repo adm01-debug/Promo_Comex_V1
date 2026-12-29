@@ -398,3 +398,6 @@ Só administrador. Recoloca na fila um evento que esgotou as tentativas.
 
 ### visao: vw_ncm_atributos
 Atributos exigidos por NCM no Portal Único, lidos do último item de `fonte-siscomex-atributos`. Visão com dono, só com o dado público, para a aba do catálogo do produto.
+
+### funcao: consolidar_busca_plataforma(p_busca_id uuid)
+Fecha a busca: lê os itens já gravados, marca as repetições do mesmo perfil dentro da busca, calcula o resumo por auditora e por faixa de preço, cria a lista em `lista_sourcing` com `limites_md` padrão da plataforma e grava `lista_id`, `itens_lidos` e `concluida_em`. Devolve o identificador da lista. Não cria fornecedor.

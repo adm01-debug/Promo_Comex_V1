@@ -113,7 +113,7 @@ TO;Tocantins;Norte;17
 ```
 
 - Em `pais`, preencha `nome_local` só na China (`中国`, o exemplo do contrato). Todos entram com `ativo = true`.
-- `codigo_bacen` fica nulo na carga. A pesquisa só registra o código que o Comex Stat usa para China (`160`) e Índia (`361`) (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 8) e não confirma que é o código do Banco Central. `acordo_preferencial` fica `false` em todos: a pesquisa não traz a lista de acordos. Registre as duas pendências em `PROGRESSO.md`, seção "Achados", para o administrador preencher pela tela `/cadastros/tabelas` (E445).
+- `codigo_bacen` fica nulo na carga. A pesquisa só registra o código que o Comex Stat usa para China (`160`) e Índia (`361`) (`pesquisa/09_tributos_reforma_e_apis_oficiais.md`, seção 8) e não confirma que é o código do Banco Central. `acordo_preferencial` fica `false` em todos: a pesquisa não traz a lista de acordos. Registre as duas pendências em `PROGRESSO.md`, seção "Achados", para o administrador preencher pela tela `/cadastros/tabelas` (E452).
 - Antes de gravar, confira dez códigos do Anexo A contra a coluna `Country` do espelho do UN/LOCODE citado em `pesquisa/07_fontes_gratuitas_e_apis.md` (item D5). Divergência entra na PR.
 - O nome `Côte d'Ivoire` tem apóstrofo: dobre a aspa no SQL (`'Côte d''Ivoire'`).
 - Escrita só de administrador; nenhum acesso para `anon`; nenhuma política de `DELETE`.
@@ -251,7 +251,7 @@ select count(*) from public.cotacao_moeda;
 - `seguro_por_conta`: `vendedor` só onde a regra obriga (CIF e CIP); `comprador` onde o risco do transporte principal é do comprador (EXW, FCA, FAS, FOB, CFR, CPT); `nenhum_obrigado` em DAP, DPU e DDP, em que o risco até o destino é do vendedor.
 - Em CPT e CIP, as chaves `despesas_terminal_destino` e `transporte_ate_o_destino_final` valem até o local nomeado no contrato; escreva isso no comentário da coluna `responsabilidades`.
 - A pesquisa traz a tabela de cinco termos (EXW, FOB, CFR, CIF, DAP) e o glossário de dez; FAS e as demais células seguem a publicação Incoterms 2020. Confira a tabela 2 com a página da DHL citada na seção 3 da pesquisa 06 antes de gravar; divergência vai na PR.
-- O simulador usa `frete_por_conta` e `seguro_por_conta` para saber se frete e seguro já estão no preço; a tela `/ferramentas/incoterms` (E433) lê `responsabilidades` para montar `MatrizResponsabilidades`.
+- O simulador usa `frete_por_conta` e `seguro_por_conta` para saber se frete e seguro já estão no preço; a tela `/ferramentas/incoterms` (E440) lê `responsabilidades` para montar `MatrizResponsabilidades`.
 
 **Pronto quando**
 - [ ] `incoterm` tem 11 linhas, uma por código da tabela 1, todas com `versao = '2020'`.
@@ -278,7 +278,7 @@ select responsabilidades ->> 'frete_internacional' from public.incoterm where co
 
 **Não fazer**
 - Não crie termos fora dos 11 de 2020 (DAT, DAF e outros antigos).
-- Não construa a tela de comparação: é da E433.
+- Não construa a tela de comparação: é da E440.
 - Não troque as chaves de `responsabilidades`: a tela e as dicas leem exatamente estes nomes.
 
 ### E044 — Criar unidade_medida, com carga
@@ -363,7 +363,7 @@ select fator_para_base from public.unidade_medida where codigo = 'DZ';
 - `unlocode` é único e pode ser nulo: terminal, armazém e fábrica não têm código próprio. Exemplos válidos do contrato e da pesquisa: `CNNGB`, `BRSSZ`, `BRPNG`, `BRIOA`, `BRNVT`, `CNYTN`, `INNSA` (`pesquisa/07_fontes_gratuitas_e_apis.md`, item D5).
 - Um terminal aponta para o porto pai por `pai_id` (exemplo: BTP e Santos Brasil dentro de Santos). A coluna não é obrigatória, porque porto, aeroporto e cidade não têm pai.
 - `nome_alternativos` guarda como o local aparece em BL e em bases de embarque. O índice GIN atende a busca por contenção: `nome_alternativos @> ARRAY['SANTOS']`. O conector e a carga gravam os nomes em maiúsculas, sem acento.
-- `uf_id` só se preenche para local no Brasil; o banco não confere isso (um `CHECK` não lê outra tabela). A tela `/cadastros/locais` (E444) valida.
+- `uf_id` só se preenche para local no Brasil; o banco não confere isso (um `CHECK` não lê outra tabela). A tela `/cadastros/locais` (E451) valida.
 - A tabela nasce vazia. A carga de portos, aeroportos e terminais é da E210 e do conector E244, que grava com `service_role`.
 - Escrita por usuário só de administrador (G01). Onde a tela `/cadastros/locais` citar outro papel, vale `permissoes.md` (`plano/contrato/regras_complementares.md`).
 
@@ -419,7 +419,7 @@ LCL;Carga fracionada, sem contêiner próprio;;;
 
 - Volume e carga máxima de `20DV`, `40DV` e `40HC` e os volumes práticos de 28 m³ e 58 m³ vêm de `pesquisa/05_portos_estados_incentivos.md`, seção 6. A pesquisa não traz dados do `40RF`: fica sem medidas, com "(medidas a conferir)" na `descricao`.
 - `LCL` não é contêiner: existe para a carga fracionada ter um tipo nas cotações de frete e nas simulações. Fica sem medidas e sem `teu`.
-- `volume_util_m3` e `carga_max_kg` são os limites usados pela calculadora de contêiner (`/ferramentas/cubagem`, E430) e pelo aviso do motor de custo quando a carga ocupa menos de 70% ou mais de 100% do contêiner (`plano/contrato/motor_de_custo.md`, seção 3.10).
+- `volume_util_m3` e `carga_max_kg` são os limites usados pela calculadora de contêiner (`/ferramentas/cubagem`, E437) e pelo aviso do motor de custo quando a carga ocupa menos de 70% ou mais de 100% do contêiner (`plano/contrato/motor_de_custo.md`, seção 3.10).
 - `tara_kg` e as três medidas internas só entram com valor copiado da fonte. Não estime.
 
 **Pronto quando**
@@ -440,7 +440,7 @@ select codigo, volume_util_m3, carga_max_kg, teu from public.tipo_conteiner orde
 
 **Não fazer**
 - Não acrescente tipos fora da lista (open top, flat rack, 45 pés): entram pela tela quando houver uso.
-- Não construa a calculadora de cubagem: é da E430.
+- Não construa a calculadora de cubagem: é da E437.
 
 ### E047 — Criar rota_logistica
 - **Fase:** F03 · **Tipo:** banco
@@ -460,7 +460,7 @@ select codigo, volume_util_m3, carga_max_kg, teu from public.tipo_conteiner orde
 
 **Detalhes que não podem faltar**
 - `NULLS NOT DISTINCT` é necessário porque `armador_parceiro_id` e `servico` podem ser nulos. Sem isso, duas rotas genéricas iguais (sem armador e sem serviço) passariam pela restrição única e a carga da E210 duplicaria ao repetir. Exige Postgres 15 ou superior, que o Supabase local atende.
-- `transit_tipico_dias` é a base do planejador de prazos (`/ferramentas/prazos`, E431) e das datas previstas dos marcos do processo. `transit_min_dias` e `transit_max_dias` dão a faixa.
+- `transit_tipico_dias` é a base do planejador de prazos (`/ferramentas/prazos`, E438) e das datas previstas dos marcos do processo. `transit_min_dias` e `transit_max_dias` dão a faixa.
 - A rota tem sentido: Xangai → Santos e Santos → Xangai são duas linhas.
 - `fonte_url` e `conferido_em` guardam de onde veio o tempo e quando foi conferido. A pesquisa avisa que o trânsito de tabela difere do realizado (`pesquisa/05_portos_estados_incentivos.md`, seção 1): a carga da E210 preenche os dois campos em toda linha.
 - A tabela nasce vazia.
@@ -594,7 +594,7 @@ where conrelid = 'public.feriado'::regclass and contype in ('u', 'c') order by 1
 - `capitulo`, `posicao` e `subposicao` são sempre calculadas pelo gatilho a partir de `codigo`; o que vier no `INSERT` é sobrescrito. Assim a hierarquia nunca diverge do código.
 - `unaccent` não é função imutável, por isso a busca fica em coluna mantida por gatilho e não em coluna gerada. A E016 instalou a extensão no esquema `extensions`; confira com `select extnamespace::regnamespace from pg_extension where extname = 'unaccent'`.
 - Consulta padrão de busca, que a tela e `busca_global` (E193) devem repetir: `busca @@ plainto_tsquery('portuguese', extensions.unaccent(<termo>))`. Busca por código usa `codigo LIKE '4202%'` ou a coluna `capitulo`.
-- `gifts_ncm_id` guarda o `id` de `ncm_codes` do Gifts, dono do NCM de produto de catálogo. Não tem chave estrangeira: é chave de outro sistema, preenchida na E289.
+- `gifts_ncm_id` guarda o `id` de `ncm_codes` do Gifts, dono do NCM de produto de catálogo. Não tem chave estrangeira: é chave de outro sistema, preenchida na E296.
 - NCM que sai da tabela oficial não é apagado: o conector fecha `vigencia_fim` e põe `ativo = false`.
 - A tabela nasce vazia. A carga é a primeira execução do conector da E236 (E250).
 
@@ -658,7 +658,7 @@ select indexdef from pg_indexes where schemaname = 'public' and indexname = 'idx
 - As marcas R e P são o padrão da tabela 3.7 de `motor_de_custo.md`: ICMS e IPI recuperam no lucro presumido e no real; PIS e COFINS só no real; CBS e IBS com padrão "sim" nos dois; II, AFRMM, Taxa Siscomex e antidumping nunca. FCP e IS não estão na tabela 3.7: ficam nulos.
 - O Simples Nacional não tem coluna: o motor trata como não recuperável. A condição "se contribuinte" do ICMS vem de `empresa.contribuinte_icms`; a exceção do adicional da COFINS é regra do motor.
 - `ordem_calculo` segue a dependência das fórmulas (`motor_de_custo.md`, seções 3.1 a 3.3): II antes do IPI; antidumping, AFRMM e Taxa Siscomex antes de CBS, IBS e ICMS; ICMS por último, com o FCP. Os números vão de 10 em 10 para permitir inserção.
-- Estas marcas são ponto de partida. O administrador ajusta com o contador pela tela `/cadastros/fiscal` (E446).
+- Estas marcas são ponto de partida. O administrador ajusta com o contador pela tela `/cadastros/fiscal` (E453).
 
 **Pronto quando**
 - [ ] `tributo` tem 12 linhas, com os códigos do contrato e nenhum outro.
@@ -704,7 +704,7 @@ from public.tributo;
 
 **Detalhes que não podem faltar**
 - `aliquota_pct` guarda o percentual, não a fração: 35% é `35.0000`. É o mesmo padrão dos parâmetros do motor de custo (`plano/contrato/motor_de_custo.md`, seção 6).
-- Nunca apagar nem sobrescrever alíquota. Quando muda, feche `vigencia_fim` da linha antiga com a véspera e insira linha nova. O conector da E238 e a tela `EditorAliquota` (E441) seguem essa regra.
+- Nunca apagar nem sobrescrever alíquota. Quando muda, feche `vigencia_fim` da linha antiga com a véspera e insira linha nova. O conector da E238 e a tela `EditorAliquota` (E448) seguem essa regra.
 - Alíquota vigente em uma data: a linha do `ncm_id` e do `tributo_id` com `vigencia_inicio <= data`, `vigencia_fim` nula ou `>= data`, `cancelado_em IS NULL` e, entre as que sobram, a de maior `vigencia_inicio`. Linha com `ex_codigo` preenchido é destaque ou ex-tarifário: só vale quando o item informa o mesmo código; sem código, vale a linha de `ex_codigo` nulo.
 - `fonte` é texto obrigatório. Valores do contrato: `tec` (imposto de importação), `tipi` (IPI), `lc214` (CBS, IBS e Imposto Seletivo) e `manual`.
 - Toda linha digitada à mão leva `fonte_url` e `conferido_em`. Linha sem conferência aparece em amarelo na tela (regra de `/cadastros/fiscal`).
@@ -796,7 +796,7 @@ where schemaname = 'public' and tablename = 'icms_uf' order by 1;
 - Os nomes dos parâmetros da função são `chave` e `na_data`, iguais aos de colunas e usados na chamada por nome. Dentro do corpo, qualifique o parâmetro com o nome da função (`parametro_fiscal_vigente.chave`) e a coluna com o apelido da tabela, para o Postgres não acusar referência ambígua.
 - Códigos de erro. O contrato manda levantar erro quando não há linha vigente e `plano/contrato/codigos_de_erro.md` não tem código `CX` para esta função: use os códigos padrão do Postgres, `P0002` (nenhum dado encontrado) para "sem valor vigente" e `22023` (parâmetro inválido) para chave ou data nula. Quem chama trata `P0002` como "parâmetro não cadastrado para a data" e não segue o cálculo.
 - `SECURITY INVOKER` basta: a tabela é legível por todo usuário autenticado. A função não grava nada.
-- Quem chama: a função de borda `calcular-custo` (E234), que lê os parâmetros pela `data_referencia` da simulação, e a tela `/cadastros/fiscal` (E446). O motor nunca tem número fixo no código (`motor_de_custo.md`, seção 1).
+- Quem chama: a função de borda `calcular-custo` (E234), que lê os parâmetros pela `data_referencia` da simulação, e a tela `/cadastros/fiscal` (E453). O motor nunca tem número fixo no código (`motor_de_custo.md`, seção 1).
 - `valor_numero` guarda percentual ou valor único (percentual como número cheio: 2,1% é `2.1`); `valor_json` guarda faixas e tabelas, como as faixas da Taxa Siscomex. Pelo menos um dos dois é obrigatório.
 - G02: alteração exige `base_legal` e nunca apaga a vigência anterior. Para mudar um valor, feche `vigencia_fim` da linha atual e insira linha nova. A trilha de auditoria desta tabela é ligada na E205.
 - Use no teste chaves com prefixo `TESTE_`. As chaves reais (`PIS_IMP_PCT`, `CBS_PCT` e as demais da seção 6 de `motor_de_custo.md`) só entram na E211.

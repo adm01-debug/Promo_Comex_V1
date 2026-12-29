@@ -1,0 +1,111 @@
+# docs:
+#   gatilho: pull_request para main e push em main
+#   prova: plano (validador e chaves tardias em dia), front (lint, tipos, testes, build, contrato e dominios), borda (fmt, lint e testes Deno) e banco (migracoes do zero, pgTAP e tipos)
+#   falha: o check fica vermelho e a PR nao entra
+#   avisa: so na PR; o fluxo nao fala com a nuvem e nao usa segredo nenhum
+# nao-e-bug:
+#   - passos-condicionais: os quatro passos condicionais existem para que as etapas seguintes nao precisem mexer em `.github/` de novo. Enquanto o arquivo nao existe, o passo aparece como pulado -- e e isso que se espera ate a E012, a E020, a E025 e a E040
+#   - verificar-contrato: ainda nao reprova. O script e provisorio e sai com 0 ate a E469
+#   - gerar-tipos-gerar-dominios: provisorios e com codigo 0 ate a E031 e a E038
+name: Integracao continua
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Envio novo na mesma PR cancela a rodada anterior; na main nada e cancelado.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plano:
+    name: Plano
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Validar o roteiro e o contrato
+        run: python3 plano/ferramentas/validar_plano.py
+      - name: Conferir as chaves tardias
+        run: |
+          python3 plano/ferramentas/validar_plano.py --gerar-fks
+          git diff --exit-code plano/contrato/fks_tardias.md
+
+  front:
+    name: Front
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Lint e formatacao
+        run: npm run lint
+      - name: Tipos
+        run: npm run typecheck
+      - name: Testes
+        run: npm run test
+      - name: Build
+        run: npm run build
+      - name: Contrato
+        run: npm run verificar:contrato
+      - name: Dominios
+        run: npm run gerar:dominios -- --conferir
+      - name: Ambiente (.env.example)
+        if: hashFiles('scripts/validar-ambiente.mjs') != ''
+        run: node scripts/validar-ambiente.mjs
+      - name: Kit promo-tarefas
+        if: hashFiles('scripts/check-promo-tarefas.mjs') != ''
+        run: node scripts/check-promo-tarefas.mjs
+      - name: Matriz de permissoes
+        if: hashFiles('scripts/gerar-matriz-permissoes.mjs') != ''
+        run: node scripts/gerar-matriz-permissoes.mjs --conferir
+      - name: Dicionario de dados
+        if: hashFiles('scripts/gerar-dicionario.mjs') != ''
+        run: node scripts/gerar-dicionario.mjs --conferir
+
+  borda:
+    name: Borda
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.9
+      - name: Formatar, lint e testar as funcoes de borda
+        run: deno task verificar
+
+  banco:
+    name: Banco
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Subir o banco do zero
+        run: npx supabase db start
+      - name: Migracoes do diretorio x ledger
+        run: node scripts/check-migrations.mjs --ledger supabase/migrations/ledger.json
+      - name: Testes de banco (pgTAP)
+        run: npx supabase test db
+      - name: Tipos do banco
+        run: npm run gerar:tipos -- --conferir

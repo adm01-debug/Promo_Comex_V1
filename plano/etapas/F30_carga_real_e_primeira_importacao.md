@@ -1,12 +1,12 @@
 # F30 — Carga real e primeira importação assistida
 
-Objetivo: o sistema sai do desenvolvimento com os dados já levantados no estudo e com um processo piloto conferido pelo dono. Precisa existir antes: produção no ar, com a lista da E490 cumprida, e homologação disponível (E482). No fim da fase estão prontos: a empresa, as habilitações e os parceiros reais; os seis importadores nacionais com CNPJs, os exportadores apurados e as evidências de fábrica ou trading; a lista de 100 fábricas de mochila; os produtos piloto com o preço pago hoje; as fontes abertas rodando; a fonte paga escolhida pelo dono ligada e os embarques da XBZ importados; a comparação real de mochila escolar em três cenários; o piloto conduzido com o dono; o time treinado; e o aceite com o plano de evolução. Regras da fase: toda carga real fica em arquivo versionado em `supabase/seeds/reais/` (pasta que não entra em `sql_paths` de `supabase/config.toml`, para o banco local não receber dado real no `supabase db reset`), é aplicada primeiro em homologação e depois em produção pelo fluxo da E484, com `tipo = carga`, disparado pelo dono; as cargas rodam sem sessão de usuário, então toda linha de tabela com `tenant_id` recebe, de forma explícita, a empresa criada na E490, porque o gatilho de preenchimento não tem usuário para consultar; o que o estudo marca como NÃO VERIFICADO entra como indefinido ou "a conferir", nunca como fato; nenhum dado fictício entra em produção. Para conferir a fase inteira: `docs/operacao/aceite.md` tem todos os critérios com evidência e a aprovação do dono.
+Objetivo: o sistema sai do desenvolvimento com os dados já levantados no estudo e com um processo piloto conferido pelo dono. Precisa existir antes: produção no ar, com a lista da E497 cumprida, e homologação disponível (E489). No fim da fase estão prontos: a empresa, as habilitações e os parceiros reais; os seis importadores nacionais com CNPJs, os exportadores apurados e as evidências de fábrica ou trading; a lista de 100 fábricas de mochila; os produtos piloto com o preço pago hoje; as fontes abertas rodando; a fonte paga escolhida pelo dono ligada e os embarques da XBZ importados; a comparação real de mochila escolar em três cenários; o piloto conduzido com o dono; o time treinado; e o aceite com o plano de evolução. Regras da fase: toda carga real fica em arquivo versionado em `supabase/seeds/reais/` (pasta que não entra em `sql_paths` de `supabase/config.toml`, para o banco local não receber dado real no `supabase db reset`), é aplicada primeiro em homologação e depois em produção pelo fluxo da E491, com `tipo = carga`, disparado pelo dono; as cargas rodam sem sessão de usuário, então toda linha de tabela com `tenant_id` recebe, de forma explícita, a empresa criada na E497, porque o gatilho de preenchimento não tem usuário para consultar; o que o estudo marca como NÃO VERIFICADO entra como indefinido ou "a conferir", nunca como fato; nenhum dado fictício entra em produção. Para conferir a fase inteira: `docs/operacao/aceite.md` tem todos os critérios com evidência e a aprovação do dono.
 
 Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e busca de fábricas"), `dados/fabricas_mochila_made_in_china.csv`, `plano/contrato/dados_03_empresas_parceiros_produtos.md`, `plano/contrato/dados_04_inteligencia.md`, `plano/contrato/dados_05_sourcing.md`, `plano/contrato/dados_09_financeiro_custos.md`, `plano/contrato/motor_de_custo.md`, `plano/contrato/integracoes.md`, `plano/05_MANUAL_DA_IMPORTACAO.md`, `plano/00_VISAO_E_ARQUITETURA.md` (seção 8, decisões D-11 e D-12), `pesquisa/01_logcomex_e_52wmb.md`, `pesquisa/01b_logcomex_api_referencia.md`, `pesquisa/05_portos_estados_incentivos.md` e `pesquisa/07_fontes_gratuitas_e_apis.md`.
 
-### E491 — Carregar a empresa, as habilitações e os parceiros reais
+### E498 — Carregar a empresa, as habilitações e os parceiros reais
 - **Fase:** F30 · **Tipo:** dados
-- **Depende de:** E018, E033, E061, E062, E063, E064, E065, E067, E241, E442, E443, E484, E490
+- **Depende de:** E018, E033, E061, E062, E063, E064, E065, E067, E241, E449, E450, E491, E497
 - **Contrato:** tabelas `empresa`, `empresa_habilitacao`, `parceiro`, `parceiro_contato`, `parceiro_tabela_preco` e `trading_contrato` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); tabela `configuracao_sistema` (`plano/contrato/dados_01_base_e_transversais.md`); grupos G03, G04 e G05 (`plano/contrato/permissoes.md`)
 - **Arquivos:** `scripts/gerar-carga-real.ts`, `supabase/seeds/reais/empresa.modelo.json`, `supabase/seeds/reais/empresa.json`, `supabase/seeds/reais/01_empresa.sql`, `supabase/tests/carga_real_empresa.test.sql`
 
@@ -16,7 +16,7 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 3. Para cada CNPJ (empresa e parceiros nacionais), rode `fonte-cnpj` (E241) e compare razão social, situação e endereço com o que foi informado. Divergência vai para o dono antes da carga.
 4. Habilitações: uma linha por tipo que importa para a operação: `radar`, `certificado_digital`, `procuracao_despachante`, `vinculo_adquirente` (se houver trading) e os cadastros em órgãos (`anatel_cadastro`, `inmetro_registro`, `ibama_ctf`, `anvisa_afe`). O que a empresa não tem entra com `situacao = 'nao_possui'`, para o guia e os alertas saberem.
 5. Radar: grave `empresa.radar_modalidade`, `radar_limite_usd` e `radar_valido_ate` com o que a Receita deferiu. Sem habilitação, `radar_modalidade = 'nao_habilitada'` e a linha de habilitação fica `nao_possui` ou `em_andamento`.
-6. Crie `scripts/gerar-carga-real.ts` com o subcomando `empresa`, que lê o JSON, valida (CNPJ com dígito certo, domínios, datas) e grava `01_empresa.sql`, idempotente: a linha de `empresa`, ligada por `empresa_tenant_id` à empresa que a E490 criou em `tenants` (achada pelo CNPJ), depois `empresa_habilitacao`, `parceiro`, `parceiro_tabela_preco`, `trading_contrato` e as chaves de `configuracao_sistema`. Outra empresa do grupo que também vá importar ganha aqui a sua linha em `tenants` e em `empresa`.
+6. Crie `scripts/gerar-carga-real.ts` com o subcomando `empresa`, que lê o JSON, valida (CNPJ com dígito certo, domínios, datas) e grava `01_empresa.sql`, idempotente: a linha de `empresa`, ligada por `empresa_tenant_id` à empresa que a E497 criou em `tenants` (achada pelo CNPJ), depois `empresa_habilitacao`, `parceiro`, `parceiro_tabela_preco`, `trading_contrato` e as chaves de `configuracao_sistema`. Outra empresa do grupo que também vá importar ganha aqui a sua linha em `tenants` e em `empresa`.
 7. Crie o teste pgTAP, que aplica o arquivo duas vezes dentro da transação e confere as contagens de `esperado` e nenhuma linha duplicada.
 8. Abra a PR. O dono dispara a carga em homologação e, conferida, em produção.
 
@@ -30,7 +30,7 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - A habilitação limitada tem faixas de US$ 50 mil e de US$ 150 mil por período de seis meses (`plano/00_VISAO_E_ARQUITETURA.md`, seção 9): o limite gravado é o que consta no deferimento, não o da faixa presumida.
 - `alcada_pagamento_usd` entra como 0: segunda aprovação de diretor em todo pagamento ao exterior (decisão D-14). Vazio desligaria a segunda aprovação: o gerador recusa vazio. `recebimento_modo` entra como `comex` (D-07). `empresa_padrao_rotinas` é o `id` da matriz importadora, confirmada pelo dono: é em nome dela que as rotinas gravam.
 - Dado bancário de fornecedor ou de parceiro nunca entra em arquivo de carga: só por `propor_dado_bancario`, na tela, com verificação por outra pessoa.
-- `estado_sede` governa o cenário de referência do comparador (E497): confirme com o dono.
+- `estado_sede` governa o cenário de referência do comparador (E504): confirme com o dono.
 
 **Pronto quando**
 - [ ] `empresa.json` está preenchido com dados conferidos pelo dono e com `esperado`
@@ -44,13 +44,13 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 `npm run teste:banco` mostra `carga_real_empresa.test.sql` verde. Em produção, por leitura: `select (select count(*) from empresa) as empresas, (select count(*) from empresa_habilitacao) as habilitacoes, (select count(*) from parceiro) as parceiros;` devolve os números de `esperado`. `select valor from configuracao_sistema where chave = 'estado_sede';` devolve a sigla confirmada pelo dono, e a mesma consulta com `alcada_pagamento_usd` devolve `0`.
 
 **Não fazer**
-- Não convidar usuários aqui (E499).
+- Não convidar usuários aqui (E506).
 - Não ler o banco do Finance nem de outro sistema para buscar dado.
 - Não gravar parceiro, contrato ou habilitação presumidos.
 
-### E492 — Carregar os seis importadores nacionais, seus CNPJs e os exportadores já apurados no estudo
+### E499 — Carregar os seis importadores nacionais, seus CNPJs e os exportadores já apurados no estudo
 - **Fase:** F30 · **Tipo:** dados
-- **Depende de:** E071, E095, E096, E097, E098, E102, E105, E188, E189, E250, E261, E262, E266, E377, E484, E490, E491
+- **Depende de:** E071, E095, E096, E097, E098, E102, E105, E188, E189, E250, E261, E262, E266, E384, E491, E497, E498
 - **Contrato:** `HISTORICO.md`, seção "Mapa: fornecedor nacional, CNPJ e fornecedor estrangeiro"; tabelas `importador_nacional`, `importador_cnpj`, `importador_alias`, `fornecedor_alias`, `fornecedor_classe_evidencia`, `monitoramento` e `monitoramento_achado` (`plano/contrato/dados_04_inteligencia.md`); tabela `fornecedor_exterior` (`plano/contrato/dados_05_sourcing.md`); funções `recalcular_classe_fornecedor` e `consolidar_relacoes_comerciais`
 - **Arquivos:** `scripts/gerar-carga-real.ts` (subcomando `inteligencia`), `supabase/seeds/reais/inteligencia.json`, `supabase/seeds/reais/02_inteligencia.sql`, `dados/estudo_embarques_conhecidos.csv`, `supabase/tests/carga_real_inteligencia.test.sql`
 
@@ -61,7 +61,7 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 4. `importador_alias`: a razão social de cada um e, na XBZ, também a fantasia "X.B.Z Presentes", com `confirmado = true`. As fontes buscam por razão social.
 5. `fornecedor_exterior`, 14 linhas, com `origem = 'inteligencia_embarques'` (a Dongguan Chuangyizhe com `origem = 'anatel'`), `status = 'prospecto'` e o país: os 13 exportadores da tabela "Exportadores: fábrica ou trading" e a Shenzhen Harvest Kang Technology, fabricante declarado em um embarque da Fengnian Lixin. Um `fornecedor_alias` confirmado por nome; na Yiwu Higift, também o nome em chinês.
 6. `fornecedor_classe_evidencia`: as evidências da tabela de "Detalhes", com `fonte_url` do histórico, `observado_em = 2026-12-27` e `automatica = false`. Depois rode `recalcular_classe_fornecedor` para cada fornecedor. Não grave `classe` à mão.
-7. `monitoramento`: um por importador, tipo `importador`, ativo, sem fonte ligada (a E496 liga). `monitoramento_achado`: um por par importador e exportador conhecido, 13 linhas, tipo `fornecedor_novo`, com a fonte, os números e a data em `dados`.
+7. `monitoramento`: um por importador, tipo `importador`, ativo, sem fonte ligada (a E503 liga). `monitoramento_achado`: um por par importador e exportador conhecido, 13 linhas, tipo `fornecedor_novo`, com a fonte, os números e a data em `dados`.
 8. Embarques conhecidos linha a linha (`dados/estudo_embarques_conhecidos.csv`, layout genérico, 2 linhas): HWJ, de Xiamen Real Supply Chain Management Co., Ltd., em 21/07/2018, porto de Ningbo, 18.720 kg, 506 caixas de bolsas, mochilas e carteiras de PVC, fonte 52wmb; Stricker, de Pacific Trade Group Ltd, em 28/08/2022, de Ningbo para Santos, fonte Trademo. Importe pela tela `/inteligencia/importar`, em dois envios, mapeando as colunas na tela: a linha da HWJ com a fonte `wmb52`; a da Stricker com a fonte `trademo`, se a tela aceitar fonte de API em importação de arquivo, ou com `arquivo_generico`, anotando a origem no achado. Depois rode a consolidação.
 9. Gere `02_inteligencia.sql` com o subcomando `inteligencia`, crie o teste pgTAP com as contagens e abra a PR.
 
@@ -78,10 +78,10 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
   - Hebei Beautex Trading Co Ltd (Stricker; China, Shijiazhuang): `nome_razao_social` → `trading`.
   - Sem classificação no histórico, entram sem evidência com peso e ficam `indefinido`: Fujian Intercontinental Industries (Stricker; sem dado algum; país inferido do nome, a conferir), Xiamen Real Supply Chain Management Co., Ltd. (HWJ), Baitaixing Supply Chain Co. Ltd. (XBZ; Hong Kong), Yiwu City Defa Trading Co. Ltd. (XBZ) e Yiwu Overflow Import and Export Co Ltd (XBZ). Para estes, a observação do histórico vai em `observacao_md`.
 - Pesos: os padrões por tipo definidos na E189. Não ajuste peso para chegar a uma classe. Na PR, ponha lado a lado a classificação do histórico e a classe calculada. "Indício de trading, não confirmado" não pode sair como `trading_confirmada`; se sair, relate e não force.
-- Pares que só têm contagem agregada (exemplo: 52wmb, Yiwu Higift com 1.242 transações e 74,73% da XBZ até 01/11/2025) não viram linhas de `embarque_registro`: não se inventa embarque. Ficam como achado, com os números em `dados`, e só aparecem em `relacao_comercial` depois da E496.
+- Pares que só têm contagem agregada (exemplo: 52wmb, Yiwu Higift com 1.242 transações e 74,73% da XBZ até 01/11/2025) não viram linhas de `embarque_registro`: não se inventa embarque. Ficam como achado, com os números em `dados`, e só aparecem em `relacao_comercial` depois da E503.
 - Asia Import, 88 Brindes e Artfacas entram sem exportador. O que o estudo achou vai em `observacao_md` (exemplo: Asia Import, 608 embarques em 2024 e 2025, nomes fechados nas páginas gratuitas).
 - NÃO VERIFICADO no histórico e, por isso, fora da carga: outros CNPJs ligados à XBZ; quem fornece hoje para a HWJ; site e contato da Dongguan Chuangyizhe. `grupo_economico` e `singu_fornecedor_id` ficam nulos.
-- O tipo (`matriz` ou `filial`) de Stricker e Artfacas não está escrito no histórico: grave o que a consulta de CNPJ devolver na E495; até lá, `matriz` para a ordem 0001 e `filial` para as demais, com `vinculo_evidencia = 'a conferir'`.
+- O tipo (`matriz` ou `filial`) de Stricker e Artfacas não está escrito no histórico: grave o que a consulta de CNPJ devolver na E502; até lá, `matriz` para a ordem 0001 e `filial` para as demais, com `vinculo_evidencia = 'a conferir'`.
 - Não corrija os cadastros errados do Supply e do Gifts citados no histórico: são de outros sistemas.
 - Aprovação do dono: carga real em produção. A PR fica aberta.
 
@@ -98,12 +98,12 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 
 **Não fazer**
 - Não digitar nada direto em `embarque_registro` nem em `relacao_comercial`.
-- Não carregar homologações da Anatel à mão: elas vêm do conector, na E495.
+- Não carregar homologações da Anatel à mão: elas vêm do conector, na E502.
 - Não acrescentar importador ou exportador que não esteja na seção "Mapa".
 
-### E493 — Carregar a lista de 100 fábricas auditadas de mochila do repositório
+### E500 — Carregar a lista de 100 fábricas auditadas de mochila do repositório
 - **Fase:** F30 · **Tipo:** dados
-- **Depende de:** E035, E080, E190, E404, E484, E490
+- **Depende de:** E035, E080, E190, E411, E491, E497
 - **Contrato:** tabelas `lista_sourcing` e `lista_sourcing_item` (`plano/contrato/dados_05_sourcing.md`); `dados/fabricas_mochila_made_in_china.csv`; `HISTORICO.md`, seção "Lista de 100 fábricas auditadas de mochila"; telas `/fornecedores/listas` e `/fornecedores/listas/:id`
 - **Arquivos:** `scripts/gerar-carga-real.ts` (subcomando `lista`), `supabase/seeds/reais/03_lista_fabricas_mochila.sql`, `supabase/tests/carga_real_lista.test.sql`
 
@@ -123,7 +123,7 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - Posição 56 (Qingdao Kunpeng Plastic): o preço de US$ 0,01 não é preço real, segundo o histórico. Mantenha o valor em `exemplos`, grave `menor_preco_usd` nulo e escreva o motivo em `motivo`.
 - Posição 79: o segundo exemplo traz "Negotiable" no preço. Grave `preco_min` e `preco_max` nulos nesse exemplo.
 - Unidade do pedido mínimo: o CSV traz "Pieces", "Piece", "Bags", "Pairs", "Sets", "Set" e "PCS". Guarde o texto em `moq_unidade` e o número em `moq`.
-- `produto_id` da lista fica nulo aqui; a E494 liga ao produto piloto.
+- `produto_id` da lista fica nulo aqui; a E501 liga ao produto piloto.
 - Aprovação do dono: carga real em produção. A PR fica aberta.
 
 **Pronto quando**
@@ -143,20 +143,20 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - Não corrigir nem completar dado do CSV com pesquisa própria.
 - Não coletar fábricas novas nem rodar robô em marketplace.
 
-### E494 — Carregar os produtos piloto com o preço pago hoje ao fornecedor nacional
+### E501 — Carregar os produtos piloto com o preço pago hoje ao fornecedor nacional
 - **Fase:** F30 · **Tipo:** dados
-- **Depende de:** E050, E068, E069, E070, E146, E180, E236, E439, E440, E484, E490, E492, E493
+- **Depende de:** E050, E068, E069, E070, E146, E180, E236, E446, E447, E491, E497, E499, E500
 - **Contrato:** tabelas `produto`, `produto_conformidade` e `produto_preco_historico` (`plano/contrato/dados_03_empresas_parceiros_produtos.md`); tabela `classificacao_fiscal_parecer` (`plano/contrato/dados_08_aduana_fiscal.md`); função `verificar_conformidade_produto`; `plano/05_MANUAL_DA_IMPORTACAO.md` (seção 1.3, produto piloto)
 - **Arquivos:** `scripts/gerar-carga-real.ts` (subcomando `produtos`), `supabase/seeds/reais/produtos_piloto.modelo.json`, `supabase/seeds/reais/produtos_piloto.json`, `supabase/seeds/reais/04_produtos_piloto.sql`, `supabase/tests/carga_real_produtos.test.sql`
 
 **O que fazer**
-1. Crie `produtos_piloto.modelo.json`, sem dados, com uma lista de produtos e, em cada um: `nome`, `nome_en`, `sku_promo`, `gifts_produto_id`, `ncm`, `ncm_confianca`, `material`, medidas e peso da unidade, dados da caixa (unidades por caixa, medidas, peso bruto), as cinco marcas de conformidade (`tem_bateria`, `tem_radiofrequencia`, `contato_alimento`, `uso_infantil`, `marca_terceiro`), `fornecedor_nacional` (um dos seis importadores da E492), `preco_nacional_brl`, `preco_nacional_em`, `preco_alvo_usd`, `volume_anual_estimado`; e `esperado`.
-2. Peça ao dono a lista dos produtos piloto e preencha `produtos_piloto.json`. O primeiro é a mochila escolar, objeto do estudo e da E497. O preço pago hoje e a data vêm da última compra ao fornecedor nacional, informados pelo dono.
-3. NCM da mochila: `42029200` (com a superfície exterior de folhas de plástico ou de matérias têxteis), com `ncm_confianca = 'sugerida'` até o despachante validar. Confira que o código existe em `ncm`. Se a tabela ainda estiver vazia em produção, o administrador roda antes, uma vez, o conector `fonte-siscomex-ncm` (E236); as demais fontes são ligadas na E495.
-4. `preco_alvo_usd` da mochila escolar: a faixa do menor preço escolar da lista da E493, US$ 1,82 a US$ 2,74 (posição 27, pedido mínimo de 1.000). Grave o teto e escreva em `observacao` que é preço de vitrine.
+1. Crie `produtos_piloto.modelo.json`, sem dados, com uma lista de produtos e, em cada um: `nome`, `nome_en`, `sku_promo`, `gifts_produto_id`, `ncm`, `ncm_confianca`, `material`, medidas e peso da unidade, dados da caixa (unidades por caixa, medidas, peso bruto), as cinco marcas de conformidade (`tem_bateria`, `tem_radiofrequencia`, `contato_alimento`, `uso_infantil`, `marca_terceiro`), `fornecedor_nacional` (um dos seis importadores da E499), `preco_nacional_brl`, `preco_nacional_em`, `preco_alvo_usd`, `volume_anual_estimado`; e `esperado`.
+2. Peça ao dono a lista dos produtos piloto e preencha `produtos_piloto.json`. O primeiro é a mochila escolar, objeto do estudo e da E504. O preço pago hoje e a data vêm da última compra ao fornecedor nacional, informados pelo dono.
+3. NCM da mochila: `42029200` (com a superfície exterior de folhas de plástico ou de matérias têxteis), com `ncm_confianca = 'sugerida'` até o despachante validar. Confira que o código existe em `ncm`. Se a tabela ainda estiver vazia em produção, o administrador roda antes, uma vez, o conector `fonte-siscomex-ncm` (E236); as demais fontes são ligadas na E502.
+4. `preco_alvo_usd` da mochila escolar: a faixa do menor preço escolar da lista da E500, US$ 1,82 a US$ 2,74 (posição 27, pedido mínimo de 1.000). Grave o teto e escreva em `observacao` que é preço de vitrine.
 5. Gere `04_produtos_piloto.sql` com o subcomando `produtos`, idempotente por `sku_promo` ou por `gifts_produto_id`: uma linha em `produto`, com `status = 'em_estudo'`, e uma em `produto_preco_historico`, com `origem = 'nacional'`, moeda BRL, o importador e a data.
 6. Depois da carga, rode `verificar_conformidade_produto` para cada produto: as linhas de `produto_conformidade` nascem das exigências do NCM e das marcas.
-7. Ligue `lista_sourcing.produto_id` da lista da E493 ao produto da mochila.
+7. Ligue `lista_sourcing.produto_id` da lista da E500 ao produto da mochila.
 8. Crie o teste pgTAP e abra a PR.
 
 **Detalhes que não podem faltar**
@@ -184,9 +184,9 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 - Não inventar medida, peso, preço ou volume anual.
 - Não marcar `ncm_confianca` como `conferida` sem parecer do despachante.
 
-### E495 — Ligar as fontes abertas e conferir as primeiras execuções
+### E502 — Ligar as fontes abertas e conferir as primeiras execuções
 - **Fase:** F30 · **Tipo:** dados
-- **Depende de:** E235, E236, E237, E238, E239, E240, E241, E242, E243, E244, E245, E246, E247, E248, E250, E266, E393, E486, E490, E492
+- **Depende de:** E235, E236, E237, E238, E239, E240, E241, E242, E243, E244, E245, E246, E247, E248, E250, E266, E400, E493, E497, E499
 - **Contrato:** `plano/contrato/integracoes.md` (seção 2.2, fontes abertas e oficiais; seção 3, rotinas); tabelas `fonte_dados`, `fonte_execucao` e `fonte_item_bruto`; visão `vw_fonte_saude`; `pesquisa/07_fontes_gratuitas_e_apis.md` (fichas A1 a A19, F1 a F6 e seção 10)
 - **Arquivos:** `docs/operacao/primeiras_execucoes.md`, `PROGRESSO.md`
 
@@ -195,15 +195,15 @@ Contrato desta fase: `HISTORICO.md` (seções "Mapa" e "Sites de fornecedores e 
 2. `fonte-bcb-ptax`: confira em `cotacao_moeda` o dólar e o euro do dia pela PTAX e o yuan, a rúpia e o dólar de Hong Kong pelo arquivo de fechamento, contra a página do Banco Central. `fonte-siscomex-ncm` e `fonte-siscomex-atributos`: `ncm` com cerca de 15 mil códigos e o código `42029200` presente; `ncm_exigencia` com os órgãos ligados aos atributos.
 3. `fonte-aliquotas-ncm`: em `ncm_aliquota`, a NCM 4202.92.00 com imposto de importação de 35% e IPI de 6,5%, e a 9608.10.00 com 18% e 20% (valores do teste de 27/12/2026 em `pesquisa/07_fontes_gratuitas_e_apis.md`, fichas A6 e A7). Se a planilha vigente trouxer outro valor, vale a planilha: anote a diferença.
 4. `fonte-feriados`: feriados de 2027 do Brasil, da China e da Índia; confira o Ano Novo Chinês (feriado de 05 a 13/02/2027) e a Semana Dourada (01 a 07/10/2027). `fonte-unlocode`: portos e aeroportos do Brasil, da China, da Índia e de Hong Kong; confira Ningbo e Santos.
-5. `fonte-defesa-comercial`: as medidas em vigor entram e cada uma abre alerta de revisão; um administrador revisa antes de a medida valer no cálculo. `fonte-sancoes`: a triagem roda sobre os 14 fornecedores da E492.
-6. `fonte-anatel`: confira em `homologacao_anatel` as seis homologações da Liu Jiapei com fabricante Dongguan Chuangyizhe, ligadas ao importador XBZ e ao fornecedor. Se o conector criou a evidência automática do mesmo fato, cancele a evidência manual da E492 com o motivo "substituída pela automática" e rode `recalcular_classe_fornecedor`.
-7. `fonte-cnpj`: rode para os 12 CNPJs da E492; razão social, endereço, situação e data de abertura têm de bater com o histórico. Ajuste o tipo de Stricker e Artfacas pelo que a consulta devolver.
-8. `fonte-registro-empresa`: rode para as empresas de Hong Kong da E492 (Fengnian Lixin, Baitaixing e Pacific Trade Group).
+5. `fonte-defesa-comercial`: as medidas em vigor entram e cada uma abre alerta de revisão; um administrador revisa antes de a medida valer no cálculo. `fonte-sancoes`: a triagem roda sobre os 14 fornecedores da E499.
+6. `fonte-anatel`: confira em `homologacao_anatel` as seis homologações da Liu Jiapei com fabricante Dongguan Chuangyizhe, ligadas ao importador XBZ e ao fornecedor. Se o conector criou a evidência automática do mesmo fato, cancele a evidência manual da E499 com o motivo "substituída pela automática" e rode `recalcular_classe_fornecedor`.
+7. `fonte-cnpj`: rode para os 12 CNPJs da E499; razão social, endereço, situação e data de abertura têm de bater com o histórico. Ajuste o tipo de Stricker e Artfacas pelo que a consulta devolver.
+8. `fonte-registro-empresa`: rode para as empresas de Hong Kong da E499 (Fengnian Lixin, Baitaixing e Pacific Trade Group).
 9. `fonte-comexstat` e `fonte-comtrade`: carregue `preco_referencia_ncm` para o NCM de cada produto piloto, origem China e Índia, últimos 12 meses.
 10. Escreva `docs/operacao/primeiras_execucoes.md`: por fonte, data, situação, itens lidos e novos, a conferência feita e o que divergiu da pesquisa.
 
 **Detalhes que não podem faltar**
-- Ligar fonte em produção é ato do administrador, com o acordo do dono. Fonte paga e opcional fica desligada (E496). `fonte-portal-unico` fica desligada até a empresa ter chave de acesso.
+- Ligar fonte em produção é ato do administrador, com o acordo do dono. Fonte paga e opcional fica desligada (E503). `fonte-portal-unico` fica desligada até a empresa ter chave de acesso.
 - Cada execução tem de terminar com `fonte_execucao.situacao` igual a `concluida` ou `concluida_com_avisos`, e a fila de `fonte_item_bruto` da fonte tem de esvaziar.
 - A base da Anatel tem cerca de 160 mil linhas: rode fora do horário de uso e acompanhe o tempo. No estudo, Asia Import, Stricker, 88 Brindes, Artfacas e HWJ não tinham homologação: resultado diferente não é erro, é dado novo, e vai para o documento.
 - Fontes de consulta manual com link (habilitação no comércio exterior, simuladores com captcha, Inmetro) aparecem na tela como manuais. Não tente automatizar.
@@ -227,22 +227,22 @@ Em produção, por leitura: `select codigo, ultima_situacao, ultima_execucao_em 
 - Não alterar alíquota ou medida à mão para bater com a pesquisa.
 - Não contornar captcha nem bloqueio de site.
 
-### E496 — Ligar a fonte paga escolhida e importar os embarques da XBZ
+### E503 — Ligar a fonte paga escolhida e importar os embarques da XBZ
 - **Fase:** F30 · **Tipo:** dados
-- **Depende de:** E187, E188, E189, E255, E256, E260, E261, E262, E266, E378, E379, E390, E391, E392, E394, E460, E481, E487, E492, E495
+- **Depende de:** E187, E188, E189, E255, E256, E260, E261, E262, E266, E385, E386, E397, E398, E399, E401, E467, E488, E494, E499, E502
 - **Contrato:** decisão D-11 (`plano/00_VISAO_E_ARQUITETURA.md`, seção 8); funções de borda `fonte-logcomex-embarques`, `fonte-logcomex-ncm` e `importar-arquivo-embarques` (`plano/contrato/integracoes.md`); tabelas `fonte_consumo`, `layout_importacao`, `importacao_arquivo` e `cobertura_fonte`; `pesquisa/01b_logcomex_api_referencia.md` (seções 3 e 6); `pesquisa/01_logcomex_e_52wmb.md` (seção "52wmb: API e exportação"); `HISTORICO.md` (seções "Qual sistema assinar" e "Logcomex: o que foi testado")
-- **Arquivos:** `docs/operacao/fonte_paga_xbz.md`, as gravações da fonte em `supabase/functions/<conector>/gravacoes/` (E460), `PROGRESSO.md`
+- **Arquivos:** `docs/operacao/fonte_paga_xbz.md`, as gravações da fonte em `supabase/functions/<conector>/gravacoes/` (E467), `PROGRESSO.md`
 
 **O que fazer**
 1. A escolha da fonte é do dono (decisão D-11). Registre em `PROGRESSO.md` qual das duas entradas ele escolheu e a data. Sem escolha, a etapa para aqui.
 2. Entrada A, API da Logcomex contratada. Antes de qualquer consulta que gaste o plano: o dono grava `LOGCOMEX_BI_API_KEY` e `LOGCOMEX_BI_PRODUCT_SIGNATURE` (`bi-importacao` para a importação marítima do Brasil); chame `GET /filters`, que não consome pesquisa, e procure o campo de exportador e o filtro por CNPJ do consignatário.
 3. Ainda na entrada A, faça uma única chamada `POST /details` com o período de um mês e o consignatário Liu Jiapei. Se a resposta não trouxer o nome do exportador, pare e avise o dono: a documentação lista 35 campos sem exportador. A alternativa é o `fonte-logcomex-ncm`, que devolve provável exportador, com `LOGCOMEX_NCM_API_KEY`.
-4. Com o exportador confirmado, defina em `fonte_dados` o teto mensal (`orcamento_mensal_usd`), ligue a fonte e rode `fonte-logcomex-embarques` para os dois CNPJs da XBZ, nos últimos 12 meses fechados, com até 5.000 itens por página e no máximo 60 chamadas por minuto. Regrave as respostas de teste da E460 com a resposta real, sem dado pessoal.
+4. Com o exportador confirmado, defina em `fonte_dados` o teto mensal (`orcamento_mensal_usd`), ligue a fonte e rode `fonte-logcomex-embarques` para os dois CNPJs da XBZ, nos últimos 12 meses fechados, com até 5.000 itens por página e no máximo 60 chamadas por minuto. Regrave as respostas de teste da E467 com a resposta real, sem dado pessoal.
 5. Entrada B, arquivo exportado do 52wmb. O dono contrata o plano que permite exportar, entra no site, exporta os embarques da Liu Jiapei e entrega o arquivo. Ninguém automatiza o site.
 6. Ainda na entrada B, em `/inteligencia/importar`: envie o arquivo e escolha a fonte `wmb52`. O layout do 52wmb da E262 é um rascunho, sem mapeamento, porque o formato do arquivo não era conhecido: monte o mapeamento com as colunas reais do arquivo, salve o layout, veja a prévia, valide e importe. Se o plano contratado não exportar, digite os embarques que a tela do 52wmb mostra em um arquivo no layout genérico e importe do mesmo jeito.
 7. Nas duas entradas: espere `processar-itens-brutos` esvaziar a fila; resolva os nomes em `/inteligencia/deduplicacao`, começando pelos de mais registros; rode `consolidar-inteligencia`.
 8. Confira contra o estudo, no perfil da XBZ: os cinco maiores fornecedores do 52wmb até 01/11/2025 eram Yiwu Higift (1.242 transações, 74,73%), Lishui Qingtian Action (252, 15,16%), Baitaixing Supply Chain (42, 2,53%), Yiwu City Defa Trading (41, 2,47%) e Yiwu Overflow (14, 0,84%), de 1.662 transações. Explique no documento cada diferença de contagem (período, fonte, tipo de BL).
-9. Ligue o monitoramento da XBZ (E492) à fonte ativa, marque os achados da E492 como vistos, com a ação "confirmado por embarques", e rode a classificação dos fornecedores novos.
+9. Ligue o monitoramento da XBZ (E499) à fonte ativa, marque os achados da E499 como vistos, com a ação "confirmado por embarques", e rode a classificação dos fornecedores novos.
 10. Escreva `docs/operacao/fonte_paga_xbz.md`: fonte escolhida, plano, período, registros lidos, novos e duplicados, consumo e custo (`fonte_consumo`), cobertura (`cobertura_fonte`) e o que ficou sem resolver.
 
 **Detalhes que não podem faltar**
@@ -272,19 +272,19 @@ Em produção, por leitura: `select f.nome_en, r.qtd_embarques, r.participacao_e
 - Não consultar os outros cinco importadores nem outros produtos da Logcomex.
 - Não esconder diferença de contagem: explique.
 
-### E497 — Rodar a simulação real de mochila escolar em três cenários de porto, estado e modalidade
+### E504 — Rodar a simulação real de mochila escolar em três cenários de porto, estado e modalidade
 - **Fase:** F30 · **Tipo:** dados
-- **Depende de:** E210, E211, E212, E213, E234, E424, E425, E426, E427, E428, E429, E491, E493, E494, E495
+- **Depende de:** E210, E211, E212, E213, E234, E431, E432, E433, E434, E435, E436, E498, E500, E501, E502
 - **Contrato:** `plano/contrato/motor_de_custo.md` (seções 2 a 4 e 6); funções de borda `calcular-custo` e `comparar-cenarios`; tabelas `simulacao_custo`, `simulacao_item` e `simulacao_comparacao` (`plano/contrato/dados_09_financeiro_custos.md`); telas `/simulador/nova`, `/simulador/:id` e `/simulador/comparar/:id`; decisão D-12 (fechada como "simular as três modalidades e decidir depois": a modalidade sai aqui); `pesquisa/05_portos_estados_incentivos.md` (seções 1, 3, 4, 6 e 7)
 - **Arquivos:** `dados/simulacao_mochila_escolar.json`, `docs/operacao/simulacao_mochila_escolar.md`
 
 **O que fazer**
 1. Crie `dados/simulacao_mochila_escolar.json` com as premissas, cada uma com valor, unidade, fonte (arquivo e seção, ou "informado pelo dono") e a marca `a_conferir` quando for o caso.
-2. Premissas do produto: a mochila escolar da E494; NCM `42029200`; quantidade definida com o dono; preço unitário de US$ 2,74, teto da faixa da Quanzhou Xinwang Bags (posição 27 da lista da E493, faixa de 1,82 a 2,74, pedido mínimo de 1.000); peso e cubagem da ficha do produto; preço nacional de referência da E494.
+2. Premissas do produto: a mochila escolar da E501; NCM `42029200`; quantidade definida com o dono; preço unitário de US$ 2,74, teto da faixa da Quanzhou Xinwang Bags (posição 27 da lista da E500, faixa de 1,82 a 2,74, pedido mínimo de 1.000); peso e cubagem da ficha do produto; preço nacional de referência da E501.
 3. Premissas comuns: incoterm FOB; modal `maritimo_fcl`; câmbio do dia em `cotacao_moeda`; frete real, sempre informado, da cotação de um agente de carga, se houver, ou a referência de US$ 4.000 por contêiner de 40 pés de dezembro de 2026; seguro pelo parâmetro `seguro_padrao_pct`; despesas de destino pelas tarifas carregadas na E210; data de referência igual à data prevista do registro, informada pelo dono.
 4. Cenário 1, referência: importação `direta`, desembaraço no estado da sede (`configuracao_sistema.estado_sede`), pelo porto com serviço direto da Ásia que atende a sede.
 5. Cenário 2: importação `direta`, mesma empresa, por outro porto com serviço direto e capatazia menor, entre Itapoá, Navegantes, Itajaí, Paranaguá, Rio de Janeiro e Santos, somando o transporte até a sede.
-6. Cenário 3: via trading por `encomenda`, em estado com benefício. Use o `trading_contrato` real da E491; sem contrato, use a trading e as taxas que o dono informar, marcadas como premissa. Informe o preço de venda, para o ganho fiscal sair do valor de saída real; sem ele, o motor estima e avisa.
+6. Cenário 3: via trading por `encomenda`, em estado com benefício. Use o `trading_contrato` real da E498; sem contrato, use a trading e as taxas que o dono informar, marcadas como premissa. Informe o preço de venda, para o ganho fiscal sair do valor de saída real; sem ele, o motor estima e avisa.
 7. Como comprador, crie a simulação do cenário 1 em `/simulador/nova`, abra `/simulador/comparar/:id`, gere os cenários 2 e 3 e a conta e ordem no `GeradorDeCenarios` e rode. Dê à comparação o nome "Mochila escolar — três cenários — <data>" e o tipo `porto_e_estado`; antes de criar, confira que não existe outra com o mesmo nome.
 8. Confira o resultado com as regras de "Detalhes" e refaça à mão, em planilha fora do sistema, os tributos do cenário 1: os valores têm de bater centavo a centavo com a memória de cálculo.
 9. Se a data de referência for anterior a 01/03/2027, repita a comparação com a data de 01/03/2027, para mostrar o efeito da troca de regime.
@@ -304,7 +304,7 @@ Em produção, por leitura: `select f.nome_en, r.qtd_embarques, r.participacao_e
 - [ ] A comparação tem os três cenários e o quarto, de conta e ordem, calculados, com memória e avisos: direta, conta e ordem e encomenda
 - [ ] Com o mesmo frete, o ICMS dos cenários 1 e 2 é igual
 - [ ] A conta à mão do cenário 1 bate com a memória, centavo a centavo
-- [ ] Cada cenário mostra a economia contra o preço nacional da E494
+- [ ] Cada cenário mostra a economia contra o preço nacional da E501
 - [ ] O documento foi apresentado e a decisão do dono está registrada, ou a pendência está anotada
 
 **Como verificar**
@@ -315,28 +315,28 @@ Em produção, por leitura: `select s.nome, s.modalidade, s.custo_total_brl, s.f
 - Não apresentar o resultado como apuração fiscal.
 - Não abrir processo nem pedido a partir desta simulação.
 
-### E498 — Conduzir um processo piloto de ponta a ponta e revisar com o dono
+### E505 — Conduzir um processo piloto de ponta a ponta e revisar com o dono
 - **Fase:** F30 · **Tipo:** preparo
-- **Depende de:** E463, E479, E482, E490, E491, E492, E493, E494, E495, E497
-- **Contrato:** `plano/05_MANUAL_DA_IMPORTACAO.md` (seções 2 a 7); telas de processo (`plano/contrato/telas_1_acesso_inicio_processos.md`); guia da primeira importação (E479)
+- **Depende de:** E470, E486, E489, E497, E498, E499, E500, E501, E502, E504
+- **Contrato:** `plano/05_MANUAL_DA_IMPORTACAO.md` (seções 2 a 7); telas de processo (`plano/contrato/telas_1_acesso_inicio_processos.md`); guia da primeira importação (E486)
 - **Arquivos:** `docs/operacao/piloto_roteiro.md`, `docs/operacao/piloto_revisao.md`, `PROGRESSO.md`
 
 **O que fazer**
-1. O piloto roda em homologação. Antes, o dono dispara lá as cargas reais da E491 à E494, e o administrador liga as fontes abertas.
-2. Escreva `docs/operacao/piloto_roteiro.md`: o roteiro das 14 etapas, na mesma ordem da E463, para ser conduzido por pessoas. Para cada etapa: quem atua (comprador, financeiro, diretor), o que fazer na tela, o que o sistema deve travar e o que observar.
-3. Prepare o material fictício: proforma, invoice, packing list, rascunho de BL, relatório de inspeção, comprovante de remessa e nota de entrada (os PDFs da E463 servem), todos com a palavra "FICTÍCIO".
+1. O piloto roda em homologação. Antes, o dono dispara lá as cargas reais da E498 à E501, e o administrador liga as fontes abertas.
+2. Escreva `docs/operacao/piloto_roteiro.md`: o roteiro das 14 etapas, na mesma ordem da E470, para ser conduzido por pessoas. Para cada etapa: quem atua (comprador, financeiro, diretor), o que fazer na tela, o que o sistema deve travar e o que observar.
+3. Prepare o material fictício: proforma, invoice, packing list, rascunho de BL, relatório de inspeção, comprovante de remessa e nota de entrada (os PDFs da E470 servem), todos com a palavra "FICTÍCIO".
 4. Convide em homologação o dono (diretor) e ao menos um comprador e dois financeiros: um financeiro propõe a conta, o outro verifica, e o diretor dá a segunda aprovação de cada pagamento.
-5. Sessão 1, do planejamento ao sinal: abrir o processo "PILOTO — Mochila escolar — fictício" a partir da simulação da E497; cotação com resposta por link público, aberta em outro aparelho; pedido e proforma; verificação da conta bancária por pessoa diferente; sinal com a primeira aprovação do financeiro e a segunda do diretor.
+5. Sessão 1, do planejamento ao sinal: abrir o processo "PILOTO — Mochila escolar — fictício" a partir da simulação da E504; cotação com resposta por link público, aberta em outro aparelho; pedido e proforma; verificação da conta bancária por pessoa diferente; sinal com a primeira aprovação do financeiro e a segunda do diretor.
 6. Sessão 2, da produção ao encerramento: andamento pelo link do fornecedor; inspeção reprovada e depois aprovada; embarque com contêiner e conferência cruzada; saldo contra cópia do BL, com as duas aprovações; eventos de rastreio lançados à mão; free time com alerta (ponha o fim do free time para daqui a 3 dias e espere a rotina); DUIMP fictícia; nota; devolução do vazio; recebimento pelo celular; custos, rateio e fechamento.
 7. Em cada etapa, pergunte ao dono e anote em `docs/operacao/piloto_revisao.md`: o que confundiu, o que faltou, o que sobrou, o ajuste pedido e a prioridade.
-8. Classifique cada ajuste: configuração (etapas, listas de verificação, alertas, textos), que vai para a E499; defeito (o sistema não fez o que o contrato manda), que vira PR de correção com teste; ideia nova, que vai para o plano de evolução da E500.
+8. Classifique cada ajuste: configuração (etapas, listas de verificação, alertas, textos), que vai para a E506; defeito (o sistema não fez o que o contrato manda), que vira PR de correção com teste; ideia nova, que vai para o plano de evolução da E507.
 9. Feche a revisão com o dono e registre em `PROGRESSO.md` a data e a frase dele dando o piloto por revisado.
 
 **Detalhes que não podem faltar**
-- Nada fictício entra em produção. Se o dono não aprovou o projeto de homologação (E482), o piloto roda na máquina, com o banco local, e isso fica escrito.
+- Nada fictício entra em produção. Se o dono não aprovou o projeto de homologação (E489), o piloto roda na máquina, com o banco local, e isso fica escrito.
 - Nenhum dinheiro e nenhum aviso de verdade: integração no nível 0, destinos de eventos inativos, e-mails só para os participantes, fornecedor e parceiros fictícios.
 - As travas a mostrar ao dono, uma a uma: saída de etapa com item obrigatório pendente; forçar etapa só com papel e justificativa; pagamento com conta não verificada; pagamento de qualquer valor sem a segunda aprovação, de um diretor; saldo sem cópia do BL; saldo com inspeção reprovada; troca de conta travando pagamento; fechamento com custo previsto sem realizado.
-- O dono usa o guia da primeira importação (E479) como apoio; anote onde o guia não ajudou.
+- O dono usa o guia da primeira importação (E486) como apoio; anote onde o guia não ajudou.
 - Mostre também o que muda por modalidade: abra um segundo processo, por `encomenda`, só até a etapa `pedido`, para o dono ver as etapas que passam à trading.
 - No fim, registre as lições pela tela `/conhecimento/licoes` e transforme ao menos uma em item de lista de verificação, para provar o caminho.
 - O executor conduz e anota; quem decide o que muda é o dono.
@@ -354,20 +354,20 @@ Em homologação: `select p.codigo, p.status, (select count(*) from processo_eta
 
 **Não fazer**
 - Não criar o piloto em produção.
-- Não mudar configuração durante a sessão para agradar: anote e trate na E499.
+- Não mudar configuração durante a sessão para agradar: anote e trate na E506.
 - Não corrigir defeito sem teste que o reproduza.
 
-### E499 — Treinar o time e ajustar etapas, listas de verificação e regras de alerta
+### E506 — Treinar o time e ajustar etapas, listas de verificação e regras de alerta
 - **Fase:** F30 · **Tipo:** preparo
-- **Depende de:** E216, E217, E219, E284, E450, E451, E452, E453, E478, E479, E498
+- **Depende de:** E216, E217, E219, E291, E457, E458, E459, E460, E485, E486, E505
 - **Contrato:** telas `/config/kanban`, `/config/alertas`, `/config/verificacoes`, `/config/documentos`, `/config/usuarios` e `/config/sistema` (`plano/contrato/telas_3_financeiro_simuladores_cadastros.md`); `plano/contrato/permissoes.md`; `plano/05_MANUAL_DA_IMPORTACAO.md` (seções 2, 5 e 6)
 - **Arquivos:** `docs/operacao/treinamento.md`, `docs/operacao/ajustes_pos_piloto.md`, os arquivos de carga da E216, da E217 e da E219 que receberem ajuste
 
 **O que fazer**
 1. Com o dono, defina quem usa o sistema e o papel de cada pessoa, pelos grupos de `permissoes.md`. O administrador convida os usuários em produção pela tela `/config/usuarios`.
 2. Escreva `docs/operacao/treinamento.md` com seis encontros, cada um com objetivo, telas, exercício e quem participa: (1) painel, pendências, exceções e Kanban; (2) inteligência: importadores, embarques, fila de nomes e fontes; (3) fornecedores, listas, cotação por link e comparador; (4) processo: pedido, produção, inspeção, embarque, documentos e conferência cruzada; (5) financeiro: conta bancária e verificação, pagamentos e travas, câmbio, numerário, custos e fechamento; (6) administrador: usuários, parâmetros fiscais com base legal, parâmetros do sistema, alertas e auditoria.
-3. Os exercícios são feitos em homologação, com os manuais por papel (E478) e o guia (E479). Cada pessoa cumpre a lista de tarefas do seu papel sem ajuda; anote onde travou.
-4. Aplique os ajustes de configuração pedidos no piloto (E498), em homologação primeiro: prazos e limites das etapas e textos de orientação em `/config/kanban`; itens das listas de cada etapa; parâmetros, severidade, canais e destinatários em `/config/alertas`; modelos em `/config/verificacoes`; tolerâncias em `/config/sistema`. A alçada fica em 0; mudar é decisão do dono, com motivo.
+3. Os exercícios são feitos em homologação, com os manuais por papel (E485) e o guia (E486). Cada pessoa cumpre a lista de tarefas do seu papel sem ajuda; anote onde travou.
+4. Aplique os ajustes de configuração pedidos no piloto (E505), em homologação primeiro: prazos e limites das etapas e textos de orientação em `/config/kanban`; itens das listas de cada etapa; parâmetros, severidade, canais e destinatários em `/config/alertas`; modelos em `/config/verificacoes`; tolerâncias em `/config/sistema`. A alçada fica em 0; mudar é decisão do dono, com motivo.
 5. Para cada regra de alerta alterada, use o `TestarRegra` e confira o que dispararia hoje.
 6. Replique cada ajuste no arquivo de carga correspondente (`supabase/seeds/e216_*.sql`, `e217_*.sql` ou `e219_*.sql`), na mesma PR, para o banco local e os próximos ambientes nascerem iguais à produção.
 7. Escreva `docs/operacao/ajustes_pos_piloto.md`: o que mudou, valor anterior, valor novo, quem pediu e a data.
@@ -399,28 +399,28 @@ Em produção, por leitura: `select r.role, count(*) from user_roles r group by 
 - Não mudar código para atender pedido de configuração.
 - Não dar papel acima do necessário para destravar um exercício.
 
-### E500 — Fazer o aceite do sistema e registrar o plano de evolução
+### E507 — Fazer o aceite do sistema e registrar o plano de evolução
 - **Fase:** F30 · **Tipo:** preparo
-- **Depende de:** E469, E470, E480, E485, E486, E489, E490, E496, E497, E498, E499
+- **Depende de:** E476, E477, E487, E492, E493, E496, E497, E503, E504, E505, E506
 - **Contrato:** `plano/README.md` (seções 2, 3 e 6); `plano/00_VISAO_E_ARQUITETURA.md` (seções 1, 2, 3 e 8); `plano/contrato/integracoes.md` (seção 5.1, níveis de integração); `plano/01_ANALISE_DOS_SISTEMAS.md` (seção 7); tabela `decisao_registro` (`plano/contrato/dados_10_conhecimento_riscos.md`)
 - **Arquivos:** `docs/operacao/aceite.md`, `docs/arquitetura/plano_de_evolucao.md`, `PROGRESSO.md`, `plano/CHECKLIST.md`
 
 **O que fazer**
 1. Escreva `docs/operacao/aceite.md` com os critérios de "Detalhes". Cada critério tem: como foi conferido, a evidência (comando com saída, consulta ou endereço da tela) e a situação (cumprido, cumprido com ressalva, não cumprido).
 2. Rode as conferências automáticas na `main` atual e cole a saída: `npm run verificar`, `npm run e2e`, `node scripts/verificar-contrato --estrito`, `npm run docs:ci` e `python3 plano/ferramentas/validar_plano.py`, mais `python3 plano/ferramentas/simulador/rodar.py --rodada 99`.
-3. Confira as quatro perguntas do sistema com dado real, em produção: de quem a XBZ compra (perfil do importador, E496); quem é fábrica (os 14 fornecedores com evidências e a lista de 100 fábricas); quanto custa trazer e por onde (a comparação da E497); em que pé está cada importação (o Kanban pronto e o piloto da E498 em homologação).
+3. Confira as quatro perguntas do sistema com dado real, em produção: de quem a XBZ compra (perfil do importador, E503); quem é fábrica (os 14 fornecedores com evidências e a lista de 100 fábricas); quanto custa trazer e por onde (a comparação da E504); em que pé está cada importação (o Kanban pronto e o piloto da E505 em homologação).
 4. Confira `plano/CHECKLIST.md` e `PROGRESSO.md`: as 500 etapas marcadas, cada uma com PR e evidência. Liste as que ficaram com ressalva.
-5. Liste as decisões D-01 a D-14 com a situação final (fechadas em 27/12/2026; a modalidade, D-12, pela E497) e as PRs que continuam abertas para o dono, em outros repositórios inclusive (kit, manual do ecossistema).
+5. Liste as decisões D-01 a D-14 com a situação final (fechadas em 27/12/2026; a modalidade, D-12, pela E504) e as PRs que continuam abertas para o dono, em outros repositórios inclusive (kit, manual do ecossistema).
 6. Escreva `docs/arquitetura/plano_de_evolucao.md` com o que ficou para depois. Para cada item: o que é, por que ficou fora, o que precisa existir antes (decisão, contrato, chave, PR em outro repositório) e o tamanho (pequeno, médio ou grande). Sem data.
 7. Registre cada item do plano de evolução em `decisao_registro`, pela tela `/conhecimento/decisoes`, com `tipo = 'arquitetura'` e `status = 'proposta'`.
 8. Abra a PR final com os dois documentos e peça o aceite ao dono. O aceite é a aprovação dele, por escrito, na PR.
-9. Depois do aceite, marque a E500 em `plano/CHECKLIST.md` e registre a data em `PROGRESSO.md`.
+9. Depois do aceite, marque a E507 em `plano/CHECKLIST.md` e registre a data em `PROGRESSO.md`.
 
 **Detalhes que não podem faltar**
 - Critérios de aceite: (1) contrato inteiro no código: os seis totais de `scripts/verificar-contrato.mjs` iguais aos que `python3 plano/ferramentas/validar_plano.py` imprime, com zero pendência no modo estrito; (2) integração contínua verde em `main`, com as cinco jornadas de ponta a ponta; (3) os casos de referência do motor batendo centavo a centavo; (4) revisão de segurança sem achado crítico aberto, RLS em todas as tabelas, exportação desligada e nenhuma política de exclusão fora do contrato; (5) produção publicada, com os cabeçalhos do front e `saude` respondendo; (6) as rotinas da seção 3 de `integracoes.md` sem alerta de rotina parada por 7 dias seguidos: as diárias com batimento todo dia, as semanais com um batimento e as mensais com uma execução concluída; (7) cópia de segurança ligada e restauração provada depois da carga real; (8) fontes abertas rodando e a fonte paga no estado decidido pelo dono; (9) os seis importadores, os 14 fornecedores, a lista de 100 fábricas e os produtos piloto carregados e conferidos por contagem; (10) a comparação de mochila escolar feita e a decisão do dono registrada ou pendente por escrito; (11) piloto revisado pelo dono; (12) time treinado, com dois aptos a verificar conta bancária e um diretor para a segunda aprovação; (13) documentação completa e gerada sem diferença; (14) dossiê no manual do ecossistema em PR; (15) limitações conhecidas escritas.
 - Limitações conhecidas que o aceite declara: os pontos em aberto do motor (referendo do plenário do STF, lista final de produtos com IPI, CBS e IBS na base do ICMS, crédito no Simples Nacional, alíquotas do Imposto Seletivo); o que a pesquisa deixou como NÃO VERIFICADO e ainda não foi conferido; a cobertura dos dados de embarque; o nível de integração em que o sistema está.
 - Plano de evolução, itens obrigatórios: (a) transmissão ao Portal Único (declaração, Catálogo de Produtos e licenças por API), hoje só leitura pelo `fonte-portal-unico`, dependente de chave de acesso da empresa ou da trading; (b) e-mail que cria ou atualiza processo pelos anexos, dependente do sistema que é dono da leitura de e-mail no ecossistema; (c) integração de nível 2: pagamento em moeda estrangeira no Finance, chegada prevista no Estoki, cadastro de fornecedor estrangeiro no Singu, revisão de NCM e custo importado no Gifts, cada uma com decisão do dono e PR no repositório do sistema.
-- Plano de evolução, demais itens a listar: os regimes tributários de 2029 a 2032 e de 2033; os outros cinco importadores na fonte paga; listas de fábricas de outros produtos; a Central de Acessos como fonte dos papéis; links públicos para despachante e agente (D-08); exceções de exportação (D-09); provedor de IA (D-10); rastreio por agregador contratado; as fontes classificadas como "incorporar depois" na pesquisa 07; a política de retenção (E488); as lacunas do contrato apontadas nos arquivos de `plano/etapas/`.
+- Plano de evolução, demais itens a listar: os regimes tributários de 2029 a 2032 e de 2033; os outros cinco importadores na fonte paga; listas de fábricas de outros produtos; a Central de Acessos como fonte dos papéis; links públicos para despachante e agente (D-08); exceções de exportação (D-09); provedor de IA (D-10); rastreio por agregador contratado; as fontes classificadas como "incorporar depois" na pesquisa 07; a política de retenção (E495); as lacunas do contrato apontadas nos arquivos de `plano/etapas/`.
 - O executor não aceita o próprio trabalho. Critério não cumprido fica escrito como não cumprido, com o que falta.
 - Sem promessa de prazo e sem estimativa em dias.
 
@@ -445,9 +445,9 @@ Em produção, por leitura: `select r.role, count(*) from user_roles r group by 
 
 Pontos ainda sem resposta no contrato. O executor relata na PR o que encontrar.
 
-- E492: não há lugar no contrato para o par importador e exportador conhecido só por contagem agregada (exemplo: 52wmb, 1.242 transações da Yiwu Higift para a Liu Jiapei); a etapa guarda em `monitoramento_achado`.
-- E492: o domínio `tipo_evidencia_classe` não tem valor para "quantidade de compradores" nem para "listado como agente de carga em diretório".
-- E492: `importador_cnpj.tipo` é obrigatório e o estudo não diz o tipo de todos os CNPJs; falta um valor "a conferir".
-- E493: `lista_sourcing_item.selos` é lista de nomes e o CSV traz só a quantidade.
-- E494: o contrato não prevê de onde o sistema lê o preço pago hoje ao fornecedor nacional; o valor é informado pelo dono.
-- E497: `simulacao_comparacao.tipo` aceita um valor só, e a comparação varia porto, estado e modalidade ao mesmo tempo; foi usado `porto_e_estado`.
+- E499: não há lugar no contrato para o par importador e exportador conhecido só por contagem agregada (exemplo: 52wmb, 1.242 transações da Yiwu Higift para a Liu Jiapei); a etapa guarda em `monitoramento_achado`.
+- E499: o domínio `tipo_evidencia_classe` não tem valor para "quantidade de compradores" nem para "listado como agente de carga em diretório".
+- E499: `importador_cnpj.tipo` é obrigatório e o estudo não diz o tipo de todos os CNPJs; falta um valor "a conferir".
+- E500: `lista_sourcing_item.selos` é lista de nomes e o CSV traz só a quantidade.
+- E501: o contrato não prevê de onde o sistema lê o preço pago hoje ao fornecedor nacional; o valor é informado pelo dono.
+- E504: `simulacao_comparacao.tipo` aceita um valor só, e a comparação varia porto, estado e modalidade ao mesmo tempo; foi usado `porto_e_estado`.
