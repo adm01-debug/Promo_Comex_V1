@@ -97,6 +97,21 @@
       "arquivo": "20261229120200_fonte_item_bruto.sql",
       "aplicada_em": null,
       "sha256": "3abcc30bda7d5e01edb399408bcff2121269348ab7aff71681e86d5d56b9b10c"
+    },
+    {
+      "arquivo": "20261229120300_fonte_consumo.sql",
+      "aplicada_em": null,
+      "sha256": "b4659b231cf80baec704f548b571edbc245c1ab3705a299258adba4ced4a5103"
+    },
+    {
+      "arquivo": "20261229120500_integracao_chamada_log_url.sql",
+      "aplicada_em": null,
+      "sha256": "4db5b6e6d169aff969bc9231a038f9f266ecffc94a0c57721a4e2689609647ee"
+    },
+    {
+      "arquivo": "20261229120600_pais_uf.sql",
+      "aplicada_em": null,
+      "sha256": "99f27f8ab3f170a8732cb627e785fffaa31f5bd54cfa43897c94ab882526f1a9"
     }
   ]
 }
