@@ -117,6 +117,16 @@
       "arquivo": "20261229120700_validar_cnpj_empresa.sql",
       "aplicada_em": null,
       "sha256": "79c84a4fdcf260144dfa3280e879d451c8174a46842098e42d2ee8de75679ee5"
+    },
+    {
+      "arquivo": "20261229130000_importador_nacional.sql",
+      "aplicada_em": null,
+      "sha256": "23465e267aecb71500605f40b375517f3393366005a9544f5ba49e89fd696833"
+    },
+    {
+      "arquivo": "20261229130100_importador_cnpj.sql",
+      "aplicada_em": null,
+      "sha256": "3a394ffaf8d0321a9e63745d6ca628aff6bfb130556efd79bac853cb4aa91450"
     }
   ]
 }
