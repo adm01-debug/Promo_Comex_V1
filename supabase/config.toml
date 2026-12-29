@@ -421,6 +421,11 @@ port = 54327
 backend = "postgres"
 
 # Experimental features may be deprecated any time
+# Padrao de toda funcao de borda (E221): verify_jwt = true. O gateway confere o JWT
+# antes de a funcao rodar. Quem for excecao precisa de bloco proprio ABAIXO com o
+# comentario explicando como se autentica (x-cron-secret, HMAC, token com hash ou
+# barramento do kit) -- regra 1 de plano/contrato/integracoes.md.
+
 # Modulo promo-tarefas (E020): as quatro funcoes autenticam por conta propria e o
 # gateway nao pode exigir JWT -- verify_jwt = true derrubaria cada uma antes da
 # conferencia. Blocos copiados de Promo_Supply_V2:supabase/config.toml.
