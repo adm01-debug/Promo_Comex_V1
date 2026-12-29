@@ -116,8 +116,8 @@ begin
   select count(*) into v_qtd
     from information_schema.columns
    where table_schema = 'public' and table_name = 'layout_importacao';
-  if v_qtd <> 21 then
-    v_falhas := v_falhas || array['layout_importacao deveria ter 21 colunas (12 do contrato, o id, 3 de cancelamento e 5 padrao); tem ' || v_qtd];
+  if v_qtd <> 20 then
+    v_falhas := v_falhas || array['layout_importacao deveria ter 20 colunas (11 do contrato, o id, 3 de cancelamento e 5 padrao); tem ' || v_qtd];
   end if;
 
   if not exists (select 1 from pg_constraint where conname = 'uq_layout_importacao_fonte_id_nome'
