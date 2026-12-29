@@ -107,6 +107,16 @@
       "arquivo": "20261229120500_integracao_chamada_log_url.sql",
       "aplicada_em": null,
       "sha256": "4db5b6e6d169aff969bc9231a038f9f266ecffc94a0c57721a4e2689609647ee"
+    },
+    {
+      "arquivo": "20261229120600_pais_uf.sql",
+      "aplicada_em": null,
+      "sha256": "99f27f8ab3f170a8732cb627e785fffaa31f5bd54cfa43897c94ab882526f1a9"
+    },
+    {
+      "arquivo": "20261229120700_validar_cnpj_empresa.sql",
+      "aplicada_em": null,
+      "sha256": "79c84a4fdcf260144dfa3280e879d451c8174a46842098e42d2ee8de75679ee5"
     }
   ]
 }
