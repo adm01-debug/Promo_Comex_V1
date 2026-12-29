@@ -14,9 +14,9 @@
  * - A mensagem de erro não diz se o usuário existe nem qual papel faltou.
  * - Nada aqui imprime valor de variável de ambiente.
  */
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { clienteDoUsuario } from './clients.ts';
-import { jsonResponse } from './http.ts';
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { clienteDoUsuario } from "./clients.ts";
+import { jsonResponse } from "./http.ts";
 
 /**
  * Valores do enum `public.app_role` do banco.
@@ -27,13 +27,13 @@ import { jsonResponse } from './http.ts';
  * `supabase/tests/funcoes_autorizacao.test.sql` reprova se o banco divergir.
  */
 export const PAPEIS = [
-  'admin',
-  'coordinator',
-  'buyer',
-  'finance',
-  'viewer',
-  'diretor',
-  'assistente',
+  "admin",
+  "coordinator",
+  "buyer",
+  "finance",
+  "viewer",
+  "diretor",
+  "assistente",
 ] as const;
 
 /** Papel do enum `public.app_role`. */
@@ -56,7 +56,7 @@ export class ErroDeAutenticacao extends Error {
     message: string,
   ) {
     super(message);
-    this.name = 'ErroDeAutenticacao';
+    this.name = "ErroDeAutenticacao";
   }
 }
 
@@ -75,12 +75,12 @@ function corpoDeErro(code: string, message: string, requestId?: string) {
 export async function getAuthUser(req: Request, requestId?: string): Promise<UsuarioAutenticado> {
   const supabase = clienteDoUsuario(req);
   if (!supabase) {
-    throw new ErroDeAutenticacao(401, 'NAO_AUTENTICADO', 'Autenticação necessária.');
+    throw new ErroDeAutenticacao(401, "NAO_AUTENTICADO", "Autenticação necessária.");
   }
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) {
-    throw new ErroDeAutenticacao(401, 'NAO_AUTENTICADO', 'Autenticação necessária.');
+    throw new ErroDeAutenticacao(401, "NAO_AUTENTICADO", "Autenticação necessária.");
   }
 
   return {
@@ -114,15 +114,15 @@ export async function requireRole(
   const usuario = await getAuthUser(req, requestId);
 
   if (papeis.length === 0) {
-    throw new ErroDeAutenticacao(403, 'SEM_PERMISSAO', 'Permissão insuficiente.');
+    throw new ErroDeAutenticacao(403, "SEM_PERMISSAO", "Permissão insuficiente.");
   }
 
-  const { data, error } = await usuario.supabase.rpc('comex_papel_em', { papeis });
+  const { data, error } = await usuario.supabase.rpc("comex_papel_em", { papeis });
   if (error) {
-    throw new ErroDeAutenticacao(403, 'SEM_PERMISSAO', 'Permissão insuficiente.');
+    throw new ErroDeAutenticacao(403, "SEM_PERMISSAO", "Permissão insuficiente.");
   }
   if (data !== true) {
-    throw new ErroDeAutenticacao(403, 'SEM_PERMISSAO', 'Permissão insuficiente.');
+    throw new ErroDeAutenticacao(403, "SEM_PERMISSAO", "Permissão insuficiente.");
   }
 
   return usuario;
@@ -130,7 +130,7 @@ export async function requireRole(
 
 /** Atalho: exige `admin`. */
 export function requireAdmin(req: Request, requestId?: string): Promise<UsuarioAutenticado> {
-  return requireRole(req, ['admin'], requestId);
+  return requireRole(req, ["admin"], requestId);
 }
 
 /**
@@ -139,7 +139,10 @@ export function requireAdmin(req: Request, requestId?: string): Promise<UsuarioA
  * Devolve `false` na hora quando uma das duas falta; o resto é comparação byte a
  * byte de tempo fixo.
  */
-export function timingSafeEqualStr(a: string | null | undefined, b: string | null | undefined): boolean {
+export function timingSafeEqualStr(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): boolean {
   if (!a || !b) return false;
   const bytesA = new TextEncoder().encode(a);
   const bytesB = new TextEncoder().encode(b);
@@ -161,11 +164,11 @@ export function timingSafeEqualStr(a: string | null | undefined, b: string | nul
  * sem imprimir valor.
  */
 export function verifyCronSecret(req: Request): boolean {
-  const segredo = Deno.env.get('CRON_SECRET') ?? '';
-  const recebido = req.headers.get('x-cron-secret') ?? '';
+  const segredo = Deno.env.get("CRON_SECRET") ?? "";
+  const recebido = req.headers.get("x-cron-secret") ?? "";
 
   if (!segredo) {
-    console.error('autenticacao: CRON_SECRET não configurado; rotina recusada');
+    console.error("autenticacao: CRON_SECRET não configurado; rotina recusada");
     return false;
   }
   if (!recebido) return false;
@@ -184,19 +187,19 @@ export async function getTenantId(
   usuario: UsuarioAutenticado,
 ): Promise<string> {
   const { data, error } = await usuario.supabase
-    .from('user_tenants')
-    .select('tenant_id, is_default, joined_at')
-    .eq('user_id', usuario.id)
-    .order('is_default', { ascending: false })
-    .order('joined_at', { ascending: true })
+    .from("user_tenants")
+    .select("tenant_id, is_default, joined_at")
+    .eq("user_id", usuario.id)
+    .order("is_default", { ascending: false })
+    .order("joined_at", { ascending: true })
     .limit(1)
     .maybeSingle();
 
   if (error) {
-    throw new ErroDeAutenticacao(403, 'SEM_EMPRESA', 'Usuário sem empresa vinculada.');
+    throw new ErroDeAutenticacao(403, "SEM_EMPRESA", "Usuário sem empresa vinculada.");
   }
   if (!data?.tenant_id) {
-    throw new ErroDeAutenticacao(403, 'SEM_EMPRESA', 'Usuário sem empresa vinculada.');
+    throw new ErroDeAutenticacao(403, "SEM_EMPRESA", "Usuário sem empresa vinculada.");
   }
 
   return data.tenant_id as string;

@@ -11,7 +11,7 @@
  *   Nunca devolva esse cliente em resposta nem escreva em log: o cliente carrega a
  *   chave.
  */
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 /** Variável ausente vira erro de configuração, nunca valor vazio em silêncio. */
 function exigir(nome: string): string {
@@ -24,7 +24,7 @@ function exigir(nome: string): string {
 export class ErroDeConfiguracao extends Error {
   constructor(readonly variavel: string) {
     super(`variável de ambiente ausente: ${variavel}`);
-    this.name = 'ErroDeConfiguracao';
+    this.name = "ErroDeConfiguracao";
   }
 }
 
@@ -38,13 +38,13 @@ const OPCOES = {
  * Sem `Authorization: Bearer <token>` devolve `null` -- quem chama transforma em 401.
  */
 export function clienteDoUsuario(req: Request): SupabaseClient | null {
-  const cabecalho = req.headers.get('authorization') ?? '';
+  const cabecalho = req.headers.get("authorization") ?? "";
   const achado = /^Bearer\s+(.+)$/i.exec(cabecalho.trim());
   if (!achado) return null;
   const token = achado[1].trim();
   if (!token) return null;
 
-  return createClient(exigir('SUPABASE_URL'), exigir('SUPABASE_ANON_KEY'), {
+  return createClient(exigir("SUPABASE_URL"), exigir("SUPABASE_ANON_KEY"), {
     ...OPCOES,
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
@@ -52,5 +52,5 @@ export function clienteDoUsuario(req: Request): SupabaseClient | null {
 
 /** Cliente de serviço: ignora a RLS. Ver a advertência no topo do arquivo. */
 export function clienteDeServico(): SupabaseClient {
-  return createClient(exigir('SUPABASE_URL'), exigir('SUPABASE_SERVICE_ROLE_KEY'), OPCOES);
+  return createClient(exigir("SUPABASE_URL"), exigir("SUPABASE_SERVICE_ROLE_KEY"), OPCOES);
 }
