@@ -103,10 +103,13 @@ select testes.entrar_como(:'user_a');
 -- 10. CriarUsuario cria um usuario que le o proprio perfil
 select is((select count(*) from public.profiles where user_id = :'user_a'::uuid), 1::bigint,
           'criar_usuario cria perfil e o usuario le o proprio perfil');
+-- criar_usuario troca o papel inicial do cadastro ('buyer', de handle_new_user)
+-- pelo pedido: acumular os dois faria todo leitor passar nas políticas de comprador.
 select is(
-  (select count(*) from public.user_roles where user_id = :'user_a'::uuid),
-  2::bigint,
-  'o usuario le os dois proprios papeis: o do cadastro e o que criar_usuario deu'
+  (select array_agg(role::text order by role::text collate "C")
+     from public.user_roles where user_id = :'user_a'::uuid),
+  array['admin'],
+  'criar_usuario deixa só o papel pedido (admin), sem somar o do cadastro'
 );
 
 -- 11. Admin do grupo A gerencia papeis dentro do grupo e nao fora

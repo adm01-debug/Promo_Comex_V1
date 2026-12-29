@@ -46,9 +46,12 @@ select ok(
   (select tipo = 'text' from public.chave_mestra_registro where entidade = 'cliente'),
   'a chave do cliente e texto (CNPJ alfanumerico), nao uuid');
 
--- 3. Nada declarado: as tabelas do Comex que usam chave ainda nao existem
-select is((select count(*)::int from public.chave_mestra_alvo), 0,
-          'chave_mestra_alvo comeca vazia (declaracao e das E061/E063/E068/E095)');
+-- 3. So o que as etapas ja entregues declararam: nenhuma tabela inexistente
+-- pode estar declarada, senao chaves_mestras_aplicar devolveria tabela_inexistente.
+select is(
+  (select count(*)::int from public.chave_mestra_alvo a
+    where to_regclass(a.tabela) is null), 0,
+  'todo alvo declarado aponta para tabela existente');
 
 -- 4. Motor do catalogo
 select has_function('public', 'chaves_mestras_aplicar', array[]::text[], 'chaves_mestras_aplicar existe');
@@ -56,8 +59,9 @@ select has_function('public', 'chaves_sem_dono', array[]::text[], 'chaves_sem_do
 select has_view('public', 'vw_chaves_sem_dono', 'a view do relatorio existe');
 
 select is(
-  (select count(*)::int from public.vw_chaves_sem_dono), 0,
-  'sem alvo declarado o relatorio devolve zero linha');
+  (select count(*)::int from public.vw_chaves_sem_dono
+    where tabela not in (select tabela from public.chave_mestra_alvo)), 0,
+  'o relatorio so lista alvo declarado');
 
 -- 5. O alvo exige tabela qualificada e entidade do catalogo
 select throws_ok(
