@@ -61,13 +61,22 @@ resposta não autenticada não revelar o contrato.
 | `allowed_origins.ts` | Lista de origens de `ALLOWED_ORIGINS`; sem a variável, só `localhost`. Nunca `*`. |
 | `security.ts`        | `buildCorsHeaders`, `preflightResponse`, `ehPreflight`.                           |
 | `http.ts`            | `securityHeaders`, `jsonResponse`, `noContentResponse`, `buildResponseHeaders`.   |
+| `clients.ts`         | `clienteDoUsuario(req)` respeita a RLS; `clienteDeServico()` só após autenticar.  |
+| `autenticacao.ts`    | `getAuthUser`, `requireRole`, `requireAdmin`, `getTenantId`, `verifyCronSecret`.  |
+| `dominio_valores.ts` | **Gerado** pela E038 a partir do contrato; não editar à mão.                      |
 | `leitor_pagina.ts`   | Leitor de HTML sem dependência externa; respeita `robots.txt` e limites.          |
 
 ## Variáveis
 
-| Nome              | Para quê                                                            |
-| ----------------- | ------------------------------------------------------------------- |
-| `ALLOWED_ORIGINS` | Origens autorizadas, separadas por vírgula. Ausente = só localhost. |
+| Nome                                | Para quê                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| `ALLOWED_ORIGINS`                   | Origens autorizadas, separadas por vírgula. Ausente = só localhost.         |
+| `CRON_SECRET`                       | Segredo da rotina agendada (`x-cron-secret`). Ausente = recusa tudo.        |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Injetadas pela plataforma em toda função de borda.                          |
+| `SUPABASE_SERVICE_ROLE_KEY`         | Cliente de serviço, só após autenticar. Nunca em log.                       |
+| `CRON_SECRET`                       | Segredo da rotina agendada (`x-cron-secret`). Ausente = rotina recusa tudo. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Injetadas pela plataforma em toda função de borda.                          |
+| `SUPABASE_SERVICE_ROLE_KEY`         | Cliente de serviço. Só depois de autenticar; nunca em log.                  |
 
 ## Testes
 

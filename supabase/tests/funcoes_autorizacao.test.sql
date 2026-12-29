@@ -1,6 +1,6 @@
 -- E025 — tabela-verdade das funções de autorização e formato de perfil_atual.
 begin;
-select plan(47);
+select plan(48);
 
 -- Papéis e o que cada função deve responder (plano/contrato/permissoes.md).
 create temp table esperado (papel public.app_role, ve_financeiro boolean,
@@ -241,6 +241,18 @@ select is(
                             'comex_pode_configurar', 'comex_marcar_atualizacao',
                             'comex_normalizar_termo_busca')),
   0::bigint, '47 nenhuma função comex_ fora da lista do contrato');
+
+-- 48: o enum app_role bate com os papeis aceitos pela borda (PAPEIS em
+-- supabase/functions/_shared/autenticacao.ts). Se um dos dois mudar sozinho, isto fica
+-- vermelho antes de a borda passar a errar 403 em produção.
+select is(
+  (select array_agg(e.enumlabel::text order by e.enumsortorder)
+     from pg_enum e
+     join pg_type t on t.oid = e.enumtypid
+     join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public' and t.typname = 'app_role'),
+  array['admin', 'coordinator', 'buyer', 'finance', 'viewer', 'diretor', 'assistente']::text[],
+  '48 app_role bate com PAPEIS da borda');
 
 select * from finish();
 rollback;
