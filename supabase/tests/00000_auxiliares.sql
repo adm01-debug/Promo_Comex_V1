@@ -79,6 +79,11 @@ begin
 
   select organization_id into v_org from public.tenants where id = p_tenant_id;
 
+  -- handle_new_user (E017) grava 'buyer' em todo cadastro novo. Sem apagar aqui,
+  -- o papel pedido entra ao lado de 'buyer' e o usuario passaria em toda
+  -- politica de comprador — um leitor viraria comprador nos testes.
+  delete from public.user_roles where user_id = v_uid;
+
   update public.profiles
      set tenant_id = p_tenant_id,
          current_organization_id = v_org

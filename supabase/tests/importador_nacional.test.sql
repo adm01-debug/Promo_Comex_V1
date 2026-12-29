@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap;
 
-select plan(24);
+select plan(20);
 
 -- ------------------------------------------------------------------
 -- Estrutura.
@@ -94,7 +94,7 @@ select is(
   true, 'monitorado nasce verdadeiro');
 
 select is(
-  (select prioridade from public.importador_nacional where codigo = 'IMPN-0001'),
+  (select prioridade::int from public.importador_nacional where codigo = 'IMPN-0001'),
   3, 'prioridade nasce 3');
 
 select lives_ok(
