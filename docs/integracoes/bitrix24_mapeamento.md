@@ -25,7 +25,7 @@ chamada de rede para o Bitrix24 neste repositório.
 | `supabase/migrations/20261228174000_kit_tarefas.sql` linha 3486 | "o Bitrix tinha ~300 robôs de estágio; aqui eles viram linhas, sem código" | comentário | `promo_tarefas` (E023): automação de estágio é dado (`automacao_estagio`), não código |
 | `supabase/promo-tarefas/promo_tarefas_modelo.sql` linha 3473 | mesmo texto do kit | cópia do kit | idem |
 | `supabase/functions/_shared/promo-tarefas/contrato.test.ts` linhas 243 e 248 | teste que **reprova** o id `bitrix_deal_id` no envelope `ids` | teste | a lista de ids do contrato é fechada: `bitrix_deal_id` não entra. O teste prova a proibição |
-| `supabase/tests/vinculo_externo.test.sql` linha 40 | usa `'bitrix24'` como sistema ao testar | teste | `vinculo_externo.sistema` tem domínio fechado nos onze sistemas do ecossistema (supply, gifts, finance, singu, estoki, loggi, zapp, dp, logcomex, rastreio, portal_unico): **`bitrix24` não está no domínio**. O teste só usa como texto solto de coluna `text`, sem FK, e o valor é recusado pelo CHECK do enum quando conferido |
+| `supabase/tests/vinculo_externo.test.sql` linhas 40 e 92 | usa `'bitrix24'` como texto de `vinculo_externo.sistema` | teste | `vinculo_externo.sistema` é `text` com CHECK de onze valores (supply, gifts, finance, singu, estoki, loggi, zapp, dp, logcomex, rastreio, portal_unico) e o enum `sistema_externo` tem os mesmos onze: **`bitrix24` não está no domínio**. O valor literal de um teste, dentro de transação revertida, não cria dependência e não sobrevive ao `rollback` |
 
 ## O que **não** existe neste repositório
 
@@ -51,6 +51,8 @@ Confirmado por varredura:
    `automacao_estagio` do kit `promo-tarefas`.
 4. Todo webhook que hoje vai do Bitrix para o n8n sem credencial vira evento
    assinado do `promo_eventos`.
+5. O nome `bitrix24` fica fora de `sistema_externo` e do CHECK de
+   `vinculo_externo.sistema`: é a própria restrição que impede a dependência nova.
 
 ## Migração de dado
 
