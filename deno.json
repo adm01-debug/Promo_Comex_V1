@@ -4,6 +4,7 @@
     "include": ["supabase/functions/"],
     "lineWidth": 100,
     "exclude": [
+      "supabase/functions/_shared/fixtures/",
       "supabase/functions/_shared/promo-tarefas/",
       "supabase/functions/tarefas-inbox/",
       "supabase/functions/tarefas-api/",
