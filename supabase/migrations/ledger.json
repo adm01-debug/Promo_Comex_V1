@@ -137,6 +137,11 @@
       "arquivo": "20261229150000_fornecedor_exterior.sql",
       "aplicada_em": null,
       "sha256": "06c25197b5582cf028e10219387a28e1697d1a7f5598f806f3f04b37d6c2d3b2"
+    },
+    {
+      "arquivo": "20261229160000_importador_alias_fornecedor_alias.sql",
+      "aplicada_em": null,
+      "sha256": "99016dee3efc313a6db9007bd02abc4bd5321be11ffdac97f61fa7138402281e"
     }
   ]
 }
