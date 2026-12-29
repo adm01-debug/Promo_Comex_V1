@@ -142,6 +142,11 @@
       "arquivo": "20261229160000_importador_alias_fornecedor_alias.sql",
       "aplicada_em": null,
       "sha256": "99016dee3efc313a6db9007bd02abc4bd5321be11ffdac97f61fa7138402281e"
+    },
+    {
+      "arquivo": "20261229170000_embarque_registro.sql",
+      "aplicada_em": null,
+      "sha256": "4b8d247ad56f9ec03ea854fd535c66465761ffb48673b646f2f71201e2fccd07"
     }
   ]
 }
