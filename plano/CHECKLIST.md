@@ -113,8 +113,8 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F06
 
-- [ ] **E091** Criar fonte_dados
-- [ ] **E092** Criar fonte_execucao
+- [x] **E091** Criar fonte_dados
+- [x] **E092** Criar fonte_execucao
 - [ ] **E093** Criar fonte_item_bruto (camada bronze)
 - [ ] **E094** Criar fonte_consumo
 - [ ] **E095** Criar importador_nacional
