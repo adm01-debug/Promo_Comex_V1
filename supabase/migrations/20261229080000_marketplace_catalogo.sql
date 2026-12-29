@@ -237,7 +237,7 @@ grant execute on function public.comex_normalizar_termo_busca(text) to authentic
 create or replace function public.busca_plataforma_antes_gravar()
 returns trigger
 language plpgsql
-security definer
+volatile
 set search_path = public, pg_temp
 as $$
 begin

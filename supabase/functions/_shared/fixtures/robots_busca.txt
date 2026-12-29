@@ -1,0 +1,14 @@
+# robots.txt — fixture do Leitor E268 (captura de 29/12/2026).
+User-agent: *
+Disallow: /admin/
+Disallow: /account/
+
+User-agent: promoBot
+User-agent: promoComex
+Crawl-delay: 5
+Disallow: /product/search
+Disallow: /trade/search
+Allow: /product/search/company
+
+User-agent: Googlebot
+Disallow: /

@@ -128,9 +128,9 @@ Lacuna conhecida do contrato: o G13 cita `amostragem_aql` e `codigo_sequencia`, 
 | `fornecedor_oferta` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Assistente cria contato, oferta e evidência |
 | `lista_sourcing` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Assistente cria contato, oferta e evidência |
 | `lista_sourcing_item` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Assistente cria contato, oferta e evidência |
-| `busca_plataforma` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Busca de fornecedor em plataforma de venda: grava o achado na lista de sourcing (G07). Assistente cria contato, oferta e evidência |
-| `busca_plataforma_passo` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Cada passo da busca, mesma autorização da busca. Assistente cria contato, oferta e evidência |
-| `marketplace_catalogo` | `dados_05_sourcing.md` | G11 Inteligência | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Catálogo das plataformas de venda: inteligência de fontes, não cadastro de fornecedor. `embarque_registro`, `relacao_comercial`, `homologacao_anatel`, `preco_referencia_ncm` e `cobertura_fonte` só gravadas por função ou conector |
+| `busca_plataforma` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Assistente cria contato, oferta e evidência |
+| `busca_plataforma_passo` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Assistente cria contato, oferta e evidência |
+| `marketplace_catalogo` | `dados_05_sourcing.md` | G07 Fornecedores | todos da empresa | comprador, coordenador, administrador | coordenador, administrador | Assistente cria contato, oferta e evidência |
 | `rfq` | `dados_05_sourcing.md` | G09 Compra | todos da empresa | comprador, coordenador, administrador; assistente em `interacao_fornecedor`, `amostra`, `inspecao_item` | coordenador, administrador | Resposta por link público grava por função de borda |
 | `rfq_item` | `dados_05_sourcing.md` | G09 Compra | todos da empresa | comprador, coordenador, administrador; assistente em `interacao_fornecedor`, `amostra`, `inspecao_item` | coordenador, administrador | Resposta por link público grava por função de borda |
 | `rfq_convite` | `dados_05_sourcing.md` | G09 Compra | todos da empresa | comprador, coordenador, administrador; assistente em `interacao_fornecedor`, `amostra`, `inspecao_item` | coordenador, administrador | Resposta por link público grava por função de borda |
@@ -245,4 +245,4 @@ Estas regras valem para **todas** as etapas de tabela. A coluna "Cria e altera" 
 7. **`delete`** só onde o contrato disser: hoje, `etiqueta_vinculo` (tirar etiqueta) e `visao_salva` (apagar visão própria). Em nenhuma outra tabela de negócio.
 8. **`anon` nunca.** Toda política é `to authenticated`; o acesso público passa por função de borda com token. Tabela marcada **infra** tem RLS ligada e nenhuma política: só `service_role` e função `SECURITY DEFINER`.
 
-<!-- gerado em 2026-12-28 por scripts/gerar-matriz-permissoes.mjs -->
+<!-- gerado em 2026-12-29 por scripts/gerar-matriz-permissoes.mjs -->

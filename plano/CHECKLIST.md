@@ -322,7 +322,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F16B
 
-- [ ] **E267** Criar o catálogo de leitura das plataformas chinesas de venda
+- [x] **E267** Criar o catálogo de leitura das plataformas chinesas de venda
 - [ ] **E268** Criar o leitor de páginas públicas de marketplace
 - [ ] **E269** Criar a busca de fornecedor em tempo real nas plataformas
 - [ ] **E270** Criar consolidar_busca_plataforma
