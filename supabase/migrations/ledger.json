@@ -92,6 +92,11 @@
       "arquivo": "20261229120100_fonte_execucao.sql",
       "aplicada_em": null,
       "sha256": "cf86568fbddb7f062935a080f71fb6e3c2e55a57fff4dc8bef3cc53416028f30"
+    },
+    {
+      "arquivo": "20261229120200_fonte_item_bruto.sql",
+      "aplicada_em": null,
+      "sha256": "3abcc30bda7d5e01edb399408bcff2121269348ab7aff71681e86d5d56b9b10c"
     }
   ]
 }
