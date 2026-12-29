@@ -187,6 +187,11 @@
       "arquivo": "20261229240100_monitoramento.sql",
       "aplicada_em": null,
       "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
+    },
+    {
+      "arquivo": "20261229240200_layout_importacao.sql",
+      "aplicada_em": null,
+      "sha256": "72548da0a8c067ed28394be991e6fd3c6fe0249d2ce4dd1d2cfd6f40d25e203e"
     }
   ]
 }
