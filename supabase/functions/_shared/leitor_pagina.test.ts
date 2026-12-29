@@ -232,7 +232,6 @@ Deno.test('robots: Allow mais longo vence Disallow mais longo e crawl-delay é l
   assertEquals(robotsVeda(regras.vedados, '/product/search?word=x'), true);
   assertEquals(robotsVeda(regras.vedados, '/product/search/company/abc'), false); // o Allow só abre o caminho exato
   assertEquals(robotsVeda(regras.vedados, '/product/search/company?page=2'), false);
-  console.log("DBG", JSON.stringify(robotsVeda.toString()));
   assertEquals(robotsVeda(regras.vedados, '/product/search/busca'), true);
   assertEquals(robotsVeda(regras.vedados, '/product/detail/1.html'), false);
   assertEquals(robotsVeda(interpretarRobots('User-agent: *\nDisallow: /').vedados, '/qualquer'), true);

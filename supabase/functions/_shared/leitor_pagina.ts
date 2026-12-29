@@ -540,7 +540,7 @@ export function robotsVeda(vedados: string[], caminho: string): boolean {
   for (const r of vedados) {
     const liberando = r.startsWith('!');
     const p = liberando ? r.slice(1) : r;
-    const casa = caminho === p || (caminho.startsWith(p) && (p.endsWith('/') || caminho[p.length] === '?'));
+    const casa = caminho === p || (caminho.startsWith(p) && (p.endsWith('/') || caminho.charAt(p.length) === '?'));
     if (!casa) continue;
     if (liberando) melhorPermitido = Math.max(melhorPermitido, p.length);
     else melhorVedado = Math.max(melhorVedado, p.length);
