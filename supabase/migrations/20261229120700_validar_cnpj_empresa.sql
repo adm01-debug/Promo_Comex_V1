@@ -23,6 +23,7 @@ declare
   v_texto text;
   v_pesos1 integer[] := array[5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   v_pesos2 integer[] := array[6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  -- Os pesos sao lidos de tras para frente: o ultimo elemento pesa sobre o primeiro digito.
   v_soma   integer;
   v_resto  integer;
   v_d1     integer;
@@ -41,14 +42,14 @@ begin
 
   v_soma := 0;
   for i in 1..12 loop
-    v_soma := v_soma + (ascii(substr(v_texto, i, 1)) - 48) * v_pesos1[13 - i];
+    v_soma := v_soma + (ascii(substr(v_texto, i, 1)) - 48) * v_pesos1[i];
   end loop;
   v_resto := v_soma % 11;
   v_d1 := case when v_resto < 2 then 0 else 11 - v_resto end;
 
   v_soma := 0;
   for i in 1..13 loop
-    v_soma := v_soma + (ascii(substr(v_texto, i, 1)) - 48) * v_pesos2[14 - i];
+    v_soma := v_soma + (ascii(substr(v_texto, i, 1)) - 48) * v_pesos2[i];
   end loop;
   v_resto := v_soma % 11;
   v_d2 := case when v_resto < 2 then 0 else 11 - v_resto end;
@@ -199,7 +200,7 @@ create index if not exists idx_empresa_uf_id on public.empresa (uf_id);
 create index if not exists idx_empresa_matriz_id on public.empresa (matriz_id);
 
 -- 7. RLS e políticas (G03: todos da empresa leem; administrador e diretor escrevem;
--- só administrador cancela).
+-- só administrador cancela). São cinco políticas: a restritiva de tenant mais as quatro de papel.
 alter table public.empresa enable row level security;
 
 drop policy if exists tenant_isolation_empresa on public.empresa;
@@ -243,6 +244,8 @@ do $prova$
 declare
   v_faltando text;
   v_pol      integer;
+  v_caso     text;
+  v_esperado boolean;
 begin
   if not exists (
     select 1 from pg_proc p
@@ -260,13 +263,18 @@ begin
     raise exception 'E061: authenticated precisa executar public.validar_cnpj(text)';
   end if;
 
-  if public.validar_cnpj('11222333000181') is not true
-     or public.validar_cnpj('12ABC34501DE35') is not true
-     or public.validar_cnpj('11.222.333/0001-81') is not true
-     or public.validar_cnpj('11222333000180') is not false
-     or public.validar_cnpj('00000000000000') is not false then
-    raise exception 'E061: public.validar_cnpj(text) nao acerta os vetores da etapa';
-  end if;
+  for v_caso, v_esperado in
+    select * from (values
+      ('11222333000181', true), ('12ABC34501DE35', true),
+      ('11.222.333/0001-81', true), ('12abc34501de35', true),
+      ('11222333000180', false), ('00000000000000', false),
+      ('12ABC34501DE36', false), ('12ABC34501DEA5', false)) as t (cnpj, esperado)
+  loop
+    if public.validar_cnpj(v_caso) is distinct from v_esperado then
+      raise exception 'E061: validar_cnpj(%) devolveu %, esperado %', v_caso,
+        public.validar_cnpj(v_caso), v_esperado;
+    end if;
+  end loop;
 
   select string_agg(item, '; ') into v_faltando
     from (select 'tabela' as item where to_regclass('public.empresa') is null
@@ -299,8 +307,8 @@ begin
 
   select count(*) into v_pol from pg_policies
    where schemaname = 'public' and tablename = 'empresa';
-  if v_pol <> 4 then
-    v_faltando := coalesce(v_faltando || '; ', '') || 'politicas: ' || v_pol || ' (esperado 4)';
+  if v_pol <> 5 then
+    v_faltando := coalesce(v_faltando || '; ', '') || 'politicas: ' || v_pol || ' (esperado 5)';
   end if;
 
   select count(*) into v_pol from pg_policies
