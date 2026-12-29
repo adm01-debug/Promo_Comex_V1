@@ -162,6 +162,11 @@
       "arquivo": "20261229200000_link_publico.sql",
       "aplicada_em": null,
       "sha256": "c21974d9c82d2d13fc6ee0e9e86a2b09c52762592508eb0b1fff01757b7e96c7"
+    },
+    {
+      "arquivo": "20261229210000_anexo.sql",
+      "aplicada_em": null,
+      "sha256": "1ba364f985eb4831d118051cb51b68103fc5abdcf4365911ad26c3681fdf06d2"
     }
   ]
 }
