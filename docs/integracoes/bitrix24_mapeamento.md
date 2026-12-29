@@ -54,6 +54,10 @@ Confirmado por varredura:
 5. O nome `bitrix24` fica fora de `sistema_externo` e do CHECK de
    `vinculo_externo.sistema`: é a própria restrição que impede a dependência nova.
 
+## Registro no progresso
+
+Ver `PROGRESSO.md`, decisão D-54.
+
 ## Migração de dado
 
 Nada a migrar **neste repositório**: o Comex não guarda dado do Bitrix. Os outros
