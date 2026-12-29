@@ -257,7 +257,7 @@ function casouParte(e: Etiqueta, parte: string): boolean {
   const pedaco = parte.trim().replace(/^[a-z][a-z0-9]*/i, '');
   const classe = pedaco.match(/^\.([\w-]+)$/);
   if (classe) {
-    const re = new RegExp(`\\bclass\\s*=\\s*["'][^"']*(?<![\\w-])${classe[1]}(?![\\w-])[^"']*["']`);
+    const re = new RegExp(`\\bclass\\s*=\\s*(["'])[^"']*(?<![\\w-])${classe[1]}(?![\\w-])[^"']*\\1`);
     return re.test(e.bruta);
   }
   const dado = pedaco.match(/^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
@@ -330,14 +330,16 @@ function casouSeletor(html: string, etiquetas: Etiqueta[], indice: number, selet
       }
       if (!pai || !casouParte(pai, partes[i])) return false;
     } else {
-      const nome = parte.match(/^([a-z][a-z0-9]*)/i)?.[1]?.toLowerCase();
-      if (!nome || !pilhasPorEtiqueta(html, etiquetas)[indice].has(nome)) return false;
+      const abertas = pilhasPorEtiqueta(html, etiquetas)[indice];
+      const temAncestral = etiquetas.some((a, j) =>
+        j < indice && !a.fecha && !VAZIAS.has(a.nome) && abertas.has(a.nome) && casouParte(a, parte)
+      );
+      if (!temAncestral) return false;
     }
     i--;
   }
   return true;
 }
-
 /**
  * Posição da primeira etiqueta que casa com o seletor.
  *
@@ -527,21 +529,24 @@ export function interpretarRobots(txt: string): { vedados: string[]; crawlDelayM
   return { vedados, crawlDelayMs };
 }
 
-/** O caminho está vedado? `Allow` mais longo vence `Disallow` mais longo. */
+/**
+ * O caminho está vedado? `Allow` mais longo vence `Disallow` mais longo; o `Allow`
+ * de um caminho exato não abre o que vem embaixo dele (`/search/company` libera
+ * `/search/company` e `?termo=`, não `/search/company/abc`).
+ */
 export function robotsVeda(vedados: string[], caminho: string): boolean {
   let melhorPermitido = -1;
   let melhorVedado = -1;
   for (const r of vedados) {
-    if (r.startsWith('!')) {
-      const p = r.slice(1);
-      if (caminho.startsWith(p) && p.length > melhorPermitido) melhorPermitido = p.length;
-    } else if (caminho.startsWith(r) && r.length > melhorVedado) {
-      melhorVedado = r.length;
-    }
+    const liberando = r.startsWith('!');
+    const p = liberando ? r.slice(1) : r;
+    const casa = caminho === p || (caminho.startsWith(p) && (p.endsWith('/') || caminho[p.length] === '?'));
+    if (!casa) continue;
+    if (liberando) melhorPermitido = Math.max(melhorPermitido, p.length);
+    else melhorVedado = Math.max(melhorVedado, p.length);
   }
   return melhorVedado > melhorPermitido;
 }
-
 // ---------------------------------------------------------------------------
 // Leitura
 
