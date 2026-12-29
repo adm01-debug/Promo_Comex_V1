@@ -132,6 +132,11 @@
       "arquivo": "20261229140000_normalizar_nome_empresa.sql",
       "aplicada_em": null,
       "sha256": "0dd5c37f9d6c87c0717dff4fc551853fa59cec64e64c0feb4f7d090237869e4e"
+    },
+    {
+      "arquivo": "20261229150000_fornecedor_exterior.sql",
+      "aplicada_em": null,
+      "sha256": "06c25197b5582cf028e10219387a28e1697d1a7f5598f806f3f04b37d6c2d3b2"
     }
   ]
 }
