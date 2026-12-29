@@ -19,10 +19,10 @@ export const ESPERA_MAXIMA_MS = 60_000;
 
 /** Cabeçalhos que qualquer navegador manda. Nada de `cookie`, nada de conta. */
 export const CABECALHOS_PADRAO: Record<string, string> = {
-  'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'accept-language': 'en-US,en;q=0.9,zh-CN;q=0.8,pt-BR;q=0.7',
-  'user-agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "accept-language": "en-US,en;q=0.9,zh-CN;q=0.8,pt-BR;q=0.7",
+  "user-agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
 };
 
 // ---------------------------------------------------------------------------
@@ -34,7 +34,7 @@ export class LimiteDoSite extends Error {
   readonly esperarMs: number;
   constructor(motivo: string, status = 429, esperarMs = ESPERA_MAXIMA_MS) {
     super(motivo);
-    this.name = 'LimiteDoSite';
+    this.name = "LimiteDoSite";
     this.status = status;
     this.esperarMs = esperarMs;
   }
@@ -44,8 +44,8 @@ export class LimiteDoSite extends Error {
 export class VedaPeloRobots extends Error {
   readonly url: string;
   constructor(url: string) {
-    super('vedado_pelo_robots');
-    this.name = 'VedaPeloRobots';
+    super("vedado_pelo_robots");
+    this.name = "VedaPeloRobots";
     this.url = url;
   }
 }
@@ -55,8 +55,8 @@ export class BloqueioDoSite extends Error {
   readonly status: number;
   readonly detalhe: string;
   constructor(detalhe: string, status = 200) {
-    super('bloqueio_do_site');
-    this.name = 'BloqueioDoSite';
+    super("bloqueio_do_site");
+    this.name = "BloqueioDoSite";
     this.status = status;
     this.detalhe = detalhe;
   }
@@ -66,8 +66,8 @@ export class BloqueioDoSite extends Error {
 export class ForaDoPadrao extends Error {
   readonly detalhe: string;
   constructor(detalhe: string) {
-    super('fora_do_padrao');
-    this.name = 'ForaDoPadrao';
+    super("fora_do_padrao");
+    this.name = "ForaDoPadrao";
     this.detalhe = detalhe;
   }
 }
@@ -77,7 +77,7 @@ export class FalhaDeLeitura extends Error {
   readonly status: number;
   constructor(motivo: string, status = 0) {
     super(motivo);
-    this.name = 'FalhaDeLeitura';
+    this.name = "FalhaDeLeitura";
     this.status = status;
   }
 }
@@ -114,7 +114,7 @@ export interface ResultadoLeitura {
   duracaoMs: number;
   itens: ItemLido[];
   /** `ok` quando a lista foi lida; `fora_do_padrao` quando veio sem itens. */
-  situacao: 'ok' | 'fora_do_padrao';
+  situacao: "ok" | "fora_do_padrao";
   detalhe: string | null;
 }
 
@@ -146,15 +146,15 @@ export function enderecoSeguro(url: string): URL {
   try {
     u = new URL(url);
   } catch {
-    throw new FalhaDeLeitura('url_invalida');
+    throw new FalhaDeLeitura("url_invalida");
   }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new FalhaDeLeitura('url_nao_http');
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new FalhaDeLeitura("url_nao_http");
   return u;
 }
 
 /** Mesmo site = mesmo `host`. `www.` conta como o mesmo site; subdomínio não conta. */
 export function mesmoSite(a: string, b: string): boolean {
-  const semWww = (h: string) => h.toLowerCase().replace(/^www\./, '');
+  const semWww = (h: string) => h.toLowerCase().replace(/^www\./, "");
   try {
     return semWww(new URL(a).host) === semWww(new URL(b).host);
   } catch {
@@ -163,21 +163,33 @@ export function mesmoSite(a: string, b: string): boolean {
 }
 
 const ENTIDADES: Record<string, string> = {
-  '&amp;': '&',
-  '&lt;': '<',
-  '&gt;': '>',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&apos;': "'",
-  '&nbsp;': ' ',
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&apos;": "'",
+  "&nbsp;": " ",
 };
 
 /** Nomes de etiqueta que não fecham e não abrem escopo: `<br>`, `<img>`. */
-const VAZIAS = new Set(['br', 'img', 'input', 'hr', 'meta', 'link', 'source', 'wbr', 'area', 'col', 'embed']);
+const VAZIAS = new Set([
+  "br",
+  "img",
+  "input",
+  "hr",
+  "meta",
+  "link",
+  "source",
+  "wbr",
+  "area",
+  "col",
+  "embed",
+]);
 
 /** Tira só as etiquetas de verdade; `18 < 20` e `>>` em texto ficam. */
 function semEtiquetas(html: string): string {
-  return html.replace(/<\/?[a-z][a-z0-9]*\b[^>]*>/gi, ' ');
+  return html.replace(/<\/?[a-z][a-z0-9]*\b[^>]*>/gi, " ");
 }
 
 /** Texto de um trecho de HTML: sem etiqueta, sem entidade, sem espaço dobrado. */
@@ -185,13 +197,13 @@ export function texto(html: string): string {
   return semEtiquetas(html)
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&[a-z]+;|&#39;/gi, (e) => ENTIDADES[e.toLowerCase()] ?? e)
-    .replace(/\s+/g, ' ')
+    .replace(/\s+/g, " ")
     .trim();
 }
 
 /** Valor de um atributo em uma etiqueta; `null` quando não existe. */
 export function atributo(tag: string, nome: string): string | null {
-  const re = new RegExp(`\\b${nome}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i');
+  const re = new RegExp(`\\b${nome}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
   const m = tag.match(re);
   if (!m) return null;
   return m[2] ?? m[3] ?? m[4] ?? null;
@@ -219,8 +231,8 @@ function etiquetasDe(html: string): Etiqueta[] {
     saida.push({
       inicio: m.index ?? 0,
       fim: (m.index ?? 0) + m[0].length,
-      nome: (m[2] ?? '').toLowerCase(),
-      fecha: m[1] === '/',
+      nome: (m[2] ?? "").toLowerCase(),
+      fecha: m[1] === "/",
       bruta: m[0],
     });
   }
@@ -236,7 +248,7 @@ function etiquetasDe(html: string): Etiqueta[] {
 function corpoDaTag(html: string, inicio: number, nome: string): string {
   const alvo = nome.toLowerCase();
   if (VAZIAS.has(alvo)) {
-    const fim = html.indexOf('>', inicio);
+    const fim = html.indexOf(">", inicio);
     return html.slice(inicio, fim < 0 ? html.length : fim + 1);
   }
   let nivel = 0;
@@ -254,10 +266,12 @@ function corpoDaTag(html: string, inicio: number, nome: string): string {
 
 /** Uma parte do seletor casou com a etiqueta? */
 function casouParte(e: Etiqueta, parte: string): boolean {
-  const pedaco = parte.trim().replace(/^[a-z][a-z0-9]*/i, '');
+  const pedaco = parte.trim().replace(/^[a-z][a-z0-9]*/i, "");
   const classe = pedaco.match(/^\.([\w-]+)$/);
   if (classe) {
-    const re = new RegExp(`\\bclass\\s*=\\s*(["'])[^"']*(?<![\\w-])${classe[1]}(?![\\w-])[^"']*\\1`);
+    const re = new RegExp(
+      `\\bclass\\s*=\\s*(["'])[^"']*(?<![\\w-])${classe[1]}(?![\\w-])[^"']*\\1`,
+    );
     return re.test(e.bruta);
   }
   const dado = pedaco.match(/^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
@@ -296,8 +310,8 @@ function pilhasPorEtiqueta(html: string, etiquetas: Etiqueta[]): Set<string>[] {
 function partesDoSeletor(seletor: string): string[] {
   const partes: string[] = [];
   for (const pedaco of seletor.trim().split(/\s*(>)\s*|\s+/)) {
-    if (pedaco === '>') partes.push('>');
-    else if (typeof pedaco === 'string' && pedaco.trim() !== '') partes.push(pedaco.trim());
+    if (pedaco === ">") partes.push(">");
+    else if (typeof pedaco === "string" && pedaco.trim() !== "") partes.push(pedaco.trim());
   }
   return partes;
 }
@@ -310,16 +324,21 @@ function partesDoSeletor(seletor: string): string[] {
  * espaço e `>`. Como é conferido no atributo da etiqueta, `.price` não casa no
  * `<div class="gallery-offer-price">` que o contém.
  */
-function casouSeletor(html: string, etiquetas: Etiqueta[], indice: number, seletor: string): boolean {
+function casouSeletor(
+  html: string,
+  etiquetas: Etiqueta[],
+  indice: number,
+  seletor: string,
+): boolean {
   const partes = partesDoSeletor(seletor);
-  if (partes.length === 0 || partes[partes.length - 1] === '>') return false;
+  if (partes.length === 0 || partes[partes.length - 1] === ">") return false;
   if (!casouParte(etiquetas[indice], partes[partes.length - 1])) return false;
   if (partes.length === 1) return true;
 
   let i = partes.length - 2;
   while (i >= 0) {
     const parte = partes[i];
-    if (parte === '>') {
+    if (parte === ">") {
       i--;
       if (i < 0) return true;
       let pai: Etiqueta | undefined;
@@ -351,7 +370,7 @@ function posicaoDe(
   seletor: string,
   aPartirDe = 0,
 ): { inicio: number; nome: string; abertura: string } | null {
-  const partes = seletor.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
+  const partes = seletor.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
   if (partes.length === 0) return null;
   const etiquetas = etiquetasDe(html);
   for (let i = 0; i < etiquetas.length; i++) {
@@ -366,7 +385,7 @@ function posicaoDe(
 /** Todos os valores de um seletor, na ordem em que aparecem: o texto de cada um. */
 function valoresDe(html: string, seletor: string): string[] {
   const saida: string[] = [];
-  for (const alvo of seletor.split(',').map((s) => s.trim()).filter((s) => s.length > 0)) {
+  for (const alvo of seletor.split(",").map((s) => s.trim()).filter((s) => s.length > 0)) {
     let de = 0;
     for (;;) {
       const pos = posicaoDe(html, alvo, de);
@@ -419,9 +438,9 @@ export function moedaDoPreco(preco: string | null): string | null {
   const u = preco.match(/(CNY|RMB|USD|US\$|EUR|BRL|R\$|JPY)\b/i);
   if (!u) return null;
   const m = u[1].toUpperCase();
-  if (m === 'RMB') return 'CNY';
-  if (m === 'US$') return 'USD';
-  if (m === 'R$') return 'BRL';
+  if (m === "RMB") return "CNY";
+  if (m === "US$") return "USD";
+  if (m === "R$") return "BRL";
   return m;
 }
 
@@ -441,7 +460,7 @@ export interface Seletores {
 
 export function seletoresDe(catalogo: CatalogoLeitura): Seletores {
   const s = (catalogo.seletores ?? {}) as Record<string, unknown>;
-  const txt = (v: unknown) => (typeof v === 'string' && v.trim().length > 0 ? v.trim() : undefined);
+  const txt = (v: unknown) => (typeof v === "string" && v.trim().length > 0 ? v.trim() : undefined);
   return {
     lista: txt(s.lista),
     item: txt(s.item),
@@ -456,8 +475,11 @@ export function seletoresDe(catalogo: CatalogoLeitura): Seletores {
 }
 
 /** Lê os itens da página de busca: o que o site declarou, item por item. */
-export function extrairItens(html: string, seletores: Seletores | Record<string, unknown>): ItemLido[] {
-  const s: Seletores = 'lista' in seletores || 'item' in seletores
+export function extrairItens(
+  html: string,
+  seletores: Seletores | Record<string, unknown>,
+): ItemLido[] {
+  const s: Seletores = "lista" in seletores || "item" in seletores
     ? (seletores as Seletores)
     : seletoresDe({ seletores: seletores as Record<string, unknown> } as CatalogoLeitura);
   const base = s.lista ?? s.item;
@@ -465,7 +487,7 @@ export function extrairItens(html: string, seletores: Seletores | Record<string,
   const itens: ItemLido[] = [];
   for (const bloco of blocosDeItem(html, base)) {
     const nome = primeiro(bloco, s.nome);
-    const url = primeiro(bloco, s.url_perfil, 'href');
+    const url = primeiro(bloco, s.url_perfil, "href");
     if (!nome || !url) continue; // item sem nome ou sem endereço não é item
     const preco = primeiro(bloco, s.preco);
     itens.push({
@@ -492,16 +514,25 @@ export function extrairItens(html: string, seletores: Seletores | Record<string,
  * `robots.txt` (404) nada é vedado — é assim que a web funciona.
  */
 export function interpretarRobots(txt: string): { vedados: string[]; crawlDelayMs: number } {
-  const linhas = txt.split(/\r?\n/).map((l) => l.replace(/#.*$/, '').trim()).filter((l) => l !== '');
-  const grupos: { agentes: string[]; regras: { tipo: 'allow' | 'disallow'; caminho: string }[]; delay: number }[] = [];
-  let atual: { agentes: string[]; regras: { tipo: 'allow' | 'disallow'; caminho: string }[]; delay: number } | null =
-    null;
+  const linhas = txt.split(/\r?\n/).map((l) => l.replace(/#.*$/, "").trim()).filter((l) =>
+    l !== ""
+  );
+  const grupos: {
+    agentes: string[];
+    regras: { tipo: "allow" | "disallow"; caminho: string }[];
+    delay: number;
+  }[] = [];
+  let atual: {
+    agentes: string[];
+    regras: { tipo: "allow" | "disallow"; caminho: string }[];
+    delay: number;
+  } | null = null;
   let ultimoFoiAgente = false;
   for (const linha of linhas) {
-    const [campoBruto, ...resto] = linha.split(':');
+    const [campoBruto, ...resto] = linha.split(":");
     const campo = campoBruto.trim().toLowerCase();
-    const valor = resto.join(':').trim();
-    if (campo === 'user-agent') {
+    const valor = resto.join(":").trim();
+    if (campo === "user-agent") {
       if (!atual || !ultimoFoiAgente) {
         atual = { agentes: [], regras: [], delay: 0 };
         grupos.push(atual);
@@ -512,19 +543,21 @@ export function interpretarRobots(txt: string): { vedados: string[]; crawlDelayM
     }
     ultimoFoiAgente = false;
     if (!atual) continue;
-    if (campo === 'disallow' && valor !== '') atual.regras.push({ tipo: 'disallow', caminho: valor });
-    else if (campo === 'allow' && valor !== '') atual.regras.push({ tipo: 'allow', caminho: valor });
-    else if (campo === 'crawl-delay') {
+    if (campo === "disallow" && valor !== "") {
+      atual.regras.push({ tipo: "disallow", caminho: valor });
+    } else if (campo === "allow" && valor !== "") {
+      atual.regras.push({ tipo: "allow", caminho: valor });
+    } else if (campo === "crawl-delay") {
       const n = Number(valor);
       if (Number.isFinite(n) && n > 0) atual.delay = Math.min(n * 1000, ESPERA_MAXIMA_MS);
     }
   }
-  const nossos = grupos.filter((g) => g.agentes.some((a) => a === '*' || a.includes('promo')));
+  const nossos = grupos.filter((g) => g.agentes.some((a) => a === "*" || a.includes("promo")));
   const vedados: string[] = [];
   let crawlDelayMs = 0;
   for (const g of nossos) {
     crawlDelayMs = Math.max(crawlDelayMs, g.delay);
-    for (const r of g.regras) vedados.push(r.tipo === 'allow' ? `!${r.caminho}` : r.caminho);
+    for (const r of g.regras) vedados.push(r.tipo === "allow" ? `!${r.caminho}` : r.caminho);
   }
   return { vedados, crawlDelayMs };
 }
@@ -539,14 +572,14 @@ export function casouCaminho(regra: string, caminho: string): boolean {
   if (caminho === regra) return true;
   const resto = caminho.slice(regra.length);
   if (resto.length === 0 || !caminho.startsWith(regra)) return false;
-  return regra.endsWith('/') || resto.startsWith('?');
+  return regra.endsWith("/") || resto.startsWith("?");
 }
 
 export function robotsVeda(vedados: string[], caminho: string): boolean {
   let melhorPermitido = -1;
   let melhorVedado = -1;
   for (const r of vedados) {
-    const liberando = r.startsWith('!');
+    const liberando = r.startsWith("!");
     const p = liberando ? r.slice(1) : r;
     const casa = casouCaminho(p, caminho);
     if (!casa) continue;
@@ -573,11 +606,18 @@ const SINAL_DE_BLOQUEIO =
   /captcha|验证码|verify (?:that )?you are (?:a )?human|access denied|请完成验证|滑动验证|人机验证|访问受限/i;
 
 /** A resposta é bloqueio, não conteúdo? 403, 429, 503 de desafio e captcha no corpo. */
-export function bloqueioDaResposta(status: number, corpo: string): BloqueioDoSite | LimiteDoSite | null {
-  if (status === 429) return new LimiteDoSite('resposta_429', 429);
-  if (status === 403) return new BloqueioDoSite('resposta_403', 403);
-  if (status === 503 && /challenge|checkpoint|captcha/i.test(corpo)) return new BloqueioDoSite('desafio_503', 503);
-  if (SINAL_DE_BLOQUEIO.test(corpo.slice(0, 20_000))) return new BloqueioDoSite('sinal_de_verificacao', status);
+export function bloqueioDaResposta(
+  status: number,
+  corpo: string,
+): BloqueioDoSite | LimiteDoSite | null {
+  if (status === 429) return new LimiteDoSite("resposta_429", 429);
+  if (status === 403) return new BloqueioDoSite("resposta_403", 403);
+  if (status === 503 && /challenge|checkpoint|captcha/i.test(corpo)) {
+    return new BloqueioDoSite("desafio_503", 503);
+  }
+  if (SINAL_DE_BLOQUEIO.test(corpo.slice(0, 20_000))) {
+    return new BloqueioDoSite("sinal_de_verificacao", status);
+  }
   return null;
 }
 
@@ -602,16 +642,21 @@ export async function lerRobots(
   let lido = vazio;
   try {
     const resposta = await buscar(urlRobots, {
-      method: 'GET',
-      headers: { ...CABECALHOS_PADRAO, accept: 'text/plain,*/*' },
-      redirect: 'follow',
+      method: "GET",
+      headers: { ...CABECALHOS_PADRAO, accept: "text/plain,*/*" },
+      redirect: "follow",
     });
     if (resposta.ok) {
       const bruto = await resposta.text();
       const regras = interpretarRobots(bruto);
-      lido = { vedados: regras.vedados, crawlDelayMs: regras.crawlDelayMs, lidoEmMs: agora(), urlRobots };
+      lido = {
+        vedados: regras.vedados,
+        crawlDelayMs: regras.crawlDelayMs,
+        lidoEmMs: agora(),
+        urlRobots,
+      };
     } else if (resposta.status === 429) {
-      throw new LimiteDoSite('robots_429', 429);
+      throw new LimiteDoSite("robots_429", 429);
     }
   } catch (e) {
     if (e instanceof LimiteDoSite) throw e;
@@ -648,10 +693,10 @@ export async function lerPagina(
   await esperarVez(alvo.host, intervalo, agora, dormir);
   const cabecalhos: Record<string, string> = { ...CABECALHOS_PADRAO };
   const doCatalogo = (catalogo.parametros ?? {}) as Record<string, unknown>;
-  if (doCatalogo.cabecalho && typeof doCatalogo.cabecalho === 'object') {
+  if (doCatalogo.cabecalho && typeof doCatalogo.cabecalho === "object") {
     for (const [k, v] of Object.entries(doCatalogo.cabecalho as Record<string, unknown>)) {
       const nome = k.toLowerCase();
-      if (typeof v !== 'string' || nome === 'cookie' || nome === 'authorization') continue;
+      if (typeof v !== "string" || nome === "cookie" || nome === "authorization") continue;
       cabecalhos[nome] = v;
     }
   }
@@ -661,30 +706,34 @@ export async function lerPagina(
   let resposta: Response;
   try {
     resposta = await buscar(url, {
-      method: 'GET',
+      method: "GET",
       headers: cabecalhos,
-      redirect: 'follow',
+      redirect: "follow",
       signal: controle.signal,
     });
   } catch (e) {
     if (e instanceof LimiteDoSite || e instanceof BloqueioDoSite) throw e;
-    throw new FalhaDeLeitura('falha_de_rede');
+    throw new FalhaDeLeitura("falha_de_rede");
   } finally {
     clearTimeout(timer);
   }
 
   const final = resposta.url || url;
-  if (resposta.redirected && !mesmoSite(url, final)) throw new ForaDoPadrao('redirecionou_para_outro_dominio');
+  if (resposta.redirected && !mesmoSite(url, final)) {
+    throw new ForaDoPadrao("redirecionou_para_outro_dominio");
+  }
 
   const bruto = await resposta.text();
-  if (bruto.length > LIMITE_BYTES) throw new ForaDoPadrao('pagina_acima_de_3mb');
+  if (bruto.length > LIMITE_BYTES) throw new ForaDoPadrao("pagina_acima_de_3mb");
 
   const bloqueio = bloqueioDaResposta(resposta.status, bruto);
   if (bloqueio) throw bloqueio;
-  if (resposta.status >= 400) throw new FalhaDeLeitura(`resposta_${resposta.status}`, resposta.status);
+  if (resposta.status >= 400) {
+    throw new FalhaDeLeitura(`resposta_${resposta.status}`, resposta.status);
+  }
 
   if (opcoes.seletorBloqueio && posicaoDe(bruto, opcoes.seletorBloqueio)) {
-    throw new BloqueioDoSite('seletor_de_bloqueio', resposta.status);
+    throw new BloqueioDoSite("seletor_de_bloqueio", resposta.status);
   }
   return bruto;
 }
@@ -719,9 +768,9 @@ export async function lerBusca(
   const itens = extrairItens(html, seletores);
   const duracaoMs = agora() - inicio;
   if (itens.length === 0) {
-    throw new ForaDoPadrao(`sem_itens_no_seletor_${seletores.lista ?? 'ausente'}`);
+    throw new ForaDoPadrao(`sem_itens_no_seletor_${seletores.lista ?? "ausente"}`);
   }
-  return { url: urlBusca, httpStatus: 200, duracaoMs, itens, situacao: 'ok', detalhe: null };
+  return { url: urlBusca, httpStatus: 200, duracaoMs, itens, situacao: "ok", detalhe: null };
 }
 
 /**
@@ -736,14 +785,15 @@ export function enderecoDeBusca(
 ): string {
   const t = encodeURIComponent(termo.trim());
   const f = encodeURIComponent(new URLSearchParams(filtros).toString());
-  if (typeof catalogo.url_busca_padrao === 'string' && catalogo.url_busca_padrao.length > 0) {
-    return catalogo.url_busca_padrao.replaceAll('{termo}', t).replaceAll('{pagina}', String(pagina)).replaceAll(
-      '{filtros}',
-      f,
-    );
+  if (typeof catalogo.url_busca_padrao === "string" && catalogo.url_busca_padrao.length > 0) {
+    return catalogo.url_busca_padrao.replaceAll("{termo}", t).replaceAll("{pagina}", String(pagina))
+      .replaceAll(
+        "{filtros}",
+        f,
+      );
   }
   const u = new URL(catalogo.url_base);
-  u.searchParams.set('q', termo.trim());
-  if (pagina > 1) u.searchParams.set('page', String(pagina));
+  u.searchParams.set("q", termo.trim());
+  if (pagina > 1) u.searchParams.set("page", String(pagina));
   return u.toString();
 }
