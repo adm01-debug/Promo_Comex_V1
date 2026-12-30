@@ -207,6 +207,51 @@
       "arquivo": "20261230092000_etiqueta_visao_preferencia.sql",
       "aplicada_em": null,
       "sha256": "67631b065c2f5ec5a493a0de97e2cd91454d134dfbd06ec6c18f3b4a96872e02"
+    },
+    {
+      "arquivo": "20261230093000_moeda_cotacao.sql",
+      "aplicada_em": null,
+      "sha256": "c5e9a6fdadf0903ee7a7ad45a721151384aa209c820ab91fbb2fc9861fd5ec03"
+    },
+    {
+      "arquivo": "20261230093100_incoterm.sql",
+      "aplicada_em": null,
+      "sha256": "ad8db075419356303e0e133e5fdf16b88e35182d72052eb71bf7ec71b22b6b16"
+    },
+    {
+      "arquivo": "20261230093200_unidade_medida.sql",
+      "aplicada_em": null,
+      "sha256": "0233f4ceeb075a117ecd6cf19cd1792493bebf6e3fd48931bd332bb259e1ee5c"
+    },
+    {
+      "arquivo": "20261230093300_local_logistico.sql",
+      "aplicada_em": null,
+      "sha256": "bfef8508fcdb382de63871cf42f67bd8ccb6005e88b502466a23b81a289a68aa"
+    },
+    {
+      "arquivo": "20261230093400_tipo_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "790d1c8e13a838df6b3288054d2abda584299fc7e662cf73891379a196f8859f"
+    },
+    {
+      "arquivo": "20261230093500_rota_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "5aebe78799099136e599bde600fc275b9ea1587fdcbfd84d6488f20b45913174"
+    },
+    {
+      "arquivo": "20261230093600_tarifa_local.sql",
+      "aplicada_em": null,
+      "sha256": "ab620969109723e6cc40029cab3b77d5fdefc7a4ff4252ee061fd3c65f82aad1"
+    },
+    {
+      "arquivo": "20261230093700_feriado.sql",
+      "aplicada_em": null,
+      "sha256": "e9296f45baa6a9b76e6034e609616783ac1963d663fc448c8d0830be072069e0"
+    },
+    {
+      "arquivo": "20261230093800_ncm.sql",
+      "aplicada_em": null,
+      "sha256": "57e15c55751e30f17a9e4cffab58af5511162864a5053c898055815831e112c0"
     }
   ]
 }

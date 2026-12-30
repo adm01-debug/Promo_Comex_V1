@@ -55,15 +55,15 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 ## F03
 
 - [x] **E041** Criar pais e uf, com carga de países (ISO) e das 27 unidades da federação
-- [ ] **E042** Criar moeda e cotacao_moeda, com carga das moedas USD, CNY, INR, EUR e BRL
-- [ ] **E043** Criar incoterm, com carga dos 11 termos de 2020 e a matriz de responsabilidades
-- [ ] **E044** Criar unidade_medida, com carga
-- [ ] **E045** Criar local_logistico, com índices de busca
-- [ ] **E046** Criar tipo_conteiner, com carga das medidas úteis
-- [ ] **E047** Criar rota_logistica
-- [ ] **E048** Criar tarifa_local
-- [ ] **E049** Criar feriado
-- [ ] **E050** Criar ncm, com busca textual
+- [x] **E042** Criar moeda e cotacao_moeda, com carga das moedas USD, CNY, INR, EUR e BRL
+- [x] **E043** Criar incoterm, com carga dos 11 termos de 2020 e a matriz de responsabilidades
+- [x] **E044** Criar unidade_medida, com carga
+- [x] **E045** Criar local_logistico, com índices de busca
+- [x] **E046** Criar tipo_conteiner, com carga das medidas úteis
+- [x] **E047** Criar rota_logistica
+- [x] **E048** Criar tarifa_local
+- [x] **E049** Criar feriado
+- [x] **E050** Criar ncm, com busca textual
 - [ ] **E051** Criar tributo, com carga dos tributos da importação
 - [ ] **E052** Criar ncm_aliquota, com vigência
 - [ ] **E053** Criar icms_uf
