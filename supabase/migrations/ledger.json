@@ -4,61 +4,6 @@
   "config_toml": "../config.toml",
   "migrations": [
     {
-      "arquivo": "20261226150000_registrar_marco.sql",
-      "aplicada_em": null,
-      "sha256": "b0bd612b5fc7c85d0b7ab2f14f1c7d52128e7bb0ec66afb6d7869b297c3f071b"
-    },
-    {
-      "arquivo": "20261226160000_saude_processo.sql",
-      "aplicada_em": null,
-      "sha256": "c8a7931282a9b0faeb3d53edb15878327979b9de14c23ef4027cf4ed56460b52"
-    },
-    {
-      "arquivo": "20261226170000_criar_processo.sql",
-      "aplicada_em": null,
-      "sha256": "7aa451ffb99e4a6777870438f193b2541b18f6c3808a4b63ab5de2d823645fab"
-    },
-    {
-      "arquivo": "20261226180000_processo_de_cotacao.sql",
-      "aplicada_em": null,
-      "sha256": "07738fb9498f29477f9c3fbd266820be69182085398c5e99c8dfa157da6a398f"
-    },
-    {
-      "arquivo": "20261226190000_parcelas_pedido.sql",
-      "aplicada_em": null,
-      "sha256": "fa3f08a735c0aaaed437facbb3c03f5c0678e28debcbd5c099835f412d332484"
-    },
-    {
-      "arquivo": "20261226200000_rastreio_free_time.sql",
-      "aplicada_em": null,
-      "sha256": "368830824a864fac6f714accde6f0eb6a40134beb1e0d18529e51dea472e8a68"
-    },
-    {
-      "arquivo": "20261226210000_conferencia_recebimento.sql",
-      "aplicada_em": null,
-      "sha256": "29262157404d3d955ead58aec36e1488fd3825e8092fc5011b66a3830b001abd"
-    },
-    {
-      "arquivo": "20261226220000_conformidade.sql",
-      "aplicada_em": null,
-      "sha256": "c9f672350834f0c63579ada4b8925b2d0dabbd80275b2d835831f7f839722b7b"
-    },
-    {
-      "arquivo": "20261226230000_riscos_inspecao.sql",
-      "aplicada_em": null,
-      "sha256": "4e11e8de84c2131a1210da7a803f5bf9b5c2c71b647cda926c5dda1dc32fe8a9"
-    },
-    {
-      "arquivo": "20261226233000_pagamento_liberacao.sql",
-      "aplicada_em": null,
-      "sha256": "d04c103488d320d597219c07d4f6fabc2e98d092ba8720e607fd682c1c5cc8f8"
-    },
-    {
-      "arquivo": "20261227000000_cambio_numerario_despesa.sql",
-      "aplicada_em": null,
-      "sha256": "a4b2bd76de3b9957a9c51d263c7b1925ed8c9ec0f3fc0f9320ce043c3aa920da"
-    },
-    {
       "arquivo": "20261227211538_extensoes.sql",
       "aplicada_em": null,
       "sha256": "1db667aa016a3ee6f5cce16b84a22dd8e57d976cd5aa403b4481ade34481d9e3"
@@ -849,9 +794,69 @@
       "sha256": "c95ff8417002c0db0bf0e143f5e3f72e1aeec05220d27462d86179582f742c48"
     },
     {
+      "arquivo": "20261230145100_registrar_marco.sql",
+      "aplicada_em": null,
+      "sha256": "b0bd612b5fc7c85d0b7ab2f14f1c7d52128e7bb0ec66afb6d7869b297c3f071b"
+    },
+    {
+      "arquivo": "20261230145200_saude_processo.sql",
+      "aplicada_em": null,
+      "sha256": "c8a7931282a9b0faeb3d53edb15878327979b9de14c23ef4027cf4ed56460b52"
+    },
+    {
+      "arquivo": "20261230145300_criar_processo.sql",
+      "aplicada_em": null,
+      "sha256": "7aa451ffb99e4a6777870438f193b2541b18f6c3808a4b63ab5de2d823645fab"
+    },
+    {
+      "arquivo": "20261230145400_processo_de_cotacao.sql",
+      "aplicada_em": null,
+      "sha256": "07738fb9498f29477f9c3fbd266820be69182085398c5e99c8dfa157da6a398f"
+    },
+    {
+      "arquivo": "20261230145500_parcelas_pedido.sql",
+      "aplicada_em": null,
+      "sha256": "fa3f08a735c0aaaed437facbb3c03f5c0678e28debcbd5c099835f412d332484"
+    },
+    {
+      "arquivo": "20261230145600_rastreio_free_time.sql",
+      "aplicada_em": null,
+      "sha256": "368830824a864fac6f714accde6f0eb6a40134beb1e0d18529e51dea472e8a68"
+    },
+    {
+      "arquivo": "20261230145700_conferencia_recebimento.sql",
+      "aplicada_em": null,
+      "sha256": "29262157404d3d955ead58aec36e1488fd3825e8092fc5011b66a3830b001abd"
+    },
+    {
+      "arquivo": "20261230145800_conformidade.sql",
+      "aplicada_em": null,
+      "sha256": "c9f672350834f0c63579ada4b8925b2d0dabbd80275b2d835831f7f839722b7b"
+    },
+    {
+      "arquivo": "20261230145900_riscos_inspecao.sql",
+      "aplicada_em": null,
+      "sha256": "4e11e8de84c2131a1210da7a803f5bf9b5c2c71b647cda926c5dda1dc32fe8a9"
+    },
+    {
       "arquivo": "20261230150000_fks_tardias.sql",
       "aplicada_em": null,
       "sha256": "a9411766630398d68ead4c32824e1de169511cc7a25fe7529b809c08675137eb"
+    },
+    {
+      "arquivo": "20261230150300_pagamento_liberacao.sql",
+      "aplicada_em": null,
+      "sha256": "d04c103488d320d597219c07d4f6fabc2e98d092ba8720e607fd682c1c5cc8f8"
+    },
+    {
+      "arquivo": "20261230150400_cambio_numerario_despesa.sql",
+      "aplicada_em": null,
+      "sha256": "a4b2bd76de3b9957a9c51d263c7b1925ed8c9ec0f3fc0f9320ce043c3aa920da"
+    },
+    {
+      "arquivo": "20261230150500_rateio_fechamento.sql",
+      "aplicada_em": null,
+      "sha256": "1dfa6ae2def776f6af81c7931e29e39e2a06bd32a8f66eed436d1861e18c9031"
     },
     {
       "arquivo": "20261230160000_gerar_codigo.sql",
