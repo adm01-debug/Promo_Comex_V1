@@ -174,6 +174,16 @@
       "sha256": "c37a25ecf2236194f33a7d24d62ea95800e66f4216a4361dd50c37928ea9da1b"
     },
     {
+      "arquivo": "20261229220100_monitoramento.sql",
+      "aplicada_em": null,
+      "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
+    },
+    {
+      "arquivo": "20261229220200_layout_importacao.sql",
+      "aplicada_em": null,
+      "sha256": "72548da0a8c067ed28394be991e6fd3c6fe0249d2ce4dd1d2cfd6f40d25e203e"
+    },
+    {
       "arquivo": "20261229230000_homologacao_anatel.sql",
       "aplicada_em": null,
       "sha256": "06571e96e9ede69cfd3f14a1864377319dd827a4ccf285680d7c80fabf0672a5"
@@ -184,14 +194,64 @@
       "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
-      "arquivo": "20261229220100_monitoramento.sql",
+      "arquivo": "20261230090000_configuracao_e_excecao.sql",
       "aplicada_em": null,
-      "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
+      "sha256": "4dad19a91b19e1895e2cd60c24501044668dd2fb28d1ace8685482dcad2c84c0"
     },
     {
-      "arquivo": "20261229220200_layout_importacao.sql",
+      "arquivo": "20261230091000_comentario_e_atividade.sql",
       "aplicada_em": null,
-      "sha256": "72548da0a8c067ed28394be991e6fd3c6fe0249d2ce4dd1d2cfd6f40d25e203e"
+      "sha256": "8e693c8afc1c35dd0f42c55b16ba75db6bf3ba108d43492b0ab196c80414bd86"
+    },
+    {
+      "arquivo": "20261230092000_etiqueta_visao_preferencia.sql",
+      "aplicada_em": null,
+      "sha256": "67631b065c2f5ec5a493a0de97e2cd91454d134dfbd06ec6c18f3b4a96872e02"
+    },
+    {
+      "arquivo": "20261230093000_moeda_cotacao.sql",
+      "aplicada_em": null,
+      "sha256": "c5e9a6fdadf0903ee7a7ad45a721151384aa209c820ab91fbb2fc9861fd5ec03"
+    },
+    {
+      "arquivo": "20261230093100_incoterm.sql",
+      "aplicada_em": null,
+      "sha256": "ad8db075419356303e0e133e5fdf16b88e35182d72052eb71bf7ec71b22b6b16"
+    },
+    {
+      "arquivo": "20261230093200_unidade_medida.sql",
+      "aplicada_em": null,
+      "sha256": "0233f4ceeb075a117ecd6cf19cd1792493bebf6e3fd48931bd332bb259e1ee5c"
+    },
+    {
+      "arquivo": "20261230093300_local_logistico.sql",
+      "aplicada_em": null,
+      "sha256": "bfef8508fcdb382de63871cf42f67bd8ccb6005e88b502466a23b81a289a68aa"
+    },
+    {
+      "arquivo": "20261230093400_tipo_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "790d1c8e13a838df6b3288054d2abda584299fc7e662cf73891379a196f8859f"
+    },
+    {
+      "arquivo": "20261230093500_rota_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "5aebe78799099136e599bde600fc275b9ea1587fdcbfd84d6488f20b45913174"
+    },
+    {
+      "arquivo": "20261230093600_tarifa_local.sql",
+      "aplicada_em": null,
+      "sha256": "ab620969109723e6cc40029cab3b77d5fdefc7a4ff4252ee061fd3c65f82aad1"
+    },
+    {
+      "arquivo": "20261230093700_feriado.sql",
+      "aplicada_em": null,
+      "sha256": "e9296f45baa6a9b76e6034e609616783ac1963d663fc448c8d0830be072069e0"
+    },
+    {
+      "arquivo": "20261230093800_ncm.sql",
+      "aplicada_em": null,
+      "sha256": "57e15c55751e30f17a9e4cffab58af5511162864a5053c898055815831e112c0"
     }
   ]
 }

@@ -43,11 +43,11 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F02
 
-- [ ] **E033** Criar configuracao_sistema, com os parâmetros iniciais, e excecao_exportacao
+- [x] **E033** Criar configuracao_sistema, com os parâmetros iniciais, e excecao_exportacao
 - [x] **E034** Criar link_publico (token com hash, validade e revogação)
 - [x] **E035** Criar anexo, com versão, hash e ligação a qualquer entidade
-- [ ] **E036** Criar comentario e atividade
-- [ ] **E037** Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario
+- [x] **E036** Criar comentario e atividade
+- [x] **E037** Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario
 - [x] **E038** Criar o gerador de constantes de domínio: lê os domínios do contrato e grava src/dominio/valores.ts
 - [x] **E039** Criar vinculo_externo e integracao_chamada_log
 - [ ] **E040** Criar o gerador de fks_tardias.md e do dicionário de dados a partir do contrato
@@ -55,15 +55,15 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 ## F03
 
 - [x] **E041** Criar pais e uf, com carga de países (ISO) e das 27 unidades da federação
-- [ ] **E042** Criar moeda e cotacao_moeda, com carga das moedas USD, CNY, INR, EUR e BRL
-- [ ] **E043** Criar incoterm, com carga dos 11 termos de 2020 e a matriz de responsabilidades
-- [ ] **E044** Criar unidade_medida, com carga
-- [ ] **E045** Criar local_logistico, com índices de busca
-- [ ] **E046** Criar tipo_conteiner, com carga das medidas úteis
-- [ ] **E047** Criar rota_logistica
-- [ ] **E048** Criar tarifa_local
-- [ ] **E049** Criar feriado
-- [ ] **E050** Criar ncm, com busca textual
+- [x] **E042** Criar moeda e cotacao_moeda, com carga das moedas USD, CNY, INR, EUR e BRL
+- [x] **E043** Criar incoterm, com carga dos 11 termos de 2020 e a matriz de responsabilidades
+- [x] **E044** Criar unidade_medida, com carga
+- [x] **E045** Criar local_logistico, com índices de busca
+- [x] **E046** Criar tipo_conteiner, com carga das medidas úteis
+- [x] **E047** Criar rota_logistica
+- [x] **E048** Criar tarifa_local
+- [x] **E049** Criar feriado
+- [x] **E050** Criar ncm, com busca textual
 - [ ] **E051** Criar tributo, com carga dos tributos da importação
 - [ ] **E052** Criar ncm_aliquota, com vigência
 - [ ] **E053** Criar icms_uf
