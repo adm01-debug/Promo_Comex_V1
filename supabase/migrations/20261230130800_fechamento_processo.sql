@@ -27,7 +27,7 @@ create table if not exists public.fechamento_processo (
 );
 
 comment on table public.fechamento_processo is
-  'Fotografia final do processo: custo total, custo por unidade, previsto contra realizado e economia contra a compra nacional.';
+  'Fechamento do processo: custo total, fator de nacionalizacao e economia contra a compra nacional.';
 
 create index if not exists idx_fechamento_processo_fechado_em
   on public.fechamento_processo (fechado_em desc);
@@ -68,8 +68,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'fechamento_processo';
-  if v_cols <> 22 then
-    v_falhas := v_falhas || array['E154: fechamento_processo colunas: ' || v_cols || ', esperado 22'];
+  if v_cols <> 20 then
+    v_falhas := v_falhas || array['E154: fechamento_processo colunas: ' || v_cols || ', esperado 20'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'fechamento_processo';
   if v_pol <> 2 then

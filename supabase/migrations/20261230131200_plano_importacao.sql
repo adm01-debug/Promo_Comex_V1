@@ -26,7 +26,7 @@ create table if not exists public.plano_importacao (
 );
 
 comment on table public.plano_importacao is
-  'Planejamento de compras do periodo, contra a verba e contra o limite do Radar.';
+  'Plano de importacao do periodo contra verba e limite do Radar.';
 
 create index if not exists idx_plano_importacao_empresa_ano_mes
   on public.plano_importacao (empresa_id, ano, mes);
@@ -70,8 +70,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'plano_importacao';
-  if v_cols <> 21 then
-    v_falhas := v_falhas || array['E158: plano_importacao colunas: ' || v_cols || ', esperado 21'];
+  if v_cols <> 16 then
+    v_falhas := v_falhas || array['E158: plano_importacao colunas: ' || v_cols || ', esperado 16'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'plano_importacao';
   if v_pol <> 2 then

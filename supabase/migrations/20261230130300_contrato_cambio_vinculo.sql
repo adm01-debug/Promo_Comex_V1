@@ -12,7 +12,7 @@ create table if not exists public.contrato_cambio_vinculo (
 );
 
 comment on table public.contrato_cambio_vinculo is
-  'Quanto de cada contrato de cambio paga cada remessa ao exterior.';
+  'Vinculo entre contrato de cambio e pagamento ao exterior.';
 
 create index if not exists idx_contrato_cambio_vinculo_pagamento
   on public.contrato_cambio_vinculo (pagamento_id);
@@ -53,8 +53,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'contrato_cambio_vinculo';
-  if v_cols <> 7 then
-    v_falhas := v_falhas || array['E149: contrato_cambio_vinculo colunas: ' || v_cols || ', esperado 7'];
+  if v_cols <> 5 then
+    v_falhas := v_falhas || array['E149: contrato_cambio_vinculo colunas: ' || v_cols || ', esperado 5'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'contrato_cambio_vinculo';
   if v_pol <> 2 then

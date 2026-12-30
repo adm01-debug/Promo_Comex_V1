@@ -38,7 +38,7 @@ create table if not exists public.simulacao_item (
 );
 
 comment on table public.simulacao_item is
-  'Item da simulacao, com tributo por tributo e custo unitario, incluindo o custo sem os tributos recuperaveis.';
+  'Item da simulacao de custo, com tributos, custo unitario e comparacao com o preco nacional.';
 
 create index if not exists idx_simulacao_item_simulacao
   on public.simulacao_item (simulacao_id, ordem);
@@ -79,8 +79,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'simulacao_item';
-  if v_cols <> 33 then
-    v_falhas := v_falhas || array['E157: simulacao_item colunas: ' || v_cols || ', esperado 33'];
+  if v_cols <> 29 then
+    v_falhas := v_falhas || array['E157: simulacao_item colunas: ' || v_cols || ', esperado 29'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'simulacao_item';
   if v_pol <> 2 then

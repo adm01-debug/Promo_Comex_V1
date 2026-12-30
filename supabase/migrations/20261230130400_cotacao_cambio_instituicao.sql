@@ -20,7 +20,7 @@ create table if not exists public.cotacao_cambio_instituicao (
 );
 
 comment on table public.cotacao_cambio_instituicao is
-  'Cotacoes pedidas a bancos e corretoras antes de fechar, para comparar o custo efetivo.';
+  'Cotacao de cambio de banco ou corretora, com valor efetivo total comparavel.';
 
 create index if not exists idx_cotacao_cambio_inst_instituicao
   on public.cotacao_cambio_instituicao (instituicao_id, cotada_em desc);
@@ -64,8 +64,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'cotacao_cambio_instituicao';
-  if v_cols <> 15 then
-    v_falhas := v_falhas || array['E150: cotacao_cambio_instituicao colunas: ' || v_cols || ', esperado 15'];
+  if v_cols <> 14 then
+    v_falhas := v_falhas || array['E150: cotacao_cambio_instituicao colunas: ' || v_cols || ', esperado 14'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'cotacao_cambio_instituicao';
   if v_pol <> 2 then

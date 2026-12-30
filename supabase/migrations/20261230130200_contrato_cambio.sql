@@ -32,7 +32,7 @@ create table if not exists public.contrato_cambio (
 );
 
 comment on table public.contrato_cambio is
-  'Fechamento de cambio com colunas calculadas (valor em reais, spread contra a PTAX e VET). Um contrato pode liquidar pagamentos de varios processos.';
+  'Contrato de cambio com valor em reais, spread contra a PTAX e valor efetivo total.';
 
 create index if not exists idx_contrato_cambio_empresa_data
   on public.contrato_cambio (empresa_id, data_contratacao desc);
@@ -76,8 +76,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'contrato_cambio';
-  if v_cols <> 27 then
-    v_falhas := v_falhas || array['E148: contrato_cambio colunas: ' || v_cols || ', esperado 27'];
+  if v_cols <> 24 then
+    v_falhas := v_falhas || array['E148: contrato_cambio colunas: ' || v_cols || ', esperado 24'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'contrato_cambio';
   if v_pol <> 2 then

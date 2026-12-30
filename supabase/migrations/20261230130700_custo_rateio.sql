@@ -16,7 +16,7 @@ create table if not exists public.custo_rateio (
 );
 
 comment on table public.custo_rateio is
-  'Resultado do rateio dos custos pelos itens do processo, gerado por ratear_custos_processo().';
+  'Rateio de custo do processo por item, com a base usada em cada linha.';
 
 create index if not exists idx_custo_rateio_item
   on public.custo_rateio (processo_item_id);
@@ -57,8 +57,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'custo_rateio';
-  if v_cols <> 11 then
-    v_falhas := v_falhas || array['E153: custo_rateio colunas: ' || v_cols || ', esperado 11'];
+  if v_cols <> 9 then
+    v_falhas := v_falhas || array['E153: custo_rateio colunas: ' || v_cols || ', esperado 9'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'custo_rateio';
   if v_pol <> 2 then

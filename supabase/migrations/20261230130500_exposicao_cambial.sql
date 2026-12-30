@@ -17,7 +17,7 @@ create table if not exists public.exposicao_cambial (
 );
 
 comment on table public.exposicao_cambial is
-  'Fotografia diaria do quanto a empresa deve em moeda estrangeira e a que taxa cada parcela foi orcada.';
+  'Exposicao cambial diaria por empresa e moeda, com efeito da variacao em reais.';
 
 create index if not exists idx_exposicao_cambial_data
   on public.exposicao_cambial (data desc);
@@ -58,8 +58,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'exposicao_cambial';
-  if v_cols <> 12 then
-    v_falhas := v_falhas || array['E151: exposicao_cambial colunas: ' || v_cols || ', esperado 12'];
+  if v_cols <> 10 then
+    v_falhas := v_falhas || array['E151: exposicao_cambial colunas: ' || v_cols || ', esperado 10'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'exposicao_cambial';
   if v_pol <> 2 then

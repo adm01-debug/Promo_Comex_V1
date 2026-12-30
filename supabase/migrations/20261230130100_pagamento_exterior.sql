@@ -42,7 +42,7 @@ create table if not exists public.pagamento_exterior (
 );
 
 comment on table public.pagamento_exterior is
-  'Remessa devida a fornecedor ou prestador no exterior. So libera com conta bancaria verificada e, em todo pagamento, com segunda aprovacao (D-14).';
+  'Pagamento ao exterior: parcelas do pedido, saldo por embarque, cambio e segunda aprovacao.';
 
 create index if not exists idx_pagamento_exterior_processo_id
   on public.pagamento_exterior (processo_id);
@@ -89,8 +89,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'pagamento_exterior';
-  if v_cols <> 37 then
-    v_falhas := v_falhas || array['E147: pagamento_exterior colunas: ' || v_cols || ', esperado 37'];
+  if v_cols <> 32 then
+    v_falhas := v_falhas || array['E147: pagamento_exterior colunas: ' || v_cols || ', esperado 32'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'pagamento_exterior';
   if v_pol <> 2 then

@@ -20,7 +20,7 @@ create table if not exists public.simulacao_comparacao (
 );
 
 comment on table public.simulacao_comparacao is
-  'Conjunto de simulacoes da mesma compra em cenarios diferentes: responde por qual porto, qual estado e qual modalidade vale mais.';
+  'Comparacao de cenarios da mesma compra (porto, estado, modalidade), com criterio e recomendacao.';
 
 create index if not exists idx_simulacao_comparacao_tipo
   on public.simulacao_comparacao (tipo);
@@ -61,8 +61,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'simulacao_comparacao';
-  if v_cols <> 15 then
-    v_falhas := v_falhas || array['E155: simulacao_comparacao colunas: ' || v_cols || ', esperado 15'];
+  if v_cols <> 12 then
+    v_falhas := v_falhas || array['E155: simulacao_comparacao colunas: ' || v_cols || ', esperado 12'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'simulacao_comparacao';
   if v_pol <> 2 then

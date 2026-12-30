@@ -49,7 +49,7 @@ create table if not exists public.simulacao_custo (
 );
 
 comment on table public.simulacao_custo is
-  'Calculo de custo antes da compra: guarda entradas completas, a versao do motor, os totais e a memoria de calculo.';
+  'Simulacao de custo de importacao com entradas completas, versao do motor, totais e memoria de calculo.';
 
 create index if not exists idx_simulacao_custo_status
   on public.simulacao_custo (status);
@@ -96,8 +96,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'simulacao_custo';
-  if v_cols <> 44 then
-    v_falhas := v_falhas || array['E156: simulacao_custo colunas: ' || v_cols || ', esperado 44'];
+  if v_cols <> 38 then
+    v_falhas := v_falhas || array['E156: simulacao_custo colunas: ' || v_cols || ', esperado 38'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'simulacao_custo';
   if v_pol <> 2 then

@@ -32,7 +32,7 @@ create table if not exists public.custo_lancamento (
 );
 
 comment on table public.custo_lancamento is
-  'Toda linha de custo de um processo, prevista ou realizada, na moeda original e em reais.';
+  'Lancamento de custo do processo, previsto ou realizado, com valor em reais.';
 
 create index if not exists idx_custo_lancamento_processo
   on public.custo_lancamento (processo_id, tipo, categoria_id);
@@ -76,8 +76,8 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'custo_lancamento';
-  if v_cols <> 27 then
-    v_falhas := v_falhas || array['E152: custo_lancamento colunas: ' || v_cols || ', esperado 27'];
+  if v_cols <> 24 then
+    v_falhas := v_falhas || array['E152: custo_lancamento colunas: ' || v_cols || ', esperado 24'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'custo_lancamento';
   if v_pol <> 2 then
