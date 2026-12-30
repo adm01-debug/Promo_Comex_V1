@@ -78,15 +78,15 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 ## F04
 
 - [x] **E061** Criar a função validar_cnpj e a tabela empresa
-- [ ] **E062** Criar empresa_habilitacao
-- [ ] **E063** Criar parceiro
-- [ ] **E064** Criar parceiro_contato
-- [ ] **E065** Criar parceiro_tabela_preco
-- [ ] **E066** Criar parceiro_avaliacao
-- [ ] **E067** Criar trading_contrato
-- [ ] **E068** Criar produto, com cubagem calculada e busca
-- [ ] **E069** Criar produto_conformidade e produto_catalogo_pu
-- [ ] **E070** Criar produto_preco_historico
+- [x] **E062** Criar empresa_habilitacao
+- [x] **E063** Criar parceiro
+- [x] **E064** Criar parceiro_contato
+- [x] **E065** Criar parceiro_tabela_preco
+- [x] **E066** Criar parceiro_avaliacao
+- [x] **E067** Criar trading_contrato
+- [x] **E068** Criar produto, com cubagem calculada e busca
+- [x] **E069** Criar produto_conformidade e produto_catalogo_pu
+- [x] **E070** Criar produto_preco_historico
 
 ## F05
 

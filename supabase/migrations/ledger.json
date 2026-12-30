@@ -302,6 +302,51 @@
       "arquivo": "20261230094900_custo_categoria.sql",
       "aplicada_em": null,
       "sha256": "5d816dff30aa46eef3e4275d1d7272d891622fc46e860becebada7026645e54a"
+    },
+    {
+      "arquivo": "20261230095000_habilitacao_empresa.sql",
+      "aplicada_em": null,
+      "sha256": "8c91149f76298ab21ba2dde35dd76eee73cfe6a8116f94a5eb7184f3472535f1"
+    },
+    {
+      "arquivo": "20261230095100_parceiro.sql",
+      "aplicada_em": null,
+      "sha256": "0df2c49ba4ab5de891228e9bcceb07ab13fd1c3e8f4baac884f6df12615f0878"
+    },
+    {
+      "arquivo": "20261230095200_parceiro_contato.sql",
+      "aplicada_em": null,
+      "sha256": "73665304f7eeb0f5587de2f02834d4b62dd477c856ac8fa43508848b57b4582a"
+    },
+    {
+      "arquivo": "20261230095300_parceiro_tabela_preco.sql",
+      "aplicada_em": null,
+      "sha256": "155725ca771e5e23f834ea9c97f36a4c202499a3fe385b48d36bc23e0831d368"
+    },
+    {
+      "arquivo": "20261230095400_parceiro_avaliacao.sql",
+      "aplicada_em": null,
+      "sha256": "d35363c3f102e04c6eb76dc10673d4ff5128e908cea0ecc6bef09a87aaa7a2b7"
+    },
+    {
+      "arquivo": "20261230095500_trading_contrato.sql",
+      "aplicada_em": null,
+      "sha256": "27fb5f9a55256d5e9a866dd5f6afd430f9db6f594a2e4bdd16a564d02a0e8963"
+    },
+    {
+      "arquivo": "20261230095600_produto.sql",
+      "aplicada_em": null,
+      "sha256": "a7058072e181d2715c54922ed452e0d9eac6c00a4162cd6c5ecc01d658f83f03"
+    },
+    {
+      "arquivo": "20261230095700_produto_conformidade_catalogo.sql",
+      "aplicada_em": null,
+      "sha256": "9854968556a6cc42392e8a8985b4866c3e730be0ac039cfd612a4acf36196789"
+    },
+    {
+      "arquivo": "20261230095800_produto_preco_historico.sql",
+      "aplicada_em": null,
+      "sha256": "5b18dfb6734fd5a1badb861b70140db744dbecede8400e533c3fbb34fbf56362"
     }
   ]
 }
