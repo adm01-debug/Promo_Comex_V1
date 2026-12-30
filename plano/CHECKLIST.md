@@ -168,16 +168,16 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F09
 
-- [ ] **E137** Criar licenca
-- [ ] **E138** Criar declaracao_importacao
-- [ ] **E139** Criar declaracao_adicao e declaracao_item
-- [ ] **E140** Criar exigencia_fiscal
-- [ ] **E141** Criar nota_fiscal
-- [ ] **E142** Criar numerario
-- [ ] **E143** Criar prestacao_contas
-- [ ] **E144** Criar despesa_parceiro
-- [ ] **E145** Criar radar_movimento
-- [ ] **E146** Criar classificacao_fiscal_parecer
+- [x] (**E137**) Criar licenca
+- [x] (**E138**) Criar declaracao_importacao
+- [x] (**E139**) Criar declaracao_adicao e declaracao_item
+- [x] (**E140**) Criar exigencia_fiscal
+- [x] (**E141**) Criar nota_fiscal
+- [x] (**E142**) Criar numerario
+- [x] (**E143**) Criar prestacao_contas
+- [x] (**E144**) Criar despesa_parceiro
+- [x] (**E145**) Criar radar_movimento
+- [x] (**E146**) Criar classificacao_fiscal_parecer
 
 ## F10
 

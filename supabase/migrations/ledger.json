@@ -612,6 +612,66 @@
       "arquivo": "20261230113700_escala_navio.sql",
       "aplicada_em": null,
       "sha256": "c3d08131656d2f0b81f21091d56459e084a01da63b8c11b13dcc732f5b818651"
+    },
+    {
+      "arquivo": "20261230120000_dominios_aduana_fiscal.sql",
+      "aplicada_em": null,
+      "sha256": "e671fc3f35f2e4e202e0cad624451c573e07cdaaaebd007c975b8e27285aeecf"
+    },
+    {
+      "arquivo": "20261230120100_licenca.sql",
+      "aplicada_em": null,
+      "sha256": "c6605caa418887956eb1d4569a17838f72208697559b3879ceb9e8cba211c692"
+    },
+    {
+      "arquivo": "20261230120200_declaracao_importacao.sql",
+      "aplicada_em": null,
+      "sha256": "a9ecff558de280556ca215ca4480b9a8196ba424fa81ecce7599598c79bf50ae"
+    },
+    {
+      "arquivo": "20261230120300_declaracao_adicao.sql",
+      "aplicada_em": null,
+      "sha256": "50ee1b7163a57e52248cbf8093ea5bccfa8fcc6be54672343042975ec1a6410f"
+    },
+    {
+      "arquivo": "20261230120400_exigencia_fiscal.sql",
+      "aplicada_em": null,
+      "sha256": "733da489a81f057b41496b9228063811a24f3b78d3227dba5bbe40b442a8c859"
+    },
+    {
+      "arquivo": "20261230120500_nota_fiscal.sql",
+      "aplicada_em": null,
+      "sha256": "2e46f719b6183a6dd61dcfb58418785d8a629e0c822deab1176fd4cc08ba93e8"
+    },
+    {
+      "arquivo": "20261230120600_numerario.sql",
+      "aplicada_em": null,
+      "sha256": "8ed235d49efcf96ac2df2f3224d4208daa98bfed8190bf22fb4172b11ef655ec"
+    },
+    {
+      "arquivo": "20261230120700_prestacao_contas.sql",
+      "aplicada_em": null,
+      "sha256": "5102d9de5f8df0cc2951e53faec397349564bd60411c77adeafb1a08450be351"
+    },
+    {
+      "arquivo": "20261230120800_despesa_parceiro.sql",
+      "aplicada_em": null,
+      "sha256": "1c3f51fdd7997707734b8223013efebe5f9b0ce743cfd310733575d9683bca89"
+    },
+    {
+      "arquivo": "20261230120900_radar_movimento.sql",
+      "aplicada_em": null,
+      "sha256": "7531e9cf94fe47b1e94eb603452b7937e549f7879147fa87ab6ed966c20f9930"
+    },
+    {
+      "arquivo": "20261230121000_classificacao_fiscal_parecer.sql",
+      "aplicada_em": null,
+      "sha256": "9ec05344ddabfdd7884d4a172d713913793008fead022bb5fc9df05c112ffd34"
+    },
+    {
+      "arquivo": "20261230121100_declaracao_item.sql",
+      "aplicada_em": null,
+      "sha256": "8ea926c8f69891013d25e62de159b52ba6c85c1f5505f710c05b5053812b1deb"
     }
   ]
 }
