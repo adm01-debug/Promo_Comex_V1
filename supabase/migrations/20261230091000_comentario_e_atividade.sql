@@ -6,7 +6,17 @@
 -- Contrato: plano/contrato/dados_01_base_e_transversais.md e permissoes.md.
 -- --------------------------------------------------------------------------
 
-create domain public.tipo_atividade as text;
+begin;
+
+do $dm$
+begin
+  if not exists (select 1 from pg_type t join pg_namespace n on n.oid=t.typnamespace
+                  where n.nspname='public' and t.typname='tipo_atividade') then
+    create domain public.tipo_atividade as text;
+  end if;
+end
+$dm$;
+alter domain public.tipo_atividade drop constraint if exists ck_tipo_atividade_valor;
 alter domain public.tipo_atividade add constraint ck_tipo_atividade_valor
   check (value in (
     'criado', 'alterado', 'cancelado', 'etapa_mudou', 'marco_registrado',
@@ -14,13 +24,21 @@ alter domain public.tipo_atividade add constraint ck_tipo_atividade_valor
     'custo', 'alerta', 'ocorrencia', 'comentario', 'mensagem_enviada',
     'sincronizacao', 'aprovacao', 'link_publico', 'integracao'));
 
-create domain public.origem_atividade as text;
+do $dm$
+begin
+  if not exists (select 1 from pg_type t join pg_namespace n on n.oid=t.typnamespace
+                  where n.nspname='public' and t.typname='origem_atividade') then
+    create domain public.origem_atividade as text;
+  end if;
+end
+$dm$;
+alter domain public.origem_atividade drop constraint if exists ck_origem_atividade_valor;
 alter domain public.origem_atividade add constraint ck_origem_atividade_valor
   check (value in (
     'tela', 'funcao_de_borda', 'rotina', 'gatilho', 'fonte_externa',
     'link_publico', 'integracao'));
 
-create table public.comentario (
+create table if not exists public.comentario (
   id                uuid primary key default gen_random_uuid(),
   tenant_id         uuid not null references public.tenants (id) on delete restrict,
   entidade_tipo     text not null,
@@ -47,15 +65,17 @@ comment on column public.comentario.mencoes is
 comment on column public.comentario.cancelado_em is
   'Nada e apagado: excluir comentario e preencher esta coluna.';
 
-create index idx_comentario_entidade on public.comentario (entidade_tipo, entidade_id, created_at);
-create index idx_comentario_tenant_id on public.comentario (tenant_id);
-create index idx_comentario_respondendo_a on public.comentario (respondendo_a_id)
+create index if not exists idx_comentario_entidade on public.comentario (entidade_tipo, entidade_id, created_at);
+create index if not exists idx_comentario_tenant_id on public.comentario (tenant_id);
+create index if not exists idx_comentario_respondendo_a on public.comentario (respondendo_a_id)
   where respondendo_a_id is not null;
 
+drop trigger if exists a_fill_tenant_id on public.comentario;
 create trigger a_fill_tenant_id
   before insert on public.comentario
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_comentario_updated_at on public.comentario;
 create trigger trg_comentario_updated_at
   before update on public.comentario
   for each row execute function public.comex_marcar_atualizacao();
@@ -92,12 +112,14 @@ $$;
 
 revoke all on function public.comentario_proteger_conteudo() from public, anon, authenticated;
 
+drop trigger if exists trg_comentario_proteger_conteudo on public.comentario;
 create trigger trg_comentario_proteger_conteudo
   before update on public.comentario
   for each row execute function public.comentario_proteger_conteudo();
 
 alter table public.comentario enable row level security;
 
+drop policy if exists tenant_isolation_comentario on public.comentario;
 create policy tenant_isolation_comentario on public.comentario
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
@@ -105,10 +127,12 @@ create policy tenant_isolation_comentario on public.comentario
 
 -- G24: todos da empresa leem; todos menos o leitor escrevem; o autor,
 -- coordenador e administrador alteram; o leitor nao comenta.
+drop policy if exists comentario_leitura on public.comentario;
 create policy comentario_leitura on public.comentario
   for select to authenticated
   using (true);
 
+drop policy if exists comentario_criacao on public.comentario;
 create policy comentario_criacao on public.comentario
   for insert to authenticated
   with check (
@@ -116,6 +140,7 @@ create policy comentario_criacao on public.comentario
     and comex_papel_em(array['buyer', 'coordinator', 'diretor', 'admin', 'assistente']::public.app_role[])
   );
 
+drop policy if exists comentario_alteracao on public.comentario;
 create policy comentario_alteracao on public.comentario
   for update to authenticated
   using (
@@ -133,7 +158,7 @@ grant all on public.comentario to service_role;
 
 -- --------------------------------------------------------------------------
 
-create table public.atividade (
+create table if not exists public.atividade (
   id            uuid primary key default gen_random_uuid(),
   tenant_id     uuid not null references public.tenants (id) on delete restrict,
   entidade_tipo text not null,
@@ -158,11 +183,12 @@ comment on column public.atividade.processo_id is
 comment on column public.atividade.ator_externo is
   'Nome do contato externo quando o fato veio por link publico; ator_id fica nulo.';
 
-create index idx_atividade_entidade on public.atividade (entidade_tipo, entidade_id, ocorrido_em desc);
-create index idx_atividade_processo on public.atividade (processo_id, ocorrido_em desc)
+create index if not exists idx_atividade_entidade on public.atividade (entidade_tipo, entidade_id, ocorrido_em desc);
+create index if not exists idx_atividade_processo on public.atividade (processo_id, ocorrido_em desc)
   where processo_id is not null;
-create index idx_atividade_tenant_id on public.atividade (tenant_id);
+create index if not exists idx_atividade_tenant_id on public.atividade (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.atividade;
 create trigger a_fill_tenant_id
   before insert on public.atividade
   for each row execute function public.fill_tenant_id_from_profile();
@@ -180,16 +206,19 @@ $$;
 
 revoke all on function public.atividade_bloquear_alteracao() from public, anon, authenticated;
 
+drop trigger if exists trg_atividade_sem_update on public.atividade;
 create trigger trg_atividade_sem_update
   before update on public.atividade
   for each row execute function public.atividade_bloquear_alteracao();
 
+drop trigger if exists trg_atividade_sem_delete on public.atividade;
 create trigger trg_atividade_sem_delete
   before delete on public.atividade
   for each row execute function public.atividade_bloquear_alteracao();
 
 alter table public.atividade enable row level security;
 
+drop policy if exists tenant_isolation_atividade on public.atividade;
 create policy tenant_isolation_atividade on public.atividade
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
@@ -197,6 +226,7 @@ create policy tenant_isolation_atividade on public.atividade
 
 -- G15: todos da empresa leem; ninguem escreve pela tabela - a linha nasce da
 -- funcao registrar_atividade, que grava como dona da tabela.
+drop policy if exists atividade_leitura on public.atividade;
 create policy atividade_leitura on public.atividade
   for select to authenticated
   using (true);
@@ -317,3 +347,5 @@ begin
   end if;
 end;
 $prova$;
+
+commit;

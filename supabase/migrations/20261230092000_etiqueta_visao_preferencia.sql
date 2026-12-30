@@ -6,7 +6,11 @@
 -- Contrato: plano/contrato/dados_01_base_e_transversais.md e permissoes.md.
 -- --------------------------------------------------------------------------
 
-create table public.etiqueta (
+begin;
+
+begin;
+
+create table if not exists public.etiqueta (
   id          uuid primary key default gen_random_uuid(),
   tenant_id   uuid not null references public.tenants (id) on delete restrict,
   nome        text not null,
@@ -31,17 +35,21 @@ comment on table public.etiqueta is
 comment on column public.etiqueta.cor is
   'Cor em hexadecimal (#RRGGBB), a mesma que o componente do front espera.';
 
-create index idx_etiqueta_tenant_id on public.etiqueta (tenant_id);
+create index if not exists idx_etiqueta_tenant_id on public.etiqueta (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.etiqueta;
+drop trigger if exists a_fill_tenant_id on public.etiqueta;
 create trigger a_fill_tenant_id
   before insert on public.etiqueta
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_etiqueta_updated_at on public.etiqueta;
+drop trigger if exists trg_etiqueta_updated_at on public.etiqueta;
 create trigger trg_etiqueta_updated_at
   before update on public.etiqueta
   for each row execute function public.comex_marcar_atualizacao();
 
-create table public.etiqueta_vinculo (
+create table if not exists public.etiqueta_vinculo (
   id            uuid primary key default gen_random_uuid(),
   tenant_id     uuid not null references public.tenants (id) on delete restrict,
   etiqueta_id   uuid not null references public.etiqueta (id) on delete cascade,
@@ -55,9 +63,11 @@ create table public.etiqueta_vinculo (
 comment on table public.etiqueta_vinculo is
   'Prende a etiqueta a qualquer entidade (E037). Tirar a etiqueta e DELETE, o unico DELETE permitido do G24.';
 
-create index idx_etiqueta_vinculo_entidade on public.etiqueta_vinculo (entidade_tipo, entidade_id);
-create index idx_etiqueta_vinculo_tenant_id on public.etiqueta_vinculo (tenant_id);
+create index if not exists idx_etiqueta_vinculo_entidade on public.etiqueta_vinculo (entidade_tipo, entidade_id);
+create index if not exists idx_etiqueta_vinculo_tenant_id on public.etiqueta_vinculo (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.etiqueta_vinculo;
+drop trigger if exists a_fill_tenant_id on public.etiqueta_vinculo;
 create trigger a_fill_tenant_id
   before insert on public.etiqueta_vinculo
   for each row execute function public.fill_tenant_id_from_profile();
@@ -85,12 +95,16 @@ $$;
 
 revoke all on function public.etiqueta_vinculo_conferir_empresa() from public, anon, authenticated;
 
+drop trigger if exists trg_etiqueta_vinculo_empresa on public.etiqueta_vinculo;
+drop trigger if exists trg_etiqueta_vinculo_empresa on public.etiqueta_vinculo;
 create trigger trg_etiqueta_vinculo_empresa
   before insert or update on public.etiqueta_vinculo
   for each row execute function public.etiqueta_vinculo_conferir_empresa();
 
 alter table public.etiqueta enable row level security;
 
+drop policy if exists tenant_isolation_etiqueta on public.etiqueta;
+drop policy if exists tenant_isolation_etiqueta on public.etiqueta;
 create policy tenant_isolation_etiqueta on public.etiqueta
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
@@ -98,14 +112,20 @@ create policy tenant_isolation_etiqueta on public.etiqueta
 
 -- G10: todos da empresa leem; coordinator e admin criam e alteram; admin
 -- cancela (o cancelamento e UPDATE de cancelado_em, nao DELETE).
+drop policy if exists etiqueta_leitura on public.etiqueta;
+drop policy if exists etiqueta_leitura on public.etiqueta;
 create policy etiqueta_leitura on public.etiqueta
   for select to authenticated
   using (true);
 
+drop policy if exists etiqueta_criacao on public.etiqueta;
+drop policy if exists etiqueta_criacao on public.etiqueta;
 create policy etiqueta_criacao on public.etiqueta
   for insert to authenticated
   with check (comex_papel_em(array['coordinator', 'admin']::public.app_role[]));
 
+drop policy if exists etiqueta_alteracao on public.etiqueta;
+drop policy if exists etiqueta_alteracao on public.etiqueta;
 create policy etiqueta_alteracao on public.etiqueta
   for update to authenticated
   using (comex_papel_em(array['coordinator', 'admin']::public.app_role[]))
@@ -117,19 +137,27 @@ grant all on public.etiqueta to service_role;
 
 alter table public.etiqueta_vinculo enable row level security;
 
+drop policy if exists tenant_isolation_etiqueta_vinculo on public.etiqueta_vinculo;
+drop policy if exists tenant_isolation_etiqueta_vinculo on public.etiqueta_vinculo;
 create policy tenant_isolation_etiqueta_vinculo on public.etiqueta_vinculo
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists etiqueta_vinculo_leitura on public.etiqueta_vinculo;
+drop policy if exists etiqueta_vinculo_leitura on public.etiqueta_vinculo;
 create policy etiqueta_vinculo_leitura on public.etiqueta_vinculo
   for select to authenticated
   using (true);
 
+drop policy if exists etiqueta_vinculo_criacao on public.etiqueta_vinculo;
+drop policy if exists etiqueta_vinculo_criacao on public.etiqueta_vinculo;
 create policy etiqueta_vinculo_criacao on public.etiqueta_vinculo
   for insert to authenticated
   with check (comex_papel_em(array['buyer', 'coordinator', 'diretor', 'admin', 'assistente']::public.app_role[]));
 
+drop policy if exists etiqueta_vinculo_retirada on public.etiqueta_vinculo;
+drop policy if exists etiqueta_vinculo_retirada on public.etiqueta_vinculo;
 create policy etiqueta_vinculo_retirada on public.etiqueta_vinculo
   for delete to authenticated
   using (comex_papel_em(array['buyer', 'coordinator', 'diretor', 'admin', 'assistente']::public.app_role[]));
@@ -140,7 +168,7 @@ grant all on public.etiqueta_vinculo to service_role;
 
 -- --------------------------------------------------------------------------
 
-create table public.visao_salva (
+create table if not exists public.visao_salva (
   id          uuid primary key default gen_random_uuid(),
   tenant_id   uuid not null references public.tenants (id) on delete restrict,
   usuario_id  uuid not null,
@@ -166,13 +194,17 @@ create table public.visao_salva (
 comment on table public.visao_salva is
   'Filtros, colunas e ordenacao salvos de uma tela (E037). Do usuario; compartilhada, o resto da empresa le.';
 
-create index idx_visao_salva_usuario on public.visao_salva (usuario_id, tela);
-create index idx_visao_salva_tenant_id on public.visao_salva (tenant_id);
+create index if not exists idx_visao_salva_usuario on public.visao_salva (usuario_id, tela);
+create index if not exists idx_visao_salva_tenant_id on public.visao_salva (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.visao_salva;
+drop trigger if exists a_fill_tenant_id on public.visao_salva;
 create trigger a_fill_tenant_id
   before insert on public.visao_salva
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_visao_salva_updated_at on public.visao_salva;
+drop trigger if exists trg_visao_salva_updated_at on public.visao_salva;
 create trigger trg_visao_salva_updated_at
   before update on public.visao_salva
   for each row execute function public.comex_marcar_atualizacao();
@@ -200,32 +232,44 @@ $$;
 
 revoke all on function public.visao_salva_unica_padrao() from public, anon, authenticated;
 
+drop trigger if exists trg_visao_salva_unica_padrao on public.visao_salva;
+drop trigger if exists trg_visao_salva_unica_padrao on public.visao_salva;
 create trigger trg_visao_salva_unica_padrao
   before insert or update of padrao on public.visao_salva
   for each row execute function public.visao_salva_unica_padrao();
 
 alter table public.visao_salva enable row level security;
 
+drop policy if exists tenant_isolation_visao_salva on public.visao_salva;
+drop policy if exists tenant_isolation_visao_salva on public.visao_salva;
 create policy tenant_isolation_visao_salva on public.visao_salva
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
 -- G25: cada um ve as suas e as compartilhadas; so altera as suas.
+drop policy if exists visao_salva_leitura on public.visao_salva;
+drop policy if exists visao_salva_leitura on public.visao_salva;
 create policy visao_salva_leitura on public.visao_salva
   for select to authenticated
   using (usuario_id = (select auth.uid()) or compartilhada);
 
+drop policy if exists visao_salva_criacao on public.visao_salva;
+drop policy if exists visao_salva_criacao on public.visao_salva;
 create policy visao_salva_criacao on public.visao_salva
   for insert to authenticated
   with check (usuario_id = (select auth.uid()));
 
+drop policy if exists visao_salva_alteracao on public.visao_salva;
+drop policy if exists visao_salva_alteracao on public.visao_salva;
 create policy visao_salva_alteracao on public.visao_salva
   for update to authenticated
   using (usuario_id = (select auth.uid()))
   with check (usuario_id = (select auth.uid()));
 
 -- DELETE fisico permitido no G25 para visao salva.
+drop policy if exists visao_salva_exclusao on public.visao_salva;
+drop policy if exists visao_salva_exclusao on public.visao_salva;
 create policy visao_salva_exclusao on public.visao_salva
   for delete to authenticated
   using (usuario_id = (select auth.uid()));
@@ -236,7 +280,7 @@ grant all on public.visao_salva to service_role;
 
 -- --------------------------------------------------------------------------
 
-create table public.preferencia_usuario (
+create table if not exists public.preferencia_usuario (
   id         uuid primary key default gen_random_uuid(),
   tenant_id  uuid not null references public.tenants (id) on delete restrict,
   usuario_id uuid not null,
@@ -253,24 +297,32 @@ create table public.preferencia_usuario (
 comment on table public.preferencia_usuario is
   'Preferencia do usuario por chave (E037): tema, densidade, visao inicial, resumo_diario_hora. Cada um ve e altera so a sua.';
 
-create index idx_preferencia_usuario_tenant_id on public.preferencia_usuario (tenant_id);
+create index if not exists idx_preferencia_usuario_tenant_id on public.preferencia_usuario (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.preferencia_usuario;
+drop trigger if exists a_fill_tenant_id on public.preferencia_usuario;
 create trigger a_fill_tenant_id
   before insert on public.preferencia_usuario
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_preferencia_usuario_updated_at on public.preferencia_usuario;
+drop trigger if exists trg_preferencia_usuario_updated_at on public.preferencia_usuario;
 create trigger trg_preferencia_usuario_updated_at
   before update on public.preferencia_usuario
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.preferencia_usuario enable row level security;
 
+drop policy if exists tenant_isolation_preferencia_usuario on public.preferencia_usuario;
+drop policy if exists tenant_isolation_preferencia_usuario on public.preferencia_usuario;
 create policy tenant_isolation_preferencia_usuario on public.preferencia_usuario
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
 -- G25: so o proprio usuario, nas quatro operacoes.
+drop policy if exists preferencia_usuario_do_dono on public.preferencia_usuario;
+drop policy if exists preferencia_usuario_do_dono on public.preferencia_usuario;
 create policy preferencia_usuario_do_dono on public.preferencia_usuario
   for all to authenticated
   using (usuario_id = (select auth.uid()))
@@ -372,3 +424,5 @@ begin
   end if;
 end;
 $prova$;
+
+commit;
