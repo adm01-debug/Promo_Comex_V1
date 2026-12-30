@@ -68,7 +68,7 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'processo_risco'
-     and is_generated = 'NEVER';
+;
   if v_cols <> 17 then
     v_falhas := v_falhas || array['E124: processo_risco colunas: ' || v_cols || ', esperado 17'];
   end if;

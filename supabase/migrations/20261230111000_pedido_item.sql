@@ -75,7 +75,7 @@ declare
 begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'pedido_item'
-     and is_generated = 'NEVER';
+;
   if v_cols <> 26 then
     v_falhas := v_falhas || array['E118: pedido_item colunas: ' || v_cols || ', esperado 26'];
   end if;
