@@ -194,6 +194,231 @@
       "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
+      "arquivo": "20261230093000_moeda_cotacao.sql",
+      "aplicada_em": null,
+      "sha256": "c5e9a6fdadf0903ee7a7ad45a721151384aa209c820ab91fbb2fc9861fd5ec03"
+    },
+    {
+      "arquivo": "20261230093100_incoterm.sql",
+      "aplicada_em": null,
+      "sha256": "ad8db075419356303e0e133e5fdf16b88e35182d72052eb71bf7ec71b22b6b16"
+    },
+    {
+      "arquivo": "20261230093200_unidade_medida.sql",
+      "aplicada_em": null,
+      "sha256": "0233f4ceeb075a117ecd6cf19cd1792493bebf6e3fd48931bd332bb259e1ee5c"
+    },
+    {
+      "arquivo": "20261230093300_local_logistico.sql",
+      "aplicada_em": null,
+      "sha256": "bfef8508fcdb382de63871cf42f67bd8ccb6005e88b502466a23b81a289a68aa"
+    },
+    {
+      "arquivo": "20261230093400_tipo_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "790d1c8e13a838df6b3288054d2abda584299fc7e662cf73891379a196f8859f"
+    },
+    {
+      "arquivo": "20261230093500_rota_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "5aebe78799099136e599bde600fc275b9ea1587fdcbfd84d6488f20b45913174"
+    },
+    {
+      "arquivo": "20261230093600_tarifa_local.sql",
+      "aplicada_em": null,
+      "sha256": "ab620969109723e6cc40029cab3b77d5fdefc7a4ff4252ee061fd3c65f82aad1"
+    },
+    {
+      "arquivo": "20261230093700_feriado.sql",
+      "aplicada_em": null,
+      "sha256": "e9296f45baa6a9b76e6034e609616783ac1963d663fc448c8d0830be072069e0"
+    },
+    {
+      "arquivo": "20261230093800_ncm.sql",
+      "aplicada_em": null,
+      "sha256": "57e15c55751e30f17a9e4cffab58af5511162864a5053c898055815831e112c0"
+    },
+    {
+      "arquivo": "20261230093900_tributo.sql",
+      "aplicada_em": null,
+      "sha256": "f124db47b53867abda5b1a1c2ddeab8bb164931f3ac0dd11c4974af3acb65eb5"
+    },
+    {
+      "arquivo": "20261230094000_ncm_aliquota.sql",
+      "aplicada_em": null,
+      "sha256": "a7125c736be1f930aa0fabafcdb380081d95bebff90315c219b1dc13778a9b82"
+    },
+    {
+      "arquivo": "20261230094100_icms_uf.sql",
+      "aplicada_em": null,
+      "sha256": "bfb058fb793094eb20718b42f94a39648add6ee4e7fb1be15004985c8e0fbac2"
+    },
+    {
+      "arquivo": "20261230094200_parametro_fiscal.sql",
+      "aplicada_em": null,
+      "sha256": "f8dc538c267eee7a975fe9dc0398c2409cabed65e4d0f6481f07de9932d9c529"
+    },
+    {
+      "arquivo": "20261230094300_regime_tributario.sql",
+      "aplicada_em": null,
+      "sha256": "dbeb0d0ac2193e22139d5ce0ebd890937604111b7db4e978e51801f76b043942"
+    },
+    {
+      "arquivo": "20261230094400_orgao_e_exigencia.sql",
+      "aplicada_em": null,
+      "sha256": "4807ddbe224d98f5e054ac9b4d48c7bf63761b924518c252b0f0e7052675b369"
+    },
+    {
+      "arquivo": "20261230094600_medida_defesa_comercial.sql",
+      "aplicada_em": null,
+      "sha256": "f08f818d9c0a3beb304f3c9cc05a18de395d1b163730b46431c4998c38de1a18"
+    },
+    {
+      "arquivo": "20261230094700_beneficio_fiscal_uf.sql",
+      "aplicada_em": null,
+      "sha256": "4164ec6bfc684d2e967a95ea7ade645a9912c6f289d4b457d8264e2fc6acfc94"
+    },
+    {
+      "arquivo": "20261230094800_documento_tipo.sql",
+      "aplicada_em": null,
+      "sha256": "e949a311ec64e8fa565d7fa00f2316a702b8807084a0ecbe69f6f834a15326f7"
+    },
+    {
+      "arquivo": "20261230094900_custo_categoria.sql",
+      "aplicada_em": null,
+      "sha256": "5d816dff30aa46eef3e4275d1d7272d891622fc46e860becebada7026645e54a"
+    },
+    {
+      "arquivo": "20261230095000_habilitacao_empresa.sql",
+      "aplicada_em": null,
+      "sha256": "8c91149f76298ab21ba2dde35dd76eee73cfe6a8116f94a5eb7184f3472535f1"
+    },
+    {
+      "arquivo": "20261230095100_parceiro.sql",
+      "aplicada_em": null,
+      "sha256": "0df2c49ba4ab5de891228e9bcceb07ab13fd1c3e8f4baac884f6df12615f0878"
+    },
+    {
+      "arquivo": "20261230095200_parceiro_contato.sql",
+      "aplicada_em": null,
+      "sha256": "73665304f7eeb0f5587de2f02834d4b62dd477c856ac8fa43508848b57b4582a"
+    },
+    {
+      "arquivo": "20261230095300_parceiro_tabela_preco.sql",
+      "aplicada_em": null,
+      "sha256": "155725ca771e5e23f834ea9c97f36a4c202499a3fe385b48d36bc23e0831d368"
+    },
+    {
+      "arquivo": "20261230095400_parceiro_avaliacao.sql",
+      "aplicada_em": null,
+      "sha256": "d35363c3f102e04c6eb76dc10673d4ff5128e908cea0ecc6bef09a87aaa7a2b7"
+    },
+    {
+      "arquivo": "20261230095500_trading_contrato.sql",
+      "aplicada_em": null,
+      "sha256": "27fb5f9a55256d5e9a866dd5f6afd430f9db6f594a2e4bdd16a564d02a0e8963"
+    },
+    {
+      "arquivo": "20261230095600_produto.sql",
+      "aplicada_em": null,
+      "sha256": "a7058072e181d2715c54922ed452e0d9eac6c00a4162cd6c5ecc01d658f83f03"
+    },
+    {
+      "arquivo": "20261230095700_produto_conformidade_catalogo.sql",
+      "aplicada_em": null,
+      "sha256": "9854968556a6cc42392e8a8985b4866c3e730be0ac039cfd612a4acf36196789"
+    },
+    {
+      "arquivo": "20261230095800_produto_preco_historico.sql",
+      "aplicada_em": null,
+      "sha256": "5b18dfb6734fd5a1badb861b70140db744dbecede8400e533c3fbb34fbf56362"
+    },
+    {
+      "arquivo": "20261230100000_fornecedor_contato.sql",
+      "aplicada_em": null,
+      "sha256": "1ca7f4263d86e9a2ed330d8df77a0772f9ada3114c5e86e2891e227609a938e4"
+    },
+    {
+      "arquivo": "20261230100100_fornecedor_perfil_plataforma.sql",
+      "aplicada_em": null,
+      "sha256": "7fb2fab2d5aee099ac67fd5c56a545ab0634707011be9a86a0fc268fba663e11"
+    },
+    {
+      "arquivo": "20261230100200_fornecedor_certificacao.sql",
+      "aplicada_em": null,
+      "sha256": "c5afaa442a0557f0aa841dc0b120178341c16f870f2394f207e47635028f028c"
+    },
+    {
+      "arquivo": "20261230100300_fornecedor_dado_bancario.sql",
+      "aplicada_em": null,
+      "sha256": "daf5b24c4c19f6778cd6c8f995d59c226d9fe30ef90800b56976ef4d2580607b"
+    },
+    {
+      "arquivo": "20261230100400_verificacao_modelo.sql",
+      "aplicada_em": null,
+      "sha256": "cd9572eed546407de7e05012a364f3e31547269fbf4c8c63d1f3acd9aba1a34c"
+    },
+    {
+      "arquivo": "20261230100500_verificacao_execucao.sql",
+      "aplicada_em": null,
+      "sha256": "c787bc6176ea3dbe72f6ab27b9d72ecd8f48244072f88d166155118bdee1911f"
+    },
+    {
+      "arquivo": "20261230100600_fornecedor_avaliacao.sql",
+      "aplicada_em": null,
+      "sha256": "96d4052dd8c970050a5d5c34c44e8330cd8318bfa5e9c825b2a4f9e8d9d6a7c3"
+    },
+    {
+      "arquivo": "20261230100700_fornecedor_oferta.sql",
+      "aplicada_em": null,
+      "sha256": "516d20bf288d86e8de166afd19d02657a8925792e7e5d2641db09de7c59efbf9"
+    },
+    {
+      "arquivo": "20261230100800_lista_sourcing.sql",
+      "aplicada_em": null,
+      "sha256": "9347ef60806e94f97840ecc72c1c69ed36bd5db1bfb10c3153ed2e5aeb2d47d6"
+    },
+    {
+      "arquivo": "20261230100900_interacao_fornecedor.sql",
+      "aplicada_em": null,
+      "sha256": "241265a98fd1d629ce2b352d234d3f699585eec1ad101f9eb8371dfc0d0aa6c7"
+    },
+    {
+      "arquivo": "20261230101000_modelo_mensagem.sql",
+      "aplicada_em": null,
+      "sha256": "11165e3a2f8fcab788fe1a0b0d1bb179b56044e4da7e9ee9dd22044819d05774"
+    },
+    {
+      "arquivo": "20261230101100_rfq.sql",
+      "aplicada_em": null,
+      "sha256": "0a929edff451fd57459f2bd137f0b4ac3abc681c7106bd9ed87beb9f061de6d3"
+    },
+    {
+      "arquivo": "20261230101200_cotacao_fornecedor.sql",
+      "aplicada_em": null,
+      "sha256": "dc3f8069cf3a1ea300969ab8890e5d00d8b272e56d8b8e2bef70762184c37f43"
+    },
+    {
+      "arquivo": "20261230101300_amostra.sql",
+      "aplicada_em": null,
+      "sha256": "5c97d15adceb08fd5a952c743b6f86bbb1abb23c24ce03e091b13ca44c2ae5ee"
+    },
+    {
+      "arquivo": "20261230101400_inspecao.sql",
+      "aplicada_em": null,
+      "sha256": "c85bc218819c962a7238bcbb61660cd15860fb7889a28d657273258459a82e99"
+    },
+    {
+      "arquivo": "20261230101500_inspecao_item.sql",
+      "aplicada_em": null,
+      "sha256": "35e19560aea0158e0c2d7361bfb5ac7e453b0d2d6f47a8f809fcf2eff90cc225"
+    },
+    {
+      "arquivo": "20261230101600_contrato_fornecedor.sql",
+      "aplicada_em": null,
+      "sha256": "62e42d60ab597bc2b1427bf09f47226ec21707ba37b51d45b6aba6b54a0a87e1"
+    },
+    {
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
       "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
