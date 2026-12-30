@@ -155,16 +155,16 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F08
 
-- [ ] **E127** Criar embarque
-- [ ] **E128** Criar conteiner e a função validar_numero_conteiner
-- [ ] **E129** Criar rastreio_evento, com gravação idempotente
-- [ ] **E130** Criar sobreestadia
-- [ ] **E131** Criar cotacao_frete
-- [ ] **E132** Criar seguro_carga
-- [ ] **E133** Criar transporte_interno
-- [ ] **E134** Criar recebimento e recebimento_item
-- [ ] **E135** Criar indice_frete
-- [ ] **E136** Criar escala_navio
+- [x] **E127** Criar embarque
+- [x] **E128** Criar conteiner e a função validar_numero_conteiner
+- [x] **E129** Criar rastreio_evento, com gravação idempotente
+- [x] **E130** Criar sobreestadia
+- [x] **E131** Criar cotacao_frete
+- [x] **E132** Criar seguro_carga
+- [x] **E133** Criar transporte_interno
+- [x] **E134** Criar recebimento e recebimento_item
+- [x] **E135** Criar indice_frete
+- [x] **E136** Criar escala_navio
 
 ## F09
 

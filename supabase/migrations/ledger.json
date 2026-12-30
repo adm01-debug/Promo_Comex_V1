@@ -542,6 +542,76 @@
       "arquivo": "20261230112000_cobertura_fonte.sql",
       "aplicada_em": null,
       "sha256": "c6b38ecec885bdfb57030b7459d83ed9a1d8afcb4952867cb009520af3a8ff9e"
+    },
+    {
+      "arquivo": "20261230112100_realtime_acompanhamento.sql",
+      "aplicada_em": null,
+      "sha256": "c0c095ba9b612b6d4fd8dc54e8310b9104f6a7a95477aaa9bc40d8dfb0bbbfac"
+    },
+    {
+      "arquivo": "20261230112700_dominios_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
+    },
+    {
+      "arquivo": "20261230112700_embarque.sql",
+      "aplicada_em": null,
+      "sha256": "a8004bd338ee58df183bf95483ec37084b1df00bdf9c3fd92e9ef784599110bb"
+    },
+    {
+      "arquivo": "20261230112800_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "abf77a40ea54b20059be67369c1a5e2ec83343f036ac7abacfe7be32d99c38bc"
+    },
+    {
+      "arquivo": "20261230112900_rastreio_evento.sql",
+      "aplicada_em": null,
+      "sha256": "77d51bab174b69e5316c3233c608558c5f869e2ed70eebb9ed005bd9911d87d8"
+    },
+    {
+      "arquivo": "20261230112950_validar_numero_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "30467ddcdd17cfff79f4452f85327994f5d8f12c63a0d3c9d027471c46dd762c"
+    },
+    {
+      "arquivo": "20261230113000_sobreestadia.sql",
+      "aplicada_em": null,
+      "sha256": "48b9aa874eeae41929fd90244864df547d9d73349352d63ed0c78e14b40fcce0"
+    },
+    {
+      "arquivo": "20261230113100_cotacao_frete.sql",
+      "aplicada_em": null,
+      "sha256": "1df9ae9634d093addb530add2f1f534af5ab5f24a607d4bcf0d19487884751de"
+    },
+    {
+      "arquivo": "20261230113200_seguro_carga.sql",
+      "aplicada_em": null,
+      "sha256": "18df6b73f8d9e5f8a9c0b5ce0ceefd32e30caf6e261fe2152cd389dd64e4c813"
+    },
+    {
+      "arquivo": "20261230113300_transporte_interno.sql",
+      "aplicada_em": null,
+      "sha256": "7c3960cf2e7d673e7f349bc364c57bb576885b74a9d00869142e22471d75ceb3"
+    },
+    {
+      "arquivo": "20261230113400_recebimento.sql",
+      "aplicada_em": null,
+      "sha256": "fb1cc61d4b8d71ca20d7aa9c4a0a8e43cd1c96a249f86f51e45c1b4660be5a63"
+    },
+    {
+      "arquivo": "20261230113500_recebimento_item.sql",
+      "aplicada_em": null,
+      "sha256": "a0223d0e3eb70b1ecb77d08fefd8c3afbe0843b8946098dc53b161efbbfdfb99"
+    },
+    {
+      "arquivo": "20261230113600_indice_frete.sql",
+      "aplicada_em": null,
+      "sha256": "8376a820e4fdde26d4edd67c5e35d899c4aece9c7d84bcfce0dbca6c5921ae2a"
+    },
+    {
+      "arquivo": "20261230113700_escala_navio.sql",
+      "aplicada_em": null,
+      "sha256": "c3d08131656d2f0b81f21091d56459e084a01da63b8c11b13dcc732f5b818651"
     }
   ]
 }
