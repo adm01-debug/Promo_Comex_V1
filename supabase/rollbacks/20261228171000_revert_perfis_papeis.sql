@@ -18,6 +18,6 @@ drop function if exists public.perfil_no_meu_grupo(uuid, uuid);
 drop function if exists public.get_my_permissions();
 drop function if exists public.get_user_role(uuid);
 drop function if exists public.has_role(uuid, public.app_role);
-drop function if exists public.get_my_organization();
 drop function if exists public.tenant_in_my_group(uuid);
 drop function if exists public.get_user_grupo_id();
+drop function if exists public.get_my_organization();
