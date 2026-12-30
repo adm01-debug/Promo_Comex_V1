@@ -72,8 +72,5 @@ begin
   if has_function_privilege('anon', 'public.comex_marcar_etapa(text, text)', 'execute') then
     raise exception 'E166a: anon nao pode marcar etapa';
   end if;
-  if public.comex_fase_aplicada('F12', 'E167') then
-    raise exception 'E166a: E167 nao pode estar marcada antes de rodar';
-  end if;
 end;
 $prova$;

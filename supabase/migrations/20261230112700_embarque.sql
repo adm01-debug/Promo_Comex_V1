@@ -118,13 +118,23 @@ declare
   v_falhas text[] := '{}';
   v_cols integer;
   v_pol integer;
+  v_etapa boolean;
 begin
   -- cotacao_frete_id nasce na E167 (plano/contrato/fks_tardias.md), fora desta etapa.
+  -- A etapa E167 (plano/contrato/fks_tardias.md) muda esta tabela; depois
+  -- dela esta prova deixa de valer. Pergunta pelo nome da etapa por SQL
+  -- dinamico: antes da E166a a funcao nem existe.
+  v_etapa := false;
+  if to_regclass('public.comentario') is not null
+     and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'comex_fase_aplicada') then
+    execute 'select public.comex_fase_aplicada(''F12'', ''E167'')' into v_etapa;
+  end if;
+
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'embarque'
      and column_name <> 'cotacao_frete_id';
-  if v_cols <> 64 and not (to_regprocedure('public.comex_fase_aplicada(text, text)') is not null
-                           and public.comex_fase_aplicada('F12', 'E167')) then
+  if v_cols <> 64 and not v_etapa then
     v_falhas := v_falhas || array['E127: embarque colunas: ' || v_cols || ', esperado 64'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'embarque';

@@ -97,6 +97,7 @@ do $prova$
 declare
   v_pol integer;
   v_fk integer;
+  v_etapa boolean;
   v_faltando text;
 begin
   if to_regclass('public.integracao_chamada_log') is null then
@@ -114,17 +115,21 @@ begin
     raise exception 'E039: integracao_chamada_log e infraestrutura e nao pode ter politica (tem %)', v_pol;
   end if;
 
-  -- A chave de execucao nasce na E167 (plano/contrato/fks_tardias.md); depois
-  -- dela esta prova deixa de valer, por isso a guarda pela etapa.
-  if to_regprocedure('public.comex_fase_aplicada(text, text)') is not null
-     and public.comex_fase_aplicada('F12', 'E167') then
-    null;
-  else
-  select count(*) into v_fk from pg_constraint
-   where conrelid = 'public.integracao_chamada_log'::regclass and contype = 'f';
-  if v_fk <> 0 then
-    raise exception 'E039: integracao_chamada_log nao pode ter a chave de execucao ainda (tem %)', v_fk;
+  -- A etapa E167 (plano/contrato/fks_tardias.md) muda esta tabela; depois
+  -- dela esta prova deixa de valer. Pergunta pelo nome da etapa por SQL
+  -- dinamico: antes da E166a a funcao nem existe.
+  v_etapa := false;
+  if to_regclass('public.comentario') is not null
+     and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'comex_fase_aplicada') then
+    execute 'select public.comex_fase_aplicada(''F12'', ''E167'')' into v_etapa;
   end if;
+  if not v_etapa then
+    select count(*) into v_fk from pg_constraint
+     where conrelid = 'public.integracao_chamada_log'::regclass and contype = 'f';
+    if v_fk <> 0 then
+      raise exception 'E039: integracao_chamada_log nao pode ter a chave de execucao ainda (tem %)', v_fk;
+    end if;
   end if;
 
   if exists (
