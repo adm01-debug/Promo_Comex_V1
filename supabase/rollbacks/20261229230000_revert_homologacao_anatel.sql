@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'homologacao_anatel'
-     and c.conrelid <> 'public.homologacao_anatel'::regclass;
+     and c.conrelid <> 'public.homologacao_anatel'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E103: % chave(s) estrangeira(s) externa(s) dependem de homologacao_anatel; reverta-as antes.', v_dep;

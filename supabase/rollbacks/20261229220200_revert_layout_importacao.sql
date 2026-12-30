@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'layout_importacao'
-     and c.conrelid <> 'public.layout_importacao'::regclass;
+     and c.conrelid <> 'public.layout_importacao'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E106: % chave(s) estrangeira(s) externa(s) dependem de layout_importacao; reverta-as antes.', v_dep;

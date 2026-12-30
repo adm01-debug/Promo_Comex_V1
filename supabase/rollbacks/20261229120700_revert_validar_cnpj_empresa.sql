@@ -10,7 +10,7 @@ begin
     join pg_class c on c.oid = k.conrelid
     join pg_namespace n on n.oid = c.relnamespace
    where k.contype = 'f' and k.confrelid = 'public.empresa'::regclass
-     and k.conrelid <> 'public.empresa'::regclass;
+     and k.conrelid <> 'public.empresa'::regclass::oid;
 
   if v_dep is not null then
     raise exception 'empresa ainda é referenciada por: %', v_dep;

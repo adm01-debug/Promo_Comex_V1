@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'fornecedor_classe_evidencia'
-     and c.conrelid <> 'public.fornecedor_classe_evidencia'::regclass;
+     and c.conrelid <> 'public.fornecedor_classe_evidencia'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E102: % chave(s) estrangeira(s) externa(s) dependem de fornecedor_classe_evidencia; reverta-as antes.', v_dep;

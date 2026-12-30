@@ -373,16 +373,16 @@ alter table public.audit_logs enable row level security;
 alter table public.security_logs enable row level security;
 alter table public.audit_logs_ancora enable row level security;
 
-drop policy if exists "Admins can view all audit logs" on public.audit_logs;
-create policy "Administrador lê a trilha do próprio grupo"
+drop policy if exists "audit_logs_admin_leitura_grupo" on public.audit_logs;
+create policy audit_logs_admin_leitura_grupo
 on public.audit_logs for select to authenticated
 using (
   public.has_role(auth.uid(), 'admin')
   and (tenant_id is null or public.tenant_in_my_group(tenant_id))
 );
 
-drop policy if exists "Admins can view security logs" on public.security_logs;
-create policy "Administrador lê os eventos de segurança do próprio grupo"
+drop policy if exists "security_logs_admin_leitura_grupo" on public.security_logs;
+create policy security_logs_admin_leitura_grupo
 on public.security_logs for select to authenticated
 using (
   public.has_role(auth.uid(), 'admin')

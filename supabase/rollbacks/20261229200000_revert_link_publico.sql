@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'link_publico'
-     and c.conrelid <> 'public.link_publico'::regclass;
+     and c.conrelid <> 'public.link_publico'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E034: % chave(s) estrangeira(s) externa(s) dependem de link_publico; reverta-as antes.', v_dep;
