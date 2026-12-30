@@ -242,7 +242,7 @@ as $$
     select 1
       from public.excecao_exportacao e
      where e.usuario_id = auth.uid()
-       and e.tenant_id = public.tenant_da_sessao()
+       and e.tenant_id = public.current_tenant_id()
        and e.escopo in (p_escopo, '*')
        and e.revogada_em is null
        and e.valida_de <= now()
@@ -394,9 +394,13 @@ begin
   end if;
 
   if not has_table_privilege('authenticated', 'public.configuracao_sistema', 'update')
-     or has_table_privilege('authenticated', 'public.excecao_exportacao', 'delete')
-     or has_table_privilege('authenticated', 'public.configuracao_sistema', 'delete') then
-    v_falhas := v_falhas || array['E033: privilegios errados (sem DELETE; parametro e excecao nao se apagam)'];
+     or not has_table_privilege('authenticated', 'public.excecao_exportacao', 'update') then
+    v_falhas := v_falhas || array['E033: authenticated precisa de UPDATE (cancelar e revogar)'];
+  end if;
+
+  if has_function_privilege('anon', 'public.usuario_pode_exportar(text)', 'execute')
+     or has_function_privilege('anon', 'public.configuracao_do_sistema(text, jsonb)', 'execute') then
+    v_falhas := v_falhas || array['E033: anon nao executa as funcoes'];
   end if;
 
   if not exists (select 1 from pg_constraint

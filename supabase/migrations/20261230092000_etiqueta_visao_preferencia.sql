@@ -307,6 +307,8 @@ do $prova$
 declare
   v_falhas text[] := '{}';
   v_n      integer;
+  v_tenant uuid;
+  v_ok     boolean := false;
 begin
   select count(*) into v_n
     from information_schema.tables
@@ -319,12 +321,21 @@ begin
   select count(*) into v_n from pg_policies
    where schemaname = 'public'
      and tablename in ('etiqueta', 'etiqueta_vinculo', 'visao_salva', 'preferencia_usuario');
-  if v_n <> 11 then
-    v_falhas := v_falhas || array['E037: politicas: ' || v_n || ', esperado 11'];
+  if v_n <> 15 then
+    v_falhas := v_falhas || array['E037: politicas: ' || v_n || ', esperado 15'];
   end if;
 
-  if has_table_privilege('authenticated', 'public.etiqueta', 'delete') then
+  -- G10: a etiqueta nao tem politica permisiva de DELETE; cancelar e UPDATE.
+  -- (As ALL restrictive sao o isolamento de empresa, nao concedem nada.)
+  if exists (select 1 from pg_policies
+              where schemaname = 'public' and tablename = 'etiqueta'
+                and cmd in ('DELETE', 'ALL')
+                and permissive = 'PERMISSIVE') then
     v_falhas := v_falhas || array['E037: etiqueta nao se apaga; cancela'];
+  end if;
+
+  if has_function_privilege('anon', 'public.preferencia_do_usuario(text, jsonb)', 'execute') then
+    v_falhas := v_falhas || array['E037: anon nao executa preferencia_do_usuario'];
   end if;
 
   if not has_table_privilege('authenticated', 'public.etiqueta_vinculo', 'delete') then
@@ -341,14 +352,20 @@ begin
     v_falhas := v_falhas || array['E037: falta preferencia_do_usuario'];
   end if;
 
-  begin
-    perform '#abc'::text;
-    insert into public.etiqueta (tenant_id, nome, cor)
-    select id, 'prova-cor-invalida', '#abc' from public.tenants limit 1;
-    v_falhas := v_falhas || array['E037: cor invalida aceita'];
-  exception when check_violation then
-    null;
-  end;
+  -- A cor fora do formato e recusada. Sem empresa (banco vazio) a prova pula.
+  select id into v_tenant from public.tenants limit 1;
+  if v_tenant is not null then
+    begin
+      insert into public.etiqueta (tenant_id, nome, cor)
+      values (v_tenant, 'prova-cor-invalida', '#abc');
+      v_ok := true;
+    exception when check_violation then
+      null;
+    end;
+    if v_ok then
+      v_falhas := v_falhas || array['E037: cor invalida aceita'];
+    end if;
+  end if;
 
   if cardinality(v_falhas) > 0 then
     raise exception 'E037: %', array_to_string(v_falhas, '; ');
