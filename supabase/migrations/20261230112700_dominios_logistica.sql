@@ -58,7 +58,7 @@ begin
   select count(*) into v_n from pg_type t join pg_namespace n on n.oid = t.typnamespace
    where n.nspname = 'public' and t.typname in ('tipo_conhecimento','status_embarque','evento_rastreio','status_conteiner','tipo_frete_pagamento','cobertura_seguro','status_transporte','status_recebimento','tipo_cobranca_sobreestadia');
   if v_n <> 9 then
-    raise exception 'E127a: dominios: % esperado 9', v_n;
+    raise exception 'dominios F08: % esperado 9', v_n;
   end if;
 end;
 $prova$;

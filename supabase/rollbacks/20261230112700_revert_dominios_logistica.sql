@@ -1,4 +1,4 @@
--- Reversao dos dominios de logistica (F08).
+-- Reversao dos dominios de logistica (F08, E127a).
 do $rb$
 declare
   v_dom text;
@@ -14,6 +14,9 @@ begin
   if exists (select 1 from pg_type t join pg_namespace n on n.oid = t.typnamespace
               where n.nspname = 'public' and t.typname = 'tipo_conhecimento') then
     raise exception 'F08 dominios: sobrou dominio';
+  end if;
+  if to_regclass('public.tenants') is null then
+    raise exception 'F08 dominios: tenants sumiu';
   end if;
 end;
 $rb$;
