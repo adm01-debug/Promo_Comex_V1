@@ -822,6 +822,31 @@
       "arquivo": "20261230164000_mover_etapa.sql",
       "aplicada_em": null,
       "sha256": "513a7d41b9e7aac4c3a6fbbcc691d0215503df97d6df51dbc6678c5d043f41ad"
+    },
+    {
+      "arquivo": "20261230165000_registrar_marco.sql",
+      "aplicada_em": null,
+      "sha256": "5342889167c6df4e8d5bc41cae5c91c88b13be9e8663790a6e8e583e72b4f766"
+    },
+    {
+      "arquivo": "20261230166000_saude_processo.sql",
+      "aplicada_em": null,
+      "sha256": "74fbd3f94a9fb86f786abc35138517e3747710cf1e048b9e616838d46a5d0c90"
+    },
+    {
+      "arquivo": "20261230167000_criar_processo.sql",
+      "aplicada_em": null,
+      "sha256": "017ada17610a29af7aaa84c82e989d002cdca011ed81d4b10c20679a1f4fd1e4"
+    },
+    {
+      "arquivo": "20261230168000_processo_de_cotacao.sql",
+      "aplicada_em": null,
+      "sha256": "9f0a49315675665500d49e7d2e224c319b2bf6b32cde6fdea87fd17ad220def6"
+    },
+    {
+      "arquivo": "20261230169000_parcelas_pedido.sql",
+      "aplicada_em": null,
+      "sha256": "223f14be68ed9fb0ea5934031dc74eafdc07fc617171d08ebee94c43531bd6fb"
     }
   ]
 }
