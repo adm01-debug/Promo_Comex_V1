@@ -174,6 +174,16 @@
       "sha256": "c37a25ecf2236194f33a7d24d62ea95800e66f4216a4361dd50c37928ea9da1b"
     },
     {
+      "arquivo": "20261229220100_monitoramento.sql",
+      "aplicada_em": null,
+      "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
+    },
+    {
+      "arquivo": "20261229220200_layout_importacao.sql",
+      "aplicada_em": null,
+      "sha256": "72548da0a8c067ed28394be991e6fd3c6fe0249d2ce4dd1d2cfd6f40d25e203e"
+    },
+    {
       "arquivo": "20261229230000_homologacao_anatel.sql",
       "aplicada_em": null,
       "sha256": "06571e96e9ede69cfd3f14a1864377319dd827a4ccf285680d7c80fabf0672a5"
@@ -184,14 +194,19 @@
       "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
-      "arquivo": "20261229220100_monitoramento.sql",
+      "arquivo": "20261230090000_configuracao_e_excecao.sql",
       "aplicada_em": null,
-      "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
+      "sha256": "4dad19a91b19e1895e2cd60c24501044668dd2fb28d1ace8685482dcad2c84c0"
     },
     {
-      "arquivo": "20261229220200_layout_importacao.sql",
+      "arquivo": "20261230091000_comentario_e_atividade.sql",
       "aplicada_em": null,
-      "sha256": "72548da0a8c067ed28394be991e6fd3c6fe0249d2ce4dd1d2cfd6f40d25e203e"
+      "sha256": "8e693c8afc1c35dd0f42c55b16ba75db6bf3ba108d43492b0ab196c80414bd86"
+    },
+    {
+      "arquivo": "20261230092000_etiqueta_visao_preferencia.sql",
+      "aplicada_em": null,
+      "sha256": "67631b065c2f5ec5a493a0de97e2cd91454d134dfbd06ec6c18f3b4a96872e02"
     }
   ]
 }

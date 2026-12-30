@@ -43,11 +43,11 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F02
 
-- [ ] **E033** Criar configuracao_sistema, com os parâmetros iniciais, e excecao_exportacao
+- [x] **E033** Criar configuracao_sistema, com os parâmetros iniciais, e excecao_exportacao
 - [x] **E034** Criar link_publico (token com hash, validade e revogação)
 - [x] **E035** Criar anexo, com versão, hash e ligação a qualquer entidade
-- [ ] **E036** Criar comentario e atividade
-- [ ] **E037** Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario
+- [x] **E036** Criar comentario e atividade
+- [x] **E037** Criar etiqueta, etiqueta_vinculo, visao_salva e preferencia_usuario
 - [x] **E038** Criar o gerador de constantes de domínio: lê os domínios do contrato e grava src/dominio/valores.ts
 - [x] **E039** Criar vinculo_externo e integracao_chamada_log
 - [ ] **E040** Criar o gerador de fks_tardias.md e do dicionário de dados a partir do contrato
