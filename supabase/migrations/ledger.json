@@ -39,6 +39,26 @@
       "sha256": "29262157404d3d955ead58aec36e1488fd3825e8092fc5011b66a3830b001abd"
     },
     {
+      "arquivo": "20261226220000_conformidade.sql",
+      "aplicada_em": null,
+      "sha256": "c9f672350834f0c63579ada4b8925b2d0dabbd80275b2d835831f7f839722b7b"
+    },
+    {
+      "arquivo": "20261226230000_riscos_inspecao.sql",
+      "aplicada_em": null,
+      "sha256": "4e11e8de84c2131a1210da7a803f5bf9b5c2c71b647cda926c5dda1dc32fe8a9"
+    },
+    {
+      "arquivo": "20261226233000_pagamento_liberacao.sql",
+      "aplicada_em": null,
+      "sha256": "d04c103488d320d597219c07d4f6fabc2e98d092ba8720e607fd682c1c5cc8f8"
+    },
+    {
+      "arquivo": "20261227000000_cambio_numerario_despesa.sql",
+      "aplicada_em": null,
+      "sha256": "a4b2bd76de3b9957a9c51d263c7b1925ed8c9ec0f3fc0f9320ce043c3aa920da"
+    },
+    {
       "arquivo": "20261227211538_extensoes.sql",
       "aplicada_em": null,
       "sha256": "1db667aa016a3ee6f5cce16b84a22dd8e57d976cd5aa403b4481ade34481d9e3"
