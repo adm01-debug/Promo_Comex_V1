@@ -129,29 +129,29 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [ ] **E104** Criar preco_referencia_ncm
 - [ ] **E105** Criar monitoramento e monitoramento_achado
 - [ ] **E106** Criar layout_importacao
-- [ ] **E107** Criar importacao_arquivo e importacao_arquivo_erro
-- [ ] **E108** Criar cobertura_fonte
+- [x] **E107** Criar importacao_arquivo e importacao_arquivo_erro
+- [x] **E108** Criar cobertura_fonte
 
 ## F07
 
-- [ ] **E109** Criar kanban_etapa
-- [ ] **E110** Criar kanban_etapa_item_modelo
-- [ ] **E111** Criar marco_tipo
-- [ ] **E112** Criar processo_importacao, com todos os índices
-- [ ] **E113** Criar processo_participante
-- [ ] **E114** Criar processo_etapa_historico
-- [ ] **E115** Criar processo_checklist_item
-- [ ] **E116** Criar processo_marco
-- [ ] **E117** Criar pedido_exterior
-- [ ] **E118** Criar pedido_item
-- [ ] **E119** Criar processo_item
-- [ ] **E120** Criar producao_acompanhamento
-- [ ] **E121** Criar processo_documento
-- [ ] **E122** Criar conferencia_cruzada
-- [ ] **E123** Criar ocorrencia
-- [ ] **E124** Criar processo_risco
-- [ ] **E125** Criar reclamacao_fornecedor
-- [ ] **E126** Publicar no Realtime as tabelas que as telas acompanham ao vivo
+- [x] **E109** Criar kanban_etapa
+- [x] **E110** Criar kanban_etapa_item_modelo
+- [x] **E111** Criar marco_tipo
+- [x] **E112** Criar processo_importacao, com todos os índices
+- [x] **E113** Criar processo_participante
+- [x] **E114** Criar processo_etapa_historico
+- [x] **E115** Criar processo_checklist_item
+- [x] **E116** Criar processo_marco
+- [x] **E117** Criar pedido_exterior
+- [x] **E118** Criar pedido_item
+- [x] **E119** Criar processo_item
+- [x] **E120** Criar producao_acompanhamento
+- [x] **E121** Criar processo_documento
+- [x] **E122** Criar conferencia_cruzada
+- [x] **E123** Criar ocorrencia
+- [x] **E124** Criar processo_risco
+- [x] **E125** Criar reclamacao_fornecedor
+- [x] **E126** Publicar no Realtime as tabelas que as telas acompanham ao vivo
 
 ## F08
 
