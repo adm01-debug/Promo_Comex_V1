@@ -96,66 +96,79 @@ create index if not exists idx_monitoramento_achado_importador_id
 create index if not exists idx_monitoramento_achado_tenant_id
   on public.monitoramento_achado (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.monitoramento;
 create trigger a_fill_tenant_id
   before insert on public.monitoramento
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_monitoramento_updated_at on public.monitoramento;
 create trigger trg_monitoramento_updated_at
   before update on public.monitoramento
   for each row execute function public.comex_marcar_atualizacao();
 
+drop trigger if exists a_fill_tenant_id on public.monitoramento_achado;
 create trigger a_fill_tenant_id
   before insert on public.monitoramento_achado
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_monitoramento_achado_updated_at on public.monitoramento_achado;
 create trigger trg_monitoramento_achado_updated_at
   before update on public.monitoramento_achado
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.monitoramento enable row level security;
 
+drop policy if exists tenant_isolation_monitoramento on public.monitoramento;
 create policy tenant_isolation_monitoramento on public.monitoramento
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists monitoramento_leitura on public.monitoramento;
 create policy monitoramento_leitura on public.monitoramento
   for select to authenticated
   using (public.comex_papel_em(
     array['admin', 'coordinator', 'buyer', 'finance', 'viewer', 'diretor', 'assistente']::public.app_role[]
   ));
 
+drop policy if exists monitoramento_insercao on public.monitoramento;
 create policy monitoramento_insercao on public.monitoramento
   for insert to authenticated
   with check (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]));
 
+drop policy if exists monitoramento_alteracao on public.monitoramento;
 create policy monitoramento_alteracao on public.monitoramento
   for update to authenticated
   using (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]))
   with check (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]));
 
 -- Cancelar e preencher cancelado_em: so coordenador e administrador.
+drop policy if exists monitoramento_cancelamento on public.monitoramento;
 create policy monitoramento_cancelamento on public.monitoramento
   for update to authenticated
   using (public.comex_papel_em(array['coordinator', 'admin']::public.app_role[]));
 
 alter table public.monitoramento_achado enable row level security;
 
+drop policy if exists tenant_isolation_monitoramento_achado on public.monitoramento_achado;
 create policy tenant_isolation_monitoramento_achado on public.monitoramento_achado
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists monitoramento_achado_leitura on public.monitoramento_achado;
 create policy monitoramento_achado_leitura on public.monitoramento_achado
   for select to authenticated
   using (public.comex_papel_em(
     array['admin', 'coordinator', 'buyer', 'finance', 'viewer', 'diretor', 'assistente']::public.app_role[]
   ));
 
+drop policy if exists monitoramento_achado_insercao on public.monitoramento_achado;
 create policy monitoramento_achado_insercao on public.monitoramento_achado
   for insert to authenticated
   with check (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]));
 
+drop policy if exists monitoramento_achado_alteracao on public.monitoramento_achado;
 create policy monitoramento_achado_alteracao on public.monitoramento_achado
   for update to authenticated
   using (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]))

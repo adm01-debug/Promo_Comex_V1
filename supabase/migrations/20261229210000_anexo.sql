@@ -105,10 +105,12 @@ $fn$;
 
 revoke all on function public.anexo_definir_versao() from public, anon, authenticated;
 
+drop trigger if exists trg_anexo_versao on public.anexo;
 create trigger trg_anexo_versao
   before insert on public.anexo
   for each row execute function public.anexo_definir_versao();
 
+drop trigger if exists a_fill_tenant_id on public.anexo;
 create trigger a_fill_tenant_id
   before insert on public.anexo
   for each row execute function public.fill_tenant_id_from_profile();
@@ -173,16 +175,19 @@ $fn$;
 
 revoke all on function public.anexo_proteger() from public, anon, authenticated;
 
+drop trigger if exists trg_anexo_protecao on public.anexo;
 create trigger trg_anexo_protecao
   before update on public.anexo
   for each row execute function public.anexo_proteger();
 
+drop trigger if exists trg_anexo_updated_at on public.anexo;
 create trigger trg_anexo_updated_at
   before update on public.anexo
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.anexo enable row level security;
 
+drop policy if exists tenant_isolation_anexo on public.anexo;
 create policy tenant_isolation_anexo on public.anexo
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
@@ -190,6 +195,7 @@ create policy tenant_isolation_anexo on public.anexo
 
 -- G24: todos da empresa leem; dado bancario segue G08 e as tabelas do G19
 -- seguem financeiro.
+drop policy if exists anexo_leitura on public.anexo;
 create policy anexo_leitura on public.anexo
   for select to authenticated
   using (
@@ -208,6 +214,7 @@ create policy anexo_leitura on public.anexo
         end
   );
 
+drop policy if exists anexo_insercao on public.anexo;
 create policy anexo_insercao on public.anexo
   for insert to authenticated
   with check (
@@ -229,6 +236,7 @@ create policy anexo_insercao on public.anexo
         end
   );
 
+drop policy if exists anexo_alteracao on public.anexo;
 create policy anexo_alteracao on public.anexo
   for update to authenticated
   using (

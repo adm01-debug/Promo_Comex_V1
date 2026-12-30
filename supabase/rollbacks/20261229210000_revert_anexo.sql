@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'anexo'
-     and c.conrelid <> 'public.anexo'::regclass;
+     and c.conrelid <> 'public.anexo'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E035: % chave(s) estrangeira(s) externa(s) dependem de anexo; reverta-as antes.', v_dep;

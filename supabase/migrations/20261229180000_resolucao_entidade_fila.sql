@@ -60,34 +60,41 @@ create index if not exists idx_resolucao_entidade_fila_status_registros_afetados
 create index if not exists idx_resolucao_entidade_fila_nome_normalizado_trgm
   on public.resolucao_entidade_fila using gin (nome_normalizado extensions.gin_trgm_ops);
 
+drop trigger if exists a_fill_tenant_id on public.resolucao_entidade_fila;
 create trigger a_fill_tenant_id
   before insert on public.resolucao_entidade_fila
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_resolucao_entidade_fila_updated_at on public.resolucao_entidade_fila;
 create trigger trg_resolucao_entidade_fila_updated_at
   before update on public.resolucao_entidade_fila
   for each row execute function public.comex_marcar_atualizacao();
 
+drop trigger if exists trg_resolucao_entidade_fila_normalizar on public.resolucao_entidade_fila;
 create trigger trg_resolucao_entidade_fila_normalizar
   before insert or update on public.resolucao_entidade_fila
   for each row execute function public.preencher_nome_normalizado();
 
 alter table public.resolucao_entidade_fila enable row level security;
 
+drop policy if exists tenant_isolation_resolucao_entidade_fila on public.resolucao_entidade_fila;
 create policy tenant_isolation_resolucao_entidade_fila on public.resolucao_entidade_fila
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists resolucao_entidade_fila_leitura on public.resolucao_entidade_fila;
 create policy resolucao_entidade_fila_leitura on public.resolucao_entidade_fila
   for select to authenticated
   using (tenant_in_my_group(tenant_id));
 
+drop policy if exists resolucao_entidade_fila_insercao on public.resolucao_entidade_fila;
 create policy resolucao_entidade_fila_insercao on public.resolucao_entidade_fila
   for insert to authenticated
   with check (tenant_in_my_group(tenant_id)
               and comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]));
 
+drop policy if exists resolucao_entidade_fila_alteracao on public.resolucao_entidade_fila;
 create policy resolucao_entidade_fila_alteracao on public.resolucao_entidade_fila
   for update to authenticated
   using (tenant_in_my_group(tenant_id)

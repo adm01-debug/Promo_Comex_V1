@@ -47,8 +47,13 @@ comment on column public.importador_alias.confirmado is
 comment on table public.importador_alias is
   'Como o importador aparece escrito nas bases de embarque. nome_bruto guarda o original da fonte e nunca e corrigido; nome_normalizado e sempre recalculado pelo gatilho (E098).';
 
-alter table public.importador_alias
-  add constraint uq_importador_alias_nome_normalizado_importador_id unique (nome_normalizado, importador_id);
+do $guarda$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'uq_importador_alias_nome_normalizado_importador_id' and conrelid = 'public.importador_alias'::regclass) then
+    alter table public.importador_alias
+      add constraint uq_importador_alias_nome_normalizado_importador_id unique (nome_normalizado, importador_id);
+  end if;
+end $guarda$;
 
 create index if not exists idx_importador_alias_nome_normalizado_trgm
   on public.importador_alias using gin (nome_normalizado extensions.gin_trgm_ops);
@@ -59,14 +64,17 @@ create unique index if not exists uq_importador_alias_confirmado
 
 create index if not exists idx_importador_alias_importador_id on public.importador_alias (importador_id);
 
+drop trigger if exists a_fill_tenant_id on public.importador_alias;
 create trigger a_fill_tenant_id
   before insert on public.importador_alias
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_importador_alias_updated_at on public.importador_alias;
 create trigger trg_importador_alias_updated_at
   before update on public.importador_alias
   for each row execute function public.comex_marcar_atualizacao();
 
+drop trigger if exists trg_importador_alias_normalizar on public.importador_alias;
 create trigger trg_importador_alias_normalizar
   before insert or update on public.importador_alias
   for each row execute function public.preencher_nome_normalizado();
@@ -79,19 +87,23 @@ create policy tenant_isolation_importador_alias on public.importador_alias
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists importador_alias_leitura on public.importador_alias;
 create policy importador_alias_leitura on public.importador_alias
   for select to authenticated
   using (public.tenant_in_my_group(tenant_id));
 
+drop policy if exists importador_alias_insercao on public.importador_alias;
 create policy importador_alias_insercao on public.importador_alias
   for insert to authenticated
   with check (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['buyer','coordinator','admin']::public.app_role[]));
 
+drop policy if exists importador_alias_alteracao on public.importador_alias;
 create policy importador_alias_alteracao on public.importador_alias
   for update to authenticated
   using (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['buyer','coordinator','admin']::public.app_role[]))
   with check (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['buyer','coordinator','admin']::public.app_role[]));
 
+drop policy if exists importador_alias_cancelamento on public.importador_alias;
 create policy importador_alias_cancelamento on public.importador_alias
   for update to authenticated
   using (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['coordinator','admin']::public.app_role[]))
@@ -128,8 +140,13 @@ create table if not exists public.fornecedor_alias (
 comment on table public.fornecedor_alias is
   'Como um fornecedor estrangeiro aparece escrito nas fontes. Liga o nome bruto ao cadastro em fornecedor_exterior; nome_normalizado e sempre recalculado pelo gatilho (E098).';
 
-alter table public.fornecedor_alias
-  add constraint uq_fornecedor_alias_nome_normalizado_fornecedor_id unique (nome_normalizado, fornecedor_id);
+do $guarda$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'uq_fornecedor_alias_nome_normalizado_fornecedor_id' and conrelid = 'public.fornecedor_alias'::regclass) then
+    alter table public.fornecedor_alias
+      add constraint uq_fornecedor_alias_nome_normalizado_fornecedor_id unique (nome_normalizado, fornecedor_id);
+  end if;
+end $guarda$;
 
 create index if not exists idx_fornecedor_alias_nome_normalizado_trgm
   on public.fornecedor_alias using gin (nome_normalizado extensions.gin_trgm_ops);
@@ -140,14 +157,17 @@ create unique index if not exists uq_fornecedor_alias_confirmado
 
 create index if not exists idx_fornecedor_alias_fornecedor_id on public.fornecedor_alias (fornecedor_id);
 
+drop trigger if exists a_fill_tenant_id on public.fornecedor_alias;
 create trigger a_fill_tenant_id
   before insert on public.fornecedor_alias
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_fornecedor_alias_updated_at on public.fornecedor_alias;
 create trigger trg_fornecedor_alias_updated_at
   before update on public.fornecedor_alias
   for each row execute function public.comex_marcar_atualizacao();
 
+drop trigger if exists trg_fornecedor_alias_normalizar on public.fornecedor_alias;
 create trigger trg_fornecedor_alias_normalizar
   before insert or update on public.fornecedor_alias
   for each row execute function public.preencher_nome_normalizado();
@@ -160,19 +180,23 @@ create policy tenant_isolation_fornecedor_alias on public.fornecedor_alias
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists fornecedor_alias_leitura on public.fornecedor_alias;
 create policy fornecedor_alias_leitura on public.fornecedor_alias
   for select to authenticated
   using (public.tenant_in_my_group(tenant_id));
 
+drop policy if exists fornecedor_alias_insercao on public.fornecedor_alias;
 create policy fornecedor_alias_insercao on public.fornecedor_alias
   for insert to authenticated
   with check (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['buyer','coordinator','admin']::public.app_role[]));
 
+drop policy if exists fornecedor_alias_alteracao on public.fornecedor_alias;
 create policy fornecedor_alias_alteracao on public.fornecedor_alias
   for update to authenticated
   using (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['buyer','coordinator','admin']::public.app_role[]))
   with check (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['buyer','coordinator','admin']::public.app_role[]));
 
+drop policy if exists fornecedor_alias_cancelamento on public.fornecedor_alias;
 create policy fornecedor_alias_cancelamento on public.fornecedor_alias
   for update to authenticated
   using (public.tenant_in_my_group(tenant_id) and public.comex_papel_em(array['coordinator','admin']::public.app_role[]))

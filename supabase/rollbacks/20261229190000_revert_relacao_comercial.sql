@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'relacao_comercial'
-     and c.conrelid <> 'public.relacao_comercial'::regclass;
+     and c.conrelid <> 'public.relacao_comercial'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E101: % chave(s) estrangeira(s) externa(s) dependem de relacao_comercial; reverta-as antes.', v_dep;

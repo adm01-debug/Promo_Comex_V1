@@ -46,10 +46,12 @@ comment on column public.link_publico.acessos is
 create index if not exists idx_link_publico_entidade on public.link_publico (entidade_tipo, entidade_id);
 create index if not exists idx_link_publico_tenant_id on public.link_publico (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.link_publico;
 create trigger a_fill_tenant_id
   before insert on public.link_publico
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_link_publico_updated_at on public.link_publico;
 create trigger trg_link_publico_updated_at
   before update on public.link_publico
   for each row execute function public.comex_marcar_atualizacao();
@@ -90,17 +92,20 @@ $$;
 
 revoke all on function public.link_publico_proteger_revogacao() from public, anon, authenticated;
 
+drop trigger if exists trg_link_publico_revogacao on public.link_publico;
 create trigger trg_link_publico_revogacao
   before update on public.link_publico
   for each row execute function public.link_publico_proteger_revogacao();
 
 alter table public.link_publico enable row level security;
 
+drop policy if exists tenant_isolation_link_publico on public.link_publico;
 create policy tenant_isolation_link_publico on public.link_publico
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists link_publico_leitura on public.link_publico;
 create policy link_publico_leitura on public.link_publico
   for select to authenticated
   using (

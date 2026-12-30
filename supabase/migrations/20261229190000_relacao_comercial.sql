@@ -74,21 +74,25 @@ create index if not exists idx_relacao_comercial_fornecedor_id
 create index if not exists idx_relacao_comercial_fonte_principal_id
   on public.relacao_comercial (fonte_principal_id);
 
+drop trigger if exists a_fill_tenant_id on public.relacao_comercial;
 create trigger a_fill_tenant_id
   before insert on public.relacao_comercial
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_relacao_comercial_updated_at on public.relacao_comercial;
 create trigger trg_relacao_comercial_updated_at
   before update on public.relacao_comercial
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.relacao_comercial enable row level security;
 
+drop policy if exists tenant_isolation_relacao_comercial on public.relacao_comercial;
 create policy tenant_isolation_relacao_comercial on public.relacao_comercial
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists relacao_comercial_leitura on public.relacao_comercial;
 create policy relacao_comercial_leitura on public.relacao_comercial
   for select to authenticated
   using (tenant_in_my_group(tenant_id));

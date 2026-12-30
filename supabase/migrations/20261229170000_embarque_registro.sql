@@ -145,8 +145,13 @@ comment on column public.embarque_registro.preco_por_kg_usd is
 comment on column public.embarque_registro.campos_ausentes is
   'Qualidade do registro. Importador ou exportador que a fonte dá como provável entra aqui como provavel_importador ou provavel_exportador.';
 
-alter table public.embarque_registro
-  add constraint uq_embarque_registro_hash_dedup unique (hash_dedup);
+do $guarda$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'uq_embarque_registro_hash_dedup' and conrelid = 'public.embarque_registro'::regclass) then
+    alter table public.embarque_registro
+      add constraint uq_embarque_registro_hash_dedup unique (hash_dedup);
+  end if;
+end $guarda$;
 
 create unique index if not exists uq_embarque_registro_fonte_id_id_externo
   on public.embarque_registro (fonte_id, id_externo)
@@ -179,14 +184,17 @@ create index if not exists idx_embarque_registro_exportador_norm_pendente
   on public.embarque_registro (public.normalizar_nome_empresa(exportador_nome_bruto))
   where fornecedor_id is null and exportador_nome_bruto is not null;
 
+drop trigger if exists a_fill_tenant_id on public.embarque_registro;
 create trigger a_fill_tenant_id
   before insert on public.embarque_registro
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_embarque_registro_updated_at on public.embarque_registro;
 create trigger trg_embarque_registro_updated_at
   before update on public.embarque_registro
   for each row execute function public.comex_marcar_atualizacao();
 
+drop trigger if exists trg_embarque_registro_preparar on public.embarque_registro;
 create trigger trg_embarque_registro_preparar
   before insert or update of hash_dedup, fonte_id, id_externo, data_registro, importador_nome_bruto,
     exportador_nome_bruto, ncm_codigo, ncm_digitos, codigo_hs, peso_bruto_kg, peso_liquido_kg, bl_numero

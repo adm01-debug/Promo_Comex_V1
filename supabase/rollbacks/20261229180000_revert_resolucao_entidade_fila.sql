@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'resolucao_entidade_fila'
-     and c.conrelid <> 'public.resolucao_entidade_fila'::regclass;
+     and c.conrelid <> 'public.resolucao_entidade_fila'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E100: % chave(s) estrangeira(s) externa(s) dependem de resolucao_entidade_fila; reverta-as antes.', v_dep;

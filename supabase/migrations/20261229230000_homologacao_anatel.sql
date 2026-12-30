@@ -72,21 +72,25 @@ create index if not exists idx_homologacao_anatel_importador_id
 create index if not exists idx_homologacao_anatel_tenant_id
   on public.homologacao_anatel (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.homologacao_anatel;
 create trigger a_fill_tenant_id
   before insert on public.homologacao_anatel
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_homologacao_anatel_updated_at on public.homologacao_anatel;
 create trigger trg_homologacao_anatel_updated_at
   before update on public.homologacao_anatel
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.homologacao_anatel enable row level security;
 
+drop policy if exists tenant_isolation_homologacao_anatel on public.homologacao_anatel;
 create policy tenant_isolation_homologacao_anatel on public.homologacao_anatel
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
+drop policy if exists homologacao_anatel_leitura on public.homologacao_anatel;
 create policy homologacao_anatel_leitura on public.homologacao_anatel
   for select to authenticated
   using (public.comex_papel_em(

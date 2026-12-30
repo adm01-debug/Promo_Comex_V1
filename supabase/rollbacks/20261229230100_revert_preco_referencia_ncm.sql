@@ -18,7 +18,7 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'preco_referencia_ncm'
-     and c.conrelid <> 'public.preco_referencia_ncm'::regclass;
+     and c.conrelid <> 'public.preco_referencia_ncm'::regclass::oid;
 
   if v_dep > 0 then
     raise exception 'E104: % chave(s) estrangeira(s) externa(s) dependem de preco_referencia_ncm; reverta-as antes.', v_dep;
