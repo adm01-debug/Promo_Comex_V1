@@ -196,14 +196,14 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F11
 
-- [ ] **E159** Criar risco_catalogo
-- [ ] **E160** Criar conhecimento_artigo, com busca textual
-- [ ] **E161** Criar glossario_termo, com busca textual
-- [ ] **E162** Criar dica_contextual
-- [ ] **E163** Criar regra_alerta
-- [ ] **E164** Criar alerta, com chave de deduplicação
-- [ ] **E165** Criar licao_aprendida e decisao_registro
-- [ ] **E166** Criar assistente_consulta
+- [x] **E159** Criar risco_catalogo
+- [x] **E160** Criar conhecimento_artigo, com busca textual
+- [x] **E161** Criar glossario_termo, com busca textual
+- [x] **E162** Criar dica_contextual
+- [x] **E163** Criar regra_alerta
+- [x] **E164** Criar alerta, com chave de deduplicação
+- [x] **E165** Criar licao_aprendida e decisao_registro
+- [x] **E166** Criar assistente_consulta
 
 ## F12
 
