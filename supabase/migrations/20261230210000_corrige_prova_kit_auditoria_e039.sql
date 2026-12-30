@@ -44,9 +44,12 @@ begin
     raise exception 'E024: % alvo(s) com entidade fora de chave_mestra_registro', v_n;
   end if;
 
+  -- Banco de ensaio sobe so com a estrutura e fica com 0 linhas; banco com
+  -- carga tem as 9 entidades. Os dois estados sao legitimos: o que nao pode e
+  -- ficar no meio (1 a 8), que faria um alvo valido ser recusado em silencio.
   select count(*) into v_n from public.chave_mestra_registro;
-  if v_n <> 9 then
-    raise exception 'E024: chave_mestra_registro com % linhas (esperado 9)', v_n;
+  if v_n <> 0 and v_n <> 9 then
+    raise exception 'E024: chave_mestra_registro com % linhas (esperado 0 sem carga ou 9 completo)', v_n;
   end if;
 
   if has_table_privilege('authenticated', 'public.chave_mestra_registro', 'SELECT')
