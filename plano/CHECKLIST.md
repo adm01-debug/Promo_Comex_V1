@@ -181,18 +181,18 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 ## F10
 
-- [ ] **E147** Criar pagamento_exterior
-- [ ] **E148** Criar contrato_cambio, com as colunas calculadas
-- [ ] **E149** Criar contrato_cambio_vinculo
-- [ ] **E150** Criar cotacao_cambio_instituicao
-- [ ] **E151** Criar exposicao_cambial
-- [ ] **E152** Criar custo_lancamento
-- [ ] **E153** Criar custo_rateio
-- [ ] **E154** Criar fechamento_processo
-- [ ] **E155** Criar simulacao_comparacao
-- [ ] **E156** Criar simulacao_custo
-- [ ] **E157** Criar simulacao_item
-- [ ] **E158** Criar plano_importacao
+- [x] **E147** Criar pagamento_exterior
+- [x] **E148** Criar contrato_cambio, com as colunas calculadas
+- [x] **E149** Criar contrato_cambio_vinculo
+- [x] **E150** Criar cotacao_cambio_instituicao
+- [x] **E151** Criar exposicao_cambial
+- [x] **E152** Criar custo_lancamento
+- [x] **E153** Criar custo_rateio
+- [x] **E154** Criar fechamento_processo
+- [x] **E155** Criar simulacao_comparacao
+- [x] **E156** Criar simulacao_custo
+- [x] **E157** Criar simulacao_item
+- [x] **E158** Criar plano_importacao
 
 ## F11
 

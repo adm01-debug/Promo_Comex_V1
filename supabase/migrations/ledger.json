@@ -672,6 +672,71 @@
       "arquivo": "20261230121100_declaracao_item.sql",
       "aplicada_em": null,
       "sha256": "8ea926c8f69891013d25e62de159b52ba6c85c1f5505f710c05b5053812b1deb"
+    },
+    {
+      "arquivo": "20261230130000_dominios_financeiro_custos.sql",
+      "aplicada_em": null,
+      "sha256": "cbdb54902243f0907d502699c3c5b2989ce2dd422419a3df000b4d1e47c3b857"
+    },
+    {
+      "arquivo": "20261230130100_contrato_cambio.sql",
+      "aplicada_em": null,
+      "sha256": "3c8f90b7fc99773bd094a287f935888b1f922cc568883a34c2a5f0cd1bf31d3f"
+    },
+    {
+      "arquivo": "20261230130200_pagamento_exterior.sql",
+      "aplicada_em": null,
+      "sha256": "66bfe9ce4b4cb8d0f5360ceb707245094c538a2ae628a1feeb8db2c290a115c2"
+    },
+    {
+      "arquivo": "20261230130300_contrato_cambio_vinculo.sql",
+      "aplicada_em": null,
+      "sha256": "e06a2f0ebd431a8b6a4bb5dda893b972713f0d7415a138cd8eef3be0f5a0b5ea"
+    },
+    {
+      "arquivo": "20261230130400_cotacao_cambio_instituicao.sql",
+      "aplicada_em": null,
+      "sha256": "092d229541ec40497e31f2feaf0c004aa5b22e2b039e8445b2946984dba012ce"
+    },
+    {
+      "arquivo": "20261230130500_exposicao_cambial.sql",
+      "aplicada_em": null,
+      "sha256": "4e4c9162c5a693c347cc9d8e2efa08147358d3b54ed9df70054023e1dd8d60a7"
+    },
+    {
+      "arquivo": "20261230130600_custo_lancamento.sql",
+      "aplicada_em": null,
+      "sha256": "2b3351b5e5f7f87530c6d376ca6f560dc35e0b8a3b051062a654546e4e953e0b"
+    },
+    {
+      "arquivo": "20261230130700_custo_rateio.sql",
+      "aplicada_em": null,
+      "sha256": "c3fee53ea5c2d01e3a034c74365218020625163a8e869e6d7e74e0e3089fae90"
+    },
+    {
+      "arquivo": "20261230130800_fechamento_processo.sql",
+      "aplicada_em": null,
+      "sha256": "fe484b4f421182ac78bd8311f8884c573d034b2e49146e043ecf30b7121652da"
+    },
+    {
+      "arquivo": "20261230130900_simulacao_comparacao.sql",
+      "aplicada_em": null,
+      "sha256": "f658ab08716965d88e0464e3750fa747a323f0f9d8c50972bb68e3e7275bb8d4"
+    },
+    {
+      "arquivo": "20261230131000_simulacao_custo.sql",
+      "aplicada_em": null,
+      "sha256": "96a1e7eaf80b5ebd62b58fbba96304f6d1a27ee74492c97667a1ac33d9fdc2a0"
+    },
+    {
+      "arquivo": "20261230131100_simulacao_item.sql",
+      "aplicada_em": null,
+      "sha256": "fe5842988a16032532a4a4aadd62a70bdc0ae71576208ac464fbabaf3924f9d4"
+    },
+    {
+      "arquivo": "20261230131200_plano_importacao.sql",
+      "aplicada_em": null,
+      "sha256": "3a3c6ac9c2d86adcb2f6169e98ea0fb2e9711fe6d2d75065fc60259489bfe575"
     }
   ]
 }
