@@ -14,13 +14,11 @@ begin
     join pg_class c on c.oid = a.attrelid
     join pg_namespace n on n.oid = c.relnamespace
     join pg_type t on t.oid = a.atttypid
-    join pg_namespace tn on tn.oid = t.typnamespace
-   where n.nspname = 'public' and tn.nspname = 'public'
-     and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped
-     and not exists (select 1 from pg_depend d
-                      where d.classid = 'pg_class'::regclass and d.objid = c.oid
-                        and d.refclassid = 'pg_class'::regclass and d.deptype = 'e');
-
+    join pg_type bt on bt.oid = t.typbasetype
+    join pg_namespace bn on bn.oid = bt.typnamespace
+   where n.nspname = 'public' and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped
+     and t.typtype = 'd' and t.typnamespace = bn.oid
+     and bt.typname = any (array['status_importacao_arquivo','origem_marco','status_risco','status_ocorrencia','status_amostra','tipo_amostra','resultado_avaliacao','status_auditoria','tipo_processo','status_processo']);
   if v_uso is not null then
     raise exception 'F07 dominios: ainda em uso em %; reverta essas tabelas antes.', v_uso;
   end if;
