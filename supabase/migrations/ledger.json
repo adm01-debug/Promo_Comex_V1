@@ -29,6 +29,16 @@
       "sha256": "fa3f08a735c0aaaed437facbb3c03f5c0678e28debcbd5c099835f412d332484"
     },
     {
+      "arquivo": "20261226200000_rastreio_free_time.sql",
+      "aplicada_em": null,
+      "sha256": "368830824a864fac6f714accde6f0eb6a40134beb1e0d18529e51dea472e8a68"
+    },
+    {
+      "arquivo": "20261226210000_conferencia_recebimento.sql",
+      "aplicada_em": null,
+      "sha256": "29262157404d3d955ead58aec36e1488fd3825e8092fc5011b66a3830b001abd"
+    },
+    {
       "arquivo": "20261227211538_extensoes.sql",
       "aplicada_em": null,
       "sha256": "1db667aa016a3ee6f5cce16b84a22dd8e57d976cd5aa403b4481ade34481d9e3"
