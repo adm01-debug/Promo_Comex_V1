@@ -119,8 +119,10 @@ declare
   v_cols integer;
   v_pol integer;
 begin
+  -- cotacao_frete_id nasce na E167 (plano/contrato/fks_tardias.md), fora desta etapa.
   select count(*) into v_cols from information_schema.columns
-   where table_schema = 'public' and table_name = 'embarque';
+   where table_schema = 'public' and table_name = 'embarque'
+     and column_name <> 'cotacao_frete_id';
   if v_cols <> 64 then
     v_falhas := v_falhas || array['E127: embarque colunas: ' || v_cols || ', esperado 64'];
   end if;

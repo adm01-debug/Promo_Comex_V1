@@ -737,6 +737,56 @@
       "arquivo": "20261230131200_plano_importacao.sql",
       "aplicada_em": null,
       "sha256": "3a3c6ac9c2d86adcb2f6169e98ea0fb2e9711fe6d2d75065fc60259489bfe575"
+    },
+    {
+      "arquivo": "20261230140000_dominios_conhecimento_riscos.sql",
+      "aplicada_em": null,
+      "sha256": "77da8e1088d9db95a54c18c1349fd960a5923ff5913d101dd78e63afda30572e"
+    },
+    {
+      "arquivo": "20261230140100_regra_alerta.sql",
+      "aplicada_em": null,
+      "sha256": "f4ffde128ad89688c77bbbb92f726836d7a7ae74ed737ebf97e9a80ed5c91055"
+    },
+    {
+      "arquivo": "20261230140200_risco_catalogo.sql",
+      "aplicada_em": null,
+      "sha256": "1a246e326179e5a917d20b335c9c7f6810a59e4c434965eb5f4f6ffdb72c472a"
+    },
+    {
+      "arquivo": "20261230140300_conhecimento_artigo.sql",
+      "aplicada_em": null,
+      "sha256": "d38291ed330765255d97ba261959579fee27e6002ae75d51c3f3fc26b10d175c"
+    },
+    {
+      "arquivo": "20261230140400_glossario_termo.sql",
+      "aplicada_em": null,
+      "sha256": "2553102395f5f803d765c0481b6db0a9c9c9f64ac35ea55699a9b569f3a89845"
+    },
+    {
+      "arquivo": "20261230140500_dica_contextual.sql",
+      "aplicada_em": null,
+      "sha256": "1cf6f4f2184d26602637001e22a4d4ff10ce0404d5a0be6c0b8bd3f5d6e254d2"
+    },
+    {
+      "arquivo": "20261230140600_alerta.sql",
+      "aplicada_em": null,
+      "sha256": "dd0d03a43ec26b9112d809f0b811c79591756aaf59e4d172082c103b0ca75359"
+    },
+    {
+      "arquivo": "20261230140700_licao_aprendida.sql",
+      "aplicada_em": null,
+      "sha256": "df7f1a3d8b154597b81520d288bf72816f1805443858d7b2fe9027b10960b414"
+    },
+    {
+      "arquivo": "20261230140800_decisao_registro.sql",
+      "aplicada_em": null,
+      "sha256": "2b486f51955fb5c899a944869f3d1a710064a2efe20202b6b1ca834d660122db"
+    },
+    {
+      "arquivo": "20261230140900_assistente_consulta.sql",
+      "aplicada_em": null,
+      "sha256": "e3322077655bc68f3961338143ba92261ed3d4b35c1972ec9275c72a0022ea7e"
     }
   ]
 }

@@ -115,9 +115,10 @@ begin
   end if;
 
   select count(*) into v_fk from pg_constraint
-   where conrelid = 'public.integracao_chamada_log'::regclass and contype = 'f';
+   where conrelid = 'public.integracao_chamada_log'::regclass and contype = 'f'
+     and conname = 'fk_integracao_chamada_log_execucao_id';
   if v_fk <> 0 then
-    raise exception 'E039: integracao_chamada_log nao pode ter chave estrangeira ainda (tem %)', v_fk;
+    raise exception 'E039: integracao_chamada_log nao pode ter a chave de execucao ainda (tem %)', v_fk;
   end if;
 
   if exists (
