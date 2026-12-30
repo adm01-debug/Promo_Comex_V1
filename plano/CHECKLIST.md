@@ -91,44 +91,44 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 ## F05
 
 - [x] **E071** Criar fornecedor_exterior, com busca e índices de semelhança
-- [ ] **E072** Criar fornecedor_contato
-- [ ] **E073** Criar fornecedor_perfil_plataforma
-- [ ] **E074** Criar fornecedor_certificacao
-- [ ] **E075** Criar fornecedor_dado_bancario, com a conta cifrada e acesso restrito
-- [ ] **E076** Criar verificacao_modelo e verificacao_modelo_item
-- [ ] **E077** Criar verificacao_execucao e verificacao_execucao_item
-- [ ] **E078** Criar fornecedor_avaliacao
-- [ ] **E079** Criar fornecedor_oferta
-- [ ] **E080** Criar lista_sourcing e lista_sourcing_item
-- [ ] **E081** Criar rfq e rfq_item
-- [ ] **E082** Criar rfq_convite
-- [ ] **E083** Criar cotacao_fornecedor
-- [ ] **E084** Criar cotacao_fornecedor_item
-- [ ] **E085** Criar amostra
-- [ ] **E086** Criar interacao_fornecedor
-- [ ] **E087** Criar modelo_mensagem
-- [ ] **E088** Criar inspecao
-- [ ] **E089** Criar inspecao_item
+- [x] **E072** Criar fornecedor_contato
+- [x] **E073** Criar fornecedor_perfil_plataforma
+- [x] **E074** Criar fornecedor_certificacao
+- [x] **E075** Criar fornecedor_dado_bancario, com a conta cifrada e acesso restrito
+- [x] **E076** Criar verificacao_modelo e verificacao_modelo_item
+- [x] **E077** Criar verificacao_execucao e verificacao_execucao_item
+- [x] **E078** Criar fornecedor_avaliacao
+- [x] **E079** Criar fornecedor_oferta
+- [x] **E080** Criar lista_sourcing e lista_sourcing_item
+- [x] **E081** Criar rfq e rfq_item
+- [x] **E082** Criar rfq_convite
+- [x] **E083** Criar cotacao_fornecedor
+- [x] **E084** Criar cotacao_fornecedor_item
+- [x] **E085** Criar amostra
+- [x] **E086** Criar interacao_fornecedor
+- [x] **E087** Criar modelo_mensagem
+- [x] **E088** Criar inspecao
+- [x] **E089** Criar inspecao_item
 - [ ] **E090** Criar contrato_fornecedor
 
 ## F06
 
-- [x] **E091** Criar fonte_dados
-- [x] **E092** Criar fonte_execucao
-- [x] **E093** Criar fonte_item_bruto (camada bronze)
-- [x] **E094** Criar fonte_consumo
-- [x] **E095** Criar importador_nacional
-- [x] **E096** Criar importador_cnpj
-- [x] **E097** Criar a função normalizar_nome_empresa, com testes de nomes reais
-- [x] **E098** Criar importador_alias e fornecedor_alias, com índices de semelhança
-- [x] **E099** Criar embarque_registro (camada prata), com todos os índices
-- [x] **E100** Criar resolucao_entidade_fila
-- [x] **E101** Criar relacao_comercial (camada ouro)
-- [x] **E102** Criar fornecedor_classe_evidencia
-- [x] **E103** Criar homologacao_anatel
-- [x] **E104** Criar preco_referencia_ncm
-- [x] **E105** Criar monitoramento e monitoramento_achado
-- [x] **E106** Criar layout_importacao
+- [ ] **E091** Criar fonte_dados
+- [ ] **E092** Criar fonte_execucao
+- [ ] **E093** Criar fonte_item_bruto (camada bronze)
+- [ ] **E094** Criar fonte_consumo
+- [ ] **E095** Criar importador_nacional
+- [ ] **E096** Criar importador_cnpj
+- [ ] **E097** Criar a função normalizar_nome_empresa, com testes de nomes reais
+- [ ] **E098** Criar importador_alias e fornecedor_alias, com índices de semelhança
+- [ ] **E099** Criar embarque_registro (camada prata), com todos os índices
+- [ ] **E100** Criar resolucao_entidade_fila
+- [ ] **E101** Criar relacao_comercial (camada ouro)
+- [ ] **E102** Criar fornecedor_classe_evidencia
+- [ ] **E103** Criar homologacao_anatel
+- [ ] **E104** Criar preco_referencia_ncm
+- [ ] **E105** Criar monitoramento e monitoramento_achado
+- [ ] **E106** Criar layout_importacao
 - [ ] **E107** Criar importacao_arquivo e importacao_arquivo_erro
 - [ ] **E108** Criar cobertura_fonte
 
