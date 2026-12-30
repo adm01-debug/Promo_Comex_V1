@@ -204,10 +204,11 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E164** Criar alerta, com chave de deduplicação
 - [x] **E165** Criar licao_aprendida e decisao_registro
 - [x] **E166** Criar assistente_consulta
+- [x] **E166a** Marca de etapa aplicada (provas idempotentes entre etapas)
 
 ## F12
 
-- [ ] **E167** Criar as chaves estrangeiras tardias listadas em fks_tardias.md
+- [x] **E167** Criar as chaves estrangeiras tardias listadas em fks_tardias.md
 - [ ] **E168** Criar gerar_codigo e os gatilhos de código automático nas tabelas com coluna codigo
 - [ ] **E169** Criar registrar_atividade e os gatilhos de atividade nas tabelas principais
 - [ ] **E170** Criar instanciar_checklist_etapa e marcar_checklist_item
