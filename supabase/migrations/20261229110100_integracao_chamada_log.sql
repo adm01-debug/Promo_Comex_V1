@@ -114,11 +114,17 @@ begin
     raise exception 'E039: integracao_chamada_log e infraestrutura e nao pode ter politica (tem %)', v_pol;
   end if;
 
+  -- A chave de execucao nasce na E167 (plano/contrato/fks_tardias.md); depois
+  -- dela esta prova deixa de valer, por isso a guarda pela etapa.
+  if to_regprocedure('public.comex_fase_aplicada(text, text)') is not null
+     and public.comex_fase_aplicada('F12', 'E167') then
+    null;
+  else
   select count(*) into v_fk from pg_constraint
-   where conrelid = 'public.integracao_chamada_log'::regclass and contype = 'f'
-     and conname = 'fk_integracao_chamada_log_execucao_id';
+   where conrelid = 'public.integracao_chamada_log'::regclass and contype = 'f';
   if v_fk <> 0 then
     raise exception 'E039: integracao_chamada_log nao pode ter a chave de execucao ainda (tem %)', v_fk;
+  end if;
   end if;
 
   if exists (

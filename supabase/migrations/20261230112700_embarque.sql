@@ -123,7 +123,8 @@ begin
   select count(*) into v_cols from information_schema.columns
    where table_schema = 'public' and table_name = 'embarque'
      and column_name <> 'cotacao_frete_id';
-  if v_cols <> 64 then
+  if v_cols <> 64 and not (to_regprocedure('public.comex_fase_aplicada(text, text)') is not null
+                           and public.comex_fase_aplicada('F12', 'E167')) then
     v_falhas := v_falhas || array['E127: embarque colunas: ' || v_cols || ', esperado 64'];
   end if;
   select count(*) into v_pol from pg_policies where schemaname = 'public' and tablename = 'embarque';

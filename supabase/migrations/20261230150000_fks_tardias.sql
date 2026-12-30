@@ -129,3 +129,7 @@ begin
   end if;
 end;
 $prova$;
+
+-- 5. Marca a etapa: as provas da E039 e da E127 passam a saber que esta
+--    etapa ja rodou nesta base.
+select public.comex_marcar_etapa('F12', 'E167');

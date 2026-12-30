@@ -65,6 +65,10 @@ begin
                 and column_name = 'cotacao_frete_id') then
     v_falhas := v_falhas || array['embarque.cotacao_frete_id sobreviveu'];
   end if;
+  if to_regprocedure('public.comex_fase_aplicada(text, text)') is not null then
+    delete from public.comentario
+     where entidade_tipo = 'etapa_migration' and texto like 'F12/E167%';
+  end if;
   if to_regclass('public.embarque') is null or to_regclass('public.pagamento_exterior') is null then
     v_falhas := v_falhas || array['tabela de origem sumiu'];
   end if;
