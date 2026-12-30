@@ -797,6 +797,31 @@
       "arquivo": "20261230150000_fks_tardias.sql",
       "aplicada_em": null,
       "sha256": "a9411766630398d68ead4c32824e1de169511cc7a25fe7529b809c08675137eb"
+    },
+    {
+      "arquivo": "20261230160000_gerar_codigo.sql",
+      "aplicada_em": null,
+      "sha256": "56ba9ca2dfb6e1a4c83031dadf9a6ea3196e6ad8ed1ce3bfc9d03bfa79cd6b3f"
+    },
+    {
+      "arquivo": "20261230161000_registrar_atividade.sql",
+      "aplicada_em": null,
+      "sha256": "4ed0c0ca4011689b3bbd0aecf1c18f53d77d4b8ec15416de7639fc293876c510"
+    },
+    {
+      "arquivo": "20261230162000_checklist_etapa.sql",
+      "aplicada_em": null,
+      "sha256": "64b2e111276b5986e9edfe6b9bd23196979bc5f607a3ccd36a16c6c1a4e1195a"
+    },
+    {
+      "arquivo": "20261230163000_validar_saida_etapa.sql",
+      "aplicada_em": null,
+      "sha256": "027dd06a45872d133b58cf39c7eb148a6941e63b678d62d02ba20d2ecd03c82b"
+    },
+    {
+      "arquivo": "20261230164000_mover_etapa.sql",
+      "aplicada_em": null,
+      "sha256": "513a7d41b9e7aac4c3a6fbbcc691d0215503df97d6df51dbc6678c5d043f41ad"
     }
   ]
 }
