@@ -28,7 +28,8 @@ begin
   end if;
 
   -- O que é de etapas anteriores continua no lugar.
-  if to_regprocedure('public.current_tenant_id()') is null then
+  if to_regclass('public.tenants') is not null
+     and to_regprocedure('public.current_tenant_id()') is null then
     raise exception 'revert funcoes_autorizacao: derrubou current_tenant_id()';
   end if;
 end
