@@ -4,6 +4,31 @@
   "config_toml": "../config.toml",
   "migrations": [
     {
+      "arquivo": "20261226150000_registrar_marco.sql",
+      "aplicada_em": null,
+      "sha256": "b0bd612b5fc7c85d0b7ab2f14f1c7d52128e7bb0ec66afb6d7869b297c3f071b"
+    },
+    {
+      "arquivo": "20261226160000_saude_processo.sql",
+      "aplicada_em": null,
+      "sha256": "c8a7931282a9b0faeb3d53edb15878327979b9de14c23ef4027cf4ed56460b52"
+    },
+    {
+      "arquivo": "20261226170000_criar_processo.sql",
+      "aplicada_em": null,
+      "sha256": "7aa451ffb99e4a6777870438f193b2541b18f6c3808a4b63ab5de2d823645fab"
+    },
+    {
+      "arquivo": "20261226180000_processo_de_cotacao.sql",
+      "aplicada_em": null,
+      "sha256": "07738fb9498f29477f9c3fbd266820be69182085398c5e99c8dfa157da6a398f"
+    },
+    {
+      "arquivo": "20261226190000_parcelas_pedido.sql",
+      "aplicada_em": null,
+      "sha256": "fa3f08a735c0aaaed437facbb3c03f5c0678e28debcbd5c099835f412d332484"
+    },
+    {
       "arquivo": "20261227211538_extensoes.sql",
       "aplicada_em": null,
       "sha256": "1db667aa016a3ee6f5cce16b84a22dd8e57d976cd5aa403b4481ade34481d9e3"

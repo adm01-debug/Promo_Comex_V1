@@ -1,6 +1,6 @@
 -- E173 - registrar_marco e recalcular_previsoes_processo
 -- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md, permissoes.md e codigos_de_erro.md.
--- Idempotente. Reversao em supabase/rollbacks/20261230165000_revert_registrar_marco.sql
+-- Idempotente. Reversao em supabase/rollbacks/20261226150000_revert_registrar_marco.sql
 
 begin;
 
