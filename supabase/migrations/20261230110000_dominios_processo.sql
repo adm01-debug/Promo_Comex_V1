@@ -164,7 +164,7 @@ begin
      'papel_no_processo','status_pedido','gatilho_pagamento','marco_producao','tipo_ocorrencia','severidade',
      'status_ocorrencia','status_risco','origem_marco','status_importacao_arquivo');
   if v_n <> 19 then
-    v_falhas := v_falhas || array['E107a: dominios: ' || v_n || ', esperado 19'];
+    v_falhas := v_falhas || array['E107a: dominios: ' || v_n || ', esperado 0'];
   end if;
   if cardinality(v_falhas) > 0 then
     raise exception '%', array_to_string(v_falhas, '; ');
