@@ -194,6 +194,101 @@
       "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
+      "arquivo": "20261230093000_moeda_cotacao.sql",
+      "aplicada_em": null,
+      "sha256": "c5e9a6fdadf0903ee7a7ad45a721151384aa209c820ab91fbb2fc9861fd5ec03"
+    },
+    {
+      "arquivo": "20261230093100_incoterm.sql",
+      "aplicada_em": null,
+      "sha256": "ad8db075419356303e0e133e5fdf16b88e35182d72052eb71bf7ec71b22b6b16"
+    },
+    {
+      "arquivo": "20261230093200_unidade_medida.sql",
+      "aplicada_em": null,
+      "sha256": "0233f4ceeb075a117ecd6cf19cd1792493bebf6e3fd48931bd332bb259e1ee5c"
+    },
+    {
+      "arquivo": "20261230093300_local_logistico.sql",
+      "aplicada_em": null,
+      "sha256": "bfef8508fcdb382de63871cf42f67bd8ccb6005e88b502466a23b81a289a68aa"
+    },
+    {
+      "arquivo": "20261230093400_tipo_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "790d1c8e13a838df6b3288054d2abda584299fc7e662cf73891379a196f8859f"
+    },
+    {
+      "arquivo": "20261230093500_rota_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "5aebe78799099136e599bde600fc275b9ea1587fdcbfd84d6488f20b45913174"
+    },
+    {
+      "arquivo": "20261230093600_tarifa_local.sql",
+      "aplicada_em": null,
+      "sha256": "ab620969109723e6cc40029cab3b77d5fdefc7a4ff4252ee061fd3c65f82aad1"
+    },
+    {
+      "arquivo": "20261230093700_feriado.sql",
+      "aplicada_em": null,
+      "sha256": "e9296f45baa6a9b76e6034e609616783ac1963d663fc448c8d0830be072069e0"
+    },
+    {
+      "arquivo": "20261230093800_ncm.sql",
+      "aplicada_em": null,
+      "sha256": "57e15c55751e30f17a9e4cffab58af5511162864a5053c898055815831e112c0"
+    },
+    {
+      "arquivo": "20261230093900_tributo.sql",
+      "aplicada_em": null,
+      "sha256": "f124db47b53867abda5b1a1c2ddeab8bb164931f3ac0dd11c4974af3acb65eb5"
+    },
+    {
+      "arquivo": "20261230094000_ncm_aliquota.sql",
+      "aplicada_em": null,
+      "sha256": "a7125c736be1f930aa0fabafcdb380081d95bebff90315c219b1dc13778a9b82"
+    },
+    {
+      "arquivo": "20261230094100_icms_uf.sql",
+      "aplicada_em": null,
+      "sha256": "bfb058fb793094eb20718b42f94a39648add6ee4e7fb1be15004985c8e0fbac2"
+    },
+    {
+      "arquivo": "20261230094200_parametro_fiscal.sql",
+      "aplicada_em": null,
+      "sha256": "f8dc538c267eee7a975fe9dc0398c2409cabed65e4d0f6481f07de9932d9c529"
+    },
+    {
+      "arquivo": "20261230094300_regime_tributario.sql",
+      "aplicada_em": null,
+      "sha256": "dbeb0d0ac2193e22139d5ce0ebd890937604111b7db4e978e51801f76b043942"
+    },
+    {
+      "arquivo": "20261230094400_orgao_e_exigencia.sql",
+      "aplicada_em": null,
+      "sha256": "4807ddbe224d98f5e054ac9b4d48c7bf63761b924518c252b0f0e7052675b369"
+    },
+    {
+      "arquivo": "20261230094600_medida_defesa_comercial.sql",
+      "aplicada_em": null,
+      "sha256": "f08f818d9c0a3beb304f3c9cc05a18de395d1b163730b46431c4998c38de1a18"
+    },
+    {
+      "arquivo": "20261230094700_beneficio_fiscal_uf.sql",
+      "aplicada_em": null,
+      "sha256": "4164ec6bfc684d2e967a95ea7ade645a9912c6f289d4b457d8264e2fc6acfc94"
+    },
+    {
+      "arquivo": "20261230094800_documento_tipo.sql",
+      "aplicada_em": null,
+      "sha256": "e949a311ec64e8fa565d7fa00f2316a702b8807084a0ecbe69f6f834a15326f7"
+    },
+    {
+      "arquivo": "20261230094900_custo_categoria.sql",
+      "aplicada_em": null,
+      "sha256": "5d816dff30aa46eef3e4275d1d7272d891622fc46e860becebada7026645e54a"
+    },
+    {
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
       "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
