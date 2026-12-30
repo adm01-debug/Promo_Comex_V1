@@ -2,7 +2,27 @@
 do $rb$
 declare
   v_dom text;
+  v_uso text;
 begin
+  -- um dominio em uso nao pode sair com cascade: o cascade derruba a COLUNA da tabela
+  -- que ainda existe. Por isso a reversao recusa e manda reverter a tabela antes.
+  select string_agg(distinct c.relname || '.' || a.attname, ', ')
+    into v_uso
+    from pg_attribute a
+    join pg_class c on c.oid = a.attrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    join pg_type t on t.oid = a.atttypid
+    join pg_namespace tn on tn.oid = t.typnamespace
+   where n.nspname = 'public' and tn.nspname = 'public'
+     and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped
+     and not exists (select 1 from pg_depend d
+                      where d.classid = 'pg_class'::regclass and d.objid = c.oid
+                        and d.refclassid = 'pg_class'::regclass and d.deptype = 'e');
+
+  if v_uso is not null then
+    raise exception 'F09 dominios: ainda em uso em %; reverta essas tabelas antes.', v_uso;
+  end if;
+
   foreach v_dom in array array['status_despesa','status_numerario','tipo_nota_fiscal','status_exigencia','status_declaracao','canal_parametrizacao','tipo_declaracao','status_licenca','tipo_licenca'] loop
     begin
       execute format('drop domain if exists public.%I cascade', v_dom);
