@@ -21,7 +21,7 @@ begin;
 do $e024$
 declare
   v_n integer;
-  v_ref text;
+  v_ref integer;
 begin
   if to_regclass('public.chave_mestra_alvo') is null then
     raise exception 'E024: public.chave_mestra_alvo ausente';
