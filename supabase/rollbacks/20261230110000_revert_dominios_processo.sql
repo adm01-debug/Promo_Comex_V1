@@ -18,7 +18,7 @@ begin
     join pg_namespace bn on bn.oid = bt.typnamespace
    where n.nspname = 'public' and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped
      and t.typtype = 'd' and t.typnamespace = bn.oid
-     and bt.typname = any (array['status_importacao_arquivo','origem_marco','status_risco','status_ocorrencia','status_amostra','tipo_amostra','resultado_avaliacao','status_auditoria','tipo_processo','status_processo','severidade','tipo_ocorrencia','marco_producao','gatilho_pagamento','status_pedido','papel_no_processo','condicao_item_checklist','status_checklist','tipo_item_checklist','prioridade','saude_processo','macrofase','modalidade_importacao','modal']);
+     and bt.typname = any (array['status_importacao_arquivo','origem_marco','status_risco','status_ocorrencia','status_amostra','tipo_amostra','resultado_avaliacao','status_auditoria','tipo_processo','status_processo']);
   if v_uso is not null then
     raise exception 'F07 dominios: ainda em uso em %; reverta essas tabelas antes.', v_uso;
   end if;
