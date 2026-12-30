@@ -174,6 +174,16 @@
       "sha256": "c37a25ecf2236194f33a7d24d62ea95800e66f4216a4361dd50c37928ea9da1b"
     },
     {
+      "arquivo": "20261229220100_monitoramento.sql",
+      "aplicada_em": null,
+      "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
+    },
+    {
+      "arquivo": "20261229220200_layout_importacao.sql",
+      "aplicada_em": null,
+      "sha256": "72548da0a8c067ed28394be991e6fd3c6fe0249d2ce4dd1d2cfd6f40d25e203e"
+    },
+    {
       "arquivo": "20261229230000_homologacao_anatel.sql",
       "aplicada_em": null,
       "sha256": "06571e96e9ede69cfd3f14a1864377319dd827a4ccf285680d7c80fabf0672a5"
@@ -184,14 +194,9 @@
       "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
-      "arquivo": "20261229220100_monitoramento.sql",
+      "arquivo": "20261231190000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
-      "sha256": "7fa9d58cf2bb63572836597641a8887416c7c59f0259fdbb18461d5c8f4447fa"
-    },
-    {
-      "arquivo": "20261229220200_layout_importacao.sql",
-      "aplicada_em": null,
-      "sha256": "72548da0a8c067ed28394be991e6fd3c6fe0249d2ce4dd1d2cfd6f40d25e203e"
+      "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
     }
   ]
 }
