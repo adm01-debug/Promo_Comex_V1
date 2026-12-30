@@ -1,6 +1,6 @@
 -- E182 - dado bancario protegido, liberar e registrar envio de pagamento
 -- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md, permissoes.md e codigos_de_erro.md.
--- Idempotente. Reversao em supabase/rollbacks/20261226240000_revert_pagamento_liberacao.sql
+-- Idempotente. Reversao em supabase/rollbacks/20261226233000_revert_pagamento_liberacao.sql
 
 begin;
 

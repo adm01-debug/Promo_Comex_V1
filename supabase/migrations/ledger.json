@@ -49,9 +49,9 @@
       "sha256": "4e11e8de84c2131a1210da7a803f5bf9b5c2c71b647cda926c5dda1dc32fe8a9"
     },
     {
-      "arquivo": "20261226240000_pagamento_liberacao.sql",
+      "arquivo": "20261226233000_pagamento_liberacao.sql",
       "aplicada_em": null,
-      "sha256": "8c9227fd4c3a089d153940d922ab26c4882ebe3adeb0d185943ef550ec54ca73"
+      "sha256": "d04c103488d320d597219c07d4f6fabc2e98d092ba8720e607fd682c1c5cc8f8"
     },
     {
       "arquivo": "20261227000000_cambio_numerario_despesa.sql",
