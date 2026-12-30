@@ -7,7 +7,9 @@
 -- plano/contrato/permissoes.md (G10).
 -- --------------------------------------------------------------------------
 
-create table public.configuracao_sistema (
+begin;
+
+create table if not exists public.configuracao_sistema (
   id           uuid primary key default gen_random_uuid(),
   tenant_id    uuid not null references public.tenants (id) on delete restrict,
   chave        text not null,
@@ -33,12 +35,14 @@ comment on column public.configuracao_sistema.editavel_por is
 comment on column public.configuracao_sistema.valor is
   'Valor em jsonb: o tipo esta declarado em tipo_valor e e conferido pelo gatilho configuracao_sistema_conferir_valor.';
 
-create index idx_configuracao_sistema_tenant_id on public.configuracao_sistema (tenant_id);
+create index if not exists idx_configuracao_sistema_tenant_id on public.configuracao_sistema (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.configuracao_sistema;
 create trigger a_fill_tenant_id
   before insert on public.configuracao_sistema
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_configuracao_sistema_updated_at on public.configuracao_sistema;
 create trigger trg_configuracao_sistema_updated_at
   before update on public.configuracao_sistema
   for each row execute function public.comex_marcar_atualizacao();
@@ -82,6 +86,7 @@ $$;
 
 revoke all on function public.configuracao_sistema_conferir_valor() from public, anon, authenticated;
 
+drop trigger if exists trg_configuracao_sistema_valor on public.configuracao_sistema;
 create trigger trg_configuracao_sistema_valor
   before insert or update on public.configuracao_sistema
   for each row execute function public.configuracao_sistema_conferir_valor();
@@ -112,6 +117,7 @@ grant execute on function public.configuracao_do_sistema(text, jsonb) to authent
 
 alter table public.configuracao_sistema enable row level security;
 
+drop policy if exists tenant_isolation_configuracao_sistema on public.configuracao_sistema;
 create policy tenant_isolation_configuracao_sistema on public.configuracao_sistema
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
@@ -119,14 +125,17 @@ create policy tenant_isolation_configuracao_sistema on public.configuracao_siste
 
 -- G10: todos da empresa leem; coordinator e admin criam; admin altera; o papel
 -- minimo da chave (editavel_por) e conferido pelo gatilho abaixo.
+drop policy if exists configuracao_sistema_leitura on public.configuracao_sistema;
 create policy configuracao_sistema_leitura on public.configuracao_sistema
   for select to authenticated
   using (true);
 
+drop policy if exists configuracao_sistema_criacao on public.configuracao_sistema;
 create policy configuracao_sistema_criacao on public.configuracao_sistema
   for insert to authenticated
   with check (comex_papel_em(array['coordinator', 'diretor', 'admin']::public.app_role[]));
 
+drop policy if exists configuracao_sistema_alteracao on public.configuracao_sistema;
 create policy configuracao_sistema_alteracao on public.configuracao_sistema
   for update to authenticated
   using (comex_papel_em(array['coordinator', 'diretor', 'admin']::public.app_role[]))
@@ -182,13 +191,14 @@ $$;
 
 revoke all on function public.configuracao_sistema_conferir_papel() from public, anon, authenticated;
 
+drop trigger if exists trg_configuracao_sistema_papel on public.configuracao_sistema;
 create trigger trg_configuracao_sistema_papel
   before insert or update on public.configuracao_sistema
   for each row execute function public.configuracao_sistema_conferir_papel();
 
 -- --------------------------------------------------------------------------
 
-create table public.excecao_exportacao (
+create table if not exists public.excecao_exportacao (
   id                 uuid primary key default gen_random_uuid(),
   tenant_id          uuid not null references public.tenants (id) on delete restrict,
   usuario_id         uuid not null,
@@ -217,13 +227,15 @@ comment on column public.excecao_exportacao.escopo is
 comment on column public.excecao_exportacao.autorizada_por is
   'Nome do dono que autorizou; a autorizacao escrita vai em evidencia_anexo_id.';
 
-create index idx_excecao_exportacao_usuario on public.excecao_exportacao (usuario_id, valida_ate);
-create index idx_excecao_exportacao_tenant_id on public.excecao_exportacao (tenant_id);
+create index if not exists idx_excecao_exportacao_usuario on public.excecao_exportacao (usuario_id, valida_ate);
+create index if not exists idx_excecao_exportacao_tenant_id on public.excecao_exportacao (tenant_id);
 
+drop trigger if exists a_fill_tenant_id on public.excecao_exportacao;
 create trigger a_fill_tenant_id
   before insert on public.excecao_exportacao
   for each row execute function public.fill_tenant_id_from_profile();
 
+drop trigger if exists trg_excecao_exportacao_updated_at on public.excecao_exportacao;
 create trigger trg_excecao_exportacao_updated_at
   before update on public.excecao_exportacao
   for each row execute function public.comex_marcar_atualizacao();
@@ -258,6 +270,7 @@ grant execute on function public.usuario_pode_exportar(text) to authenticated;
 
 alter table public.excecao_exportacao enable row level security;
 
+drop policy if exists tenant_isolation_excecao_exportacao on public.excecao_exportacao;
 create policy tenant_isolation_excecao_exportacao on public.excecao_exportacao
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
@@ -265,6 +278,7 @@ create policy tenant_isolation_excecao_exportacao on public.excecao_exportacao
 
 -- O dono concede e revoga em /config/usuarios; a tela e de admin. O proprio
 -- usuario ve as suas excecoes, para saber ate quando pode exportar.
+drop policy if exists excecao_exportacao_leitura on public.excecao_exportacao;
 create policy excecao_exportacao_leitura on public.excecao_exportacao
   for select to authenticated
   using (
@@ -272,11 +286,13 @@ create policy excecao_exportacao_leitura on public.excecao_exportacao
     or usuario_id = (select auth.uid())
   );
 
+drop policy if exists excecao_exportacao_concessao on public.excecao_exportacao;
 create policy excecao_exportacao_concessao on public.excecao_exportacao
   for insert to authenticated
   with check (comex_papel_em(array['admin']::public.app_role[]));
 
 -- Revogar e preencher revogada_em/revogada_por, nunca apagar.
+drop policy if exists excecao_exportacao_revogacao on public.excecao_exportacao;
 create policy excecao_exportacao_revogacao on public.excecao_exportacao
   for update to authenticated
   using (comex_papel_em(array['admin']::public.app_role[]))
@@ -436,3 +452,5 @@ begin
   end if;
 end;
 $prova$;
+
+commit;

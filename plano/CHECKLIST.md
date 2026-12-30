@@ -64,16 +64,16 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E048** Criar tarifa_local
 - [x] **E049** Criar feriado
 - [x] **E050** Criar ncm, com busca textual
-- [ ] **E051** Criar tributo, com carga dos tributos da importação
-- [ ] **E052** Criar ncm_aliquota, com vigência
-- [ ] **E053** Criar icms_uf
-- [ ] **E054** Criar parametro_fiscal e a função parametro_fiscal_vigente
-- [ ] **E055** Criar regime_tributario
-- [ ] **E056** Criar orgao_anuente e ncm_exigencia
-- [ ] **E057** Criar medida_defesa_comercial
-- [ ] **E058** Criar beneficio_fiscal_uf
-- [ ] **E059** Criar documento_tipo
-- [ ] **E060** Criar custo_categoria
+- [x] **E051** Criar tributo, com carga dos tributos da importação
+- [x] **E052** Criar ncm_aliquota, com vigência
+- [x] **E053** Criar icms_uf
+- [x] **E054** Criar parametro_fiscal e a função parametro_fiscal_vigente
+- [x] **E055** Criar regime_tributario
+- [x] **E056** Criar orgao_anuente e ncm_exigencia
+- [x] **E057** Criar medida_defesa_comercial
+- [x] **E058** Criar beneficio_fiscal_uf
+- [x] **E059** Criar documento_tipo
+- [x] **E060** Criar custo_categoria
 
 ## F04
 

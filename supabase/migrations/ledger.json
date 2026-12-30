@@ -196,17 +196,17 @@
     {
       "arquivo": "20261230090000_configuracao_e_excecao.sql",
       "aplicada_em": null,
-      "sha256": "4dad19a91b19e1895e2cd60c24501044668dd2fb28d1ace8685482dcad2c84c0"
+      "sha256": "4c240f65d91d56f8c334939a1abc1e9308f8d75d11d960bed3b5e49601a4ff9b"
     },
     {
       "arquivo": "20261230091000_comentario_e_atividade.sql",
       "aplicada_em": null,
-      "sha256": "8e693c8afc1c35dd0f42c55b16ba75db6bf3ba108d43492b0ab196c80414bd86"
+      "sha256": "d94352fa34b2b2adf128fe575d26a1955b9f9a56b11f1084a6b81038360bf8ae"
     },
     {
       "arquivo": "20261230092000_etiqueta_visao_preferencia.sql",
       "aplicada_em": null,
-      "sha256": "67631b065c2f5ec5a493a0de97e2cd91454d134dfbd06ec6c18f3b4a96872e02"
+      "sha256": "aefc4dc5619628e3c043a6081e426f996db31bce3789f38d55eb8f555fb1fb9a"
     },
     {
       "arquivo": "20261230093000_moeda_cotacao.sql",
@@ -252,6 +252,56 @@
       "arquivo": "20261230093800_ncm.sql",
       "aplicada_em": null,
       "sha256": "57e15c55751e30f17a9e4cffab58af5511162864a5053c898055815831e112c0"
+    },
+    {
+      "arquivo": "20261230093900_tributo.sql",
+      "aplicada_em": null,
+      "sha256": "f124db47b53867abda5b1a1c2ddeab8bb164931f3ac0dd11c4974af3acb65eb5"
+    },
+    {
+      "arquivo": "20261230094000_ncm_aliquota.sql",
+      "aplicada_em": null,
+      "sha256": "a7125c736be1f930aa0fabafcdb380081d95bebff90315c219b1dc13778a9b82"
+    },
+    {
+      "arquivo": "20261230094100_icms_uf.sql",
+      "aplicada_em": null,
+      "sha256": "bfb058fb793094eb20718b42f94a39648add6ee4e7fb1be15004985c8e0fbac2"
+    },
+    {
+      "arquivo": "20261230094200_parametro_fiscal.sql",
+      "aplicada_em": null,
+      "sha256": "f8dc538c267eee7a975fe9dc0398c2409cabed65e4d0f6481f07de9932d9c529"
+    },
+    {
+      "arquivo": "20261230094300_regime_tributario.sql",
+      "aplicada_em": null,
+      "sha256": "dbeb0d0ac2193e22139d5ce0ebd890937604111b7db4e978e51801f76b043942"
+    },
+    {
+      "arquivo": "20261230094400_orgao_e_exigencia.sql",
+      "aplicada_em": null,
+      "sha256": "4807ddbe224d98f5e054ac9b4d48c7bf63761b924518c252b0f0e7052675b369"
+    },
+    {
+      "arquivo": "20261230094600_medida_defesa_comercial.sql",
+      "aplicada_em": null,
+      "sha256": "f08f818d9c0a3beb304f3c9cc05a18de395d1b163730b46431c4998c38de1a18"
+    },
+    {
+      "arquivo": "20261230094700_beneficio_fiscal_uf.sql",
+      "aplicada_em": null,
+      "sha256": "4164ec6bfc684d2e967a95ea7ade645a9912c6f289d4b457d8264e2fc6acfc94"
+    },
+    {
+      "arquivo": "20261230094800_documento_tipo.sql",
+      "aplicada_em": null,
+      "sha256": "e949a311ec64e8fa565d7fa00f2316a702b8807084a0ecbe69f6f834a15326f7"
+    },
+    {
+      "arquivo": "20261230094900_custo_categoria.sql",
+      "aplicada_em": null,
+      "sha256": "5d816dff30aa46eef3e4275d1d7272d891622fc46e860becebada7026645e54a"
     }
   ]
 }
