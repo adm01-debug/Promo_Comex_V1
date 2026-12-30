@@ -255,9 +255,14 @@ begin
   end if;
 
   -- Nada declarado ainda: as tabelas do Comex que usam chave so existem depois.
-  select count(*) into v_n from public.chave_mestra_alvo;
+  -- Os alvos sao declarados pelas migrations que criam as tabelas protegidas
+  -- (a primeira e a importador_nacional). O que a prova exige e que todo alvo
+  -- aponte para uma chave existente, nunca que a lista esteja vazia.
+  select count(*) into v_n
+    from public.chave_mestra_alvo a
+   where to_regclass(a.tabela) is null;
   if v_n <> 0 then
-    v_faltando := v_faltando || format('chave_mestra_alvo com %s linhas (esperado 0)', v_n);
+    v_faltando := v_faltando || format('alvo apontando para chave inexistente: %s linhas', v_n);
   end if;
 
   -- O app nao le nem escreve o catalogo; edges e gatilhos usam service_role.

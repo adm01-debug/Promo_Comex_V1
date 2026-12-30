@@ -3,7 +3,7 @@
 -- E071 (fornecedor_exterior), E091 (fonte_dados) e E095 (importador_nacional).
 -- Ninguem edita esta tabela a mao: quem a recalcula e consolidar_relacoes_comerciais (E188).
 
-create table public.relacao_comercial (
+create table if not exists public.relacao_comercial (
   id                          uuid primary key default gen_random_uuid(),
   tenant_id                   uuid not null references public.tenants (id) on delete restrict,
   importador_id               uuid not null references public.importador_nacional (id) on delete restrict,
@@ -68,10 +68,10 @@ comment on column public.relacao_comercial.portos_origem is
 comment on column public.relacao_comercial.ativa_ultimos_12m is
   'Gravado pela funcao de consolidacao (E188), nao por gatilho.';
 
-create index idx_relacao_comercial_fornecedor_id
+create index if not exists idx_relacao_comercial_fornecedor_id
   on public.relacao_comercial (fornecedor_id);
 
-create index idx_relacao_comercial_fonte_principal_id
+create index if not exists idx_relacao_comercial_fonte_principal_id
   on public.relacao_comercial (fonte_principal_id);
 
 create trigger a_fill_tenant_id

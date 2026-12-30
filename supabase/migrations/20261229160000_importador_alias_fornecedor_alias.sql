@@ -16,7 +16,7 @@ $$;
 comment on function public.preencher_nome_normalizado() is
   'Gatilho BEFORE INSERT OR UPDATE de importador_alias e fornecedor_alias: o nome normalizado e sempre calculado a partir do bruto e o valor mandado por quem insere e ignorado (E098).';
 
-create table public.importador_alias (
+create table if not exists public.importador_alias (
   id                uuid primary key default gen_random_uuid(),
   tenant_id         uuid not null references public.tenants (id) on delete restrict,
   importador_id     uuid not null references public.importador_nacional (id) on delete restrict,
@@ -50,14 +50,14 @@ comment on table public.importador_alias is
 alter table public.importador_alias
   add constraint uq_importador_alias_nome_normalizado_importador_id unique (nome_normalizado, importador_id);
 
-create index idx_importador_alias_nome_normalizado_trgm
+create index if not exists idx_importador_alias_nome_normalizado_trgm
   on public.importador_alias using gin (nome_normalizado extensions.gin_trgm_ops);
 
-create unique index uq_importador_alias_confirmado
+create unique index if not exists uq_importador_alias_confirmado
   on public.importador_alias (nome_normalizado)
   where confirmado and cancelado_em is null;
 
-create index idx_importador_alias_importador_id on public.importador_alias (importador_id);
+create index if not exists idx_importador_alias_importador_id on public.importador_alias (importador_id);
 
 create trigger a_fill_tenant_id
   before insert on public.importador_alias
@@ -100,7 +100,7 @@ create policy importador_alias_cancelamento on public.importador_alias
 revoke all on public.importador_alias from public, anon, authenticated;
 grant select, insert, update on public.importador_alias to authenticated;
 grant all on public.importador_alias to service_role;
-create table public.fornecedor_alias (
+create table if not exists public.fornecedor_alias (
   id                uuid primary key default gen_random_uuid(),
   tenant_id         uuid not null references public.tenants (id) on delete restrict,
   fornecedor_id     uuid not null references public.fornecedor_exterior (id) on delete restrict,
@@ -131,14 +131,14 @@ comment on table public.fornecedor_alias is
 alter table public.fornecedor_alias
   add constraint uq_fornecedor_alias_nome_normalizado_fornecedor_id unique (nome_normalizado, fornecedor_id);
 
-create index idx_fornecedor_alias_nome_normalizado_trgm
+create index if not exists idx_fornecedor_alias_nome_normalizado_trgm
   on public.fornecedor_alias using gin (nome_normalizado extensions.gin_trgm_ops);
 
-create unique index uq_fornecedor_alias_confirmado
+create unique index if not exists uq_fornecedor_alias_confirmado
   on public.fornecedor_alias (nome_normalizado)
   where confirmado and cancelado_em is null;
 
-create index idx_fornecedor_alias_fornecedor_id on public.fornecedor_alias (fornecedor_id);
+create index if not exists idx_fornecedor_alias_fornecedor_id on public.fornecedor_alias (fornecedor_id);
 
 create trigger a_fill_tenant_id
   before insert on public.fornecedor_alias

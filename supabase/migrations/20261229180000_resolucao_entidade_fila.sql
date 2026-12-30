@@ -3,7 +3,7 @@
 -- E091 (fonte_dados), E097 (normalizar_nome_empresa) e E098 (preencher_nome_normalizado).
 -- Nao ha cancelamento: o nome que nao deve ser ligado a nada vira 'ignorado' ou 'rejeitado'.
 
-create table public.resolucao_entidade_fila (
+create table if not exists public.resolucao_entidade_fila (
   id                 uuid primary key default gen_random_uuid(),
   tenant_id          uuid not null references public.tenants (id) on delete restrict,
   tipo               text not null,
@@ -54,10 +54,10 @@ comment on column public.resolucao_entidade_fila.registros_afetados is
 comment on column public.resolucao_entidade_fila.status is
   'pendente, confirmado, rejeitado, criado_novo ou ignorado. Nao existe cancelamento: o que nao deve ser ligado a nada vira ignorado ou rejeitado.';
 
-create index idx_resolucao_entidade_fila_status_registros_afetados
+create index if not exists idx_resolucao_entidade_fila_status_registros_afetados
   on public.resolucao_entidade_fila (status, registros_afetados desc);
 
-create index idx_resolucao_entidade_fila_nome_normalizado_trgm
+create index if not exists idx_resolucao_entidade_fila_nome_normalizado_trgm
   on public.resolucao_entidade_fila using gin (nome_normalizado extensions.gin_trgm_ops);
 
 create trigger a_fill_tenant_id

@@ -3,7 +3,7 @@
 -- monitoramentos vencidos e a monitoramentos-rodar (E266); esta etapa nao
 -- agenda nada e nao cria gatilho de achado.
 
-create table public.monitoramento (
+create table if not exists public.monitoramento (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   nome text not null,
@@ -49,12 +49,12 @@ comment on column public.monitoramento.frequencia_cron is
 comment on column public.monitoramento.notificar_usuarios is
   'Quem recebe o achado. Vazio quer dizer o grupo todo pela tela.';
 
-create index idx_monitoramento_ativo
+create index if not exists idx_monitoramento_ativo
   on public.monitoramento (ativo) where cancelado_em is null;
-create index idx_monitoramento_tenant_id
+create index if not exists idx_monitoramento_tenant_id
   on public.monitoramento (tenant_id);
 
-create table public.monitoramento_achado (
+create table if not exists public.monitoramento_achado (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   monitoramento_id uuid not null references public.monitoramento (id) on delete cascade,
@@ -87,13 +87,13 @@ comment on column public.monitoramento_achado.dados is
 comment on column public.monitoramento_achado.acao_tomada is
   'O que a pessoa fez com o achado: virou cotacao, descartado, e assim por diante.';
 
-create index idx_monitoramento_achado_monitoramento_id_detectado_em
+create index if not exists idx_monitoramento_achado_monitoramento_id_detectado_em
   on public.monitoramento_achado (monitoramento_id, detectado_em desc);
-create index idx_monitoramento_achado_nao_visto
+create index if not exists idx_monitoramento_achado_nao_visto
   on public.monitoramento_achado (detectado_em desc) where visto_em is null;
-create index idx_monitoramento_achado_importador_id
+create index if not exists idx_monitoramento_achado_importador_id
   on public.monitoramento_achado (importador_id);
-create index idx_monitoramento_achado_tenant_id
+create index if not exists idx_monitoramento_achado_tenant_id
   on public.monitoramento_achado (tenant_id);
 
 create trigger a_fill_tenant_id

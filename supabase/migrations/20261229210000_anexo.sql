@@ -3,7 +3,7 @@
 -- tamanho e hash. Anexo nunca muda de entidade e nao e apagado: cancelar e
 -- preencher cancelado_em e o motivo, e as visoes filtram cancelado_em is null.
 
-create table public.anexo (
+create table if not exists public.anexo (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   entidade_tipo text not null,
@@ -59,11 +59,11 @@ comment on column public.anexo.cancelado_em is
 comment on column public.anexo.cancelado_por is
   'Quem cancelou, gravado pelo gatilho trg_anexo_protecao.';
 
-create index idx_anexo_entidade on public.anexo (entidade_tipo, entidade_id);
-create index idx_anexo_tenant_id on public.anexo (tenant_id);
-create index idx_anexo_substitui_id on public.anexo (substitui_id);
-create index idx_anexo_enviado_por_link_id on public.anexo (enviado_por_link_id);
-create index idx_anexo_enviado_por on public.anexo (enviado_por);
+create index if not exists idx_anexo_entidade on public.anexo (entidade_tipo, entidade_id);
+create index if not exists idx_anexo_tenant_id on public.anexo (tenant_id);
+create index if not exists idx_anexo_substitui_id on public.anexo (substitui_id);
+create index if not exists idx_anexo_enviado_por_link_id on public.anexo (enviado_por_link_id);
+create index if not exists idx_anexo_enviado_por on public.anexo (enviado_por);
 
 -- Versao: com substitui_id, o anexo substituido precisa ser da mesma entidade
 -- e a versao passa a ser a dele mais 1.

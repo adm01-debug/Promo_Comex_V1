@@ -4,7 +4,7 @@
 -- nenhum e nao insere layout nenhum. Os layouts prontos entram na E262,
 -- depois de conferidos com arquivo real (o 52wmb nao documenta o formato).
 
-create table public.layout_importacao (
+create table if not exists public.layout_importacao (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   fonte_id uuid not null references public.fonte_dados (id) on delete cascade,
@@ -59,12 +59,12 @@ comment on column public.layout_importacao.separador_decimal is
 comment on column public.layout_importacao.padrao is
   'Layout usado quando quem importa nao escolhe nenhum. Um padrao ativo por fonte.';
 
-create unique index uq_layout_importacao_padrao
+create unique index if not exists uq_layout_importacao_padrao
   on public.layout_importacao (fonte_id) where padrao and cancelado_em is null;
 
-create index idx_layout_importacao_fonte_id
+create index if not exists idx_layout_importacao_fonte_id
   on public.layout_importacao (fonte_id);
-create index idx_layout_importacao_tenant_id
+create index if not exists idx_layout_importacao_tenant_id
   on public.layout_importacao (tenant_id);
 
 create trigger a_fill_tenant_id

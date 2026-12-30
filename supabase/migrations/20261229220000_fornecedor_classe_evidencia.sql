@@ -4,7 +4,7 @@
 -- isolado decide e o estado indefinido e aceito. Quem soma e
 -- recalcular_classe_fornecedor (E189), nunca um gatilho desta tabela.
 
-create table public.fornecedor_classe_evidencia (
+create table if not exists public.fornecedor_classe_evidencia (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   fornecedor_id uuid not null references public.fornecedor_exterior (id) on delete cascade,
@@ -61,9 +61,9 @@ comment on column public.fornecedor_classe_evidencia.observado_em is
 comment on column public.fornecedor_classe_evidencia.cancelado_em is
   'Evidencia cancelada sai da soma. Cancelar so pela politica de cancelamento (coordenador e administrador) e exige motivo.';
 
-create index idx_fornecedor_classe_evidencia_fornecedor_id
+create index if not exists idx_fornecedor_classe_evidencia_fornecedor_id
   on public.fornecedor_classe_evidencia (fornecedor_id);
-create index idx_fornecedor_classe_evidencia_tenant_id
+create index if not exists idx_fornecedor_classe_evidencia_tenant_id
   on public.fornecedor_classe_evidencia (tenant_id);
 
 -- Com usuario na sessao e registrado_por nulo, o registrador e o usuario. A

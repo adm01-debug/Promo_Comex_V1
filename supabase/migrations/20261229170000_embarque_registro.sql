@@ -40,7 +40,7 @@ comment on function public.embarque_registro_preparar() is
 
 revoke all on function public.embarque_registro_preparar() from public, anon, authenticated;
 
-create table public.embarque_registro (
+create table if not exists public.embarque_registro (
   id                      uuid primary key default gen_random_uuid(),
   tenant_id               uuid not null references public.tenants (id) on delete restrict,
   fonte_id                uuid not null references public.fonte_dados (id) on delete restrict,
@@ -148,34 +148,34 @@ comment on column public.embarque_registro.campos_ausentes is
 alter table public.embarque_registro
   add constraint uq_embarque_registro_hash_dedup unique (hash_dedup);
 
-create unique index uq_embarque_registro_fonte_id_id_externo
+create unique index if not exists uq_embarque_registro_fonte_id_id_externo
   on public.embarque_registro (fonte_id, id_externo)
   where id_externo is not null;
 
-create index idx_embarque_registro_importador_id_data_registro
+create index if not exists idx_embarque_registro_importador_id_data_registro
   on public.embarque_registro (importador_id, data_registro desc);
-create index idx_embarque_registro_fornecedor_id_data_registro
+create index if not exists idx_embarque_registro_fornecedor_id_data_registro
   on public.embarque_registro (fornecedor_id, data_registro desc);
-create index idx_embarque_registro_ncm_codigo
+create index if not exists idx_embarque_registro_ncm_codigo
   on public.embarque_registro (ncm_codigo);
-create index idx_embarque_registro_data_registro
+create index if not exists idx_embarque_registro_data_registro
   on public.embarque_registro (data_registro);
-create index idx_embarque_registro_descricao_produto_busca
+create index if not exists idx_embarque_registro_descricao_produto_busca
   on public.embarque_registro
   using gin (to_tsvector('portuguese'::regconfig, coalesce(descricao_produto, '')));
 
 comment on index public.idx_embarque_registro_descricao_produto_busca is
   'Busca de texto de descricao_produto. Configuração portuguese sem unaccent porque expressão de índice tem de ser imutável; quem busca usa to_tsvector(''portuguese'', coalesce(descricao_produto, '''')).';
 
-create index idx_embarque_registro_fonte_id_data_registro
+create index if not exists idx_embarque_registro_fonte_id_data_registro
   on public.embarque_registro (fonte_id, data_registro);
-create index idx_embarque_registro_item_bruto_id
+create index if not exists idx_embarque_registro_item_bruto_id
   on public.embarque_registro (item_bruto_id)
   where item_bruto_id is not null;
-create index idx_embarque_registro_importador_norm_pendente
+create index if not exists idx_embarque_registro_importador_norm_pendente
   on public.embarque_registro (public.normalizar_nome_empresa(importador_nome_bruto))
   where importador_id is null;
-create index idx_embarque_registro_exportador_norm_pendente
+create index if not exists idx_embarque_registro_exportador_norm_pendente
   on public.embarque_registro (public.normalizar_nome_empresa(exportador_nome_bruto))
   where fornecedor_id is null and exportador_nome_bruto is not null;
 

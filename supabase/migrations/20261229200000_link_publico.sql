@@ -4,7 +4,7 @@
 -- Quem cria (E192) calcula o hash; aqui fica o armazenamento e a revogacao.
 -- ------------------------------------------------------------------
 
-create table public.link_publico (
+create table if not exists public.link_publico (
   id                  uuid primary key default gen_random_uuid(),
   tenant_id           uuid not null references public.tenants (id) on delete restrict,
   tipo                text not null,
@@ -43,8 +43,8 @@ comment on column public.link_publico.expira_em is
 comment on column public.link_publico.acessos is
   'Contador incrementado por validar_link_publico (E192), que roda sem usuário na sessão.';
 
-create index idx_link_publico_entidade on public.link_publico (entidade_tipo, entidade_id);
-create index idx_link_publico_tenant_id on public.link_publico (tenant_id);
+create index if not exists idx_link_publico_entidade on public.link_publico (entidade_tipo, entidade_id);
+create index if not exists idx_link_publico_tenant_id on public.link_publico (tenant_id);
 
 create trigger a_fill_tenant_id
   before insert on public.link_publico

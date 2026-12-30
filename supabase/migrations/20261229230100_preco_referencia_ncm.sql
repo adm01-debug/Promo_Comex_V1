@@ -4,7 +4,7 @@
 -- Gravacao so por conector ou funcao (grupo G11): a estatistica oficial e
 -- agregada e nao identifica empresa.
 
-create table public.preco_referencia_ncm (
+create table if not exists public.preco_referencia_ncm (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   ncm_codigo text not null,
@@ -66,9 +66,9 @@ comment on column public.preco_referencia_ncm.preco_medio_unid_usd is
 comment on column public.preco_referencia_ncm.origem is
   'Quem gravou: comexstat (E239), comtrade (E240) ou embarques (calculo dos proprios embarques). A recarga do mesmo mes usa ON CONFLICT na unicidade de sete colunas.';
 
-create index idx_preco_referencia_ncm_ncm_codigo_ano_mes
+create index if not exists idx_preco_referencia_ncm_ncm_codigo_ano_mes
   on public.preco_referencia_ncm (ncm_codigo, ano_mes);
-create index idx_preco_referencia_ncm_tenant_id
+create index if not exists idx_preco_referencia_ncm_tenant_id
   on public.preco_referencia_ncm (tenant_id);
 
 create trigger a_fill_tenant_id

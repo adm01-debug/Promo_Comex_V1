@@ -4,7 +4,7 @@
 -- com a chave de servico; o botao de vincular fornecedor da tela nao altera
 -- esta tabela direto: passa pela fila de nomes (E100).
 
-create table public.homologacao_anatel (
+create table if not exists public.homologacao_anatel (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   numero_homologacao text not null,
@@ -61,15 +61,15 @@ comment on column public.homologacao_anatel.fornecedor_id is
 comment on column public.homologacao_anatel.execucao_id is
   'Execucao da fonte que trouxe a linha (fonte_execucao).';
 
-create index idx_homologacao_anatel_solicitante_cnpj
+create index if not exists idx_homologacao_anatel_solicitante_cnpj
   on public.homologacao_anatel (solicitante_cnpj);
-create index idx_homologacao_anatel_fornecedor_id
+create index if not exists idx_homologacao_anatel_fornecedor_id
   on public.homologacao_anatel (fornecedor_id);
-create index idx_homologacao_anatel_fabricante_nome_trgm
+create index if not exists idx_homologacao_anatel_fabricante_nome_trgm
   on public.homologacao_anatel using gin (fabricante_nome extensions.gin_trgm_ops);
-create index idx_homologacao_anatel_importador_id
+create index if not exists idx_homologacao_anatel_importador_id
   on public.homologacao_anatel (importador_id);
-create index idx_homologacao_anatel_tenant_id
+create index if not exists idx_homologacao_anatel_tenant_id
   on public.homologacao_anatel (tenant_id);
 
 create trigger a_fill_tenant_id

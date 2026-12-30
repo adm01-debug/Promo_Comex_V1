@@ -122,13 +122,13 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [ ] **E097** Criar a função normalizar_nome_empresa, com testes de nomes reais
 - [ ] **E098** Criar importador_alias e fornecedor_alias, com índices de semelhança
 - [ ] **E099** Criar embarque_registro (camada prata), com todos os índices
-- [x] **E100** Criar resolucao_entidade_fila
-- [x] **E101** Criar relacao_comercial (camada ouro)
-- [x] **E102** Criar fornecedor_classe_evidencia
-- [x] **E103** Criar homologacao_anatel
-- [x] **E104** Criar preco_referencia_ncm
-- [x] **E105** Criar monitoramento e monitoramento_achado
-- [x] **E106** Criar layout_importacao
+- [ ] **E100** Criar resolucao_entidade_fila
+- [ ] **E101** Criar relacao_comercial (camada ouro)
+- [ ] **E102** Criar fornecedor_classe_evidencia
+- [ ] **E103** Criar homologacao_anatel
+- [ ] **E104** Criar preco_referencia_ncm
+- [ ] **E105** Criar monitoramento e monitoramento_achado
+- [ ] **E106** Criar layout_importacao
 - [ ] **E107** Criar importacao_arquivo e importacao_arquivo_erro
 - [ ] **E108** Criar cobertura_fonte
 
