@@ -59,8 +59,8 @@ begin
   if not public.validar_numero_conteiner('MSKU1234565') then
     v_falhas := v_falhas || array['MSKU1234565 deveria ser valido'];
   end if;
-  if not public.validar_numero_conteiner('hlxu1234560') then
-    v_falhas := v_falhas || array['minuscula deveria ser aceita'];
+  if not public.validar_numero_conteiner('msku1234565') then
+    v_falhas := v_falhas || array['minuscula deveria ser aceita (msku1234565)'];
   end if;
   if public.validar_numero_conteiner('CSQU3054384') then
     v_falhas := v_falhas || array['digito errado passou como valido'];
