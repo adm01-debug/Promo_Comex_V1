@@ -549,12 +549,7 @@
       "sha256": "c0c095ba9b612b6d4fd8dc54e8310b9104f6a7a95477aaa9bc40d8dfb0bbbfac"
     },
     {
-      "arquivo": "20261230112600_dominios_logistica.sql",
-      "aplicada_em": null,
-      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
-    },
-    {
-      "arquivo": "20261230112700_dominios_logistica.sql",
+      "arquivo": "20261230112650_dominios_logistica.sql",
       "aplicada_em": null,
       "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
     },
@@ -891,7 +886,7 @@
     {
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
-      "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
+      "sha256": "e9d0a00704c54bccd14e61368a742aac2321205ed9bc3717c40d2632808661c5"
     },
     {
       "arquivo": "20261231100000_configuracao_sistema_excecao_exportacao.sql",
@@ -922,6 +917,11 @@
       "arquivo": "20261231100500_sem_papel_automatico.sql",
       "aplicada_em": "2026-12-31T13:05:00-03:00",
       "sha256": "7c0ab36f90918be07ab2fc50e28c9c34f28e8a46f56384582445ed505e7dab30"
+    },
+    {
+      "arquivo": "20261231120000_visoes_fonte_importador.sql",
+      "aplicada_em": null,
+      "sha256": "4796d04b49c1a9eab26a5e11a92bd604a8d863cbc87360efe2abefecea8f7817"
     }
   ]
 }
