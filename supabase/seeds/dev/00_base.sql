@@ -128,11 +128,15 @@ on conflict (user_id, tenant_id) do nothing;
 insert into public.user_organizations (user_id, organization_id, role, is_default)
 select a.id, '00000000-0000-4000-a000-000000000001', 'member', true
   from auth.users a
- where a.email like '%@comex.test'
+ where a.email in ('admin@comex.test', 'diretor@comex.test', 'coordenador@comex.test',
+                  'comprador@comex.test', 'financeiro@comex.test', 'assistente@comex.test',
+                  'leitor@comex.test')
 on conflict (user_id, organization_id) do nothing;
 
 insert into public.acesso_usuario (auth_user_id, colaborador_id, email, ativo)
 select a.id, a.id, a.email, true
   from auth.users a
- where a.email like '%@comex.test'
+ where a.email in ('admin@comex.test', 'diretor@comex.test', 'coordenador@comex.test',
+                  'comprador@comex.test', 'financeiro@comex.test', 'assistente@comex.test',
+                  'leitor@comex.test')
 on conflict (auth_user_id) do nothing;

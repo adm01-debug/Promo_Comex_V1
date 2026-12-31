@@ -111,6 +111,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"atividade": {
+                  Row: {
+                    "ator_externo": string | null,"ator_id": string | null,"created_at": string,"created_by": string | null,"detalhe": NonNullable<Json>,"entidade_id": string,"entidade_tipo": string,"id": string,"ocorrido_em": string,"origem": string,"processo_id": string | null,"tenant_id": string,"tipo": string,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ator_externo"?: string | null,"ator_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"detalhe"?: NonNullable<Json>,"entidade_id": string,"entidade_tipo": string,"id"?: string,"ocorrido_em"?: string,"origem"?: string,"processo_id"?: string | null,"tenant_id": string,"tipo": string,"titulo": string
+                  }
+                  Update: {
+                    "ator_externo"?: string | null,"ator_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"detalhe"?: NonNullable<Json>,"entidade_id"?: string,"entidade_tipo"?: string,"id"?: string,"ocorrido_em"?: string,"origem"?: string,"processo_id"?: string | null,"tenant_id"?: string,"tipo"?: string,"titulo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "atividade_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action_type": Database["public"]['Enums']["audit_action_type"],"created_at": string,"entity_description": string | null,"entity_id": string | null,"entity_type": Database["public"]['Enums']["audit_entity_type"],"hash_anterior": string,"id": string,"ip_address": string | null,"metadata": Json | null,"new_values": Json | null,"old_values": Json | null,"organization_id": string | null,"registro_hash": string,"sequencia": number,"tenant_id": string | null,"user_agent": string | null,"user_email": string | null,"user_id": string | null,"user_name": string | null,"audit_log_conteudo_canonico": string | null
@@ -218,6 +238,52 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"comentario": {
+                  Row: {
+                    "autor_id": string,"cancelado_em": string | null,"created_at": string,"created_by": string | null,"editado_em": string | null,"entidade_id": string,"entidade_tipo": string,"fixado": boolean,"id": string,"mencoes": (string)[],"respondendo_a_id": string | null,"tenant_id": string,"texto": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autor_id"?: string,"cancelado_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"editado_em"?: string | null,"entidade_id": string,"entidade_tipo": string,"fixado"?: boolean,"id"?: string,"mencoes"?: (string)[],"respondendo_a_id"?: string | null,"tenant_id": string,"texto": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "autor_id"?: string,"cancelado_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"editado_em"?: string | null,"entidade_id"?: string,"entidade_tipo"?: string,"fixado"?: boolean,"id"?: string,"mencoes"?: (string)[],"respondendo_a_id"?: string | null,"tenant_id"?: string,"texto"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comentario_respondendo_a_id_fkey"
+      columns: ["respondendo_a_id"]
+isOneToOne: false
+      referencedRelation: "comentario"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comentario_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"configuracao_sistema": {
+                  Row: {
+                    "chave": string,"created_at": string,"created_by": string | null,"descricao": string,"editavel_por": string,"id": string,"tenant_id": string,"tipo_valor": string,"updated_at": string,"updated_by": string | null,"valor": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chave": string,"created_at"?: string,"created_by"?: string | null,"descricao": string,"editavel_por"?: string,"id"?: string,"tenant_id": string,"tipo_valor": string,"updated_at"?: string,"updated_by"?: string | null,"valor": NonNullable<Json>
+                  }
+                  Update: {
+                    "chave"?: string,"created_at"?: string,"created_by"?: string | null,"descricao"?: string,"editavel_por"?: string,"id"?: string,"tenant_id"?: string,"tipo_valor"?: string,"updated_at"?: string,"updated_by"?: string | null,"valor"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "configuracao_sistema_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"contratos_produzidos": {
                   Row: {
@@ -403,6 +469,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"etiqueta": {
+                  Row: {
+                    "cor": string,"created_at": string,"created_by": string | null,"escopo": string,"id": string,"nome": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cor": string,"created_at"?: string,"created_by"?: string | null,"escopo"?: string,"id"?: string,"nome": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "cor"?: string,"created_at"?: string,"created_by"?: string | null,"escopo"?: string,"id"?: string,"nome"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "etiqueta_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"etiqueta_vinculo": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"entidade_id": string,"entidade_tipo": string,"etiqueta_id": string,"id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"entidade_id": string,"entidade_tipo": string,"etiqueta_id": string,"id"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"entidade_id"?: string,"entidade_tipo"?: string,"etiqueta_id"?: string,"id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "etiqueta_vinculo_etiqueta_id_fkey"
+      columns: ["etiqueta_id"]
+isOneToOne: false
+      referencedRelation: "etiqueta"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "etiqueta_vinculo_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"evento_destinos": {
                   Row: {
                     "ativo": boolean,"criado_em": string,"max_tentativas": number,"nome": string,"nome_chave": string,"segredo_env": string,"tipos": (string)[],"url": string
@@ -464,6 +576,32 @@ isOneToOne: true
                   }
                   Relationships: [
 
+                  ]
+                },"excecao_exportacao": {
+                  Row: {
+                    "autorizada_por": string,"created_at": string,"created_by": string | null,"escopo": string,"evidencia_anexo_id": string | null,"id": string,"motivo": string,"revogada_em": string | null,"revogada_por": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"usuario_id": string,"valida_ate": string,"valida_de": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autorizada_por": string,"created_at"?: string,"created_by"?: string | null,"escopo": string,"evidencia_anexo_id"?: string | null,"id"?: string,"motivo": string,"revogada_em"?: string | null,"revogada_por"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id": string,"valida_ate": string,"valida_de"?: string
+                  }
+                  Update: {
+                    "autorizada_por"?: string,"created_at"?: string,"created_by"?: string | null,"escopo"?: string,"evidencia_anexo_id"?: string | null,"id"?: string,"motivo"?: string,"revogada_em"?: string | null,"revogada_por"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id"?: string,"valida_ate"?: string,"valida_de"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "excecao_exportacao_evidencia_anexo_id_fkey"
+      columns: ["evidencia_anexo_id"]
+isOneToOne: false
+      referencedRelation: "anexo"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "excecao_exportacao_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"fonte_consumo": {
                   Row: {
@@ -1112,6 +1250,26 @@ isOneToOne: false
       columns: ["uf_id"]
 isOneToOne: false
       referencedRelation: "uf"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"preferencia_usuario": {
+                  Row: {
+                    "chave": string,"created_at": string,"created_by": string | null,"id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"usuario_id": string,"valor": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chave": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id"?: string,"valor": NonNullable<Json>
+                  }
+                  Update: {
+                    "chave"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id"?: string,"valor"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "preferencia_usuario_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     }
                   ]
@@ -1833,6 +1991,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visao_salva": {
+                  Row: {
+                    "agrupamento": string | null,"colunas": NonNullable<Json>,"compartilhada": boolean,"created_at": string,"created_by": string | null,"filtros": NonNullable<Json>,"id": string,"nome": string,"ordenacao": NonNullable<Json>,"padrao": boolean,"tela": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agrupamento"?: string | null,"colunas"?: NonNullable<Json>,"compartilhada"?: boolean,"created_at"?: string,"created_by"?: string | null,"filtros"?: NonNullable<Json>,"id"?: string,"nome": string,"ordenacao"?: NonNullable<Json>,"padrao"?: boolean,"tela": string,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id"?: string
+                  }
+                  Update: {
+                    "agrupamento"?: string | null,"colunas"?: NonNullable<Json>,"compartilhada"?: boolean,"created_at"?: string,"created_by"?: string | null,"filtros"?: NonNullable<Json>,"id"?: string,"nome"?: string,"ordenacao"?: NonNullable<Json>,"padrao"?: boolean,"tela"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visao_salva_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"webhook_events": {
                   Row: {
                     "created_at": string,"error_message": string | null,"id": string,"idempotency_key": string,"request_headers": Json | null,"response_payload": Json | null,"source": string,"status": string,"updated_at": string
@@ -1982,6 +2160,12 @@ isOneToOne: false
                            },
 "comex_ve_financeiro":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"configuracao_permite_edicao":
+{ Args: { "p_editavel_por": string }; Returns: boolean
+                           },
+"configuracao_sistema_semear":
+{ Args: { "p_tenant_id": string }; Returns: number
                            },
 "cron_watchdog":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -2271,6 +2455,9 @@ isOneToOne: false
                            },
 "user_belongs_to_tenant":
 { Args: { "_tenant_id": string,"_user_id": string }; Returns: boolean
+                           },
+"usuario_pode_exportar":
+{ Args: { "p_escopo": string }; Returns: boolean
                            },
 "validar_cnpj":
 { Args: { "cnpj": string }; Returns: boolean
