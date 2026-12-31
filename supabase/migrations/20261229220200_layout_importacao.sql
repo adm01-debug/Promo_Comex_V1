@@ -4,7 +4,7 @@
 -- nenhum e nao insere layout nenhum. Os layouts prontos entram na E262,
 -- depois de conferidos com arquivo real (o 52wmb nao documenta o formato).
 
-create table if not exists public.layout_importacao (
+create table public.layout_importacao (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   fonte_id uuid not null references public.fonte_dados (id) on delete cascade,
@@ -59,52 +59,45 @@ comment on column public.layout_importacao.separador_decimal is
 comment on column public.layout_importacao.padrao is
   'Layout usado quando quem importa nao escolhe nenhum. Um padrao ativo por fonte.';
 
-create unique index if not exists uq_layout_importacao_padrao
+create unique index uq_layout_importacao_padrao
   on public.layout_importacao (fonte_id) where padrao and cancelado_em is null;
 
-create index if not exists idx_layout_importacao_fonte_id
+create index idx_layout_importacao_fonte_id
   on public.layout_importacao (fonte_id);
-create index if not exists idx_layout_importacao_tenant_id
+create index idx_layout_importacao_tenant_id
   on public.layout_importacao (tenant_id);
 
-drop trigger if exists a_fill_tenant_id on public.layout_importacao;
 create trigger a_fill_tenant_id
   before insert on public.layout_importacao
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_layout_importacao_updated_at on public.layout_importacao;
 create trigger trg_layout_importacao_updated_at
   before update on public.layout_importacao
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.layout_importacao enable row level security;
 
-drop policy if exists tenant_isolation_layout_importacao on public.layout_importacao;
 create policy tenant_isolation_layout_importacao on public.layout_importacao
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
-drop policy if exists layout_importacao_leitura on public.layout_importacao;
 create policy layout_importacao_leitura on public.layout_importacao
   for select to authenticated
   using (public.comex_papel_em(
     array['admin', 'coordinator', 'buyer', 'finance', 'viewer', 'diretor', 'assistente']::public.app_role[]
   ));
 
-drop policy if exists layout_importacao_insercao on public.layout_importacao;
 create policy layout_importacao_insercao on public.layout_importacao
   for insert to authenticated
   with check (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]));
 
-drop policy if exists layout_importacao_alteracao on public.layout_importacao;
 create policy layout_importacao_alteracao on public.layout_importacao
   for update to authenticated
   using (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]))
   with check (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]));
 
 -- Cancelar e preencher cancelado_em: so coordenador e administrador.
-drop policy if exists layout_importacao_cancelamento on public.layout_importacao;
 create policy layout_importacao_cancelamento on public.layout_importacao
   for update to authenticated
   using (public.comex_papel_em(array['coordinator', 'admin']::public.app_role[]));

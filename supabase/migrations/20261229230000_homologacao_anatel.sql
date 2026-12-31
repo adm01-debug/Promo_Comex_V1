@@ -4,7 +4,7 @@
 -- com a chave de servico; o botao de vincular fornecedor da tela nao altera
 -- esta tabela direto: passa pela fila de nomes (E100).
 
-create table if not exists public.homologacao_anatel (
+create table public.homologacao_anatel (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   numero_homologacao text not null,
@@ -61,36 +61,32 @@ comment on column public.homologacao_anatel.fornecedor_id is
 comment on column public.homologacao_anatel.execucao_id is
   'Execucao da fonte que trouxe a linha (fonte_execucao).';
 
-create index if not exists idx_homologacao_anatel_solicitante_cnpj
+create index idx_homologacao_anatel_solicitante_cnpj
   on public.homologacao_anatel (solicitante_cnpj);
-create index if not exists idx_homologacao_anatel_fornecedor_id
+create index idx_homologacao_anatel_fornecedor_id
   on public.homologacao_anatel (fornecedor_id);
-create index if not exists idx_homologacao_anatel_fabricante_nome_trgm
+create index idx_homologacao_anatel_fabricante_nome_trgm
   on public.homologacao_anatel using gin (fabricante_nome extensions.gin_trgm_ops);
-create index if not exists idx_homologacao_anatel_importador_id
+create index idx_homologacao_anatel_importador_id
   on public.homologacao_anatel (importador_id);
-create index if not exists idx_homologacao_anatel_tenant_id
+create index idx_homologacao_anatel_tenant_id
   on public.homologacao_anatel (tenant_id);
 
-drop trigger if exists a_fill_tenant_id on public.homologacao_anatel;
 create trigger a_fill_tenant_id
   before insert on public.homologacao_anatel
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_homologacao_anatel_updated_at on public.homologacao_anatel;
 create trigger trg_homologacao_anatel_updated_at
   before update on public.homologacao_anatel
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.homologacao_anatel enable row level security;
 
-drop policy if exists tenant_isolation_homologacao_anatel on public.homologacao_anatel;
 create policy tenant_isolation_homologacao_anatel on public.homologacao_anatel
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
-drop policy if exists homologacao_anatel_leitura on public.homologacao_anatel;
 create policy homologacao_anatel_leitura on public.homologacao_anatel
   for select to authenticated
   using (public.comex_papel_em(

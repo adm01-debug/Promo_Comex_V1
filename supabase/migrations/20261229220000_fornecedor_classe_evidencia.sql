@@ -4,7 +4,7 @@
 -- isolado decide e o estado indefinido e aceito. Quem soma e
 -- recalcular_classe_fornecedor (E189), nunca um gatilho desta tabela.
 
-create table if not exists public.fornecedor_classe_evidencia (
+create table public.fornecedor_classe_evidencia (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   fornecedor_id uuid not null references public.fornecedor_exterior (id) on delete cascade,
@@ -61,9 +61,9 @@ comment on column public.fornecedor_classe_evidencia.observado_em is
 comment on column public.fornecedor_classe_evidencia.cancelado_em is
   'Evidencia cancelada sai da soma. Cancelar so pela politica de cancelamento (coordenador e administrador) e exige motivo.';
 
-create index if not exists idx_fornecedor_classe_evidencia_fornecedor_id
+create index idx_fornecedor_classe_evidencia_fornecedor_id
   on public.fornecedor_classe_evidencia (fornecedor_id);
-create index if not exists idx_fornecedor_classe_evidencia_tenant_id
+create index idx_fornecedor_classe_evidencia_tenant_id
   on public.fornecedor_classe_evidencia (tenant_id);
 
 -- Com usuario na sessao e registrado_por nulo, o registrador e o usuario. A
@@ -87,30 +87,25 @@ $fn$;
 revoke all on function public.fornecedor_classe_evidencia_definir_autor()
   from public, anon, authenticated;
 
-drop trigger if exists trg_fornecedor_classe_evidencia_autor on public.fornecedor_classe_evidencia;
 create trigger trg_fornecedor_classe_evidencia_autor
   before insert on public.fornecedor_classe_evidencia
   for each row execute function public.fornecedor_classe_evidencia_definir_autor();
 
-drop trigger if exists a_fill_tenant_id on public.fornecedor_classe_evidencia;
 create trigger a_fill_tenant_id
   before insert on public.fornecedor_classe_evidencia
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_fornecedor_classe_evidencia_updated_at on public.fornecedor_classe_evidencia;
 create trigger trg_fornecedor_classe_evidencia_updated_at
   before update on public.fornecedor_classe_evidencia
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.fornecedor_classe_evidencia enable row level security;
 
-drop policy if exists tenant_isolation_fornecedor_classe_evidencia on public.fornecedor_classe_evidencia;
 create policy tenant_isolation_fornecedor_classe_evidencia on public.fornecedor_classe_evidencia
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
-drop policy if exists fornecedor_classe_evidencia_leitura on public.fornecedor_classe_evidencia;
 create policy fornecedor_classe_evidencia_leitura on public.fornecedor_classe_evidencia
   for select to authenticated
   using (public.comex_papel_em(
@@ -118,7 +113,6 @@ create policy fornecedor_classe_evidencia_leitura on public.fornecedor_classe_ev
   ));
 
 -- O assistente cria evidencia mas nao altera.
-drop policy if exists fornecedor_classe_evidencia_insercao on public.fornecedor_classe_evidencia;
 create policy fornecedor_classe_evidencia_insercao on public.fornecedor_classe_evidencia
   for insert to authenticated
   with check (
@@ -126,14 +120,12 @@ create policy fornecedor_classe_evidencia_insercao on public.fornecedor_classe_e
     and (registrado_por is null or registrado_por = (select auth.uid()))
   );
 
-drop policy if exists fornecedor_classe_evidencia_alteracao on public.fornecedor_classe_evidencia;
 create policy fornecedor_classe_evidencia_alteracao on public.fornecedor_classe_evidencia
   for update to authenticated
   using (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]))
   with check (public.comex_papel_em(array['buyer', 'coordinator', 'admin']::public.app_role[]));
 
 -- Cancelar e preencher cancelado_em: so coordenador e administrador.
-drop policy if exists fornecedor_classe_evidencia_cancelamento on public.fornecedor_classe_evidencia;
 create policy fornecedor_classe_evidencia_cancelamento on public.fornecedor_classe_evidencia
   for update to authenticated
   using (
@@ -165,7 +157,6 @@ $fn$;
 
 revoke all on function public.fornecedor_classe_evidencia_proteger() from public, anon, authenticated;
 
-drop trigger if exists trg_fornecedor_classe_evidencia_protecao on public.fornecedor_classe_evidencia;
 create trigger trg_fornecedor_classe_evidencia_protecao
   before update on public.fornecedor_classe_evidencia
   for each row execute function public.fornecedor_classe_evidencia_proteger();

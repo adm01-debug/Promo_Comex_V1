@@ -40,7 +40,7 @@ comment on function public.embarque_registro_preparar() is
 
 revoke all on function public.embarque_registro_preparar() from public, anon, authenticated;
 
-create table if not exists public.embarque_registro (
+create table public.embarque_registro (
   id                      uuid primary key default gen_random_uuid(),
   tenant_id               uuid not null references public.tenants (id) on delete restrict,
   fonte_id                uuid not null references public.fonte_dados (id) on delete restrict,
@@ -145,56 +145,48 @@ comment on column public.embarque_registro.preco_por_kg_usd is
 comment on column public.embarque_registro.campos_ausentes is
   'Qualidade do registro. Importador ou exportador que a fonte dá como provável entra aqui como provavel_importador ou provavel_exportador.';
 
-do $guarda$
-begin
-  if not exists (select 1 from pg_constraint where conname = 'uq_embarque_registro_hash_dedup' and conrelid = 'public.embarque_registro'::regclass) then
-    alter table public.embarque_registro
-      add constraint uq_embarque_registro_hash_dedup unique (hash_dedup);
-  end if;
-end $guarda$;
+alter table public.embarque_registro
+  add constraint uq_embarque_registro_hash_dedup unique (hash_dedup);
 
-create unique index if not exists uq_embarque_registro_fonte_id_id_externo
+create unique index uq_embarque_registro_fonte_id_id_externo
   on public.embarque_registro (fonte_id, id_externo)
   where id_externo is not null;
 
-create index if not exists idx_embarque_registro_importador_id_data_registro
+create index idx_embarque_registro_importador_id_data_registro
   on public.embarque_registro (importador_id, data_registro desc);
-create index if not exists idx_embarque_registro_fornecedor_id_data_registro
+create index idx_embarque_registro_fornecedor_id_data_registro
   on public.embarque_registro (fornecedor_id, data_registro desc);
-create index if not exists idx_embarque_registro_ncm_codigo
+create index idx_embarque_registro_ncm_codigo
   on public.embarque_registro (ncm_codigo);
-create index if not exists idx_embarque_registro_data_registro
+create index idx_embarque_registro_data_registro
   on public.embarque_registro (data_registro);
-create index if not exists idx_embarque_registro_descricao_produto_busca
+create index idx_embarque_registro_descricao_produto_busca
   on public.embarque_registro
   using gin (to_tsvector('portuguese'::regconfig, coalesce(descricao_produto, '')));
 
 comment on index public.idx_embarque_registro_descricao_produto_busca is
   'Busca de texto de descricao_produto. Configuração portuguese sem unaccent porque expressão de índice tem de ser imutável; quem busca usa to_tsvector(''portuguese'', coalesce(descricao_produto, '''')).';
 
-create index if not exists idx_embarque_registro_fonte_id_data_registro
+create index idx_embarque_registro_fonte_id_data_registro
   on public.embarque_registro (fonte_id, data_registro);
-create index if not exists idx_embarque_registro_item_bruto_id
+create index idx_embarque_registro_item_bruto_id
   on public.embarque_registro (item_bruto_id)
   where item_bruto_id is not null;
-create index if not exists idx_embarque_registro_importador_norm_pendente
+create index idx_embarque_registro_importador_norm_pendente
   on public.embarque_registro (public.normalizar_nome_empresa(importador_nome_bruto))
   where importador_id is null;
-create index if not exists idx_embarque_registro_exportador_norm_pendente
+create index idx_embarque_registro_exportador_norm_pendente
   on public.embarque_registro (public.normalizar_nome_empresa(exportador_nome_bruto))
   where fornecedor_id is null and exportador_nome_bruto is not null;
 
-drop trigger if exists a_fill_tenant_id on public.embarque_registro;
 create trigger a_fill_tenant_id
   before insert on public.embarque_registro
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_embarque_registro_updated_at on public.embarque_registro;
 create trigger trg_embarque_registro_updated_at
   before update on public.embarque_registro
   for each row execute function public.comex_marcar_atualizacao();
 
-drop trigger if exists trg_embarque_registro_preparar on public.embarque_registro;
 create trigger trg_embarque_registro_preparar
   before insert or update of hash_dedup, fonte_id, id_externo, data_registro, importador_nome_bruto,
     exportador_nome_bruto, ncm_codigo, ncm_digitos, codigo_hs, peso_bruto_kg, peso_liquido_kg, bl_numero

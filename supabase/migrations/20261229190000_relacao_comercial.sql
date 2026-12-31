@@ -3,7 +3,7 @@
 -- E071 (fornecedor_exterior), E091 (fonte_dados) e E095 (importador_nacional).
 -- Ninguem edita esta tabela a mao: quem a recalcula e consolidar_relacoes_comerciais (E188).
 
-create table if not exists public.relacao_comercial (
+create table public.relacao_comercial (
   id                          uuid primary key default gen_random_uuid(),
   tenant_id                   uuid not null references public.tenants (id) on delete restrict,
   importador_id               uuid not null references public.importador_nacional (id) on delete restrict,
@@ -68,31 +68,27 @@ comment on column public.relacao_comercial.portos_origem is
 comment on column public.relacao_comercial.ativa_ultimos_12m is
   'Gravado pela funcao de consolidacao (E188), nao por gatilho.';
 
-create index if not exists idx_relacao_comercial_fornecedor_id
+create index idx_relacao_comercial_fornecedor_id
   on public.relacao_comercial (fornecedor_id);
 
-create index if not exists idx_relacao_comercial_fonte_principal_id
+create index idx_relacao_comercial_fonte_principal_id
   on public.relacao_comercial (fonte_principal_id);
 
-drop trigger if exists a_fill_tenant_id on public.relacao_comercial;
 create trigger a_fill_tenant_id
   before insert on public.relacao_comercial
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_relacao_comercial_updated_at on public.relacao_comercial;
 create trigger trg_relacao_comercial_updated_at
   before update on public.relacao_comercial
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.relacao_comercial enable row level security;
 
-drop policy if exists tenant_isolation_relacao_comercial on public.relacao_comercial;
 create policy tenant_isolation_relacao_comercial on public.relacao_comercial
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
-drop policy if exists relacao_comercial_leitura on public.relacao_comercial;
 create policy relacao_comercial_leitura on public.relacao_comercial
   for select to authenticated
   using (tenant_in_my_group(tenant_id));
