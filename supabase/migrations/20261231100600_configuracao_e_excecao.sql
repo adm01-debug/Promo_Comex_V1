@@ -7,7 +7,7 @@
 -- a conferencia do valor contra o tipo declarado, a leitura da chave pela rotina
 -- (configuracao_do_sistema), o papel minimo por chave e a semeadura das chaves.
 --
--- Idempotente. Reversao em supabase/rollbacks/20261230090000_revert_configuracao_e_excecao.sql
+-- Idempotente. Reversao em supabase/rollbacks/20261231100600_revert_configuracao_e_excecao.sql
 -- Contrato: plano/contrato/dados_01_base_e_transversais.md (parte B) e regras_complementares.
 -- --------------------------------------------------------------------------
 
