@@ -318,14 +318,21 @@ export function renderizar({ linhas, semBloco = [] }, dataGeracao) {
 function principal(argv) {
   const conferir = argv.includes("--conferir");
   const matriz = montarMatriz();
-  const conteudo = renderizar(matriz, new Date().toISOString().slice(0, 10));
   if (conferir) {
     if (!existsSync(SAIDA)) {
       console.error(`matriz ausente: ${SAIDA}. Rode sem --conferir.`);
       return 1;
     }
+    // A data do rodape muda todo dia: confere o corpo com a data gravada no
+    // proprio documento, senao o job Front fica vermelho sem o contrato mudar.
     const gravado = readFileSync(SAIDA, "utf8");
-    if (gravado !== conteudo) {
+    const dataGravada = (gravado.match(/^<!-- gerado em (\d{4}-\d{2}-\d{2}) /m) || [])[1];
+    if (!dataGravada) {
+      console.error(`matriz sem marca de geracao: ${SAIDA}. Rode sem --conferir.`);
+      return 1;
+    }
+    const esperado = renderizar(matriz, dataGravada);
+    if (gravado !== esperado) {
       console.error(
         "matriz diferente do contrato. Rode `node scripts/gerar-matriz-permissoes.mjs`.",
       );
@@ -336,6 +343,7 @@ function principal(argv) {
       console.warn(`aviso: G13 cita sem bloco no contrato: ${matriz.semBloco.join(", ")}`);
     return 0;
   }
+  const conteudo = renderizar(matriz, new Date().toISOString().slice(0, 10));
   mkdirSync(dirname(SAIDA), { recursive: true });
   writeFileSync(SAIDA, conteudo, "utf8");
   const comGrupo = matriz.linhas.filter((l) => l.grupo !== "origem").length;
