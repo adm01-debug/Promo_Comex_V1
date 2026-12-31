@@ -892,6 +892,36 @@
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
       "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
+    },
+    {
+      "arquivo": "20261231100000_configuracao_sistema_excecao_exportacao.sql",
+      "aplicada_em": null,
+      "sha256": "5f2e246fc5d2d43e6c2b60d3ee2f20142f3164ed257f1aff0efc8cc296bc121e"
+    },
+    {
+      "arquivo": "20261231100100_configuracao_editavel_e_exportar.sql",
+      "aplicada_em": null,
+      "sha256": "51e0d0711e1718fe629c552827d76e10150e57acf8b33fcb252c6e7a7672a6ac"
+    },
+    {
+      "arquivo": "20261231100200_comentario_e_atividade.sql",
+      "aplicada_em": "2026-12-31T10:03:00-03:00",
+      "sha256": "de5f8eae497b5776962f87bef588d0379e25ecc42c6248787b2fa8efb008a5fd"
+    },
+    {
+      "arquivo": "20261231100300_etiqueta_e_preferencias.sql",
+      "aplicada_em": "2026-12-31T10:03:00-03:00",
+      "sha256": "28cedc9290ba43c456f52e3be6899d6ba13284ebd945fd7b30d50fd66d700950"
+    },
+    {
+      "arquivo": "20261231100400_storage_buckets.sql",
+      "aplicada_em": "2026-12-31T13:00:00-03:00",
+      "sha256": "092c1a0e0c3e045cce1e1f24e40d0689d8eb8f4b45736bb2ce01c2b857d7a1e7"
+    },
+    {
+      "arquivo": "20261231100500_sem_papel_automatico.sql",
+      "aplicada_em": "2026-12-31T13:05:00-03:00",
+      "sha256": "7c0ab36f90918be07ab2fc50e28c9c34f28e8a46f56384582445ed505e7dab30"
     }
   ]
 }

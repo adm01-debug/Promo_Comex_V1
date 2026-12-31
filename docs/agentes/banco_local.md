@@ -74,3 +74,37 @@ sql_paths = ["./seeds/dev/[0-9]*.sql", "./seeds/*.sql", "./seeds/dev/e*.sql"]
 ```
 
 Primeiro a base de desenvolvimento (`00_base.sql`, E031; `05_cofre.sql`, E029; `10_kit_eventos.sql`, E022), depois as cargas de `seeds/`, por fim a demonstração (`e220_demonstracao.sql`, E220). Enquanto o arquivo não existe, o `db reset` só avisa `no files matched pattern` e termina sem erro.
+
+## Os sete usuarios da semente
+
+`supabase/seeds/dev/00_base.sql` cria um grupo ("Grupo Promo ? desenvolvimento"), uma empresa
+("Promo Brindes ? desenvolvimento") e sete usuarios, um por papel. Os ids sao fixos (`...0001` a
+`...0007`), para documentos e testes de ponta a ponta poderem cita-los.
+
+| E-mail | Papel (`user_roles`) |
+| --- | --- |
+| `admin@comex.test` | `admin` |
+| `diretor@comex.test` | `diretor` |
+| `coordenador@comex.test` | `coordinator` |
+| `comprador@comex.test` | `buyer` |
+| `financeiro@comex.test` | `finance` |
+| `assistente@comex.test` | `assistente` |
+| `leitor@comex.test` | `viewer` |
+
+Nenhuma senha esta em arquivo versionado: cada usuario nasce com hash de um uuid aleatorio. Para entrar
+na API local com um deles, defina a senha na hora, no seu terminal, e nao grave o comando:
+
+```bash
+export PGPASSWORD=postgres
+psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -c \
+  "update auth.users set encrypted_password = extensions.crypt('a-senha-que-voce-escolher', extensions.gen_salt('bf')) where email = 'comprador@comex.test';"
+```
+
+Depois, `npx supabase db reset` devolve todos ao estado semeado.
+
+A semente recusa rodar em banco que tenha qualquer e-mail fora de `@comex.test`: e o que impede alguem
+de aplica-la na nuvem por engano. Ela e repetivel (`on conflict do nothing`), entao rodar duas vezes nao
+duplica nada.
+
+O gatilho `handle_new_user` cria o perfil do usuario novo e **nao** concede papel: o papel vem do convite
+do administrador (`admin-usuarios`, E291), que grava `user_roles` e `user_tenants`.

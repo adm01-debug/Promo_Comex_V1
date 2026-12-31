@@ -1,31 +1,28 @@
-import { lerAmbiente } from "./lib/env";
+import { BrowserRouter, Routes } from "react-router-dom";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/consultas/cliente";
+import { AuthProvider } from "./features/acesso/hooks/useAuth";
+import { elementosDeRota } from "./routes/AppRoutes";
+
+/** Árvore de rotas do contrato, dentro dos provedores de consulta e de sessão (E308). */
+export function Rotas() {
+  return <Routes>{elementosDeRota()}</Routes>;
+}
+
+export function ConteudoApp() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <Rotas />
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
 
 export default function App() {
-  const ambiente = lerAmbiente();
-  const nome = ambiente.ok ? ambiente.valores.VITE_APP_NAME : "Promo Comex";
-
   return (
-    <main>
-      <h1>{nome}</h1>
-      <p>Versão {__APP_VERSION__}</p>
-      <p>Ambiente: {ambiente.ok ? ambiente.valores.VITE_APP_ENV : "não configurado"}</p>
-      <p>Supabase: {ambiente.ok ? "configurado" : "não configurado"}</p>
-      {!ambiente.ok && (
-        <section>
-          <h2>Variáveis que faltam</h2>
-          <ul>
-            {ambiente.faltando.map((nomeFaltando) => (
-              <li key={nomeFaltando}>
-                <code>{nomeFaltando}</code>
-              </li>
-            ))}
-          </ul>
-          <p>
-            Copie <code>.env.example</code> para <code>.env.local</code> e preencha as variáveis
-            públicas.
-          </p>
-        </section>
-      )}
-    </main>
+    <BrowserRouter>
+      <ConteudoApp />
+    </BrowserRouter>
   );
 }
