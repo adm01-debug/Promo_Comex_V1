@@ -17,6 +17,9 @@ begin
 end
 $guarda$;
 
+-- As tabelas que apontam para elas nascem em migracao posterior; a volta
+-- por fase as remove antes. A coluna da FK nem sempre esta no mesmo nome da
+-- fase, por isso a busca e por chave, nao por tabela.
 drop trigger if exists trg_pais_updated_at on public.pais;
 drop trigger if exists trg_uf_updated_at on public.uf;
 drop table if exists public.pais;
