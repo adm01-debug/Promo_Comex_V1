@@ -1137,21 +1137,21 @@ export function elementosDeRota() {
             </ProtectedRoute>
           }
         />
-        {/* doze abas de /processos/:id — filhas da rota-mãe */}
+        {/* rota-mãe de /processos/:id e as doze abas, em caminho absoluto para o verificador do contrato */}
         <Route path="/processos/:id" element={<Pagina_processos_ProcessoDetalhe_tsx />}>
           <Route index element={<Navigate to="resumo" replace />} />
-          <Route path="resumo" element={<Pagina_processos_abas_AbaResumo_tsx />} />
-          <Route path="itens" element={<Pagina_processos_abas_AbaItens_tsx />} />
-          <Route path="pedidos" element={<Pagina_processos_abas_AbaPedidos_tsx />} />
-          <Route path="embarque" element={<Pagina_processos_abas_AbaEmbarque_tsx />} />
-          <Route path="documentos" element={<Pagina_processos_abas_AbaDocumentos_tsx />} />
-          <Route path="aduana" element={<Pagina_processos_abas_AbaAduana_tsx />} />
-          <Route path="financeiro" element={<Pagina_processos_abas_AbaFinanceiro_tsx />} />
-          <Route path="custos" element={<Pagina_processos_abas_AbaCustos_tsx />} />
-          <Route path="qualidade" element={<Pagina_processos_abas_AbaQualidade_tsx />} />
-          <Route path="riscos" element={<Pagina_processos_abas_AbaRiscos_tsx />} />
-          <Route path="checklist" element={<Pagina_processos_abas_AbaChecklist_tsx />} />
-          <Route path="historico" element={<Pagina_processos_abas_AbaHistorico_tsx />} />
+          <Route path="/processos/:id/resumo" element={<Pagina_processos_abas_AbaResumo_tsx />} />
+          <Route path="/processos/:id/itens" element={<Pagina_processos_abas_AbaItens_tsx />} />
+          <Route path="/processos/:id/pedidos" element={<Pagina_processos_abas_AbaPedidos_tsx />} />
+          <Route path="/processos/:id/embarque" element={<Pagina_processos_abas_AbaEmbarque_tsx />} />
+          <Route path="/processos/:id/documentos" element={<Pagina_processos_abas_AbaDocumentos_tsx />} />
+          <Route path="/processos/:id/aduana" element={<Pagina_processos_abas_AbaAduana_tsx />} />
+          <Route path="/processos/:id/financeiro" element={<Pagina_processos_abas_AbaFinanceiro_tsx />} />
+          <Route path="/processos/:id/custos" element={<Pagina_processos_abas_AbaCustos_tsx />} />
+          <Route path="/processos/:id/qualidade" element={<Pagina_processos_abas_AbaQualidade_tsx />} />
+          <Route path="/processos/:id/riscos" element={<Pagina_processos_abas_AbaRiscos_tsx />} />
+          <Route path="/processos/:id/checklist" element={<Pagina_processos_abas_AbaChecklist_tsx />} />
+          <Route path="/processos/:id/historico" element={<Pagina_processos_abas_AbaHistorico_tsx />} />
         </Route>
         <Route
           path="*"

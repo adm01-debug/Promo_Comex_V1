@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { tituloDaAba, tituloDaRota } from "../../routes/tituloDaRota";
-import { EstadoCarregando, EstadoErro, EstadoVazio } from "../../components/estado";
-import { TEXTOS_PROVISORIA, texto } from "../../components/estado/textos";
+import { tituloDaAba, tituloDaRota } from "../routes/tituloDaRota";
+import { EstadoCarregando, EstadoErro, EstadoVazio } from "../components/estado";
+import { TEXTOS_PROVISORIA, texto } from "../components/estado/textos";
 
 /**
  * Página das rotas que ainda não têm tela (E308/E310). Mostra o título vindo do

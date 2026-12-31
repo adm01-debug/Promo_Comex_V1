@@ -1,4 +1,4 @@
-import { PaginaProvisoria } from "../../_provisoria/PaginaProvisoria";
+import { PaginaProvisoria } from "../../PaginaProvisoria";
 
 /** /inteligencia/importadores/:id — página provisória da E308; a etapa da tela troca pelo conteúdo real. */
 export default function ImportadorPerfil() {

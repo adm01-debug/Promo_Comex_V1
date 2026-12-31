@@ -6,7 +6,6 @@ import { EstadoCarregando, type FormatoEstado } from "./EstadoCarregando";
 import { EstadoErro } from "./EstadoErro";
 import { EstadoSemPermissao } from "./EstadoSemPermissao";
 import { EstadoVazio, type AcaoDoEstado } from "./EstadoVazio";
-import type { ErroDeApi } from "../../features/acesso/erros";
 
 export type ConsultaQualquer<T> = Pick<
   UseQueryResult<T, unknown>,
@@ -59,7 +58,7 @@ export function ConteudoComEstados<T>({
     if (ehSemPermissao(erro)) return <EstadoSemPermissao papeisQuePodem={papeisQuePodem} compacto={compacto} />;
     return (
       <EstadoErro
-        erro={erro as ErroDeApi}
+        erro={erro}
         oQueFalhou={oQueFalhou}
         aoTentarDeNovo={() => void consulta.refetch()}
         compacto={compacto}
