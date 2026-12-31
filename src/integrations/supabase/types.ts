@@ -1860,7 +1860,7 @@ isOneToOne: false
                   ]
                 },"evento_fila_saude": {
                   Row: {
-                    "ativo": boolean,"com_erro": number,"destino": string,"idade_minutos": number,"mortos": number,"pendentes": number,"sem_destino": number | null
+                    "ativo": boolean,"com_erro": number | null,"destino": string,"idade_minutos": number | null,"mortos": number | null,"pendentes": number | null,"sem_destino": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1868,7 +1868,7 @@ isOneToOne: false
                   ]
                 },"evento_inbox_sem_tratador": {
                   Row: {
-                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number,"tipo": string
+                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number | null,"tipo": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1876,7 +1876,7 @@ isOneToOne: false
                   ]
                 },"evento_rota_entrada": {
                   Row: {
-                    "origem": string | null,"testes_recebidos": number,"ultimo_teste_recebido_em": string | null
+                    "origem": string | null,"testes_recebidos": number | null,"ultimo_teste_recebido_em": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1892,7 +1892,15 @@ isOneToOne: false
                   ]
                 },"tarefa_inbox_sem_tratador": {
                   Row: {
-                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number,"tipo": string
+                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number | null,"tipo": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
+                },"v_site_demand_by_sector": {
+                  Row: {
+                    "category": string,"orders": number | null,"sector": string | null,"window_days": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1941,8 +1949,23 @@ isOneToOne: false
 "acesso_tem_papel":
 { Args: { "p_papel": string,"p_sistema"?: string }; Returns: boolean
                            },
+"apply_site_notification_provider_event":
+{ Args: { "p_bounce_reason"?: string,"p_event_type": string,"p_occurred_at": string,"p_provider": string,"p_provider_event_id": string,"p_provider_message_id": string }; Returns: Json
+                           },
+"approval_events_for_token":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"attach_my_briefing_assets_to_quote":
+{ Args: { "p_asset_ids": (string)[],"p_request_id": string }; Returns: number
+                           },
 "audit_log_conteudo_canonico":
 { Args: { "r": Omit<Database["public"]['Tables']["audit_logs"]['Row'], Database["public"]['Tables']["audit_logs"]['ComputedFields']> }; Returns: string
+                           },
+"can_delete_my_unverified_briefing_asset_path":
+{ Args: { "p_path": string }; Returns: boolean
+                           },
+"cancel_site_notification_backlog":
+{ Args: { "p_reason": string }; Returns: Json
                            },
 "chaves_mestras_aplicar":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1954,13 +1977,44 @@ isOneToOne: false
               "coluna": string,"dono": string,"entidade": string,"sem_chave": number,"tabela": string,"total": number
             }[]
                            },
+"check_cron_heartbeats":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "consecutive_failures": number,"expected_interval_seconds": number,"is_late": boolean,"last_failed_at": string,"last_failure_detail": string,"last_ok_at": string,"name": string,"seconds_since_activity": number,"status": string
+            }[]
+                           },
 "check_rate_limit":
 { Args: { "_endpoint": string,"_identifier": string,"_max_requests"?: number,"_window_seconds"?: number }; Returns: {
               "allowed": boolean,"remaining": number,"retry_after_seconds": number
             }[]
                            },
+"check_site_rate_limit":
+{ Args: { "p_key": string,"p_limit": number,"p_window": string }; Returns: boolean
+                           },
 "cifrar_conta":
 { Args: { "p_texto": string }; Returns: string
+                           },
+"claim_my_quote_requests":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"claim_site_commercial_team_alert":
+{ Args: { "p_request_id": string }; Returns: Json
+                           },
+"claim_site_commercial_team_alerts":
+{ Args: { "p_batch_size"?: number }; Returns: Json
+                           },
+"claim_site_notification_deliveries":
+{ Args: { "p_batch_size"?: number,"p_channels": (string)[] }; Returns: Json
+                           },
+"claim_site_quote_notification":
+{ Args: { "p_channel": string,"p_request_id": string }; Returns: Json
+                           },
+"client_errors_since":
+{ Args: { "p_minutes"?: number }; Returns: {
+              "error_class": string,"last_at": string,"route": string,"total": number
+            }[]
+                           },
+"close_site_quote_with_outcome":
+{ Args: { "p_loss_reason"?: string,"p_outcome": string,"p_request_id": string }; Returns: Json
                            },
 "comex_edita_financeiro":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1983,6 +2037,30 @@ isOneToOne: false
 "comex_ve_financeiro":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"confirm_site_briefing_asset_sanitized":
+{ Args: { "p_id": string,"p_mime_type": string,"p_sanitized_size_bytes": number,"p_storage_path": string }; Returns: string
+                           },
+"confirm_site_briefing_asset_verification":
+{ Args: { "p_id": string,"p_mime_type": string,"p_size_bytes": number,"p_storage_path": string }; Returns: string
+                           },
+"correct_my_data":
+{ Args: { "p_company": string,"p_display_name": string }; Returns: Json
+                           },
+"correct_my_quote_phone":
+{ Args: { "p_phone": string,"p_request_id": string }; Returns: Json
+                           },
+"create_my_briefing_asset":
+{ Args: { "p_kind"?: string,"p_mime_type": string,"p_original_name": string,"p_size_bytes": number }; Returns: Json
+                           },
+"create_site_contact_request":
+{ Args: { "p_payload": Json,"p_request_meta": Json }; Returns: Json
+                           },
+"create_site_quote_request":
+{ Args: { "p_payload": Json,"p_request_meta": Json }; Returns: Json
+                           },
+"create_site_shared_selection":
+{ Args: { "p_branding"?: Json,"p_identifier_hash": string,"p_items": Json,"p_logo_consent"?: boolean,"p_management_token_hash": string }; Returns: Json
+                           },
 "cron_watchdog":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1992,11 +2070,47 @@ isOneToOne: false
 "decifrar_conta":
 { Args: { "p_cifra": string }; Returns: string
                            },
+"delete_my_brand_kit":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
+"delete_my_briefing_asset":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
+"delete_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"delete_my_kit":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
+"delete_my_magazine":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
+"delete_my_mockup":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
+"delete_my_moment":
+{ Args: { "p_id": string }; Returns: boolean
+                           },
+"delete_my_selection":
+{ Args: { "p_expected_version": number,"p_id": string }; Returns: boolean
+                           },
+"duplicate_my_kit":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"duplicate_my_magazine":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"erase_customer_data":
+{ Args: { "p_email": string,"p_user_id"?: string }; Returns: Json
+                           },
 "evento_inbox_processar":
 { Args: { "p_evento_id": string,"p_processar"?: string }; Returns: Json
                            },
 "eventos_cron_valido":
 { Args: { "p_token": string }; Returns: boolean
+                           },
+"eventos_cuidar":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "eventos_destino_ativar":
 { Args: { "p_ativo": boolean,"p_nome": string }; Returns: boolean
@@ -2037,6 +2151,30 @@ isOneToOne: false
 "eventos_segredo_destino":
 { Args: { "p_nome": string }; Returns: string
                            },
+"export_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"finalize_briefing_asset_retention":
+{ Args: { "p_batch_size"?: number,"p_storage_paths": (string)[] }; Returns: number
+                           },
+"finalize_site_data_retention":
+{ Args: { "p_batch_size"?: number,"p_quote_ids": (string)[],"p_storage_paths": (string)[] }; Returns: Json
+                           },
+"finalize_site_notification_delivery":
+{ Args: { "p_delivery_id": string,"p_error_code"?: string,"p_lease_token": string,"p_provider"?: string,"p_provider_message_id"?: string,"p_retry_after_seconds"?: number,"p_status": string }; Returns: boolean
+                           },
+"finalize_site_storage_retention":
+{ Args: { "p_batch_size"?: number,"p_objects": Json }; Returns: Json
+                           },
+"get_briefing_asset_retention_candidates":
+{ Args: { "p_batch_size"?: number }; Returns: Json
+                           },
+"get_my_briefing_asset_verification":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"get_my_data_access":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_my_organization":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -2044,6 +2182,33 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "action": string,"module": string
             }[]
+                           },
+"get_my_proposal_document":
+{ Args: { "p_proposal_id": string }; Returns: Json
+                           },
+"get_my_quote_request":
+{ Args: { "p_request_id": string }; Returns: Json
+                           },
+"get_my_quote_requests":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_status"?: string }; Returns: Json
+                           },
+"get_site_data_retention_candidates":
+{ Args: { "p_batch_size"?: number }; Returns: Json
+                           },
+"get_site_notification_delivery_report":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"get_site_notification_suppression":
+{ Args: { "p_email_hash": string }; Returns: Json
+                           },
+"get_site_quote_request":
+{ Args: { "p_request_id": string }; Returns: Json
+                           },
+"get_site_shared_selection":
+{ Args: { "p_identifier_hash": string,"p_token": string }; Returns: Json
+                           },
+"get_site_shared_selection_logo":
+{ Args: { "p_identifier_hash": string,"p_token": string }; Returns: Json
                            },
 "get_user_grupo_id":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -2054,8 +2219,62 @@ isOneToOne: false
 "has_role":
 { Args: { "_role": Database["public"]['Enums']["app_role"],"_user_id": string }; Returns: boolean
                            },
+"increment_magazine_open":
+{ Args: { "p_token": string }; Returns: undefined
+                           },
+"link_my_shared_selections":
+{ Args: { "p_links": Json }; Returns: number
+                           },
+"link_site_shared_selections":
+{ Args: { "p_client_request_id": string,"p_identifier_hash": string,"p_links": Json,"p_request_id": string }; Returns: number
+                           },
+"list_my_brand_kits":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"list_my_briefing_assets":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"list_my_kits":
+{ Args: { "p_include_archived"?: boolean }; Returns: Json
+                           },
+"list_my_magazines":
+{ Args: { "p_include_archived"?: boolean }; Returns: Json
+                           },
+"list_my_mockups":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"list_my_moments":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"list_my_occasion_favorites":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"list_my_selections":
+{ Args: { "p_include_archived"?: boolean }; Returns: Json
+                           },
+"list_site_contact_requests":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_status"?: string }; Returns: Json
+                           },
+"list_site_quote_requests":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_status"?: string }; Returns: Json
+                           },
+"lookup_site_notification_suppression":
+{ Args: { "p_email_hash": string }; Returns: Json
+                           },
+"mark_site_commercial_watch_seen":
+{ Args: { "p_ids": (string)[] }; Returns: number
+                           },
+"mark_site_quotes_reminded":
+{ Args: { "p_ids": (string)[] }; Returns: number
+                           },
+"matches_my_briefing_asset_upload":
+{ Args: { "p_metadata": Json,"p_path": string }; Returns: boolean
+                           },
 "normalizar_nome_empresa":
 { Args: { "nome": string }; Returns: string
+                           },
+"owns_my_briefing_asset_path":
+{ Args: { "p_path": string }; Returns: boolean
                            },
 "perfil_atual":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -2063,13 +2282,109 @@ isOneToOne: false
 "perfil_no_meu_grupo":
 { Args: { "_org_id": string,"_tenant_id": string }; Returns: boolean
                            },
+"preflight_site_lead_request":
+{ Args: { "p_client_request_id": string,"p_identifier_hash": string,"p_request_kind": string }; Returns: boolean
+                           },
 "promo_tarefas_agenda_saude":
 { Args: Record<PropertyKey, never>; Returns: {
               "agendado": boolean,"ativo": boolean,"nome": string,"ultima_execucao": string,"ultimo_status": string
             }[]
                            },
+"publish_site_quote_proposal":
+{ Args: { "p_request_id": string,"p_storage_path": string,"p_title": string,"p_valid_until"?: string }; Returns: Json
+                           },
+"purge_archived_customer_selections":
+{ Args: { "p_batch_size"?: number }; Returns: number
+                           },
+"purge_site_admin_audit_logs":
+{ Args: { "p_batch_size"?: number,"p_retention_days"?: number }; Returns: Json
+                           },
+"purge_site_notification_provider_events":
+{ Args: { "p_batch_size"?: number,"p_retention_days"?: number }; Returns: Json
+                           },
+"purge_site_pii_read_audit_log":
+{ Args: { "p_batch_size"?: number,"p_retention_days"?: number }; Returns: Json
+                           },
+"reconcile_site_notification_provider_events":
+{ Args: { "p_batch_size"?: number }; Returns: Json
+                           },
+"record_approval_event":
+{ Args: { "p_acao": string,"p_item_ref"?: string,"p_nome_opcional"?: string,"p_token": string }; Returns: Json
+                           },
+"record_cron_heartbeat":
+{ Args: { "p_detail"?: string,"p_name": string,"p_ok": boolean }; Returns: undefined
+                           },
+"record_site_client_errors":
+{ Args: { "p_events": Json }; Returns: number
+                           },
+"record_site_notification_dispatch_started":
+{ Args: { "p_delivery_id": string,"p_lease_token": string }; Returns: boolean
+                           },
+"record_site_notification_provider_acceptance":
+{ Args: { "p_delivery_id": string,"p_lease_token": string,"p_provider": string,"p_provider_message_id": string }; Returns: boolean
+                           },
+"reject_site_briefing_asset_verification":
+{ Args: { "p_id": string,"p_storage_path": string }; Returns: boolean
+                           },
+"reply_site_quote_adjustment":
+{ Args: { "p_adjustment_id": string,"p_response": string,"p_status"?: string }; Returns: Json
+                           },
+"reprocess_site_notification_deliveries":
+{ Args: { "p_delivery_ids": (string)[],"p_reason": string }; Returns: Json
+                           },
+"request_my_quote_adjustment":
+{ Args: { "p_client_request_id": string,"p_message": string,"p_request_id": string }; Returns: Json
+                           },
 "resolve_stale_system_error_alerts":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"revoke_my_brand_kit_consent":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"revoke_site_shared_selection":
+{ Args: { "p_identifier_hash": string,"p_management_token_hash": string,"p_token": string }; Returns: Json
+                           },
+"save_my_brand_kit":
+{ Args: { "p_cores": Json,"p_logo_asset_id"?: string,"p_nome": string }; Returns: Json
+                           },
+"save_my_kit":
+{ Args: { "p_box"?: string,"p_identity"?: Json,"p_items": Json,"p_mensagem"?: string,"p_nome": string }; Returns: Json
+                           },
+"save_my_magazine":
+{ Args: { "p_branding"?: Json,"p_items": Json,"p_modelo": string,"p_nome": string,"p_selection_token"?: string }; Returns: Json
+                           },
+"save_my_mockup":
+{ Args: { "p_area": Json,"p_id"?: string,"p_image_asset_id": string,"p_logo_asset_id"?: string,"p_sku": string }; Returns: Json
+                           },
+"save_my_moment":
+{ Args: { "p_data": string,"p_origem"?: string,"p_remind_at"?: string,"p_titulo": string }; Returns: Json
+                           },
+"save_my_selection":
+{ Args: { "p_campaign"?: Json,"p_expected_version"?: number,"p_id"?: string,"p_references": Json,"p_title": string }; Returns: Json
+                           },
+"set_my_kit_archived":
+{ Args: { "p_archived": boolean,"p_id": string }; Returns: boolean
+                           },
+"set_my_magazine_archived":
+{ Args: { "p_archived": boolean,"p_id": string }; Returns: boolean
+                           },
+"set_my_occasion_favorite":
+{ Args: { "p_occasion_id": string,"p_saved": boolean }; Returns: Json
+                           },
+"set_my_selection_archived":
+{ Args: { "p_archived": boolean,"p_expected_version": number,"p_id": string }; Returns: Json
+                           },
+"site_commercial_watch":
+{ Args: { "p_hours"?: number,"p_limit"?: number }; Returns: Json
+                           },
+"site_notification_queue_health":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"site_quotes_awaiting_first_reply":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"site_quotes_without_progress":
+{ Args: { "p_limit"?: number }; Returns: Json
                            },
 "tarefas_abrir_papel_vago":
 { Args: { "p_escopo": string,"p_evento_id": string,"p_papel": string,"p_sistema": string,"p_sistema_papel": string,"p_time_id": string }; Returns: string
@@ -2266,6 +2581,12 @@ isOneToOne: false
 "tenant_in_my_group":
 { Args: { "_tenant_id": string }; Returns: boolean
                            },
+"update_site_contact_status":
+{ Args: { "p_request_id": string,"p_status": string }; Returns: Json
+                           },
+"update_site_quote_status":
+{ Args: { "p_request_id": string,"p_status": string }; Returns: Json
+                           },
 "upsert_cron_heartbeat":
 { Args: { "p_error"?: string,"p_job_name": string,"p_status": string }; Returns: undefined
                            },
@@ -2279,6 +2600,12 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "detalhe": string,"primeiro_divergente": string,"sequencia_divergente": number,"situacao": string,"total_registros": number,"verificados_ate": number
             }[]
+                           },
+"withdraw_my_quote_contact_consent":
+{ Args: { "p_request_id": string }; Returns: Json
+                           },
+"withdraw_my_whatsapp_consent":
+{ Args: { "p_request_id"?: string }; Returns: Json
                            }
           }
           Enums: {
