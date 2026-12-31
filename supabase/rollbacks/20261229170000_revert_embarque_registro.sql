@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E099 (embarque_registro).
 -- Desfaz tudo o que a migration 20261229170000_embarque_registro.sql criou.
@@ -62,3 +64,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

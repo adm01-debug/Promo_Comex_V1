@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E034 (link_publico).
 -- Desfaz tudo o que a migration 20261229200000_link_publico.sql criou.
@@ -56,3 +58,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

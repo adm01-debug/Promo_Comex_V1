@@ -56,7 +56,7 @@ select is(
   (select count(*)::int from pg_trigger
     where tgrelid = 'public.importador_nacional'::regclass
       and not tgisinternal),
-  1, 'só o gatilho de atualização');
+  2, 'os dois gatilhos: atualização e código');
 
 select is(
   (select relrowsecurity from pg_class where oid = 'public.importador_nacional'::regclass),

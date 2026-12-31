@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E104 (preco_referencia_ncm).
 -- Desfaz tudo o que a migration 20261229230100_preco_referencia_ncm.sql criou.
@@ -51,3 +53,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;
