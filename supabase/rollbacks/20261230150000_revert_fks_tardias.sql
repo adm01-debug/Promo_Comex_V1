@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E167 (chaves estrangeiras tardias).
 -- Derruba as 33 restricoes e a coluna embarque.cotacao_frete_id, que
@@ -77,3 +79,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

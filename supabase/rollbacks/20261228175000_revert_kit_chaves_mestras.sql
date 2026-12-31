@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao de 20261228175000_kit_chaves_mestras.sql (E024).
 --
 -- Ordem inversa da criacao, medida no catalogo:
@@ -52,3 +54,5 @@ begin
     raise exception 'reversao E024 incompleta: %', array_to_string(v_sobra, ', ');
   end if;
 end $prova$;
+
+commit;

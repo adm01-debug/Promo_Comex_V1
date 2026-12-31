@@ -1,3 +1,5 @@
+begin;
+
 -- Reversão de 20261228215900_multiempresa.sql (E018).
 -- Desfaz na ordem inversa: funções, tabelas, tipos.
 
@@ -30,3 +32,5 @@ drop table if exists public.organizations;
 
 drop type if exists public.tenant_status;
 drop type if exists public.app_role;
+
+commit;

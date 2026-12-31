@@ -1,3 +1,5 @@
+begin;
+
 -- Reversão da E025: tira perfil_atual e as funções de autorização do Comex.
 -- Ordem inversa da criação (perfil_atual depende de current_tenant_id, que fica;
 -- as cinco perguntas dependem de comex_papel_em).
@@ -50,3 +52,5 @@ begin
   end if;
 end
 $prova$;
+
+commit;
