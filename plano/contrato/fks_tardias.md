@@ -11,6 +11,7 @@ Cada linha é uma coluna que aponta para uma tabela criada em etapa posterior. A
 | `despesa_parceiro` | `custo_lancamento_id` | `custo_lancamento` | E144 | E152 |
 | `embarque` | `cotacao_frete_id` | `cotacao_frete` | E127 | E131 |
 | `empresa_habilitacao` | `parceiro_id` | `parceiro` | E062 | E063 |
+| `excecao_exportacao` | `evidencia_anexo_id` | `anexo` | E033 | E035 |
 | `fornecedor_avaliacao` | `processo_id` | `processo_importacao` | E078 | E112 |
 | `inspecao` | `pedido_id` | `pedido_exterior` | E088 | E117 |
 | `inspecao` | `processo_id` | `processo_importacao` | E088 | E112 |

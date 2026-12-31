@@ -2,6 +2,7 @@
 \pset pager off
 begin;
 
+
 insert into public.organizations (id, name, slug) values
  ('aaaaaaaa-0000-0000-0000-000000000001','Grupo Ensaio','ensaio'),
  ('cccccccc-0000-0000-0000-000000000001','Outro Grupo','outro');
