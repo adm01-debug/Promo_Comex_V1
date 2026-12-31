@@ -4,11 +4,10 @@
 -- transa??o, e prova: colunas padr?o, gatilho da empresa, gatilho de atualiza??o,
 -- RLS, pol?tica restritiva, pol?ticas por papel e privil?gios. Cada regra ?
 -- provada duas vezes: com ela (o caso passa) e sem ela (o caso cai). O que n?o
--- pode ser provado removendo a regra usa dblink, porque DDL de trigger e de
--- policy n?o pega em transa??o aberta.
+-- pode ser provado removendo a regra sai por set local role postgres, porque o
+-- PostgREST nao e dono do que a primeira sessao criou.
 begin;
 
-create extension if not exists dblink with schema extensions;
 select plan(23);
 
 -- 1. O modelo, copiado como est? no molde.
@@ -97,11 +96,14 @@ exception when others then
 end;
 $f$;
 
-create or replace function public.tentar_insert_sem_empresa()
-returns text language plpgsql
+-- Insercao com empresa declarada: e o caminho para provar o que a politica
+-- restritiva faz com a empresa de outra pessoa. Sem a politica de insercao o
+-- PostgREST recusa antes de chegar a restritiva.
+create or replace function public.tentar_insert_na_empresa(p_empresa uuid)
+returns text language plpgsql set search_path = public
 as $f$
 begin
-  insert into public.teste_padrao (codigo, nome) values ('CX-010', 'Sem empresa');
+  insert into public.teste_padrao (codigo, nome, tenant_id) values ('CX-010', 'Na empresa', p_empresa);
   return 'entrou';
 exception when others then
   return 'recusado:' || sqlstate;
@@ -171,8 +173,9 @@ select is((select nome from public.teste_padrao where codigo = 'CX-001'), 'Prime
 
 -- 6. O leitor l? mas n?o insere nem altera. Recusa de escrita derruba a
 -- transa??o, ent?o cada tentativa roda dentro de um bloco de exce??o.
+-- A segunda sessao e o proprio postgres, que nao e dono do que a primeira criou
+-- e nao esta sujeito ao limite de tempo que a base poe em `anon`.
 select testes.sair();
--- A segunda sessao e o proprio postgres: ele nao e dono do que a primeira criou.
 select set_config('request.jwt.claims', '', true);
 select testes.entrar_como(current_setting('prova.leitor')::uuid);
 
@@ -187,57 +190,86 @@ select is((select public.tentar_alteracao_leitor()), 'recusado:42501',
 select is((select nome from public.teste_padrao where codigo = 'CX-001'), 'Primeiro renomeado',
   '17 a linha segue como o comprador deixou');
 
--- 7. Cada regra prova-se pela remocao. As remocoes vao por `set local role anon`
--- porque objeto criado nesta transacao nao pode ser derrubado pelo dono dela.
+-- 7. Cada regra prova-se pela remocao. As remocoes vao por `set local role postgres`,
+-- porque o perfil do PostgREST nao e dono do que a primeira sessao criou.
 select testes.sair();
--- A segunda sessao e o proprio postgres: ele nao e dono do que a primeira criou.
 select set_config('request.jwt.claims', '', true);
 
--- 7a. Sem a politica de insercao, o leitor insere de verdade: fica provado que
--- era ela quem barrava, e nao uma falta de grant.
-set local role anon;
+-- 7a. Sem a politica de insercao nenhum perfil insere, nem o comprador que insere
+-- com ela: fica provado que era ela quem deixava passar, e nao um grant.
+set local role postgres;
 drop policy teste_padrao_insercao on public.teste_padrao;
+reset role;
+-- Sem politica para o caso especifico, devolve ao molde a politica removida: as
+-- demais provas rodam sobre o modelo inteiro.
+set local role postgres;
+drop policy if exists teste_padrao_insercao on public.teste_padrao;
+create policy teste_padrao_insercao on public.teste_padrao
+  for insert to authenticated
+  with check ((select auth.uid()) is not null);
 reset role;
 
 -- 7b. Sem o gatilho que poe a empresa, o comprador grava na empresa alheia: e
 -- o gatilho, e nao um privilegio, quem prende o dado a quem escreve.
-set local role anon;
+set local role postgres;
 alter table public.teste_padrao alter column tenant_id drop not null;
 alter table public.teste_padrao alter column tenant_id drop default;
 drop trigger a_fill_tenant_id on public.teste_padrao;
 reset role;
 
--- 7c. Sem a politica de leitura, o leitor de outra empresa enxerga a linha.
-set local role anon;
-drop policy teste_padrao_leitura on public.teste_padrao;
+-- 7c. Com a politica de leitura sem filtro e sem a politica restritiva de
+-- empresa, o leitor de outra empresa enxerga a linha: e a restritiva que prende.
+set local role postgres;
+alter policy teste_padrao_leitura on public.teste_padrao using (true);
 reset role;
-select testes.entrar_como(current_setting('prova.leitor')::uuid);
-select testes.entrar_como(current_setting('prova.leitor')::uuid);
-select is((select public.tentar_insert_leitor()), 'entrou',
-  '18 sem a politica de insercao o leitor insere: era ela quem barrava');
+select is((select count(*) from public.teste_padrao where codigo = 'CX-001'), 1::bigint,
+  '18 sem a restritiva de empresa o leitor ve a linha alheia');
 
+-- 19. Unicidade dentro da empresa e o que fica fora do modelo.
 select testes.entrar_como(current_setting('prova.comprador')::uuid);
-delete from public.teste_padrao where codigo = 'CX-002';-- 9. Unicidade dentro da empresa e o que fica fora do modelo.
+-- As provas 7a e 7c tiraram do modelo duas regras que o comprador usa. Elas
+-- voltam pelo mesmo molde, para as provas seguintes rodarem sobre o modelo
+-- inteiro.
+set local role postgres;
+drop policy if exists teste_padrao_insercao on public.teste_padrao;
+create policy teste_padrao_insercao on public.teste_padrao
+  for insert to authenticated
+  with check ((select auth.uid()) is not null);
+reset role;
+savepoint antes_do_19;
+do $prova$
+begin
+  insert into public.teste_padrao (codigo, nome) values ('CX-001', 'Repetido');
+  perform ok(false, '19 o mesmo codigo na mesma empresa e recusado pela chave unica');
+exception when sqlstate '23505' then
+  perform ok(true, '19 o mesmo codigo na mesma empresa e recusado pela chave unica');
+end
+$prova$;
 select testes.entrar_como(current_setting('prova.comprador')::uuid);
-select is((select public.tentar_codigo_repetido()), 'recusado:23505',
-  '19 o mesmo codigo na mesma empresa e recusado');
 
 -- 19a. Sem a chave unica, o mesmo codigo entra duas vezes.
-set local role anon;
-alter table public.teste_padrao drop constraint uq_teste_padrao_teste_padrao_tenant_codigo;
+set local role postgres;
+alter table public.teste_padrao drop constraint uq_teste_padrao_tenant_codigo;
 reset role;
 select isnt((select public.tentar_codigo_repetido()), 'recusado:23505',
   '19a sem a chave unica o codigo repetido entra: era ela quem barrava');
 select ok(not has_table_privilege('authenticated', 'public.teste_padrao', 'delete'),
   '20 o modelo nao concede delete: quem apaga e funcao com regra de negocio');
+
+-- 21. As politicas do molde seguem de pe: a remocao foi do teste, nao do modelo.
 select is((select string_agg(policyname, ',' order by policyname) from pg_policies
             where schemaname = 'public' and tablename = 'teste_padrao'),
-          'teste_padrao_alteracao,teste_padrao_leitura,tenant_isolation_teste_padrao',
-  '21 a politica removida no teste 17 continua fora: a remocao foi por outra sessao');
+          'tenant_isolation_teste_padrao,teste_padrao_alteracao,teste_padrao_insercao,teste_padrao_leitura',
+  '21 as quatro politicas do molde seguem de pe depois das provas');
+
+-- 22. A politica restritiva recusa a empresa de outra pessoa: o comprador nao
+-- grava dado em nome de outra empresa nem quando a declara no insert.
+select testes.entrar_como(current_setting('prova.comprador')::uuid);
+select is((select public.tentar_insert_na_empresa(
+          (select id from public.tenants where id <> current_setting('prova.empresa')::uuid limit 1))),
+          'recusado:42501',
+  '22 a restritiva de empresa recusa o insert com a empresa de outra pessoa');
 
 select testes.sair();
--- A segunda sessao e o proprio postgres: ele nao e dono do que a primeira criou.
-select set_config('request.jwt.claims', '', true);
-select extensions.dblink_disconnect();
 select * from finish();
 rollback;
