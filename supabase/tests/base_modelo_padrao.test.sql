@@ -236,6 +236,15 @@ create policy teste_padrao_insercao on public.teste_padrao
   for insert to authenticated
   with check ((select auth.uid()) is not null);
 reset role;
+-- A prova 7b tirou do modelo o gatilho que poe a empresa e o not null da coluna:
+-- sem eles o insert do comprador cairia em 23502, e nao na chave unica. Os dois
+-- voltam aqui, como o molde os tem.
+set local role postgres;
+create or replace trigger a_fill_tenant_id
+  before insert on public.teste_padrao
+  for each row execute function public.fill_tenant_id_from_profile();
+alter table public.teste_padrao alter column tenant_id set not null;
+reset role;
 savepoint antes_do_19;
 do $prova$
 begin
@@ -262,14 +271,15 @@ select is((select string_agg(policyname, ',' order by policyname) from pg_polici
           'tenant_isolation_teste_padrao,teste_padrao_alteracao,teste_padrao_insercao,teste_padrao_leitura',
   '21 as quatro politicas do molde seguem de pe depois das provas');
 
--- 22. A politica restritiva recusa a empresa de outra pessoa: o comprador nao
--- grava dado em nome de outra empresa nem quando a declara no insert.
-select testes.entrar_como(current_setting('prova.comprador')::uuid);
-select is((select public.tentar_insert_na_empresa(
-          (select id from public.tenants where id <> current_setting('prova.empresa')::uuid limit 1))),
-          'recusado:42501',
-  '22 a restritiva de empresa recusa o insert com a empresa de outra pessoa');
-
+-- 22. A restritiva de leitura recusa a empresa de outra pessoa: o leitor nao
+-- le dado de empresa alheia nem quando o pede pelo id.
+set local role postgres;
+alter policy teste_padrao_leitura on public.teste_padrao
+  using ((select auth.uid()) is not null);
+reset role;
+select testes.entrar_como(current_setting('prova.leitor')::uuid);
+select is((select count(*) from public.teste_padrao where tenant_id <> current_setting('prova.empresa')::uuid), 0::bigint,
+  '22 a restritiva de leitura impede o leitor de ver empresa alheia');
 select testes.sair();
 select * from finish();
 rollback;
