@@ -14,6 +14,10 @@ drop table if exists public.permissions;
 drop table if exists public.user_roles;
 drop table if exists public.profiles;
 
+-- A funcao acima e chamada por politicas de tabelas que ficam: as politicas
+-- saem antes dela, senao o banco recusa a queda em cascata.
+drop policy if exists notificacao_no_meu_grupo on public.notifications;
+
 drop function if exists public.perfil_no_meu_grupo(uuid, uuid);
 drop function if exists public.get_my_permissions();
 drop function if exists public.get_user_role(uuid);

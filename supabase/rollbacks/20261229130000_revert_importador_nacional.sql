@@ -18,8 +18,29 @@ begin
 end
 $guarda$;
 
+-- As tabelas que apontam para elas nascem em migracao posterior; a volta
+-- por fase as remove antes (as proprias reversoes sao guardadas).
+do $dependentes$
+begin
+  if to_regclass('public.monitoramento_achado') is not null then
+    drop trigger if exists zz_monitoramento_achado_empresa on public.monitoramento_achado;
+    drop trigger if exists zz_monitoramento_empresa on public.monitoramento;
+    drop table public.monitoramento_achado;
+    drop table public.monitoramento;
+  end if;
+end
+$dependentes$;
+
 drop trigger if exists trg_importador_nacional_updated_at on public.importador_nacional;
-delete from public.chave_mestra_alvo where tabela = 'public.importador_nacional';
+-- A tabela do modelo de chaves nasce depois (E024); numa volta completa ela
+-- ja saiu, e o filtro simplesmente nao encontra nada.
+do $alvo$
+begin
+  if to_regclass('public.chave_mestra_alvo') is not null then
+    delete from public.chave_mestra_alvo where tabela = 'public.importador_nacional';
+  end if;
+end
+$alvo$;
 drop table if exists public.importador_nacional;
 
 do $conferencia$

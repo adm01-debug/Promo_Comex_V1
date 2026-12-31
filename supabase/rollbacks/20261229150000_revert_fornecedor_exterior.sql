@@ -18,6 +18,19 @@ begin
 end
 $guarda$;
 
+-- As tabelas que apontam para elas nascem em migracao posterior; a volta
+-- por fase as remove antes (as proprias reversoes sao guardadas).
+do $dependentes$
+begin
+  if to_regclass('public.monitoramento_achado') is not null then
+    drop trigger if exists zz_monitoramento_achado_empresa on public.monitoramento_achado;
+    drop trigger if exists zz_monitoramento_empresa on public.monitoramento;
+    drop table public.monitoramento_achado;
+    drop table public.monitoramento;
+  end if;
+end
+$dependentes$;
+
 drop trigger if exists trg_fornecedor_exterior_espelho on public.fornecedor_exterior;
 drop trigger if exists trg_fornecedor_exterior_busca on public.fornecedor_exterior;
 drop trigger if exists trg_fornecedor_exterior_updated_at on public.fornecedor_exterior;
