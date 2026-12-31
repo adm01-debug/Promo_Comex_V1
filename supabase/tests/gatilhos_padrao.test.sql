@@ -44,6 +44,13 @@ create trigger trg_teste_gatilho_updated_at
   before update on public.teste_gatilho
   for each row execute function public.comex_marcar_atualizacao();
 
+-- a tabela de ensaio nasce sem politica e sem grant: o papel authenticated
+-- nao enxerga nem altera sem esta concessao, e as assercoes seguintes nao rodam
+grant select, insert, update, delete on public.teste_gatilho to authenticated;
+alter table public.teste_gatilho enable row level security;
+create policy teste_gatilho_ensaio on public.teste_gatilho
+  for all to authenticated using (true) with check (true);
+
 select is(
   (select count(*)::int from pg_trigger
    where tgrelid = 'public.teste_gatilho'::regclass and tgname = 'trg_teste_gatilho_updated_at'),
