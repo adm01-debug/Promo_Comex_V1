@@ -46,8 +46,12 @@ begin
   if to_regclass('public.fornecedor_exterior') is null then
     v_falhas := v_falhas || array['fornecedor_exterior (E071) sumiu'];
   end if;
-  if to_regclass('public.preco_referencia_ncm') is null then
-    v_falhas := v_falhas || array['preco_referencia_ncm (E104) sumiu'];
+  -- preco_referencia_ncm (E104) nasce DEPOIS desta fase: numa volta completa
+  -- ja saiu, e isso nao e falha. A conferencia so vale se a tabela existir
+  -- ainda -- aí ela nao pode ter caido junto.
+  if to_regclass('public.monitoramento') is null
+     and to_regclass('public.preco_referencia_ncm') is not null then
+    v_falhas := v_falhas || array['preco_referencia_ncm (E104) sofreu efeito colateral'];
   end if;
   if to_regprocedure('public.comex_marcar_atualizacao()') is null then
     v_falhas := v_falhas || array['comex_marcar_atualizacao sumiu'];
