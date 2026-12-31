@@ -217,6 +217,11 @@
       "arquivo": "20261231100300_etiqueta_e_preferencias.sql",
       "aplicada_em": "2026-12-31T10:03:00-03:00",
       "sha256": "28cedc9290ba43c456f52e3be6899d6ba13284ebd945fd7b30d50fd66d700950"
+    },
+    {
+      "arquivo": "20261231100400_storage_buckets.sql",
+      "aplicada_em": "2026-12-31T13:00:00-03:00",
+      "sha256": "092c1a0e0c3e045cce1e1f24e40d0689d8eb8f4b45736bb2ce01c2b857d7a1e7"
     }
   ]
 }
