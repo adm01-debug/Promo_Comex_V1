@@ -21,7 +21,7 @@ select f.codigo as fonte_codigo,
        f.ultima_situacao,
        (select count(*) from public.fonte_execucao x
          where x.fonte_id = f.id
-           and x.situacao = 'erro'
+           and x.situacao = 'falhou'
            and x.iniciada_em >= now() - interval '24 hours') as erros_24h,
        (select count(*) from public.fonte_item_bruto i
          where i.fonte_id = f.id and i.processado_em is null) as fila_processamento,
@@ -216,7 +216,7 @@ with oficial as (
 ), registrado as (
   select e.ncm_codigo,
          e.pais_origem_id,
-         to_char(e.data_embarque, 'YYYY-MM')::date as ano_mes,
+         date_trunc('month', e.data_embarque)::date as ano_mes,
          count(*) as embarques,
          sum(e.valor_usd) as valor_registrado_usd,
          sum(e.peso_bruto_kg) as peso_registrado_kg,
@@ -226,7 +226,7 @@ with oficial as (
    where e.ncm_codigo is not null
      and e.data_embarque is not null
      and e.valor_usd is not null
-   group by e.ncm_codigo, e.pais_origem_id, to_char(e.data_embarque, 'YYYY-MM')::date
+   group by e.ncm_codigo, e.pais_origem_id, date_trunc('month', e.data_embarque)::date
 )
 select coalesce(o.ncm_codigo, g.ncm_codigo) as ncm_codigo,
        coalesce(o.pais_origem_id, g.pais_origem_id) as pais_origem_id,
