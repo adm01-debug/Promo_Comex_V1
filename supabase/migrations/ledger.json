@@ -197,6 +197,16 @@
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
       "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
+    },
+    {
+      "arquivo": "20261231100000_configuracao_sistema_excecao_exportacao.sql",
+      "aplicada_em": null,
+      "sha256": "5f2e246fc5d2d43e6c2b60d3ee2f20142f3164ed257f1aff0efc8cc296bc121e"
+    },
+    {
+      "arquivo": "20261231100100_configuracao_editavel_e_exportar.sql",
+      "aplicada_em": null,
+      "sha256": "51e0d0711e1718fe629c552827d76e10150e57acf8b33fcb252c6e7a7672a6ac"
     }
   ]
 }
