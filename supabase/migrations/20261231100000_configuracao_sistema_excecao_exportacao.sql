@@ -102,7 +102,7 @@ create table public.excecao_exportacao (
   escopo text not null,
   motivo text not null,
   autorizada_por text not null,
-  evidencia_anexo_id uuid,
+  evidencia_anexo_id uuid references public.anexo (id),
   valida_de timestamptz not null default now(),
   valida_ate timestamptz not null,
   revogada_em timestamptz,
@@ -128,7 +128,7 @@ comment on column public.excecao_exportacao.escopo is
 comment on column public.excecao_exportacao.autorizada_por is
   'Nome do dono que autorizou, por escrito. A autorizacao escrita fica em evidencia_anexo_id.';
 comment on column public.excecao_exportacao.evidencia_anexo_id is
-  'Anexo com a autorizacao escrita. A chave estrangeira para anexo entra na E167, junto das chaves tardias.';
+  'Anexo com a autorizacao escrita. E o que o dono assinou; sem ele a excecao nao vale.';
 comment on column public.excecao_exportacao.revogada_em is
   'Fim proprio da excecao. Revogada nao autoriza mais nada e nao volta atras.';
 
@@ -196,8 +196,8 @@ begin
   insert into public.configuracao_sistema (tenant_id, chave, valor, descricao, tipo_valor, editavel_por)
   select p_tenant_id, p.chave, p.valor, p.descricao, p.tipo_valor, p.editavel_por
     from (values
-      ('empresa_padrao_rotinas', 'null'::jsonb,
-       'Empresa usada pelas rotinas e conectores que gravam sem usuario (a matriz importadora).',
+      ('empresa_padrao_rotinas', '{"matriz": true}'::jsonb,
+       'Empresa usada pelas rotinas e conectores que gravam sem usuario. A matriz importadora nasce marcada com matriz verdadeiro.',
        'objeto', 'admin'),
       ('recebimento_modo', '"comex"'::jsonb,
        'Onde o recebimento e lancado: comex lanca aqui; estoki so espelha.',
@@ -324,6 +324,22 @@ begin
      where tgrelid = 'public.excecao_exportacao'::regclass and tgname = 'trg_excecao_exportacao_updated_at'
   ) then
     v_falhas := v_falhas || array['falta o gatilho trg_excecao_exportacao_updated_at'];
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+     where conrelid = 'public.excecao_exportacao'::regclass
+       and confrelid = 'public.anexo'::regclass and contype = 'f'
+  ) then
+    v_falhas := v_falhas || array['falta a chave estrangeira de evidencia_anex_id para anexo'];
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+     where conrelid = 'public.excecao_exportacao'::regclass and conname = 'uq_excecao_exportacao_validade'
+        or (conrelid = 'public.excecao_exportacao'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%valida_ate > valida_de%')
+  ) then
+    v_falhas := v_falhas || array['falta a conferencia de validade da excecao'];
   end if;
 
   -- Todo parametro inicial tem que ter entrado em toda empresa, com o tipo certo.

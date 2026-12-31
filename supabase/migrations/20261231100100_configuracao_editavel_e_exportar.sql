@@ -69,7 +69,7 @@ create trigger trg_configuracao_sistema_protecao
   before insert or update on public.configuracao_sistema
   for each row execute function public.configuracao_proteger();
 
-create or replace function public.usuario_pode_exportar(escopo text)
+create or replace function public.usuario_pode_exportar(p_escopo text)
 returns boolean
 language sql
 stable
@@ -88,8 +88,8 @@ as $fn$
           and now() between e.valida_de and e.valida_ate
           and (
                 e.escopo = '*'
-             or e.escopo = escopo
-             or (escopo is not null and escopo like e.escopo || '/%')
+             or e.escopo = p_escopo
+             or (p_escopo is not null and p_escopo like e.escopo || '/%')
           )
      );
 $fn$;
