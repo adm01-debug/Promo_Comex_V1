@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Confere a coerência do plano: roteiro, contrato e etapas.
 
-Uso: python3 plano/ferramentas/validar_plano.py [--gerar-fks] [--gerar-checklist]
+Uso: python3 plano/ferramentas/validar_plano.py [--gerar-fks] [--gerar-checklist] [--gerar-dicionario]
 Sai com código 1 se achar qualquer problema.
 """
 import pathlib
@@ -169,6 +169,70 @@ if "--gerar-checklist" in sys.argv:
             linhas += ["", f"## {fase_atual}", ""]
         linhas.append(f"- [ ] **{eid}** {e['titulo']}")
     (RAIZ / "CHECKLIST.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+
+# ---------- dicion?rio de dados ----------
+if "--gerar-dicionario" in sys.argv:
+    def analisar(ln):
+        """Devolve (coluna, tipo, nulo, resto) de uma linha de coluna do contrato."""
+        partes = ln.split(None, 2)
+        if len(partes) < 2:
+            return None
+        col, tipo = partes[0], partes[1]
+        resto = partes[2] if len(partes) > 2 else ""
+        nulo = "" if "NN" in resto.split() else "sim"
+        return col, tipo, nulo, resto
+
+    linhas = [
+        "# Dicion?rio de dados",
+        "",
+        "Gerado por `plano/ferramentas/validar_plano.py --gerar-dicionario`. N?o editar ? m?o.",
+        "",
+        "Cada se??o ? uma tabela do contrato, com a etapa que a cria, as colunas, o tipo, se aceita nulo, "
+        "o dom?nio (quando declarado por `dom(...)`), a chave estrangeira (quando `FK?` ou `FK!`) e as "
+        "restri??es de linha (`UQ`, `IDX`, `CK`, `DF`). `FK?` ? chave tardia: a restri??o nasce na E167.",
+        "",
+        "| Tabelas | Vis?es | Fun??es | Dom?nios | Telas |",
+        "| --- | --- | --- | --- | --- |",
+        f"| {len(itens['tabela'])} | {len(itens['visao'])} | {len(itens['funcao'])} | "
+        f"{len(itens['dominio'])} | {len(itens['tela'])} |",
+        "",
+    ]
+
+    for tab in sorted(itens["tabela"]):
+        etapa = criada_em.get(("tabela", tab), "?")
+        linhas += [f"## `{tab}`", "", f"- Arquivo: `{itens['tabela'][tab]}`",
+                   f"- Criada em: {etapa}", ""]
+        corpo = colunas.get(tab) or []
+        # descri??o livre entre o cabe?alho e o bloco de c?digo
+        if corpo:
+            linhas += ["| Coluna | Tipo | Aceita nulo | Dom?nio | Chave estrangeira | Restri??o na coluna |",
+                       "| --- | --- | --- | --- | --- | --- |"]
+        n = 0
+        for ln in corpo:
+            a = analisar(ln)
+            if not a:
+                continue
+            col, tipo, nulo, resto = a
+            dom = ", ".join(re.findall(r"dom\(([a-z_0-9]+)\)", resto)) or ""
+            fk = ", ".join(re.findall(r"FK[?!]([a-z_0-9]+)", resto)) or ""
+            if fk:
+                alvo_etapa = criada_em.get(("tabela", fk), "?")
+                fk = f"`{fk}` ({alvo_etapa})"
+            marcas = " ".join(re.findall(r"\b(?:CK|DF)=[^ ]+", resto))
+            linhas.append(f"| `{col}` | `{tipo}` | {nulo or 'n?o'} | {dom} | {fk} | {marcas} |")
+            n += 1
+        if not n:
+            linhas.append("_Tabela sem colunas declaradas no contrato._")
+        # restri??es de linha
+        regras = [ln.strip() for ln in corpo if re.match(r"^(UQ|IDX|CK)\b", ln.strip())]
+        if regras:
+            linhas += ["", "**Restri??es de linha**", ""]
+            linhas += [f"- `{r}`" for r in regras]
+        linhas.append("")
+
+    linhas += ["", f"Total: {len(itens['tabela'])} tabelas, "
+                   f"{sum(len(colunas.get(t) or []) for t in colunas)} linhas de coluna no contrato."]
+    (CONTRATO / "dicionario_de_dados.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
 # ---------- resultado ----------
 print(f"contrato: {len(itens['tabela'])} tabelas, {len(itens['dominio'])} domínios, {len(itens['visao'])} visões, "
