@@ -38,6 +38,9 @@ drop trigger if exists a_fill_tenant_id on public.vinculo_externo;
 
 drop table if exists public.vinculo_externo;
 
+-- O domínio nasceu nesta migration; sai junto (só sai quando ninguém mais usa).
+drop type if exists public.sistema_externo;
+
 do $conferencia$
 begin
   if to_regclass('public.vinculo_externo') is not null then
@@ -54,6 +57,10 @@ begin
 
   if to_regprocedure('public.comex_marcar_atualizacao()') is null then
     raise exception 'Reversao quebrou comex_marcar_atualizacao()';
+  end if;
+
+  if to_regtype('public.sistema_externo') is not null then
+    raise exception 'Reversao incompleta: sobrou o dominio sistema_externo';
   end if;
 end
 $conferencia$;
