@@ -19,7 +19,7 @@ begin
     join pg_namespace nv on nv.oid = v.relnamespace
    where nv.nspname = 'public'
      and v.relname = any (v_visoes)
-     and d.refobjid in (select oid from pg_rewrite r
+     and d.refobjid in (select r.oid from pg_rewrite r
                          join pg_class c on c.oid = r.ev_class
                         where c.relname = any (v_visoes) and c.oid <> v.oid);
 
