@@ -419,6 +419,146 @@
       "sha256": "62e42d60ab597bc2b1427bf09f47226ec21707ba37b51d45b6aba6b54a0a87e1"
     },
     {
+      "arquivo": "20261230101700_fks_tardias_f05.sql",
+      "aplicada_em": null,
+      "sha256": "a53b86fe32a05f70e438162bffefb9a37c2dd0576e2c7c34cbaa8636165caa40"
+    },
+    {
+      "arquivo": "20261230110000_dominios_processo.sql",
+      "aplicada_em": null,
+      "sha256": "49b920e94d6b44427844bac39ca263f3256a3b3f0d7707c83f16a2333fce571b"
+    },
+    {
+      "arquivo": "20261230110100_kanban_etapa.sql",
+      "aplicada_em": null,
+      "sha256": "0caee02a65f0f1d7da9dafccb7af542514f30e97d9d3329dc869b46854215787"
+    },
+    {
+      "arquivo": "20261230110200_kanban_etapa_item_modelo.sql",
+      "aplicada_em": null,
+      "sha256": "9161d841f911a7c8c348c297aff6d1cd8d0dabc27c3eb93f307da584c50eba88"
+    },
+    {
+      "arquivo": "20261230110300_marco_tipo.sql",
+      "aplicada_em": null,
+      "sha256": "b405a8e583bd671c15a026f6a22fce52067627ba833c3529630e630438aeedfd"
+    },
+    {
+      "arquivo": "20261230110400_processo_importacao.sql",
+      "aplicada_em": null,
+      "sha256": "50019203844261e534fefb201748054a535859287cd7591111858858a9a6f83c"
+    },
+    {
+      "arquivo": "20261230110500_processo_participante.sql",
+      "aplicada_em": null,
+      "sha256": "838fca5738df755f92fa761c44a0edf9b5052b3e099897d9671a43b230694dc0"
+    },
+    {
+      "arquivo": "20261230110600_processo_etapa_historico.sql",
+      "aplicada_em": null,
+      "sha256": "92525b74afe63817945126bac6416f19ad057821071b3815039430fdfff638b7"
+    },
+    {
+      "arquivo": "20261230110700_processo_checklist_item.sql",
+      "aplicada_em": null,
+      "sha256": "b6048118de8bf2df947e2fd0302ccfb1a1d07227d6ca9a1f1ae0c6b9f3df9b7e"
+    },
+    {
+      "arquivo": "20261230110800_processo_marco.sql",
+      "aplicada_em": null,
+      "sha256": "5b5eea2f19921cde5e0db8b7b99a5c0c5c546f6cd7022dd4888eb6a050910c94"
+    },
+    {
+      "arquivo": "20261230110900_pedido_exterior.sql",
+      "aplicada_em": null,
+      "sha256": "bbac64965906e5fed844df2c37e1e8896e20aba3d74b3a72f3645023374baf79"
+    },
+    {
+      "arquivo": "20261230111000_pedido_item.sql",
+      "aplicada_em": null,
+      "sha256": "d1d3173a9f23133d2d382b7a099ed5cb9dc3675f6f9ce7b52efb1c829be381bc"
+    },
+    {
+      "arquivo": "20261230111100_processo_item.sql",
+      "aplicada_em": null,
+      "sha256": "e0db3b9608118b840d71921c2bed1e86e33f3934c347c8ced21a31934cd1ceaa"
+    },
+    {
+      "arquivo": "20261230111200_producao_acompanhamento.sql",
+      "aplicada_em": null,
+      "sha256": "f748cd839f0b050513da5073061f7c5bf432637d7de6607ffbd89ea84c5c1a3a"
+    },
+    {
+      "arquivo": "20261230111300_processo_documento.sql",
+      "aplicada_em": null,
+      "sha256": "5959d99b23ae24308d58678b4fee94d642fab1f26127266809df5f1a12d74f1f"
+    },
+    {
+      "arquivo": "20261230111400_conferencia_cruzada.sql",
+      "aplicada_em": null,
+      "sha256": "459489ea4439c63b976e8d3090fca4ea9f2ab69d401c732214b4a98c07ee956f"
+    },
+    {
+      "arquivo": "20261230111500_ocorrencia.sql",
+      "aplicada_em": null,
+      "sha256": "f6796ce38e34fc58b874c30e513767725283784a74cebc4882d9d88d635b3e6e"
+    },
+    {
+      "arquivo": "20261230111600_processo_risco.sql",
+      "aplicada_em": null,
+      "sha256": "28a373583bda66a3bab4cd75db08c9e518f985a64410bf66686ee784151f3ee1"
+    },
+    {
+      "arquivo": "20261230111700_reclamacao_fornecedor.sql",
+      "aplicada_em": null,
+      "sha256": "94d9affc5c4a9eeb39736775ccbde1cc18390810ddb174ffaae794aa251957aa"
+    },
+    {
+      "arquivo": "20261230111800_importacao_arquivo.sql",
+      "aplicada_em": null,
+      "sha256": "538aca0bd89dbf601c49f9b1c3a63fc2e37e50d2725a72d33ee5202a50ec78dd"
+    },
+    {
+      "arquivo": "20261230111900_importacao_arquivo_erro.sql",
+      "aplicada_em": null,
+      "sha256": "baa31beee4a5ee3b8033ddd5a8b173a91318b44e0d7c5fc5e62654e6a319d5f3"
+    },
+    {
+      "arquivo": "20261230112000_cobertura_fonte.sql",
+      "aplicada_em": null,
+      "sha256": "c6b38ecec885bdfb57030b7459d83ed9a1d8afcb4952867cb009520af3a8ff9e"
+    },
+    {
+      "arquivo": "20261230112100_realtime_acompanhamento.sql",
+      "aplicada_em": null,
+      "sha256": "c0c095ba9b612b6d4fd8dc54e8310b9104f6a7a95477aaa9bc40d8dfb0bbbfac"
+    },
+    {
+      "arquivo": "20261230112600_dominios_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
+    },
+    {
+      "arquivo": "20261230112700_embarque.sql",
+      "aplicada_em": null,
+      "sha256": "9a3a064b8d28b9318465805523a63cd22062b4300982e63510aca63edca4e299"
+    },
+    {
+      "arquivo": "20261230112800_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "abf77a40ea54b20059be67369c1a5e2ec83343f036ac7abacfe7be32d99c38bc"
+    },
+    {
+      "arquivo": "20261230112900_rastreio_evento.sql",
+      "aplicada_em": null,
+      "sha256": "77d51bab174b69e5316c3233c608558c5f869e2ed70eebb9ed005bd9911d87d8"
+    },
+    {
+      "arquivo": "20261230112950_validar_numero_conteiner.sql",
+      "aplicada_em": null,
+      "sha256": "30467ddcdd17cfff79f4452f85327994f5d8f12c63a0d3c9d027471c46dd762c"
+    },
+    {
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
       "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
