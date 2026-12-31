@@ -191,7 +191,7 @@
     {
       "arquivo": "20261229230100_preco_referencia_ncm.sql",
       "aplicada_em": null,
-      "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
+      "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
     },
     {
       "arquivo": "20261230093000_moeda_cotacao.sql",
@@ -537,6 +537,16 @@
       "arquivo": "20261230112600_dominios_logistica.sql",
       "aplicada_em": null,
       "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
+    },
+    {
+      "arquivo": "20261230112650_dominios_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
+    },
+    {
+      "arquivo": "20261230112700_embarque.sql",
+      "aplicada_em": null,
+      "sha256": "9a3a064b8d28b9318465805523a63cd22062b4300982e63510aca63edca4e299"
     },
     {
       "arquivo": "20261230112730_embarque.sql",
@@ -932,6 +942,26 @@
       "arquivo": "20261231120000_visoes_fonte_importador.sql",
       "aplicada_em": null,
       "sha256": "4796d04b49c1a9eab26a5e11a92bd604a8d863cbc87360efe2abefecea8f7817"
+    },
+    {
+      "arquivo": "20261231140000_confirmar_recebimento.sql",
+      "aplicada_em": null,
+      "sha256": "ffd16d6d3cc1128a5733fc46d62a96134db9b85b7af72e0dbe0b2f914b7b677e"
+    },
+    {
+      "arquivo": "20261231141000_corrige_sla_marcos.sql",
+      "aplicada_em": null,
+      "sha256": "b35585f323ea4c7bd9d1b0a30c2e71de2e7af42df2db7b3d26b2a68dead8363d"
+    },
+    {
+      "arquivo": "20270101080000_corrige_checklist_riscos.sql",
+      "aplicada_em": null,
+      "sha256": "3234a686a7a98a67b06e6ce5a1d1acc910694abf4f0d0e1ce560f0a7c0102861"
+    },
+    {
+      "arquivo": "20270101100000_completa_checklist_inspecao.sql",
+      "aplicada_em": null,
+      "sha256": "6ffb3142bb026f51c17ae6704b2af6c8736fc4811087d426f685e5d01f958c58"
     }
   ]
 }
