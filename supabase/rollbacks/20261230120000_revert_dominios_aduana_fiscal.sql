@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao dos dominios de aduana e fiscal (F09, E137a).
 do $rb$
 declare
@@ -38,3 +40,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

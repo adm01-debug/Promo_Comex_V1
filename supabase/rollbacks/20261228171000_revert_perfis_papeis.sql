@@ -1,3 +1,5 @@
+begin;
+
 -- Reversão de 20261228171000_perfis_papeis.sql (E019).
 -- Desfaz na ordem inversa; não toca nas tabelas e funções da E018.
 
@@ -55,3 +57,5 @@ $rls$;
 
 drop function if exists public.tenant_in_my_group(uuid);
 drop function if exists public.get_user_grupo_id();
+
+commit;

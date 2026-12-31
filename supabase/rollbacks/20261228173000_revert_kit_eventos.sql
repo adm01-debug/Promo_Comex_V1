@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao de 20261228173000_kit_eventos.sql (E022).
 -- Ordem obrigatoria: gatilho -> views -> funcoes -> tabelas. As views dependem
 -- das tabelas e as funcoes tambem; dropar tabela primeiro para no meio do caminho.
@@ -36,3 +38,5 @@ drop table if exists public.evento_inbox;
 drop table if exists public.outbox_entregas;
 drop table if exists public.outbox;
 drop table if exists public.evento_destinos;
+
+commit;

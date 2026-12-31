@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E033 (configuracao_sistema e excecao_exportacao).
 -- Desfaz tudo o que a migration 20261230090000_configuracao_e_excecao.sql criou.
@@ -52,3 +54,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;
