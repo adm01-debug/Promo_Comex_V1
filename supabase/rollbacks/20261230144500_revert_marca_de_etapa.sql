@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E166a (marca de etapa aplicada).
 -- Derruba as duas funcoes e as linhas de marca que elas gravaram.
@@ -20,3 +22,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E036 (comentario e atividade).
 -- Desfaz tudo o que a migration 20261230091000_comentario_e_atividade.sql criou.
@@ -72,3 +74,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

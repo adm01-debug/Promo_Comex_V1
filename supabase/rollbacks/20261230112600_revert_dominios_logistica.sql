@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao dos dominios de logistica (F08, E127a).
 do $rb$
 declare
@@ -38,3 +40,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

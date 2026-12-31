@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E101 (relacao_comercial).
 -- Desfaz tudo o que a migration 20261229190000_relacao_comercial.sql criou.
@@ -59,3 +61,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;
