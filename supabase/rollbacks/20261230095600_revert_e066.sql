@@ -6,6 +6,30 @@
 
 begin;
 
+do $funcoes$
+declare
+  r record;
+begin
+  for r in
+    select tg.tgname, c.relname
+      from pg_trigger tg
+      join pg_class c on c.oid = tg.tgrelid
+      join pg_namespace n on n.oid = c.relnamespace
+      join pg_proc p on p.oid = tg.tgfoid
+     where n.nspname = 'public'
+       and not tg.tgisinternal
+       and p.proname in ('produto_montar_busca')
+  loop
+    execute format('drop trigger if exists %I on public.%I', r.tgname, r.relname);
+  end loop;
+  -- funcoes de gatilho ficam no esquema public, sem nome entre aspas
+  for r in select unnest(array['produto_montar_busca']) as nome
+  loop
+    execute format('drop function if exists public.%I() cascade', r.nome);
+  end loop;
+end;
+$funcoes$;
+
 drop table if exists public.parceiro_avaliacao cascade;
 
 

@@ -2,6 +2,29 @@
 -- Reversao da E036 (comentario e atividade).
 -- Desfaz tudo o que a migration 20261230091000_comentario_e_atividade.sql criou.
 -- ------------------------------------------------------------------
+do $funcoes$
+declare
+  r record;
+begin
+  for r in
+    select tg.tgname, c.relname
+      from pg_trigger tg
+      join pg_class c on c.oid = tg.tgrelid
+      join pg_namespace n on n.oid = c.relnamespace
+      join pg_proc p on p.oid = tg.tgfoid
+     where n.nspname = 'public'
+       and not tg.tgisinternal
+       and p.proname in ('comentario_proteger_conteudo', 'atividade_bloquear_alteracao')
+  loop
+    execute format('drop trigger if exists %I on public.%I', r.tgname, r.relname);
+  end loop;
+  for r in select unnest(array['comentario_proteger_conteudo', 'atividade_bloquear_alteracao']) as nome
+  loop
+    execute format('drop function if exists public.%I() cascade', r.nome);
+  end loop;
+end;
+$funcoes$;
+
 do $rb$
 declare
   v_falhas text[] := '{}';

@@ -2,6 +2,29 @@
 -- Reversao da E037 (etiqueta, visao_salva e preferencia_usuario).
 -- Desfaz tudo o que a migration 20261230092000_etiqueta_visao_preferencia.sql criou.
 -- ------------------------------------------------------------------
+do $funcoes$
+declare
+  r record;
+begin
+  for r in
+    select tg.tgname, c.relname
+      from pg_trigger tg
+      join pg_class c on c.oid = tg.tgrelid
+      join pg_namespace n on n.oid = c.relnamespace
+      join pg_proc p on p.oid = tg.tgfoid
+     where n.nspname = 'public'
+       and not tg.tgisinternal
+       and p.proname in ('etiqueta_vinculo_conferir_empresa', 'visao_salva_unica_padrao')
+  loop
+    execute format('drop trigger if exists %I on public.%I', r.tgname, r.relname);
+  end loop;
+  for r in select unnest(array['etiqueta_vinculo_conferir_empresa', 'visao_salva_unica_padrao']) as nome
+  loop
+    execute format('drop function if exists public.%I() cascade', r.nome);
+  end loop;
+end;
+$funcoes$;
+
 do $rb$
 declare
   v_falhas text[] := '{}';
