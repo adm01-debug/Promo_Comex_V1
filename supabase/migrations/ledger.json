@@ -194,21 +194,6 @@
       "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
-      "arquivo": "20261230090000_configuracao_e_excecao.sql",
-      "aplicada_em": null,
-      "sha256": "4c240f65d91d56f8c334939a1abc1e9308f8d75d11d960bed3b5e49601a4ff9b"
-    },
-    {
-      "arquivo": "20261230091000_comentario_e_atividade.sql",
-      "aplicada_em": null,
-      "sha256": "d94352fa34b2b2adf128fe575d26a1955b9f9a56b11f1084a6b81038360bf8ae"
-    },
-    {
-      "arquivo": "20261230092000_etiqueta_visao_preferencia.sql",
-      "aplicada_em": null,
-      "sha256": "aefc4dc5619628e3c043a6081e426f996db31bce3789f38d55eb8f555fb1fb9a"
-    },
-    {
       "arquivo": "20261230093000_moeda_cotacao.sql",
       "aplicada_em": null,
       "sha256": "c5e9a6fdadf0903ee7a7ad45a721151384aa209c820ab91fbb2fc9861fd5ec03"
@@ -549,12 +534,7 @@
       "sha256": "c0c095ba9b612b6d4fd8dc54e8310b9104f6a7a95477aaa9bc40d8dfb0bbbfac"
     },
     {
-      "arquivo": "20261230112600_dominios_logistica.sql",
-      "aplicada_em": null,
-      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
-    },
-    {
-      "arquivo": "20261230112700_dominios_logistica.sql",
+      "arquivo": "20261230112650_dominios_logistica.sql",
       "aplicada_em": null,
       "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
     },
@@ -891,7 +871,7 @@
     {
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
-      "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
+      "sha256": "e9d0a00704c54bccd14e61368a742aac2321205ed9bc3717c40d2632808661c5"
     },
     {
       "arquivo": "20261231100000_configuracao_sistema_excecao_exportacao.sql",
@@ -922,6 +902,26 @@
       "arquivo": "20261231100500_sem_papel_automatico.sql",
       "aplicada_em": "2026-12-31T13:05:00-03:00",
       "sha256": "7c0ab36f90918be07ab2fc50e28c9c34f28e8a46f56384582445ed505e7dab30"
+    },
+    {
+      "arquivo": "20261231100600_configuracao_e_excecao.sql",
+      "aplicada_em": null,
+      "sha256": "4c240f65d91d56f8c334939a1abc1e9308f8d75d11d960bed3b5e49601a4ff9b"
+    },
+    {
+      "arquivo": "20261231100700_comentario_e_atividade.sql",
+      "aplicada_em": null,
+      "sha256": "d94352fa34b2b2adf128fe575d26a1955b9f9a56b11f1084a6b81038360bf8ae"
+    },
+    {
+      "arquivo": "20261231100800_etiqueta_visao_preferencia.sql",
+      "aplicada_em": null,
+      "sha256": "aefc4dc5619628e3c043a6081e426f996db31bce3789f38d55eb8f555fb1fb9a"
+    },
+    {
+      "arquivo": "20261231120000_visoes_fonte_importador.sql",
+      "aplicada_em": null,
+      "sha256": "4796d04b49c1a9eab26a5e11a92bd604a8d863cbc87360efe2abefecea8f7817"
     }
   ]
 }

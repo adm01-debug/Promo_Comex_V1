@@ -7,7 +7,7 @@ begin;
 
 create or replace function public.registrar_atividade(
   entidade_tipo text, entidade_id uuid, tipo text, titulo text, detalhe jsonb default '{}'::jsonb)
-returns void
+returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
@@ -18,6 +18,7 @@ declare
   v_id uuid := entidade_id;
   v_processo uuid;
   v_ator uuid;
+  v_nova uuid;
 begin
   if v_tipo = '' or v_tipo !~ '^[a-z][a-z0-9_]*$' then
     raise exception 'Tipo de entidade nao reconhecido.' using errcode = 'P0001', detail = 'CX002';
@@ -41,9 +42,11 @@ begin
 
   insert into public.atividade (tenant_id, entidade_tipo, entidade_id, processo_id, tipo, titulo, detalhe, ator_id, origem, ocorrido_em)
   select p.tenant_id, v_tipo, v_id, v_processo, coalesce(nullif(btrim(tipo), ''), 'nota'),
-         left(coalesce(titulo, ''), v_teto), coalesce(detalhe, '{}'::jsonb), v_ator, 'sistema', now()
+         left(coalesce(titulo, ''), v_teto), coalesce(detalhe, '{}'::jsonb), v_ator, 'rotina', now()
     from public.processo_importacao p
-   where p.id = v_processo;
+   where p.id = v_processo
+  returning id into v_nova;
+  return v_nova;
 end;
 $$;
 

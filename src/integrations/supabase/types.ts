@@ -6826,7 +6826,7 @@ isOneToOne: false
                   ]
                 },"vw_fornecedor_resumo": {
                   Row: {
-                    "aceita_inspecao_terceiro": boolean | null,"aceita_trade_assurance": boolean | null,"cidade": string | null,"classe": string,"classe_pontuacao": number,"classe_revisada_em": string | null,"codigo": string,"email_geral": string | null,"embarques_registrados": number | null,"evidencias": number | null,"exporta_direto": boolean | null,"fornecedor_id": string,"importadores_atendidos": number | null,"ja_e_nosso_fornecedor": boolean | null,"nome": string | null,"nome_curto": string | null,"nome_local": string | null,"nota_geral": number | null,"origem": string,"pais": string | null,"provincia": string | null,"sancao_resultado": string,"sancao_triado_em": string | null,"singu_fornecedor_id": string | null,"site": string | null,"status": string,"telefone": string | null,"tem_conta_verificada": boolean,"tipo_declarado": string,"ultimo_dado": string | null,"valor_12m_usd": number | null
+                    "aceita_inspecao_terceiro": boolean | null,"aceita_trade_assurance": boolean | null,"cidade": string | null,"classe": string,"classe_pontuacao": number,"classe_revisada_em": string | null,"codigo": string,"email_geral": string | null,"embarques_registrados": number | null,"evidencias": number | null,"exporta_direto": boolean | null,"fornecedor_id": string,"importadores_atendidos": number | null,"ja_e_nosso_fornecedor": boolean | null,"nome": string,"nome_curto": string | null,"nome_local": string | null,"nota_geral": number | null,"origem": string,"pais": string | null,"provincia": string | null,"sancao_resultado": string,"sancao_triado_em": string | null,"singu_fornecedor_id": string | null,"site": string | null,"status": string,"telefone": string | null,"tem_conta_verificada": boolean,"tipo_declarado": string,"ultimo_dado": string | null,"valor_12m_usd": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -6834,7 +6834,7 @@ isOneToOne: false
                   ]
                 },"vw_importador_fornecedores": {
                   Row: {
-                    "ativa_ultimos_12m": boolean,"cidade": string | null,"classe": string,"classe_pontuacao": number,"fornecedor_id": string,"fornecedor_nome": string | null,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"ja_e_nosso_fornecedor": boolean | null,"ncms_principais": NonNullable<Json>,"nota_geral": number | null,"pais": string | null,"participacao_embarques_pct": number | null,"participacao_valor_pct": number | null,"peso_total_kg": number | null,"primeiro_embarque": string | null,"qtd_embarques": number,"recalculada_em": string,"ultimo_embarque": string | null,"valor_total_usd": number | null
+                    "ativa_ultimos_12m": boolean,"cidade": string | null,"classe": string,"classe_pontuacao": number,"fornecedor_id": string,"fornecedor_nome": string,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"ja_e_nosso_fornecedor": boolean | null,"ncms_principais": NonNullable<Json>,"nota_geral": number | null,"pais": string | null,"participacao_embarques_pct": number | null,"participacao_valor_pct": number | null,"peso_total_kg": number | null,"primeiro_embarque": string | null,"qtd_embarques": number,"recalculada_em": string,"ultimo_embarque": string | null,"valor_total_usd": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -6880,7 +6880,7 @@ isOneToOne: false
                   ]
                 },"vw_matriz_importador_fornecedor": {
                   Row: {
-                    "classe": string,"embarques": number | null,"fornecedor_id": string,"fornecedor_nome": string | null,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"importador_papel": string,"importadores_atendidos": number | null,"ultimo_embarque": string | null,"valor_usd": number | null
+                    "classe": string,"embarques": number | null,"fornecedor_id": string,"fornecedor_nome": string,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"importador_papel": string,"importadores_atendidos": number | null,"ultimo_embarque": string | null,"valor_usd": number | null
                   }
                   ComputedFields: never
                   Relationships: [
