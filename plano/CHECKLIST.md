@@ -39,7 +39,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [x] **E029** Configurar o cofre de segredos do banco e a cifragem dos dados bancários
 - [x] **E030** Configurar o Auth (e-mail, convites, senha, URLs) e criar os buckets do Storage
 - [x] **E031** Criar o script de geração de tipos do banco e as sementes de desenvolvimento (grupo, empresa, um usuário por papel)
-- [ ] **E032** Testar a base: papéis, isolamento por empresa, auditoria, gatilhos padrão e rota de eventos
+- [x] **E032** Testar a base: papéis, isolamento por empresa, auditoria, gatilhos padrão e rota de eventos
 
 ## F02
 
