@@ -1,0 +1,28 @@
+{
+  "estado": {
+    "carregando": "Carregando {{oQue}}…",
+    "semPermissao": {
+      "titulo": "Seu papel não alcança esta tela.",
+      "quemPode": "Quem pode: {{papeis}}",
+      "pedirLiberacao": "Peça a liberação ao administrador.",
+      "voltarAoPainel": "Voltar ao painel"
+    },
+    "erro": {
+      "titulo": "Não foi possível carregar {{oQue}}.",
+      "tentarDeNovo": "Tentar de novo",
+      "codigoSuporte": "Código para o suporte: {{codigo}}"
+    },
+    "vazio": {
+      "padrao": "Nada por aqui ainda."
+    }
+  },
+  "provisoria": {
+    "naoConstruida": "A tela {{titulo}} ainda não foi construída.",
+    "voltarAoPainel": "Voltar ao painel",
+    "naoCarregou": "Não foi possível carregar {{titulo}}.",
+    "tentarDeNovo": "Tentar de novo"
+  },
+  "acesso": {
+    "sair": "Sair"
+  }
+}
