@@ -79,7 +79,7 @@ select is(
 select is(
   (select count(*)::int from pg_trigger
     where tgrelid = 'public.fornecedor_exterior'::regclass and not tgisinternal),
-  5, 'cinco gatilhos: empresa, atualização, busca, espelho e codigo (E168)');
+  5, 'cinco gatilhos: empresa, atualização, busca, espelho e código');
 
 select is(
   (select relrowsecurity from pg_class where oid = 'public.fornecedor_exterior'::regclass),

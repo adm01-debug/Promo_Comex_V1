@@ -1803,14 +1803,14 @@ isOneToOne: true
                   ]
                 },"excecao_exportacao": {
                   Row: {
-                    "autorizada_por": string,"created_at": string,"created_by": string | null,"escopo": string,"evidencia_anexo_id": string | null,"id": string,"motivo": string,"revogada_em": string | null,"revogada_por": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"usuario_id": string,"valida_ate": string | null,"valida_de": string
+                    "autorizada_por": string,"created_at": string,"created_by": string | null,"escopo": string,"evidencia_anexo_id": string | null,"id": string,"motivo": string,"revogada_em": string | null,"revogada_por": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"usuario_id": string,"valida_ate": string,"valida_de": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "autorizada_por": string,"created_at"?: string,"created_by"?: string | null,"escopo": string,"evidencia_anexo_id"?: string | null,"id"?: string,"motivo": string,"revogada_em"?: string | null,"revogada_por"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id": string,"valida_ate"?: string | null,"valida_de"?: string
+                    "autorizada_por": string,"created_at"?: string,"created_by"?: string | null,"escopo": string,"evidencia_anexo_id"?: string | null,"id"?: string,"motivo": string,"revogada_em"?: string | null,"revogada_por"?: string | null,"tenant_id": string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id": string,"valida_ate": string,"valida_de"?: string
                   }
                   Update: {
-                    "autorizada_por"?: string,"created_at"?: string,"created_by"?: string | null,"escopo"?: string,"evidencia_anexo_id"?: string | null,"id"?: string,"motivo"?: string,"revogada_em"?: string | null,"revogada_por"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id"?: string,"valida_ate"?: string | null,"valida_de"?: string
+                    "autorizada_por"?: string,"created_at"?: string,"created_by"?: string | null,"escopo"?: string,"evidencia_anexo_id"?: string | null,"id"?: string,"motivo"?: string,"revogada_em"?: string | null,"revogada_por"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"usuario_id"?: string,"valida_ate"?: string,"valida_de"?: string
                   }
                   Relationships: [
                     {
@@ -6979,9 +6979,6 @@ isOneToOne: false
 "acesso_tem_papel":
 { Args: { "p_papel": string,"p_sistema"?: string }; Returns: boolean
                            },
-"adicionar_item_checklist":
-{ Args: { "dados": Json,"etapa_id": string,"processo_id": string }; Returns: string
-                           },
 "alocar_item_pedido":
 { Args: { "item_id": string,"pedido_id": string,"quantidade": number }; Returns: number
                            },
@@ -6991,14 +6988,8 @@ isOneToOne: false
 "aprovar_numerario":
 { Args: { "aprovado"?: boolean,"motivo"?: string,"numerario_id": string,"valor_aprovado"?: number }; Returns: undefined
                            },
-"atribuir_item_checklist":
-{ Args: { "item_id": string,"prazo": string,"responsavel_id": string }; Returns: undefined
-                           },
 "audit_log_conteudo_canonico":
 { Args: { "r": Omit<Database["public"]['Tables']["audit_logs"]['Row'], Database["public"]['Tables']["audit_logs"]['ComputedFields']> }; Returns: string
-                           },
-"avaliar_condicao_item":
-{ Args: { "condicao": string,"processo_id": string }; Returns: boolean
                            },
 "avancar_processo_por_evento":
 { Args: { "marco_codigo": string,"processo_id": string }; Returns: Json
@@ -7026,9 +7017,6 @@ isOneToOne: false
 { Args: { "_endpoint": string,"_identifier": string,"_max_requests"?: number,"_window_seconds"?: number }; Returns: {
               "allowed": boolean,"remaining": number,"retry_after_seconds": number
             }[]
-                           },
-"checklist_condicao_vale":
-{ Args: { "p_condicao": string,"p_processo_id": string,"p_tenant_id": string }; Returns: boolean
                            },
 "cifrar_conta":
 { Args: { "p_texto": string }; Returns: string
@@ -7070,10 +7058,7 @@ isOneToOne: false
 { Args: { "p_tenant_id": string }; Returns: number
                            },
 "confirmar_recebimento":
-{ Args: { "itens"?: Json,"origem_chamada"?: string,"recebimento_id": string }; Returns: Json
-                           },
-"contar_pendencias_processo":
-{ Args: { "p_processo_id": string }; Returns: number
+{ Args: { "itens"?: Json,"recebimento_id": string }; Returns: undefined
                            },
 "criar_processo":
 { Args: { "dados": Json,"itens"?: Json }; Returns: string
@@ -7091,7 +7076,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "decidir_inspecao":
-{ Args: { "decisao": string,"inspecao_id": string,"parecer"?: string }; Returns: undefined
+{ Args: { "inspecao_id": string,"liberar": boolean,"motivo"?: string,"parecer": string }; Returns: undefined
                            },
 "decifrar_conta":
 { Args: { "p_cifra": string }; Returns: string
@@ -7187,9 +7172,6 @@ isOneToOne: false
 "liberar_pagamento":
 { Args: { "justificativa"?: string,"pagamento_id": string }; Returns: undefined
                            },
-"licao_virar_item":
-{ Args: { "dados": Json,"etapa_id": string,"licao_id": string }; Returns: string
-                           },
 "marcar_checklist_item":
 { Args: { "anexo_id"?: string,"item_id": string,"observacao"?: string,"status": string }; Returns: undefined
                            },
@@ -7224,9 +7206,6 @@ isOneToOne: false
                            },
 "ratear_custos_processo":
 { Args: { "processo_id": string,"tipo": string }; Returns: undefined
-                           },
-"recalcular_pendencias_processo":
-{ Args: { "p_processo_id": string }; Returns: number
                            },
 "recalcular_previsoes_processo":
 { Args: { "processo_id": string }; Returns: undefined
