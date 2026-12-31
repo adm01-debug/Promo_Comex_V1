@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E037 (etiqueta, visao_salva e preferencia_usuario).
 -- Desfaz tudo o que a migration 20261230092000_etiqueta_visao_preferencia.sql criou.
@@ -79,3 +81,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

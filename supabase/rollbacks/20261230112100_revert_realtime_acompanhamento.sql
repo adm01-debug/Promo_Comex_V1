@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao da E126 (realtime do acompanhamento).
 do $rb$
 declare
@@ -24,3 +26,5 @@ begin
   end loop;
 end;
 $rb$;
+
+commit;
