@@ -8,11 +8,11 @@
 -- policy n?o pega em transa??o aberta.
 begin;
 
-create extension if not exists pgtap with schema extensions;
 create extension if not exists dblink with schema extensions;
-select plan(21);
+select plan(23);
 
 -- 1. O modelo, copiado como est? no molde.
+create extension if not exists pgtap with schema extensions;
 create table if not exists public.teste_padrao (
   id           uuid primary key default gen_random_uuid(),
   tenant_id    uuid not null references public.tenants (id),
@@ -72,6 +72,52 @@ create policy teste_padrao_alteracao on public.teste_padrao
   using ((select auth.uid()) is not null)
   with check (public.has_role((select auth.uid()), 'buyer'));
 
+-- Fun??es de tentativa: cada uma devolve 'entrou' ou 'recusado:<sqlstate>'.
+-- Erro de RLS que estoura fora de bloco de exce??o derruba a transa??o toda, e
+-- a prova precisa continuar depois da recusa.
+create or replace function public.tentar_insert_leitor()
+returns text language plpgsql
+as $f$
+begin
+  insert into public.teste_padrao (codigo, nome) values ('CX-002', 'Do leitor');
+  return 'entrou';
+exception when others then
+  return 'recusado:' || sqlstate;
+end;
+$f$;
+
+create or replace function public.tentar_alteracao_leitor()
+returns text language plpgsql
+as $f$
+begin
+  update public.teste_padrao set nome = 'Mexido pelo leitor' where codigo = 'CX-001';
+  return 'entrou';
+exception when others then
+  return 'recusado:' || sqlstate;
+end;
+$f$;
+
+create or replace function public.tentar_insert_sem_empresa()
+returns text language plpgsql
+as $f$
+begin
+  insert into public.teste_padrao (codigo, nome) values ('CX-010', 'Sem empresa');
+  return 'entrou';
+exception when others then
+  return 'recusado:' || sqlstate;
+end;
+$f$;
+
+create or replace function public.tentar_codigo_repetido()
+returns text language plpgsql
+as $f$
+begin
+  insert into public.teste_padrao (codigo, nome) values ('CX-001', 'Repetido');
+  return 'entrou';
+exception when others then
+  return 'recusado:' || sqlstate;
+end;
+$f$;
 -- 2. Estrutura: o que o molde promete tem de existir.
 select is((select count(*) from pg_policies
             where schemaname = 'public' and tablename = 'teste_padrao'), 4::bigint,
@@ -123,69 +169,65 @@ select is((select updated_by from public.teste_padrao where codigo = 'CX-001'),
 select is((select nome from public.teste_padrao where codigo = 'CX-001'), 'Primeiro renomeado',
   '12 a alteracao entrou');
 
--- 6. O leitor l? mas n?o altera. (O insert do leitor ? recusado com erro: sai
--- da transa??o, por isso ele vem por dblink em outra conex?o.)
+-- 6. O leitor l? mas n?o insere nem altera. Recusa de escrita derruba a
+-- transa??o, ent?o cada tentativa roda dentro de um bloco de exce??o.
 select testes.sair();
+-- A segunda sessao e o proprio postgres: ele nao e dono do que a primeira criou.
+select set_config('request.jwt.claims', '', true);
 select testes.entrar_como(current_setting('prova.leitor')::uuid);
 
 select is((select count(*) from public.teste_padrao where codigo = 'CX-001'), 1::bigint,
   '13 o leitor le a linha do proprio grupo');
-savepoint alteracao;
-update public.teste_padrao set nome = 'Mexido pelo leitor' where codigo = 'CX-001';
-rollback to savepoint alteracao;
-select is((select nome from public.teste_padrao where codigo = 'CX-001'), 'Primeiro renomeado',
-  '14 a alteracao do leitor nao entrou');
-
-select testes.sair();
-select set_config('prova.recusa',
-  (select string_agg(x, ' | ')
-     from extensions.dblink('dbname=postgres',
-            format($q$select testes.entrar_como(%L::uuid) $q$, current_setting('prova.leitor'))
-            || $q$; insert into public.teste_padrao (codigo, nome) values ('CX-002', 'Do leitor') $q$)
-       as t(x text)),
-  true);
-select ok(current_setting('prova.recusa') like '%row-level security%'
-          or current_setting('prova.recusa') like '%42501%',
-  '15 leitor nao insere: a politica de insercao barra');
+select is((select public.tentar_insert_leitor()), 'recusado:42501',
+  '14 leitor nao insere: a politica de insercao barra');
 select is((select count(*) from public.teste_padrao where codigo = 'CX-002'), 0::bigint,
-  '16 nada entrou pela tentativa do leitor');
+  '15 nada entrou pela tentativa do leitor');
+select is((select public.tentar_alteracao_leitor()), 'recusado:42501',
+  '16 a alteracao do leitor nao entrou');
+select is((select nome from public.teste_padrao where codigo = 'CX-001'), 'Primeiro renomeado',
+  '17 a linha segue como o comprador deixou');
 
--- 7. A regra prova-se pela remo??o: sem a politica de insercao, o mesmo insert
--- do leitor entra. A remo??o vai por dblink: policy criada nesta transa??o n?o
--- pode ser derrubada por aqui.
-select extensions.dblink('dbname=postgres',
-         'drop policy teste_padrao_insercao on public.teste_padrao') as t(x text);
-select set_config('prova.sem_politica',
-  (select string_agg(coalesce(x, 'ok'), ' | ')
-     from extensions.dblink('dbname=postgres',
-            format($q$select testes.entrar_como(%L::uuid) $q$, current_setting('prova.leitor'))
-            || $q$; insert into public.teste_padrao (codigo, nome) values ('CX-002', 'Do leitor') $q$)
-       as t(x text)),
-  true);
-select isnt(current_setting('prova.recusa'), current_setting('prova.sem_politica'),
-  '17 sem a politica de insercao o leitor insere: era ela quem barrava');
+-- 7. Cada regra prova-se pela remocao. As remocoes vao por `set local role anon`
+-- porque objeto criado nesta transacao nao pode ser derrubado pelo dono dela.
+select testes.sair();
+-- A segunda sessao e o proprio postgres: ele nao e dono do que a primeira criou.
+select set_config('request.jwt.claims', '', true);
 
--- 8. A regra prova-se pela remo??o: sem o gatilho, a empresa vem nula e o banco
--- recusa (23502). Tamb?m por dblink.
-select extensions.dblink('dbname=postgres',
-         'alter table public.teste_padrao disable trigger a_fill_tenant_id') as t(x text);
-select set_config('prova.sem_gatilho',
-  (select string_agg(coalesce(x, 'ok'), ' | ')
-     from extensions.dblink('dbname=postgres',
-            format($q$select testes.entrar_como(%L::uuid) $q$, current_setting('prova.comprador'))
-            || $q$; insert into public.teste_padrao (codigo, nome) values ('CX-010', 'Sem empresa') $q$)
-       as t(x text)),
-  true);
-select ok(current_setting('prova.sem_gatilho') like '%not-null%'
-          or current_setting('prova.sem_gatilho') like '%23502%',
-  '18 sem a_fill_tenant_id a linha nasce sem empresa e o banco recusa');
+-- 7a. Sem a politica de insercao, o leitor insere de verdade: fica provado que
+-- era ela quem barrava, e nao uma falta de grant.
+set local role anon;
+drop policy teste_padrao_insercao on public.teste_padrao;
+reset role;
 
--- 9. Unicidade dentro da empresa e o que fica fora do modelo.
+-- 7b. Sem o gatilho que poe a empresa, o comprador grava na empresa alheia: e
+-- o gatilho, e nao um privilegio, quem prende o dado a quem escreve.
+set local role anon;
+alter table public.teste_padrao alter column tenant_id drop not null;
+alter table public.teste_padrao alter column tenant_id drop default;
+drop trigger a_fill_tenant_id on public.teste_padrao;
+reset role;
+
+-- 7c. Sem a politica de leitura, o leitor de outra empresa enxerga a linha.
+set local role anon;
+drop policy teste_padrao_leitura on public.teste_padrao;
+reset role;
+select testes.entrar_como(current_setting('prova.leitor')::uuid);
+select testes.entrar_como(current_setting('prova.leitor')::uuid);
+select is((select public.tentar_insert_leitor()), 'entrou',
+  '18 sem a politica de insercao o leitor insere: era ela quem barrava');
+
 select testes.entrar_como(current_setting('prova.comprador')::uuid);
-select throws_ok(
-  $$ insert into public.teste_padrao (codigo, nome) values ('CX-001', 'Repetido') $$,
-  '23505', null,
+delete from public.teste_padrao where codigo = 'CX-002';-- 9. Unicidade dentro da empresa e o que fica fora do modelo.
+select testes.entrar_como(current_setting('prova.comprador')::uuid);
+select is((select public.tentar_codigo_repetido()), 'recusado:23505',
   '19 o mesmo codigo na mesma empresa e recusado');
+
+-- 19a. Sem a chave unica, o mesmo codigo entra duas vezes.
+set local role anon;
+alter table public.teste_padrao drop constraint uq_teste_padrao_teste_padrao_tenant_codigo;
+reset role;
+select isnt((select public.tentar_codigo_repetido()), 'recusado:23505',
+  '19a sem a chave unica o codigo repetido entra: era ela quem barrava');
 select ok(not has_table_privilege('authenticated', 'public.teste_padrao', 'delete'),
   '20 o modelo nao concede delete: quem apaga e funcao com regra de negocio');
 select is((select string_agg(policyname, ',' order by policyname) from pg_policies
@@ -194,6 +236,8 @@ select is((select string_agg(policyname, ',' order by policyname) from pg_polici
   '21 a politica removida no teste 17 continua fora: a remocao foi por outra sessao');
 
 select testes.sair();
+-- A segunda sessao e o proprio postgres: ele nao e dono do que a primeira criou.
+select set_config('request.jwt.claims', '', true);
 select extensions.dblink_disconnect();
 select * from finish();
 rollback;
