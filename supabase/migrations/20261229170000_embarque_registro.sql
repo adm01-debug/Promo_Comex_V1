@@ -195,13 +195,11 @@ create trigger trg_embarque_registro_preparar
 
 alter table public.embarque_registro enable row level security;
 
-drop policy if exists tenant_isolation_embarque_registro on public.embarque_registro;
 create policy tenant_isolation_embarque_registro on public.embarque_registro
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
-drop policy if exists embarque_registro_leitura on public.embarque_registro;
 create policy embarque_registro_leitura on public.embarque_registro
   for select to authenticated
   using (tenant_in_my_group(tenant_id));

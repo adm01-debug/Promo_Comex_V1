@@ -73,7 +73,6 @@ create trigger trg_importador_alias_normalizar
 
 alter table public.importador_alias enable row level security;
 
-drop policy if exists tenant_isolation_importador_alias on public.importador_alias;
 create policy tenant_isolation_importador_alias on public.importador_alias
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
@@ -128,8 +127,13 @@ create table public.fornecedor_alias (
 comment on table public.fornecedor_alias is
   'Como um fornecedor estrangeiro aparece escrito nas fontes. Liga o nome bruto ao cadastro em fornecedor_exterior; nome_normalizado e sempre recalculado pelo gatilho (E098).';
 
-alter table public.fornecedor_alias
-  add constraint uq_fornecedor_alias_nome_normalizado_fornecedor_id unique (nome_normalizado, fornecedor_id);
+do $guarda$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'uq_fornecedor_alias_nome_normalizado_fornecedor_id' and conrelid = 'public.fornecedor_alias'::regclass) then
+    alter table public.fornecedor_alias
+      add constraint uq_fornecedor_alias_nome_normalizado_fornecedor_id unique (nome_normalizado, fornecedor_id);
+  end if;
+end $guarda$;
 
 create index idx_fornecedor_alias_nome_normalizado_trgm
   on public.fornecedor_alias using gin (nome_normalizado extensions.gin_trgm_ops);
@@ -154,7 +158,6 @@ create trigger trg_fornecedor_alias_normalizar
 
 alter table public.fornecedor_alias enable row level security;
 
-drop policy if exists tenant_isolation_fornecedor_alias on public.fornecedor_alias;
 create policy tenant_isolation_fornecedor_alias on public.fornecedor_alias
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
