@@ -207,6 +207,16 @@
       "arquivo": "20261231100100_configuracao_editavel_e_exportar.sql",
       "aplicada_em": null,
       "sha256": "51e0d0711e1718fe629c552827d76e10150e57acf8b33fcb252c6e7a7672a6ac"
+    },
+    {
+      "arquivo": "20261231100200_comentario_e_atividade.sql",
+      "aplicada_em": "2026-12-31T10:03:00-03:00",
+      "sha256": "de5f8eae497b5776962f87bef588d0379e25ecc42c6248787b2fa8efb008a5fd"
+    },
+    {
+      "arquivo": "20261231100300_etiqueta_e_preferencias.sql",
+      "aplicada_em": "2026-12-31T10:03:00-03:00",
+      "sha256": "28cedc9290ba43c456f52e3be6899d6ba13284ebd945fd7b30d50fd66d700950"
     }
   ]
 }
