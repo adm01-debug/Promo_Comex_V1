@@ -18,9 +18,7 @@ begin
   insert into public.fonte_dados (codigo, nome, categoria, tipo, ativa)
   values ('qa_fonte', 'Fonte de Prova', 'estatistica', 'api', true) returning id into v_fonte;
   select id into v_pais from public.pais order by nome_pt limit 1;
-  -- A empresa de prova nasce aqui: o repositorio nao semeia tenant e o teste
-  -- nao pode depender de dado deixado por outro arquivo.
-  v_tenant := testes.criar_empresa('Empresa Teste Visoes Fonte');
+  select id into v_tenant from public.tenants order by created_at limit 1;
   v_ncm := '84713012';
   v_mes := date_trunc('month', current_date)::date;
 
