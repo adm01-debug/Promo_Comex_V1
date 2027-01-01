@@ -295,7 +295,7 @@ begin
     select t.id, 'prova_valor_errado', '"texto"'::jsonb, 'prova', 'numero', 'admin'
       from public.tenants t limit 1;
     v_falhas := v_falhas || array['E033: valor texto aceito como numero'];
-  exception when check_violation or raise_exception then
+  exception when check_violation or raise_exception or data_exception then
     null;
   end;
 
