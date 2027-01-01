@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -35,7 +35,7 @@ export type Database = {
                     "acao"?: string,"antes"?: Json | null,"ator_user_id"?: string | null,"colaborador_id"?: string | null,"criado_em"?: string,"depois"?: Json | null,"entidade"?: string,"entidade_id"?: string | null,"id"?: number,"origem"?: string | null,"tenant_id"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"acesso_delegacao": {
                   Row: {
@@ -49,7 +49,7 @@ export type Database = {
                     "criado_em"?: string,"de_colaborador"?: string,"fim"?: string,"id"?: string,"inicio"?: string,"papeis"?: (string)[],"para_colaborador"?: string,"revogada_em"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"acesso_papeis": {
                   Row: {
@@ -63,7 +63,7 @@ export type Database = {
                     "ativo"?: boolean,"atualizado_em"?: string,"colaborador_id"?: string,"desde"?: string,"id"?: string,"origem_evento_id"?: string | null,"papel"?: string,"sistema"?: string,"valido_ate"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"acesso_usuario": {
                   Row: {
@@ -77,7 +77,7 @@ export type Database = {
                     "ativo"?: boolean,"atualizado_em"?: string,"auth_user_id"?: string | null,"cargo_id"?: string | null,"chefe_id"?: string | null,"colaborador_id"?: string | null,"departamento_id"?: string | null,"dp_atualizado_em"?: string | null,"dp_colaborador_id"?: string | null,"email"?: string,"situacao"?: string | null,"time_id"?: string | null,"user_id"?: string | null,"valido_ate"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"alerta": {
                   Row: {
@@ -295,7 +295,7 @@ isOneToOne: false
                     "atualizado_em"?: string,"id"?: boolean,"registro_hash"?: string,"sequencia"?: number
                   }
                   Relationships: [
-                    
+
                   ]
                 },"beneficio_fiscal_uf": {
                   Row: {
@@ -329,7 +329,7 @@ isOneToOne: false
                     "buscado_por_id"?: string | null,"codigo"?: string | null,"concluida_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"duracao_ms"?: number | null,"estado"?: string,"execucao_id"?: string | null,"executada_em"?: string,"filtros"?: NonNullable<Json>,"id"?: number,"itens_encontrados"?: number,"itens_lidos"?: number,"lista_id"?: string | null,"motivo_falha_md"?: string | null,"plataforma"?: Database["public"]['Enums']["plataforma_fornecedor"],"termo"?: string,"termo_normalizado"?: string,"termos_uso_md"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"url_busca"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"busca_plataforma_passo": {
                   Row: {
@@ -383,7 +383,7 @@ isOneToOne: false
                     "coluna"?: string,"comentario"?: string,"criado_em"?: string,"dono"?: string,"entidade"?: string,"tipo"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"classificacao_fiscal_parecer": {
                   Row: {
@@ -743,7 +743,7 @@ isOneToOne: false
                     "chave_negocio"?: string | null,"criado_em"?: string,"dono"?: string,"tipo"?: string,"versao"?: number
                   }
                   Relationships: [
-                    
+
                   ]
                 },"cotacao_cambio_instituicao": {
                   Row: {
@@ -983,7 +983,7 @@ isOneToOne: false
                     "error_count"?: number,"job_name"?: string,"last_error"?: string | null,"last_run_at"?: string,"last_status"?: string,"run_count"?: number,"success_count"?: number,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"cron_watchdog_seen": {
                   Row: {
@@ -997,7 +997,7 @@ isOneToOne: false
                     "first_seen"?: string,"jobid"?: number,"jobname"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"custo_categoria": {
                   Row: {
@@ -1307,7 +1307,7 @@ isOneToOne: false
                     "id"?: boolean,"payload"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"dependency_health_history": {
                   Row: {
@@ -1321,7 +1321,7 @@ isOneToOne: false
                     "barrel_imports"?: number,"created_at"?: string,"created_by"?: string | null,"drift_count"?: number,"generated_at"?: string,"id"?: string,"payload"?: NonNullable<Json>
                   }
                   Relationships: [
-                    
+
                   ]
                 },"despesa_parceiro": {
                   Row: {
@@ -1429,7 +1429,7 @@ isOneToOne: false
                     "aplica_modais"?: (string)[],"aplica_modalidades"?: (string)[],"ativo"?: boolean,"campos_conferencia"?: NonNullable<Json>,"codigo"?: string,"created_at"?: string,"created_by"?: string | null,"descricao_md"?: string,"emissor"?: string,"etapa_exigida_codigo"?: string | null,"id"?: string,"nome"?: string,"nome_en"?: string | null,"ordem"?: number | null,"original_fisico"?: boolean,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"edge_function_calls": {
                   Row: {
@@ -1443,7 +1443,7 @@ isOneToOne: false
                     "checked_at"?: string | null,"fired_at"?: string,"function_name"?: string,"outcome"?: string | null,"request_id"?: number,"status_code"?: number | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"embarque": {
                   Row: {
@@ -1771,7 +1771,7 @@ isOneToOne: false
                     "ativo"?: boolean,"criado_em"?: string,"max_tentativas"?: number,"nome"?: string,"nome_chave"?: string,"segredo_env"?: string,"tipos"?: (string)[],"url"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"evento_inbox": {
                   Row: {
@@ -1785,7 +1785,7 @@ isOneToOne: false
                     "dados"?: NonNullable<Json>,"evento_id"?: string,"ids"?: NonNullable<Json>,"motivo"?: string | null,"ocorrido_em"?: string | null,"origem"?: string | null,"processado_em"?: string | null,"recebido_em"?: string,"tipo"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"evento_inbox_erros": {
                   Row: {
@@ -1819,7 +1819,7 @@ isOneToOne: true
                     "chave_negocio"?: string | null,"criado_em"?: string,"dados"?: Json | null,"evento_id"?: string | null,"id"?: number,"ids"?: Json | null,"motivo"?: string,"origem"?: string | null,"republicado_em"?: string | null,"tipo"?: string,"versao"?: number | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"excecao_exportacao": {
                   Row: {
@@ -2007,7 +2007,7 @@ isOneToOne: false
                     "ativa"?: boolean,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"categoria"?: string,"cobertura_md"?: string | null,"codigo"?: string,"configuracao"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"custo_por_consulta_usd"?: number | null,"frequencia_cron"?: string | null,"id"?: string,"limite_requisicoes"?: string | null,"motivo_cancelamento"?: string | null,"nome"?: string,"orcamento_mensal_usd"?: number | null,"paga"?: boolean,"prioridade"?: number,"termos_uso_md"?: string | null,"tipo"?: string,"ultima_execucao_em"?: string | null,"ultima_situacao"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"url_base"?: string | null,"url_documentacao"?: string | null,"variavel_segredo"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"fonte_execucao": {
                   Row: {
@@ -2719,7 +2719,7 @@ isOneToOne: false
                     "ativo"?: boolean,"codigo"?: string,"created_at"?: string,"created_by"?: string | null,"desembaraco_exportacao"?: string,"frete_por_conta"?: string,"id"?: string,"nome"?: string,"ordem"?: number | null,"orientacao_md"?: string | null,"recomendado"?: boolean,"responsabilidades"?: NonNullable<Json>,"seguro_por_conta"?: string,"so_aquaviario"?: boolean,"transferencia_risco"?: string,"updated_at"?: string,"updated_by"?: string | null,"versao"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"indice_frete": {
                   Row: {
@@ -3263,7 +3263,7 @@ isOneToOne: false
                     "api_url"?: string | null,"api_variavel_segredo"?: string | null,"conferido_em"?: string | null,"conferido_estado"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"idiomas"?: (string)[],"intervalo_ms"?: number,"liberado_em"?: string | null,"liberado_por_id"?: string | null,"modo"?: string,"nome"?: string,"nota_liberacao_md"?: string | null,"paginas_por_busca"?: number,"pais"?: string,"parametros"?: NonNullable<Json>,"plataforma"?: Database["public"]['Enums']["plataforma_fornecedor"],"respeita_robots"?: boolean,"seletores"?: NonNullable<Json>,"termos_uso_md"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"url_base"?: string,"url_busca_padrao"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"medida_defesa_comercial": {
                   Row: {
@@ -3317,7 +3317,7 @@ isOneToOne: false
                     "ativo"?: boolean,"casas_decimais"?: number,"codigo"?: string,"codigo_bcb"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nome"?: string,"simbolo"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"monitoramento": {
                   Row: {
@@ -3425,7 +3425,7 @@ isOneToOne: false
                     "ativo"?: boolean,"busca"?: unknown,"capitulo"?: string,"codigo"?: string,"created_at"?: string,"created_by"?: string | null,"descricao"?: string,"descricao_completa"?: string | null,"gifts_ncm_id"?: string | null,"id"?: string,"posicao"?: string,"subposicao"?: string,"unidade_estatistica"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vigencia_fim"?: string | null,"vigencia_inicio"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"ncm_aliquota": {
                   Row: {
@@ -3645,7 +3645,7 @@ isOneToOne: false
                     "cnpj_matriz"?: string | null,"created_at"?: string | null,"id"?: string,"logo_url"?: string | null,"name"?: string,"razao_social"?: string | null,"settings"?: Json | null,"slug"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"orgao_anuente": {
                   Row: {
@@ -3659,7 +3659,7 @@ isOneToOne: false
                     "ativo"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"nome"?: string,"orientacao_md"?: string | null,"sigla"?: string,"sistema_licenca"?: string | null,"site"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"outbox": {
                   Row: {
@@ -3673,7 +3673,7 @@ isOneToOne: false
                     "chave_unica"?: string,"dados"?: NonNullable<Json>,"evento_id"?: string,"ids"?: NonNullable<Json>,"ocorrido_em"?: string,"origem"?: string,"tipo"?: string,"versao"?: number
                   }
                   Relationships: [
-                    
+
                   ]
                 },"outbox_entregas": {
                   Row: {
@@ -3817,7 +3817,7 @@ isOneToOne: false
                     "acordo_preferencial"?: boolean,"ativo"?: boolean,"cancelado_em"?: string | null,"cancelado_por"?: string | null,"codigo_bacen"?: string | null,"codigo_iso2"?: string,"codigo_iso3"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"nome_en"?: string,"nome_local"?: string | null,"nome_pt"?: string,"observacao"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"parametro_fiscal": {
                   Row: {
@@ -3831,7 +3831,7 @@ isOneToOne: false
                     "base_legal"?: string,"chave"?: string,"conferido_em"?: string | null,"conferido_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"fonte_url"?: string | null,"id"?: string,"observacao"?: string | null,"unidade"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"valor_json"?: Json | null,"valor_numero"?: number | null,"vigencia_fim"?: string | null,"vigencia_inicio"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"parceiro": {
                   Row: {
@@ -4091,7 +4091,7 @@ isOneToOne: false
                     "action"?: string,"created_at"?: string,"description"?: string | null,"id"?: string,"module"?: string,"name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"plano_importacao": {
                   Row: {
@@ -5105,7 +5105,7 @@ isOneToOne: false
                     "blocked"?: boolean,"created_at"?: string,"endpoint"?: string,"id"?: string,"ip_address"?: string,"request_count"?: number,"retry_after"?: string | null,"user_agent"?: string | null,"user_id"?: string | null,"window_start"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"recebimento": {
                   Row: {
@@ -5245,7 +5245,7 @@ isOneToOne: false
                     "base_legal"?: string | null,"codigo"?: string,"created_at"?: string,"created_by"?: string | null,"descricao_md"?: string | null,"id"?: string,"nome"?: string,"tributos_aplicaveis"?: (string)[],"updated_at"?: string,"updated_by"?: string | null,"versao_formula"?: string,"vigencia_fim"?: string | null,"vigencia_inicio"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"regra_alerta": {
                   Row: {
@@ -5961,7 +5961,7 @@ isOneToOne: false
                     "atualizado_em"?: string,"origem_evento_id"?: string | null,"singu_empresa_id"?: string,"transferida_em"?: string,"vendedor_colaborador_id"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_checklist": {
                   Row: {
@@ -6035,7 +6035,7 @@ isOneToOne: false
                     "atualizado_em"?: string,"chave"?: string,"descricao"?: string | null,"valor"?: NonNullable<Json>
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_eventos": {
                   Row: {
@@ -6069,7 +6069,7 @@ isOneToOne: false
                     "atualizado_em"?: string,"cidade"?: string | null,"data"?: string,"dp_feriado_id"?: string | null,"id"?: string,"nome"?: string | null,"origem"?: string | null,"removido_em"?: string | null,"uf"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_ferias": {
                   Row: {
@@ -6083,7 +6083,7 @@ isOneToOne: false
                     "atualizado_em"?: string,"colaborador_id"?: string,"dp_ferias_id"?: string,"fim"?: string,"inicio"?: string,"ocorrido_em"?: string,"situacao"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_inbox": {
                   Row: {
@@ -6097,7 +6097,7 @@ isOneToOne: false
                     "dados"?: NonNullable<Json>,"evento_id"?: string,"origem"?: string | null,"processado_em"?: string | null,"recebido_em"?: string,"resultado"?: Json | null,"tipo"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_modelos_aviso": {
                   Row: {
@@ -6111,7 +6111,7 @@ isOneToOne: false
                     "aprovado_em"?: string | null,"aprovado_por_id"?: string | null,"ativo"?: boolean,"canal"?: string,"criado_em"?: string,"id"?: string,"nome"?: string,"sistema"?: string,"texto"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_motivos_cancelamento": {
                   Row: {
@@ -6165,7 +6165,7 @@ isOneToOne: true
                     "ativo"?: boolean,"cargo_id"?: string | null,"criado_em"?: string,"departamento_id"?: string | null,"distribuicao"?: string,"exigir_resultado"?: string,"id"?: string,"limite_por_pessoa"?: number | null,"nome"?: string,"posicao"?: number,"sistema"?: string,"slug"?: string | null,"time_id"?: string,"tipo"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_robo_execucoes": {
                   Row: {
@@ -6283,7 +6283,7 @@ isOneToOne: false
                     "atualizado_em"?: string,"chave"?: string,"ultimo_colaborador_id"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_times_dp": {
                   Row: {
@@ -6297,7 +6297,7 @@ isOneToOne: false
                     "atualizado_em"?: string,"dp_departamento"?: string,"time_id"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"tarefas": {
                   Row: {
@@ -6401,7 +6401,7 @@ isOneToOne: false
                     "altura_int_m"?: number | null,"ativo"?: boolean,"carga_max_kg"?: number | null,"codigo"?: string,"comprimento_int_m"?: number | null,"created_at"?: string,"created_by"?: string | null,"descricao"?: string,"id"?: string,"largura_int_m"?: number | null,"tara_kg"?: number | null,"teu"?: number | null,"updated_at"?: string,"updated_by"?: string | null,"volume_util_m3"?: number | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"trading_contrato": {
                   Row: {
@@ -6509,7 +6509,7 @@ isOneToOne: false
                     "ativo"?: boolean,"base_legal"?: string | null,"codigo"?: string,"created_at"?: string,"created_by"?: string | null,"esfera"?: string,"id"?: string,"nome"?: string,"ordem_calculo"?: number,"recuperavel_lucro_real"?: boolean,"recuperavel_presumido"?: boolean,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"uf": {
                   Row: {
@@ -6523,7 +6523,7 @@ isOneToOne: false
                     "cancelado_em"?: string | null,"cancelado_por"?: string | null,"codigo_ibge"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"nome"?: string,"regiao"?: string,"sigla"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"unidade_medida": {
                   Row: {
@@ -6537,7 +6537,7 @@ isOneToOne: false
                     "ativo"?: boolean,"codigo"?: string,"codigo_siscomex"?: string | null,"created_at"?: string,"created_by"?: string | null,"fator_para_base"?: number | null,"id"?: string,"nome"?: string,"tipo"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+
                   ]
                 },"user_organizations": {
                   Row: {
@@ -6571,7 +6571,7 @@ isOneToOne: false
                     "created_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["app_role"],"user_id"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"user_tenants": {
                   Row: {
@@ -6755,7 +6755,7 @@ isOneToOne: false
                     "created_at"?: string,"error_message"?: string | null,"id"?: string,"idempotency_key"?: string,"request_headers"?: Json | null,"response_payload"?: Json | null,"source"?: string,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 }
           }
@@ -6766,31 +6766,31 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"evento_fila_saude": {
                   Row: {
-                    "ativo": boolean,"com_erro": number | null,"destino": string,"idade_minutos": number | null,"mortos": number | null,"pendentes": number | null,"sem_destino": number | null
+                    "ativo": boolean,"com_erro": number,"destino": string,"idade_minutos": number,"mortos": number,"pendentes": number,"sem_destino": number | null
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"evento_inbox_sem_tratador": {
                   Row: {
-                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number | null,"tipo": string
+                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number,"tipo": string
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"evento_rota_entrada": {
                   Row: {
-                    "origem": string | null,"testes_recebidos": number | null,"ultimo_teste_recebido_em": string | null
+                    "origem": string | null,"testes_recebidos": number,"ultimo_teste_recebido_em": string | null
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"evento_rota_saude": {
                   Row: {
@@ -6798,15 +6798,15 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"tarefa_inbox_sem_tratador": {
                   Row: {
-                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number | null,"tipo": string
+                    "mais_antigo": string | null,"mais_recente": string | null,"origem": string | null,"quantidade": number,"tipo": string
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"vw_chaves_sem_dono": {
                   Row: {
@@ -6814,7 +6814,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"vw_fonte_saude": {
                   Row: {
@@ -6828,19 +6828,19 @@ isOneToOne: false
                            "ativa"?: boolean | null,"buscas_com_falha_24h"?: never,"categoria"?: string | null,"consumo_mes_usd"?: never,"erros_24h"?: never,"fila_processamento"?: never,"fonte_codigo"?: string | null,"fonte_nome"?: string | null,"teto_mes_usd"?: never,"ultima_execucao_em"?: string | null,"ultima_situacao"?: string | null
                          }
                         Relationships: [
-                    
+
                   ]
                 },"vw_fornecedor_resumo": {
                   Row: {
-                    "aceita_inspecao_terceiro": boolean | null,"aceita_trade_assurance": boolean | null,"cidade": string | null,"classe": string,"classe_pontuacao": number,"classe_revisada_em": string | null,"codigo": string,"email_geral": string | null,"embarques_registrados": number | null,"evidencias": number | null,"exporta_direto": boolean | null,"fornecedor_id": string,"importadores_atendidos": number | null,"ja_e_nosso_fornecedor": boolean | null,"nome": string | null,"nome_curto": string | null,"nome_local": string | null,"nota_geral": number | null,"origem": string,"pais": string | null,"provincia": string | null,"sancao_resultado": string,"sancao_triado_em": string | null,"singu_fornecedor_id": string | null,"site": string | null,"status": string,"telefone": string | null,"tem_conta_verificada": boolean,"tipo_declarado": string,"ultimo_dado": string | null,"valor_12m_usd": number | null
+                    "aceita_inspecao_terceiro": boolean | null,"aceita_trade_assurance": boolean | null,"cidade": string | null,"classe": string,"classe_pontuacao": number,"classe_revisada_em": string | null,"codigo": string,"email_geral": string | null,"embarques_registrados": number | null,"evidencias": number | null,"exporta_direto": boolean | null,"fornecedor_id": string,"importadores_atendidos": number | null,"ja_e_nosso_fornecedor": boolean | null,"nome": string,"nome_curto": string | null,"nome_local": string | null,"nota_geral": number | null,"origem": string,"pais": string | null,"provincia": string | null,"sancao_resultado": string,"sancao_triado_em": string | null,"singu_fornecedor_id": string | null,"site": string | null,"status": string,"telefone": string | null,"tem_conta_verificada": boolean,"tipo_declarado": string,"ultimo_dado": string | null,"valor_12m_usd": number | null
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 },"vw_importador_fornecedores": {
                   Row: {
-                    "ativa_ultimos_12m": boolean,"cidade": string | null,"classe": string,"classe_pontuacao": number,"fornecedor_id": string,"fornecedor_nome": string | null,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"ja_e_nosso_fornecedor": boolean | null,"ncms_principais": NonNullable<Json>,"nota_geral": number | null,"pais": string | null,"participacao_embarques_pct": number | null,"participacao_valor_pct": number | null,"peso_total_kg": number | null,"primeiro_embarque": string | null,"qtd_embarques": number,"recalculada_em": string,"ultimo_embarque": string | null,"valor_total_usd": number | null
+                    "ativa_ultimos_12m": boolean,"cidade": string | null,"classe": string,"classe_pontuacao": number,"fornecedor_id": string,"fornecedor_nome": string,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"ja_e_nosso_fornecedor": boolean | null,"ncms_principais": NonNullable<Json>,"nota_geral": number | null,"pais": string | null,"participacao_embarques_pct": number | null,"participacao_valor_pct": number | null,"peso_total_kg": number | null,"primeiro_embarque": string | null,"qtd_embarques": number,"recalculada_em": string,"ultimo_embarque": string | null,"valor_total_usd": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -6882,11 +6882,11 @@ isOneToOne: false
                            "achados_nao_vistos"?: never,"cnpjs"?: never,"codigo"?: string | null,"dados_recalculados_em"?: never,"embarques_12m"?: never,"fontes"?: never,"fornecedores_conhecidos"?: never,"importador_id"?: string | null,"monitorado"?: boolean | null,"nome_comercial"?: string | null,"papel"?: string | null,"prioridade"?: number | null,"razao_social_principal"?: string | null,"relacoes_ativas_12m"?: never,"segmento"?: string | null,"ufs"?: never,"ultimo_dado"?: never,"valor_12m_usd"?: never
                          }
                         Relationships: [
-                    
+
                   ]
                 },"vw_matriz_importador_fornecedor": {
                   Row: {
-                    "classe": string,"embarques": number | null,"fornecedor_id": string,"fornecedor_nome": string | null,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"importador_papel": string,"importadores_atendidos": number | null,"ultimo_embarque": string | null,"valor_usd": number | null
+                    "classe": string,"embarques": number | null,"fornecedor_id": string,"fornecedor_nome": string,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"importador_papel": string,"importadores_atendidos": number | null,"ultimo_embarque": string | null,"valor_usd": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -6948,7 +6948,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-                    
+
                   ]
                 }
           }
@@ -7591,7 +7591,7 @@ export type CompositeTypes<
 export const Constants = {
   "graphql_public": {
           Enums: {
-            
+
           }
         },"public": {
           Enums: {
