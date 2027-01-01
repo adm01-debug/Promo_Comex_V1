@@ -47,6 +47,18 @@ describe("mapa-repo", () => {
     expect(avisos).toContain("z");
   });
 
+  it("ignora pastas locais da CLI do Supabase (.branches e .temp)", () => {
+    const raiz = repoDeMentira([
+      "supabase/config.toml",
+      "supabase/.temp/x",
+      "supabase/.branches/y",
+      "README.md",
+    ]);
+    const texto = renderizarMapa(raiz).texto;
+    expect(texto).toMatch(/\| `supabase\/` \|.*\| 1 \|/);
+    expect(texto).not.toMatch(/\.temp|supabase\/\.branches/);
+  });
+
   it("nao conta a si mesmo: docs/agentes fica fora do mapa", () => {
     const raiz = repoDeMentira(["docs/x.md", "src/app.ts", "README.md"]);
     const antes = renderizarMapa(raiz, { profundidade: 2 }).texto;

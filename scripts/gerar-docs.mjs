@@ -25,6 +25,9 @@ export const IGNORADAS = new Set([
   "test-results",
   ".impeccable",
   ".worktrees",
+  // Criadas pela CLI do Supabase (`db start`, `test db`): estao no .gitignore e nao sao do repo.
+  ".branches",
+  ".temp",
 ]);
 
 // Arquivos gerados em tempo de execucao do TypeScript (`tsc -b`) e similares, fora do git.
