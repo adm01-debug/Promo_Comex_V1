@@ -1,3 +1,5 @@
+begin;
+
 -- Reversão da E026: tira a trilha de auditoria, o registro de segurança e a âncora.
 -- Ordem inversa da criação: gatilhos antes das funções, tabelas depois.
 -- `comex_marcar_atualizacao` (E017) e `has_role` (E019) ficam.
@@ -60,3 +62,5 @@ begin
   end if;
 end
 $prova$;
+
+commit;

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap;
 
-select plan(20);
+select plan(21);
 
 -- ------------------------------------------------------------------
 -- Estrutura.
@@ -55,8 +55,14 @@ select has_index('public', 'importador_nacional', 'idx_importador_nacional_singu
 select is(
   (select count(*)::int from pg_trigger
     where tgrelid = 'public.importador_nacional'::regclass
-      and not tgisinternal),
-  1, 'só o gatilho de atualização');
+      and not tgisinternal and tgname <> 'z_gerar_codigo'),
+  1, 's? o gatilho de atualiza??o');
+-- E168: o segundo e o codigo automatico, que nasce em toda tabela com codigo.
+select is(
+  (select count(*)::int from pg_trigger
+    where tgrelid = 'public.importador_nacional'::regclass
+      and tgname = 'z_gerar_codigo' and tgfoid = (select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'preencher_codigo' and p.pronargs = 0)),
+  1, 'z_gerar_codigo preenche o codigo do importador');
 
 select is(
   (select relrowsecurity from pg_class where oid = 'public.importador_nacional'::regclass),

@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E103 (homologacao_anatel).
 -- Desfaz tudo o que a migration 20261229230000_homologacao_anatel.sql criou.
@@ -54,3 +56,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;
