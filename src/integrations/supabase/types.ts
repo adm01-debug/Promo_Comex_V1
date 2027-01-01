@@ -7058,7 +7058,7 @@ isOneToOne: false
 { Args: { "p_tenant_id": string }; Returns: number
                            },
 "confirmar_recebimento":
-{ Args: { "itens"?: Json,"recebimento_id": string }; Returns: undefined
+{ Args: { "itens"?: Json,"origem_chamada"?: string,"recebimento_id": string }; Returns: Json
                            },
 "criar_processo":
 { Args: { "dados": Json,"itens"?: Json }; Returns: string
