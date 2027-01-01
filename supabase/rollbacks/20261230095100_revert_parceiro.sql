@@ -22,7 +22,13 @@ begin
    where c.contype = 'f'
      and n.nspname = 'public'
      and r.relname = 'parceiro'
-     and c.conrelid <> 'public.parceiro'::regclass::oid;
+     and c.conrelid <> 'public.parceiro'::regclass::oid
+     and not exists (
+       select 1 from pg_class f
+        where f.oid = c.conrelid
+          and f.relname = 'empresa_habilitacao'
+          and f.relnamespace = n.oid
+     );
 
   if v_dep > 0 then
     raise exception 'E063: % chave(s) estrangeira(s) externa(s) dependem de parceiro; reverta-as antes.', v_dep;
