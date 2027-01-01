@@ -8,7 +8,9 @@
 --   3. nao gravava o marco 'conferido';
 --   4. nao exigia quantidade_recebida nos itens;
 --   5. nao abria ocorrencia nem reclamacao ao fornecedor na divergencia;
---   6. devolvia void em vez de jsonb.
+--   6. devolvia void em vez de jsonb;
+--   7. gravava severidade 'alto' no alerta, fora do dominio severidade (e 'alta');
+--   8. inseria o alerta sem regra_id (NOT NULL) e com chave_dedup fora do formato da E164.
 -- Idempotente. Reversao em supabase/rollbacks/20270101140000_revert_confirmar_recebimento.sql
 
 begin;
@@ -205,12 +207,25 @@ begin
       returning id into v_rec;
     end if;
 
-    insert into public.alerta (tenant_id, entidade_tipo, entidade_id, processo_id, severidade, titulo, mensagem,
+    -- regra 'recebimento_divergencia' (a carga das 49 regras e da E217; aqui entra so a desta
+    -- funcao, para o alerta ter regra de verdade e a rotina de alertas poder expirar o aviso)
+    insert into public.regra_alerta (tenant_id, codigo, nome, descricao_md, tipo, gatilho, parametros,
+      severidade, canais, papeis_destino, avisa_externos, cria_ocorrencia, cria_tarefa, orientacao_md)
+    values (v_r.tenant_id, 'RECEBIMENTO_DIVERGENCIA', 'Recebimento com divergencia',
+      'Dispara quando a conferencia do recebimento fecha com falta, avaria ou item fora da especificacao. '
+      || 'Padrao: alerta para a empresa assim que o recebimento e conferido.',
+      'divergencia', 'evento', '{}'::jsonb, 'alta', array['sistema', 'email'], array['responsavel'],
+      false, true, true,
+      'Confira a ocorrencia e a reclamacao abertas com o fornecedor, reuna as fotos e a contagem e responda dentro '
+      || 'do prazo de reclamacao do pedido. Antes de decidir com dinheiro, confirmar com o despachante e com o contador.')
+    on conflict (codigo) do nothing;
+    insert into public.alerta (tenant_id, regra_id, entidade_tipo, entidade_id, processo_id, severidade, titulo, mensagem,
       chave_dedup, status, vence_em)
-    values (v_r.tenant_id, 'recebimento', v_r.id, v_r.processo_id, 'alto', 'Recebimento com divergencia',
+    select v_r.tenant_id, g.id, 'recebimento', v_r.id, v_r.processo_id, 'alta', 'Recebimento com divergencia',
       'O recebimento tem ' || v_div::text || ' item(ns) com divergencia ou avaria.',
-      'RECEBIMENTO_DIVERGENCIA:' || v_r.id::text, 'aberto', current_date)
-    on conflict do nothing;
+      'RECEBIMENTO_DIVERGENCIA|recebimento:' || v_r.id::text || '|conferido', 'aberto', current_date
+      from public.regra_alerta g where g.codigo = 'RECEBIMENTO_DIVERGENCIA'
+    on conflict (chave_dedup) do nothing;
   end if;
 
   perform public.registrar_atividade('recebimento', v_r.id, 'recebimento',
