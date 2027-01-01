@@ -210,7 +210,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [ ] **E167** Criar as chaves estrangeiras tardias listadas em fks_tardias.md
 - [ ] **E168** Criar gerar_codigo e os gatilhos de código automático nas tabelas com coluna codigo
 - [ ] **E169** Criar registrar_atividade e os gatilhos de atividade nas tabelas principais
-- [ ] **E170** Criar instanciar_checklist_etapa e marcar_checklist_item
+- [x] **E170** Criar instanciar_checklist_etapa e marcar_checklist_item
 - [ ] **E171** Criar validar_saida_etapa
 - [ ] **E172** Criar mover_processo_etapa e avancar_processo_por_evento
 - [ ] **E173** Criar registrar_marco e recalcular_previsoes_processo
@@ -221,7 +221,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [ ] **E178** Criar registrar_evento_rastreio e calcular_free_time
 - [ ] **E179** Criar executar_conferencia_cruzada e confirmar_recebimento
 - [ ] **E180** Criar verificar_conformidade_produto e verificar_conformidade_processo
-- [ ] **E181** Criar sugerir_riscos_processo e decidir_inspecao
+- [x] **E181** Criar sugerir_riscos_processo e decidir_inspecao
 - [ ] **E182** Criar o gatilho registrar_alteracao_dado_bancario e as funções propor_dado_bancario, verificar_dado_bancario, fornecedor_dado_bancario_ler, liberar_pagamento e registrar_envio_pagamento
 - [ ] **E183** Criar vincular_cambio_pagamento, aprovar_numerario, aprovar_despesa_parceiro e os gatilhos de saldo do contrato de câmbio
 - [ ] **E184** Criar ratear_custos_processo e fechar_processo
@@ -259,8 +259,8 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 - [ ] **E213** Carregar órgãos anuentes, exigências por NCM de brindes e medidas de defesa comercial
 - [ ] **E214** Carregar os tipos de documento com os campos de conferência
 - [ ] **E215** Carregar as categorias de custo
-- [ ] **E216** Carregar as etapas do Kanban, os marcos e a lista de verificação de cada etapa
-- [ ] **E217** Carregar a biblioteca de riscos e as regras de alerta
+- [x] **E216** Carregar as etapas do Kanban, os marcos e a lista de verificação de cada etapa
+- [x] **E217** Carregar a biblioteca de riscos e as regras de alerta
 - [ ] **E218** Carregar o glossário, os artigos do manual e as dicas contextuais
 - [ ] **E219** Carregar os modelos de lista de verificação e os modelos de mensagem em inglês e chinês
 - [ ] **E220** Carregar feriados e paradas de 2027 e os dados de demonstração para desenvolvimento

@@ -13,6 +13,10 @@ Registro de execução do plano de `plano/`. A rotina de fechamento de cada etap
 | E005 | aguardando dono | 27/12/2026 | #13 | Supabase CLI 3.8.0, `supabase/config.toml`, `docs/banco/` |
 | E006 | aguardando dono | 27/12/2026 | #13 | `vite build` código 0; página de estado em `src/App.tsx` |
 | E007 | aguardando dono | 27/12/2026 | #13 | `npx tsc -b` código 0; ESLint com a trava de `service_role` |
+| E170 | feito | 01/01/2027 | #61 | `supabase/migrations/20270101100000_completa_checklist_inspecao.sql`; `completa_checklist_inspecao.test.sql` 29 assercoes; suite `Tests=1194` PASS |
+| E181 | feito | 01/01/2027 | #61 | `decidir_inspecao(uuid,text,text)` em `20270101100000_completa_checklist_inspecao.sql:495`; barrar grava ocorrencia e alerta `INSPECAO_REPROVADA` |
+| E216 | feito | 01/01/2027 | #61 | `supabase/seeds/e216_*`; `carga_e216_e217.test.sql` 30 assercoes |
+| E217 | feito | 01/01/2027 | #61 | `supabase/seeds/e217_riscos_regras_alerta.sql`; `carga_e216_e217.test.sql` 30 assercoes |
 | E008 | aguardando dono | 27/12/2026 | #13 | `npx vitest run` código 0 |
 | E009 | aguardando dono | 27/12/2026 | #13 | `deno task verificar` código 0 |
 | E010 | aguardando dono | 27/12/2026 | #13 | `npm run teste:banco` → `All tests successful. Files=2, Tests=4`; teste destrutivo deu `Result: FAIL` |
