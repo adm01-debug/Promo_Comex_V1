@@ -105,11 +105,10 @@ select :'emp_rb'::uuid, r.id, i.id, 10, 0, 0
 insert into public.recebimento (tenant_id, processo_id, status, origem, conferente_id)
 select :'emp_rb'::uuid, pr.id, 'em_conferencia', 'estoki', :'u_conferente'::uuid
   from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid and pr.codigo = 'IMP-TESTE-0001';
-select set_config('testes.rec_conferente', (
-  select id::text from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'manual'
-   order by created_at, id limit 1), false);
-select set_config('testes.rec_estoki', (
-  select id::text from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'estoki'), false);
+
+-- o harness local le request.jwt.claim.sub (o do Supabase guarda claim.claims); sem ele auth.uid() volta nulo
+select set_config('request.jwt.claim.sub', :'u_conferente', false);
+select set_config('request.jwt.claim.role', 'authenticated', false);
 
 -- 01 e 02: so a assinatura nova e o anon barrado
 select has_function('public', 'confirmar_recebimento', array['uuid','jsonb','text'],
@@ -121,85 +120,118 @@ select is(has_function_privilege('anon', 'public.confirmar_recebimento(uuid,json
 select testes.entrar_como(:'u_curioso'::uuid);
 select throws_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb)',
-         current_setting('testes.rec_conferente'), '[]'),
+         (select id from public.recebimento
+           where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+           order by created_at, id limit 1), '[]'),
   '42501', null, '03 papel sem permissao e recusado');
 
--- 04: item sem quantidade recebida
+-- 04: item sem quantidade recebida. Usa um 4o recebimento (fim da fila) para a
+-- recusa nao sujar os recebimentos 1 e 2, que ficam para as assercoes 05 a 15.
+insert into public.recebimento (tenant_id, processo_id, status, conferente_id)
+select :'emp_rb'::uuid, pr.id, 'em_conferencia', :'u_conferente'::uuid
+  from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid and pr.codigo = 'IMP-TESTE-0001';
+insert into public.recebimento_item (tenant_id, recebimento_id, processo_item_id, quantidade_esperada,
+  quantidade_avariada, quantidade_fora_especificacao)
+select :'emp_rb'::uuid, r.id, i.id, 10, 0, 0
+  from public.recebimento r, public.processo_item i
+ where r.tenant_id = :'emp_rb'::uuid and r.origem = 'manual'
+   and r.id = (select id from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+                order by created_at desc, id desc limit 1)
+   and i.processo_id = r.processo_id;
+
 select testes.entrar_como(:'u_conferente'::uuid);
 select throws_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb)',
-         current_setting('testes.rec_conferente'), '[]'),
+         (select id from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+           order by created_at desc, id desc limit 1), '[]'),
   'P0001', null, '04 conferencia sem a quantidade de cada item e recusada');
 
--- 05 a 08: falta abre divergencia, marco, ocorrencia e reclamacao
+-- 05 a 08: falta abre divergencia, marco, ocorrencia e reclamacao (recebimento 1)
+select set_config('testes.rec_falta', (
+  select id::text from public.recebimento
+   where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+     and id <> (select id from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+                 order by created_at desc, id desc limit 1)
+   order by created_at, id limit 1), false);
 select lives_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb)',
-         current_setting('testes.rec_conferente'),
+         current_setting('testes.rec_falta'),
          (select jsonb_agg(jsonb_build_object('id', k.id, 'quantidade_recebida', 8))::text
             from public.recebimento_item k
-           where k.recebimento_id = current_setting('testes.rec_conferente')::uuid)),
+           where k.recebimento_id = current_setting('testes.rec_falta')::uuid)),
   '05 conferencia com falta grava sem violar o dominio');
-select is((select status::text from public.recebimento where id = current_setting('testes.rec_conferente')::uuid),
+select is((select status::text from public.recebimento where id = current_setting('testes.rec_falta')::uuid),
   'conferido_com_divergencia', '06 o recebimento fica conferido com divergencia');
 select is((select count(*)::int from public.processo_marco m
             join public.marco_tipo t on t.id = m.marco_tipo_id
            where m.processo_id = (select processo_id from public.recebimento
-                                   where id = current_setting('testes.rec_conferente')::uuid)
+                                   where id = current_setting('testes.rec_falta')::uuid)
              and t.codigo = 'conferido' and m.realizado_em is not null),
   1, '07 o marco conferido e gravado');
 select is((select count(*)::int from public.ocorrencia o
             join public.reclamacao_fornecedor r on r.ocorrencia_id = o.id
            where o.processo_id = (select processo_id from public.recebimento
-                                   where id = current_setting('testes.rec_conferente')::uuid)
+                                   where id = current_setting('testes.rec_falta')::uuid)
              and o.tipo::text = 'falta' and r.motivo = 'falta'),
   1, '08 falta abre ocorrencia e reclamacao ao fornecedor');
 
 -- 09: reconferir recusa com CX063
 select throws_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb)',
-         current_setting('testes.rec_conferente'), '[]'),
+         current_setting('testes.rec_falta'), '[]'),
   'P0001', null, '09 reconferir recusa com CX063');
 
 -- 10 e 11: recebimento do Estoki recusa a mao de pessoa
 select throws_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb)',
-         current_setting('testes.rec_estoki'), '[]'),
+         (select id from public.recebimento
+           where tenant_id = :'emp_rb'::uuid and origem = 'estoki'), '[]'),
   'P0001', null, '10 recebimento do Estoki recusa a conferencia manual');
 select lives_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb, %L)',
-         current_setting('testes.rec_estoki'), '[]', 'estoki'),
+         (select id from public.recebimento
+           where tenant_id = :'emp_rb'::uuid and origem = 'estoki'), '[]', 'estoki'),
   '11 o tratador do evento fecha o recebimento do Estoki');
 
--- 12 e 13: conferencia certa nao abre ocorrencia nem reclama
+-- 12 a 14: conferencia certa nao abre ocorrencia nem reclama
 select lives_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb)',
-         (select id from public.recebimento
-           where tenant_id = :'emp_rb'::uuid and origem = 'manual' and status = 'em_conferencia'
-             and id <> current_setting('testes.rec_conferente')::uuid),
+         (select id from public.recebimento r
+           where r.tenant_id = :'emp_rb'::uuid and r.origem = 'manual'
+             and r.status = 'em_conferencia'
+             and r.id <> (select id from public.recebimento
+                           where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+                           order by created_at, id limit 1)),
          (select jsonb_agg(jsonb_build_object('id', k.id, 'quantidade_recebida', 10))::text
             from public.recebimento_item k
-           where k.recebimento_id = (select id from public.recebimento
-                                      where tenant_id = :'emp_rb'::uuid and origem = 'manual'
-                                        and status = 'em_conferencia'
-                                        and id <> current_setting('testes.rec_conferente')::uuid))),
+           where k.recebimento_id = (select id from public.recebimento r
+                                       where r.tenant_id = :'emp_rb'::uuid and r.origem = 'manual'
+                                         and r.status = 'em_conferencia'
+                                         and r.id <> (select id from public.recebimento
+                                                       where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+                                                       order by created_at, id limit 1)))),
   '12 conferencia sem divergencia fecha');
 select is((select count(*)::int from public.ocorrencia
            where processo_id = (select processo_id from public.recebimento
-                                 where id = current_setting('testes.rec_conferente')::uuid)),
+                                 where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+                                 order by created_at, id limit 1)),
   1, '13 conferencia certa nao abre outra ocorrencia');
-
 select is((select string_agg(status::text, ',' order by status::text) from public.recebimento
             where tenant_id = :'emp_rb'::uuid and origem = 'manual'
-              and id <> current_setting('testes.rec_conferente')::uuid),
+              and id <> (select id from public.recebimento
+                          where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+                          order by created_at, id limit 1)),
   'conferido', '14 conferencia certa fica conferido');
 
--- 12b: o recebimento conferido sem divergencia tambem grava o marco
+-- 15: o marco conferido nao duplica na segunda conferencia
 select is((select count(*)::int from public.processo_marco m
             join public.marco_tipo t on t.id = m.marco_tipo_id
            where m.processo_id = (select processo_id from public.recebimento
-                                   where id = current_setting('testes.rec_conferente')::uuid)
+                                   where tenant_id = :'emp_rb'::uuid and origem = 'manual'
+                                   order by created_at, id limit 1)
              and t.codigo = 'conferido'),
   1, '15 o marco conferido nao duplica na segunda conferencia');
 
+select testes.sair();
 select * from finish();
 rollback;
