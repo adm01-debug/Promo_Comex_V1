@@ -1,4 +1,4 @@
--- E174 - calcular_saude_processo, pausar, retomar e rotina_fechar_dia
+﻿-- E174 - calcular_saude_processo, pausar, retomar e rotina_fechar_dia
 -- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md, permissoes.md e codigos_de_erro.md.
 -- Idempotente. Reversao em supabase/rollbacks/20261226160000_revert_saude_processo.sql
 

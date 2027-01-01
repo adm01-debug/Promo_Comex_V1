@@ -1,4 +1,4 @@
--- E171 - validar_saida_etapa, o que impede o cartao de sair
+﻿-- E171 - validar_saida_etapa, o que impede o cartao de sair
 -- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md, permissoes.md e codigos_de_erro.md.
 -- Idempotente. Reversao em supabase/rollbacks/20261230163000_revert_validar_saida_etapa.sql
 

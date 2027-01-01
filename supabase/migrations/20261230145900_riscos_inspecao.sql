@@ -1,4 +1,4 @@
--- E181 - sugerir_riscos_processo e decidir_inspecao
+﻿-- E181 - sugerir_riscos_processo e decidir_inspecao
 -- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md, permissoes.md e codigos_de_erro.md.
 -- Idempotente. Reversao em supabase/rollbacks/20261226230000_revert_riscos_inspecao.sql
 

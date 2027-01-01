@@ -1,4 +1,4 @@
--- E175 - criar_processo, duplicar_processo e cancelar_processo
+﻿-- E175 - criar_processo, duplicar_processo e cancelar_processo
 -- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md, permissoes.md e codigos_de_erro.md.
 -- Idempotente. Reversao em supabase/rollbacks/20261226170000_revert_criar_processo.sql
 

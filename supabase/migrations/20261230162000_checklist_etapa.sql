@@ -1,4 +1,4 @@
--- E170 - instanciar_checklist_etapa e marcar_checklist_item
+﻿-- E170 - instanciar_checklist_etapa e marcar_checklist_item
 -- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md, permissoes.md e codigos_de_erro.md.
 -- Idempotente. Reversao em supabase/rollbacks/20261230162000_revert_checklist_etapa.sql
 
