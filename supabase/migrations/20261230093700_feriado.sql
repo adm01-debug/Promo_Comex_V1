@@ -122,8 +122,10 @@ begin
      or not has_table_privilege('service_role','public.feriado','select') then
     raise exception 'E049 incompleta: privilegios de feriado';
   end if;
-  if not (exists (select 1 from public.feriado f join public.pais p on p.id=f.pais_id where p.codigo_iso2='CN' having count(*) >= 4)) then raise exception 'E049 incompleta: carga da China incompleta'; end if;
-  if not (exists (select 1 from public.feriado f join public.pais p on p.id=f.pais_id where p.codigo_iso2='BR' having count(*) >= 9)) then raise exception 'E049 incompleta: carga do Brasil incompleta'; end if;
+  select count(*) into v_n from public.feriado f join public.pais p on p.id=f.pais_id where p.codigo_iso2='CN';
+  if v_n < 4 then raise exception 'E049 incompleta: carga da China incompleta'; end if;
+  select count(*) into v_n from public.feriado f join public.pais p on p.id=f.pais_id where p.codigo_iso2='BR';
+  if v_n < 9 then raise exception 'E049 incompleta: carga do Brasil incompleta'; end if;
   if not (exists (select 1 from public.feriado where nome like 'Ano Novo Lunar%' and tipo='porto_fechado')) then raise exception 'E049 incompleta: Ano Novo Lunar ausente'; end if;
 end
 $prova$;
