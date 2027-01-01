@@ -3,12 +3,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(25);
 
 -- cenario: tenant proprio com etapa, empresa, processo e itens
 select testes.criar_empresa('Empresa Checklist E216') as emp_ck \gset
 select testes.criar_usuario('comprador@checklist.test', 'buyer', :'emp_ck') as u_comprador \gset
 select testes.criar_usuario('curioso@checklist.test', 'viewer', :'emp_ck') as u_viewer \gset
+select :'emp_ck'::text as emp_ck_lit \gset
 
 insert into public.uf (codigo_ibge, sigla, nome, regiao)
 values ('98', 'XY', 'Estado do Teste E216', 'Sudeste');
@@ -22,28 +23,28 @@ select :'emp_ck'::uuid, :'emp_ck'::uuid, 'Importadora Checklist E216 Ltda', '112
        'lucro_real', u.id, 'Sao Paulo'
   from public.uf u where u.codigo_ibge = '98';
 insert into public.kanban_etapa (tenant_id, codigo, nome, macrofase, ordem)
-values (:'emp_ck'::uuid, 'planejamento', 'Planejamento', 'planejar', 10);
+values (:'emp_ck'::uuid, 'ck_planejamento', 'Planejamento', 'planejar', 10);
 insert into public.kanban_etapa_item_modelo (tenant_id, etapa_id, codigo, ordem, titulo, tipo, obrigatorio, aplica_modais)
 select :'emp_ck'::uuid, k.id, 'todos', 1, 'Item geral', 'manual', true, '{}'::text[]
-  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
+  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'ck_planejamento';
 insert into public.kanban_etapa_item_modelo (tenant_id, etapa_id, codigo, ordem, titulo, tipo, obrigatorio, aplica_modais)
 select :'emp_ck'::uuid, k.id, 'somente_aereo', 2, 'Item aereo', 'manual', false, '{aereo}'::text[]
-  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
+  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'ck_planejamento';
 insert into public.kanban_etapa_item_modelo (tenant_id, etapa_id, codigo, ordem, titulo, tipo, obrigatorio, aplica_modalidades)
 select :'emp_ck'::uuid, k.id, 'somente_encomenda', 3, 'Item encomenda', 'manual', false, '{encomenda}'::text[]
-  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
+  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'ck_planejamento';
 insert into public.kanban_etapa_item_modelo (tenant_id, etapa_id, codigo, ordem, titulo, tipo, obrigatorio, condicao)
 select :'emp_ck'::uuid, k.id, 'primeira_compra', 4, 'Item primeira compra', 'manual', false,
        'primeira_compra'::public.condicao_item_checklist
-  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
+  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'ck_planejamento';
 insert into public.kanban_etapa_item_modelo (tenant_id, etapa_id, codigo, ordem, titulo, tipo, obrigatorio, condicao)
 select :'emp_ck'::uuid, k.id, 'recompra', 5, 'Item recompra', 'manual', false,
        'recompra'::public.condicao_item_checklist
-  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
+  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'ck_planejamento';
 
 insert into public.kanban_etapa_item_modelo (tenant_id, etapa_id, codigo, ordem, titulo, tipo, obrigatorio)
 select :'emp_ck'::uuid, k.id, 'geral_opcional', 6, 'Item geral nao obrigatorio', 'manual', false
-  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
+  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'ck_planejamento';
 
 insert into public.processo_importacao (tenant_id, codigo, titulo, empresa_id, modalidade, pais_origem_id,
   modal, incoterm_id, etapa_id, moeda_id, tipo_compra)
@@ -51,7 +52,7 @@ select :'emp_ck'::uuid, 'IMP-CK-0001', 'Processo checklist E216', e.id, 'direta'
        k.id, m.id, 'primeira_compra'
   from public.empresa e, public.pais p, public.incoterm i, public.kanban_etapa k, public.moeda m
  where e.tenant_id = :'emp_ck'::uuid and p.codigo_iso2 = 'ZZ' and i.codigo = 'TST'
-   and k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento' and m.codigo = 'TST';
+   and k.tenant_id = :'emp_ck'::uuid and k.codigo = 'ck_planejamento' and m.codigo = 'TST';
 
 -- riscos do catalogo do tenant de teste
 insert into public.risco_catalogo (tenant_id, codigo, categoria, titulo, como_acontece_md, sinal_de_alerta_md,
@@ -129,7 +130,7 @@ select lives_ok(format('select public.marcar_checklist_item(%L::uuid, %L::text)'
 insert into public.anexo (tenant_id, entidade_tipo, entidade_id, bucket, caminho, nome_arquivo, tipo_mime,
   tamanho_bytes, hash_sha256)
 select :'emp_ck'::uuid, 'processo_importacao', p.id, 'documentos',
-       :'emp_ck' || '/checklist-e216/' || p.id || '/evidencia.pdf', 'evidencia.pdf', 'application/pdf', 1234,
+       :'emp_ck_lit' || '/checklist-e216/' || p.id || '/evidencia.pdf', 'evidencia.pdf', 'application/pdf', 1234,
        repeat('a', 64)
   from public.processo_importacao p
  where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001'
@@ -198,12 +199,16 @@ select set_config('request.jwt.claim.sub', :'u_comprador', false);
 -- 23-24: recompra nao aplica condicao primeira_compra e item pendente que deixa de valer vira nao_se_aplica
 update public.processo_importacao set tipo_compra = 'recompra'
  where tenant_id = :'emp_ck'::uuid and codigo = 'IMP-CK-0001';
-select is(public.instanciar_checklist_etapa(p.id, p.etapa_id), 0, '23 recompra nao cria novo item')
+select is(public.instanciar_checklist_etapa(p.id, p.etapa_id), 1, '23 recompra cria so o item de recompra')
   from public.processo_importacao p where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001';
 select is((select i.status::text from public.processo_checklist_item i
             join public.processo_importacao p on p.id = i.processo_id
-           where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'primeira_compra'),
+            where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'primeira_compra'),
   'nao_se_aplica', '24 item pendente cuja condicao deixou de valer vira nao_se_aplica');
+select is((select count(*)::int from public.processo_checklist_item i
+            join public.processo_importacao p on p.id = i.processo_id
+           where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'recompra' and i.status::text = 'pendente'),
+  1, '25 recompra passa a valer e o item de recompra nasce pendente');
 
 select * from finish();
 rollback;
