@@ -242,8 +242,9 @@ select is(
                             'comex_normalizar_termo_busca',
                             -- E166a: marca de etapa aplicada (infra de migration).
                             'comex_fase_aplicada', 'comex_marcar_etapa',
-                            -- Busca textual (E076/E077/E086) e codigo automatico (E088).
-                            'comex_preencher_codigo', 'comex_glossario_termo_busca',
+                            -- Busca textual (E076/E077/E086). O codigo automatico
+                            -- (E168) usa preencher_codigo, fora do prefixo comex_.
+                            'comex_glossario_termo_busca',
                             'comex_conhecimento_artigo_busca', 'comex_ncm_busca')),
   0::bigint, '47 nenhuma função comex_ fora da lista do contrato');
 

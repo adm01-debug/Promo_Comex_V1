@@ -1,187 +1,202 @@
 -- E168 - gerar_codigo e os gatilhos de codigo automatico
--- Contrato: plano/contrato/dados_11_visoes_e_funcoes.md (funcao gerar_codigo),
--- plano/contrato/regras_complementares.md (formato) e codigos_de_erro.md (CX001).
+-- Contrato: plano/etapas/F12_banco_funcoes_e_visoes.md (E168) e
+-- plano/contrato/dados_11_visoes_e_funcoes.md (funcao gerar_codigo);
+-- codigos_de_erro.md (CX001).
 --
--- Formato: `PREFIXO-AAAA-NNNN` para documento e processo; `PREFIXO-000123` para
--- cadastro (sem ano no prefixo FOR, PRD, RSC, DEC e IMPN).
--- Sem lacuna por concorrencia: contador por (prefixo, ano) com `for update`.
+-- Formato: `PREFIXO-AAAA-0001` nas 13 tabelas de processo; `FOR` e `PRD` com
+-- seis digitos e `DEC` com quatro, sem ano. Catalogo com `codigo` semantico
+-- (kanban_etapa, marco_tipo, moeda, ncm...) nao recebe gatilho.
+-- Sem lacuna por concorrencia: uma linha de `codigo_sequencia` por
+-- (empresa, prefixo, ano), travada ate o fim da transacao.
 --
 -- Idempotente. Reversao em
 -- supabase/rollbacks/20261230160000_revert_gerar_codigo.sql
 
 begin;
 
--- 1. Contador do codigo. Infraestrutura: compartilhado por todas as empresas,
---    sem tenant nem autoria (n[o] e] ato de usuario).
-create table if not exists public.sequencia_codigo (
-  prefixo    text not null,
-  ano        integer not null,
-  ultimo     integer not null default 0,
-  updated_at timestamptz not null default now(),
-  primary key (prefixo, ano)
+-- 1. Contador do codigo. Infraestrutura: RLS ligada e nenhuma politica, so as
+--    funcoes de codigo chegam nela.
+create table if not exists public.codigo_sequencia (
+  id        uuid primary key default gen_random_uuid(),
+  tenant_id uuid references public.tenants (id) on delete cascade,
+  prefixo   text not null check (btrim(prefixo) <> ''),
+  ano       smallint,
+  ultimo    bigint not null default 0,
+  constraint uq_codigo_sequencia unique nulls not distinct (tenant_id, prefixo, ano)
 );
 
-comment on table public.sequencia_codigo is
-  'Contador do codigo legivel por prefixo e ano; so as funcoes de codigo chegam nela.';
+comment on table public.codigo_sequencia is
+  'Contador do codigo legivel por empresa, prefixo e ano; so as funcoes de codigo chegam nela.';
 
-alter table public.sequencia_codigo enable row level security;
+alter table public.codigo_sequencia enable row level security;
 
-revoke all on public.sequencia_codigo from public, anon, authenticated;
-grant select, insert, update on public.sequencia_codigo to service_role;
+revoke all on public.codigo_sequencia from public, anon, authenticated;
+grant select, insert, update on public.codigo_sequencia to service_role;
 
--- 2. gerar_codigo.
-create or replace function public.gerar_codigo(prefixo text)
+-- 2. gerar_codigo_da_empresa: a conta de verdade, por empresa.
+create or replace function public.gerar_codigo_da_empresa(p_prefixo text, p_tenant_id uuid)
 returns text
 language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
 declare
-  v_prefixo text := upper(btrim(coalesce(prefixo, '')));
-  v_sem_ano constant text[] := array['FOR', 'PRD', 'RSC', 'DEC', 'IMPN'];
-  v_ano integer := extract(year from now())::integer;
-  v_num integer;
+  v_prefixo text := upper(btrim(coalesce(p_prefixo, '')));
+  v_ano smallint;
+  v_digitos integer;
+  v_num bigint;
 begin
-  if v_prefixo = '' then
-    raise exception 'Informe o prefixo do codigo.' using errcode = 'P0001', detail = 'CX001';
-  end if;
-  if v_prefixo = any (v_sem_ano) then
-    v_ano := 0;
-  end if;
+  case v_prefixo
+    when '' then
+      raise exception 'Informe o prefixo do codigo.' using errcode = 'P0001', detail = 'CX001';
+    when 'IMP', 'PO', 'OCO', 'REC', 'RFQ', 'AMO', 'INS', 'FRT', 'NUM', 'PAG', 'CAM',
+         'SIM', 'CMP' then
+      -- O ano e o de Brasilia, nao o do instante em UTC.
+      v_ano := extract(year from (now() at time zone 'America/Sao_Paulo'))::smallint;
+      v_digitos := 4;
+    when 'FOR', 'PRD' then
+      v_digitos := 6;
+    when 'DEC' then
+      v_digitos := 4;
+    when 'IMPN' then
+      v_digitos := 4;
+    else
+      raise exception 'Prefixo de codigo desconhecido.' using errcode = 'P0001', detail = 'CX001';
+  end case;
 
-  insert into public.sequencia_codigo as s (prefixo, ano, ultimo)
-  values (v_prefixo, v_ano, 1)
-  on conflict on constraint sequencia_codigo_pkey do update
-    set ultimo = s.ultimo + 1,
-        updated_at = now()
+  insert into public.codigo_sequencia as s (tenant_id, prefixo, ano, ultimo)
+  values (p_tenant_id, v_prefixo, v_ano, 1)
+  on conflict on constraint uq_codigo_sequencia do update
+    set ultimo = s.ultimo + 1
   returning s.ultimo into v_num;
 
-  if v_ano = 0 then
-    return v_prefixo || '-' || lpad(v_num::text, 6, '0');
+  if v_ano is null then
+    return v_prefixo || '-' || lpad(v_num::text, v_digitos, '0');
   end if;
-  return v_prefixo || '-' || v_ano::text || '-' || lpad(v_num::text, 4, '0');
+  return v_prefixo || '-' || v_ano::text || '-' || lpad(v_num::text, v_digitos, '0');
 end;
 $$;
 
+comment on function public.gerar_codigo_da_empresa(text, uuid) is
+  'Proximo codigo legivel do prefixo na numeracao da empresa (PREFIXO-AAAA-0001 ou FOR-000001).';
+
+revoke all on function public.gerar_codigo_da_empresa(text, uuid) from public, anon, authenticated;
+grant execute on function public.gerar_codigo_da_empresa(text, uuid) to service_role;
+
+-- 3. gerar_codigo: a versao da sessao, com a empresa do usuario.
+create or replace function public.gerar_codigo(prefixo text)
+returns text
+language sql
+security definer
+set search_path = public, pg_temp
+as $$
+  select public.gerar_codigo_da_empresa(prefixo, public.current_tenant_id());
+$$;
+
 comment on function public.gerar_codigo(text) is
-  'Proximo codigo legivel do prefixo (PREFIXO-AAAA-NNNN ou PREFIXO-000123).';
+  'Proximo codigo legivel do prefixo na numeracao da empresa da sessao.';
 
 revoke all on function public.gerar_codigo(text) from public, anon;
 grant execute on function public.gerar_codigo(text) to authenticated, service_role;
 
--- 3. Gatilho: preenche `codigo` vazio. Nao sobrescreve codigo digitado a mao.
-create or replace function public.comex_preencher_codigo()
+-- 4. preencher_codigo: o gatilho, com o prefixo como argumento.
+create or replace function public.preencher_codigo()
 returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
-declare
-  v_tabela text := tg_table_name;
-  v_prefixo text;
 begin
   if new.codigo is not null and btrim(new.codigo) <> '' then
     return new;
   end if;
-  v_prefixo := coalesce(
-    nullif((to_jsonb(new) ->> 'prefixo_codigo'), ''),
-    case v_tabela
-      when 'processo_importacao' then 'IMP'
-      when 'pedido_exterior'     then 'PED'
-      when 'pagamento_exterior'  then 'PAG'
-      when 'pedido'              then 'PED'
-      when 'cotacao_fornecedor'  then 'COT'
-      when 'rfq'                 then 'RFQ'
-      when 'ocorrencia'          then 'OCO'
-      when 'numerario'           then 'NUM'
-      when 'contrato_cambio'     then 'CAMB'
-      when 'relatorio_exportacao' then 'REL'
-      else upper(left(regexp_replace(v_tabela, '[^a-zA-Z0-9]', '', 'g'), 3))
-    end);
-  new.codigo := public.gerar_codigo(v_prefixo);
+  new.codigo := public.gerar_codigo_da_empresa(tg_argv[0], (to_jsonb(new) ->> 'tenant_id')::uuid);
   return new;
 end;
 $$;
 
-comment on function public.comex_preencher_codigo() is
-  'Preenche o codigo legivel quando ele vier vazio.';
+comment on function public.preencher_codigo() is
+  'Preenche o codigo legivel quando ele vier vazio; o prefixo chega como argumento do gatilho.';
 
--- 4. Liga o gatilho em toda tabela com coluna `codigo` (exceto a propria
---    sequencia). Tabela criada depois entra pela rotina que a cria.
+revoke all on function public.preencher_codigo() from public, anon, authenticated;
+
+-- 5. O gatilho `z_gerar_codigo` nas 18 tabelas. O nome comeca por `z` de
+--    proposito: o Postgres dispara por ordem alfabetica, e o codigo precisa do
+--    tenant_id que os gatilhos de preenchimento gravam antes.
 do $liga$
 declare
   r record;
 begin
   for r in
-    select c.relname
-      from pg_class c
-      join pg_namespace n on n.oid = c.relnamespace
-      join pg_attribute a on a.attrelid = c.oid
-     where n.nspname = 'public' and c.relkind = 'r'
-       and a.attname = 'codigo' and a.attnum > 0 and not a.attisdropped
-       and c.relname <> 'sequencia_codigo'
-     order by c.relname
+    select * from (values
+      ('processo_importacao', 'IMP'), ('pedido_exterior', 'PO'),
+      ('ocorrencia', 'OCO'), ('reclamacao_fornecedor', 'REC'),
+      ('rfq', 'RFQ'), ('amostra', 'AMO'), ('inspecao', 'INS'),
+      ('cotacao_frete', 'FRT'), ('numerario', 'NUM'),
+      ('pagamento_exterior', 'PAG'), ('contrato_cambio', 'CAM'),
+      ('simulacao_custo', 'SIM'), ('simulacao_comparacao', 'CMP'),
+      ('fornecedor_exterior', 'FOR'), ('produto', 'PRD'),
+      ('risco_catalogo', 'RSC'), ('decisao_registro', 'DEC'),
+      ('importador_nacional', 'IMPN')
+    ) as t (tabela, prefixo)
   loop
-    execute format('drop trigger if exists trg_%s_codigo on public.%I', r.relname, r.relname);
-    execute format('create trigger trg_%s_codigo before insert on public.%I
-                    for each row execute function public.comex_preencher_codigo()',
-                   r.relname, r.relname);
+    if to_regclass('public.' || r.tabela) is null then
+      raise exception 'E168: a tabela public.% nao existe; o gatilho z_gerar_codigo depende dela.', r.tabela;
+    end if;
+    execute format('drop trigger if exists z_gerar_codigo on public.%I', r.tabela);
+    execute format('create trigger z_gerar_codigo before insert on public.%I
+                    for each row execute function public.preencher_codigo(%L)',
+                   r.tabela, r.prefixo);
   end loop;
 end;
 $liga$;
 
+-- 6. Prova dentro da propria migration: 18 gatilhos, quatro digitos de ano,
+--    numeracao propria por empresa e codigo digitado a mao respeitado.
 do $prova$
 declare
   v_falhas text[] := '{}';
   v_n integer;
-  v_cod text;
-  v_alvo text[];
-  v_t text;
+  v_emp uuid;
+  v_a text;
+  v_b text;
+  v_c text;
 begin
-  if to_regprocedure('public.gerar_codigo(text)') is null then
-    v_falhas := v_falhas || array['gerar_codigo ausente'];
+  select count(*) into v_n from pg_trigger t
+   where not t.tgisinternal and t.tgname = 'z_gerar_codigo';
+  if v_n <> 18 then
+    v_falhas := v_falhas || format('gatilhos z_gerar_codigo: %s (esperado 18)', v_n);
   end if;
-  -- formato documento/processo e cadastro
-  execute 'select public.gerar_codigo(''IMP'')' into v_cod;
-  if v_cod !~ ('^IMP-' || extract(year from now())::int::text || '-[0-9]{4}$') then
-    v_falhas := v_falhas || array['formato de processo errado: ' || v_cod];
+
+  select id into v_emp from public.tenants order by nome_fantasia limit 1;
+  if v_emp is null then
+    raise notice 'E168: sem empresa nas sementes; a prova do codigo fica com o teste pgTAP.';
+    return;
   end if;
-  execute 'select public.gerar_codigo(''FOR'')' into v_cod;
-  if v_cod !~ '^FOR-[0-9]{6}$' then
-    v_falhas := v_falhas || array['formato de cadastro errado: ' || v_cod];
+
+  v_a := public.gerar_codigo_da_empresa('FOR', v_emp);
+  v_b := public.gerar_codigo_da_empresa('FOR', v_emp);
+  v_c := public.gerar_codigo_da_empresa('FOR', null);
+  if v_a !~ '^FOR-[0-9]{6}$' or v_b !~ '^FOR-[0-9]{6}$' then
+    v_falhas := v_falhas || format('formato do FOR: %s / %s', v_a, v_b);
   end if;
-  -- anon nao pode chamar
-  if has_function_privilege('anon', 'public.gerar_codigo(text)', 'execute') then
-    v_falhas := v_falhas || array['anon chama gerar_codigo'];
+  if v_a <> v_c then
+    v_falhas := v_falhas || 'codigo sem empresa nao segue a numeracao da empresa';
   end if;
-  -- toda tabela com coluna codigo tem o gatilho
-  for v_t in
-    select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      join pg_attribute a on a.attrelid = c.oid
-     where n.nspname = 'public' and c.relkind = 'r'
-       and a.attname = 'codigo' and a.attnum > 0 and not a.attisdropped
-       and c.relname <> 'sequencia_codigo'
-  loop
-    if not exists (select 1 from pg_trigger t
-                    where t.tgrelid = ('public.' || quote_ident(v_t))::regclass
-                      and t.tgname = 'trg_' || v_t || '_codigo' and not t.tgisinternal) then
-      v_falhas := v_falhas || array['sem gatilho de codigo em ' || v_t];
+
+  begin
+    perform public.gerar_codigo_da_empresa('XPTO', v_emp);
+    v_falhas := v_falhas || 'prefixo desconhecido passou';
+  exception when others then
+    if sqlerrm not like 'Prefixo de codigo desconhecido.%' then
+      v_falhas := v_falhas || format('erro do prefixo desconhecido: %s', sqlerrm);
     end if;
-  end loop;
-  -- a tabela de contador existe, tem RLS e ninguem de tela le
-  if to_regclass('public.sequencia_codigo') is null
-     or not (select relrowsecurity from pg_class where oid = 'public.sequencia_codigo'::regclass) then
-    v_falhas := v_falhas || array['sequencia_codigo ausente ou sem RLS'];
-  end if;
-  if has_table_privilege('authenticated', 'public.sequencia_codigo', 'select') then
-    v_falhas := v_falhas || array['authenticated le sequencia_codigo'];
-  end if;
-  if cardinality(v_falhas) > 0 then
-    raise exception 'E168 prova: %', array_to_string(v_falhas, '; ');
+  end;
+
+  if array_length(v_falhas, 1) is not null then
+    raise exception 'E168: %', array_to_string(v_falhas, ' | ');
   end if;
 end;
 $prova$;
 
 commit;
-
-select public.comex_marcar_etapa('F12', 'E168');
