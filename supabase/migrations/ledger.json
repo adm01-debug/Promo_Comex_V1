@@ -896,7 +896,7 @@
     {
       "arquivo": "20261231100310_visao_salva_e_preferencia.sql",
       "aplicada_em": null,
-      "sha256": "df99ecf5f24ba6929cdbb69109bca0143d599a57710f328149bdeed0cabbdf20"
+      "sha256": "c359c16f99a90201e8ae09d433366a05d298d821ad91255ae41f9c6ef8c860b1"
     },
     {
       "arquivo": "20261231100400_storage_buckets.sql",
@@ -906,7 +906,7 @@
     {
       "arquivo": "20261231100420_configuracao_do_sistema_e_rotinas.sql",
       "aplicada_em": null,
-      "sha256": "842d5d77b5ebb4832738771b7b12e71087268fc5c82552098cef64c0372223d7"
+      "sha256": "f5299043535e6f58c9554bbf73b5499716f4be3c9c905075a9966d6483cb4545"
     },
     {
       "arquivo": "20261231100500_sem_papel_automatico.sql",
