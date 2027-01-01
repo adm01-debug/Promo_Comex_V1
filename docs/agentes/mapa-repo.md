@@ -204,3 +204,4 @@ A contagem de arquivos inclui tudo o que ha dentro da pasta, inclusive nas subpa
 | `supabase/seeds/dev/` | Dados iniciais para desenvolvimento local | 4 |
 | `supabase/templates/` | Modelos de e-mail do Supabase Auth | 2 |
 | `supabase/tests/` | Testes pgTAP | 46 |
+

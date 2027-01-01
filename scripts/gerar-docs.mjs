@@ -191,7 +191,7 @@ export function renderizarMapa(raiz = RAIZ, { profundidade = 4 } = {}) {
     linhas.push(`| \`${pasta}/\` | ${descricao} | ${arquivos} |`);
   }
   linhas.push("");
-  return { texto: linhas.join("\n"), avisos };
+  return { texto: `${linhas.join("\n")}\n`, avisos };
 }
 
 export const GERADORES = {
