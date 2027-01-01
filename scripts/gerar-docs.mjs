@@ -235,7 +235,9 @@ export function gerar(
       let mostradas = 0;
       for (let i = 0; i < total && mostradas < 8; i++) {
         if (a[i] !== e[i]) {
-          avisar(`linha ${i + 1}: atual=${JSON.stringify(a[i] ?? "<sem linha>")} esperado=${JSON.stringify(e[i] ?? "<sem linha>")}`);
+          avisar(
+            `linha ${i + 1}: atual=${JSON.stringify(a[i] ?? "<sem linha>")} esperado=${JSON.stringify(e[i] ?? "<sem linha>")}`,
+          );
           mostradas++;
         }
       }
