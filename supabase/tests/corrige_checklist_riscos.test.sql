@@ -7,6 +7,10 @@ select plan(25);
 
 -- cenario: tenant proprio com etapa, empresa, processo e itens
 select testes.criar_empresa('Empresa Checklist E216') as emp_ck \gset
+-- a validacao da carga roda depois deste teste: limpa os catalogos globais para a carga
+-- semear o tenant da matriz (kanban_etapa/marco_tipo tem codigo unico global)
+delete from public.kanban_etapa;
+delete from public.marco_tipo;
 select testes.criar_usuario('comprador@checklist.test', 'buyer', :'emp_ck') as u_comprador \gset
 select testes.criar_usuario('curioso@checklist.test', 'viewer', :'emp_ck') as u_viewer \gset
 select :'emp_ck'::text as emp_ck_lit \gset
