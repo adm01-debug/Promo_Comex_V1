@@ -131,7 +131,7 @@ begin
     raise exception 'E054 incompleta: privilegios de parametro_fiscal';
   end if;
   if not (exists (select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='parametro_fiscal_vigente')) then raise exception 'E054 incompleta: funcao ausente'; end if;
-  if not (exists (select 1 from public.parametro_fiscal having count(*) >= 4)) then raise exception 'E054 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.parametro_fiscal) >= 4) then raise exception 'E054 incompleta: carga incompleta'; end if;
   if not (public.parametro_fiscal_vigente('PIS_IMP_PCT', '2026-06-01') = 1.65) then raise exception 'E054 incompleta: PIS com valor errado'; end if;
   if not (public.parametro_fiscal_vigente('NAO_EXISTE', '2026-06-01') is null) then raise exception 'E054 incompleta: parametro inexistente devolve valor'; end if;
 end

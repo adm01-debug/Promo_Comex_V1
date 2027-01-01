@@ -112,7 +112,7 @@ begin
      or not has_table_privilege('service_role','public.regime_tributario','select') then
     raise exception 'E055 incompleta: privilegios de regime_tributario';
   end if;
-  if not (exists (select 1 from public.regime_tributario having count(*) >= 4)) then raise exception 'E055 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.regime_tributario) >= 4) then raise exception 'E055 incompleta: carga incompleta'; end if;
   if not (exists (select 1 from public.regime_tributario where codigo='POS_2033' and 'CBS' = any(tributos_aplicaveis))) then raise exception 'E055 incompleta: POS_2033 sem CBS'; end if;
   if not (not exists (select 1 from public.regime_tributario where codigo='PRE_REFORMA' and 'CBS' = any(tributos_aplicaveis))) then raise exception 'E055 incompleta: PRE_REFORMA com CBS'; end if;
 end

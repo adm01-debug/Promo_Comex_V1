@@ -161,7 +161,7 @@ begin
      or not has_table_privilege('service_role','public.documento_tipo','select') then
     raise exception 'E059 incompleta: privilegios de documento_tipo';
   end if;
-  if not (exists (select 1 from public.documento_tipo having count(*) >= 19)) then raise exception 'E059 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.documento_tipo) >= 19) then raise exception 'E059 incompleta: carga incompleta'; end if;
   if not (exists (select 1 from public.documento_tipo where codigo='CI')) then raise exception 'E059 incompleta: sem CI'; end if;
   if not (exists (select 1 from public.documento_tipo where codigo='DUIMP')) then raise exception 'E059 incompleta: sem DUIMP'; end if;
   if not (exists (select 1 from public.documento_tipo where codigo='CI' and jsonb_array_length(campos_conferencia) >= 3)) then raise exception 'E059 incompleta: CI sem itens de conferencia'; end if;

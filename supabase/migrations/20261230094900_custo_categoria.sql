@@ -133,7 +133,7 @@ begin
      or not has_table_privilege('service_role','public.custo_categoria','select') then
     raise exception 'E060 incompleta: privilegios de custo_categoria';
   end if;
-  if not (exists (select 1 from public.custo_categoria having count(*) >= 26)) then raise exception 'E060 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.custo_categoria) >= 26) then raise exception 'E060 incompleta: carga incompleta'; end if;
   if not (exists (select 1 from public.custo_categoria c join public.tributo t on t.id=c.tributo_id where c.codigo='II' and t.codigo='II')) then raise exception 'E060 incompleta: II sem tributo ligado'; end if;
   if not (exists (select 1 from public.custo_categoria c join public.tributo t on t.id=c.tributo_id where c.codigo='AFRMM' and t.codigo='AFRMM')) then raise exception 'E060 incompleta: AFRMM sem tributo ligado'; end if;
   if not (exists (select 1 from public.custo_categoria where codigo='MERCADORIA' and compoe_valor_aduaneiro)) then raise exception 'E060 incompleta: MERCADORIA fora do valor aduaneiro'; end if;

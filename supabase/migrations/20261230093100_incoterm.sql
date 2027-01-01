@@ -119,7 +119,7 @@ begin
      or not has_table_privilege('service_role','public.incoterm','select') then
     raise exception 'E043 incompleta: privilegios de incoterm';
   end if;
-  if not (exists (select 1 from public.incoterm having count(*) >= 10)) then raise exception 'E043 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.incoterm) >= 10) then raise exception 'E043 incompleta: carga incompleta'; end if;
   if not (exists (select 1 from public.incoterm where codigo='FOB' and recomendado and so_aquaviario)) then raise exception 'E043 incompleta: FOB nao recomendado'; end if;
   if not (exists (select 1 from public.incoterm where codigo='FCA' and recomendado)) then raise exception 'E043 incompleta: FCA nao recomendado'; end if;
   if not (exists (select 1 from public.incoterm where codigo='EXW' and frete_por_conta='vendedor')) then raise exception 'E043 incompleta: EXW com frete do vendedor'; end if;

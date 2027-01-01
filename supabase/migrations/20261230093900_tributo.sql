@@ -105,7 +105,7 @@ begin
      or not has_table_privilege('service_role','public.tributo','select') then
     raise exception 'E051 incompleta: privilegios de tributo';
   end if;
-  if not (exists (select 1 from public.tributo having count(*) >= 12)) then raise exception 'E051 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.tributo) >= 12) then raise exception 'E051 incompleta: carga incompleta'; end if;
   if not (exists (select 1 from public.tributo where codigo='II')) then raise exception 'E051 incompleta: sem II'; end if;
   if not (exists (select 1 from public.tributo where codigo='CBS')) then raise exception 'E051 incompleta: sem CBS'; end if;
   if not (exists (select 1 from public.tributo where codigo='PIS_IMP' and recuperavel_lucro_real)) then raise exception 'E051 incompleta: PIS nao recuperavel'; end if;

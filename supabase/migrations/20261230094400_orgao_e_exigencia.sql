@@ -187,7 +187,7 @@ begin
      or not has_table_privilege('service_role','public.ncm_exigencia','select') then
     raise exception 'E056 incompleta: privilegios de ncm_exigencia';
   end if;
-  if not (exists (select 1 from public.orgao_anuente having count(*) >= 7)) then raise exception 'E056 incompleta: carga dos orgaos incompleta'; end if;
+  if not ((select count(*) from public.orgao_anuente) >= 7) then raise exception 'E056 incompleta: carga dos orgaos incompleta'; end if;
   if not (exists (select 1 from public.orgao_anuente where sigla='ANATEL')) then raise exception 'E056 incompleta: ANATEL ausente'; end if;
   if not (exists (select 1 from pg_indexes where schemaname='public' and indexname='idx_ncm_exigencia_prefixo')) then raise exception 'E056 incompleta: indice de prefixo ausente'; end if;
   if not (exists (select 1 from pg_constraint where conname='uq_ncm_exigencia' and pg_get_constraintdef(oid) ilike '%NULLS NOT DISTINCT%')) then raise exception 'E056 incompleta: uq nula nao distinta'; end if;

@@ -102,7 +102,7 @@ begin
      or not has_table_privilege('service_role','public.unidade_medida','select') then
     raise exception 'E044 incompleta: privilegios de unidade_medida';
   end if;
-  if not (exists (select 1 from public.unidade_medida having count(*) >= 13)) then raise exception 'E044 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.unidade_medida) >= 13) then raise exception 'E044 incompleta: carga incompleta'; end if;
   if not (exists (select 1 from public.unidade_medida where codigo='PAR' and fator_para_base = 2)) then raise exception 'E044 incompleta: PAR diferente de 2'; end if;
   if not (exists (select 1 from public.unidade_medida where codigo='KG' and tipo='peso' and fator_para_base = 1)) then raise exception 'E044 incompleta: KG ausente'; end if;
 end

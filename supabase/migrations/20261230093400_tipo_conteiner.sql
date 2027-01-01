@@ -107,7 +107,7 @@ begin
      or not has_table_privilege('service_role','public.tipo_conteiner','select') then
     raise exception 'E046 incompleta: privilegios de tipo_conteiner';
   end if;
-  if not (exists (select 1 from public.tipo_conteiner having count(*) >= 9)) then raise exception 'E046 incompleta: carga incompleta'; end if;
+  if not ((select count(*) from public.tipo_conteiner) >= 9) then raise exception 'E046 incompleta: carga incompleta'; end if;
   if not (exists (select 1 from public.tipo_conteiner where codigo='40HC' and teu = 2)) then raise exception 'E046 incompleta: 40HC com teu diferente de 2'; end if;
   if not (exists (select 1 from public.tipo_conteiner where codigo='LCL' and volume_util_m3 is null)) then raise exception 'E046 incompleta: LCL com volume'; end if;
 end
