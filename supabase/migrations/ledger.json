@@ -959,9 +959,9 @@
       "sha256": "3234a686a7a98a67b06e6ce5a1d1acc910694abf4f0d0e1ce560f0a7c0102861"
     },
     {
-      "arquivo": "20270101110000_completa_checklist_inspecao.sql",
+      "arquivo": "20270101100000_completa_checklist_inspecao.sql",
       "aplicada_em": null,
-      "sha256": "23eaa6a51e51840ccab617389aa839b8fc54d85ae0845f5e4868b6041c50d774"
+      "sha256": "4dfa96b9e85763f46e0c658645f23c9b4435e587d36e04af300a15d581171af4"
     }
   ]
 }

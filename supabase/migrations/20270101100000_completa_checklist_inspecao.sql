@@ -114,7 +114,9 @@ begin
      and (m.aplica_modalidades is null or cardinality(m.aplica_modalidades) = 0 or v_p.modalidade is null
           or v_p.modalidade = any (m.aplica_modalidades))
      and public.checklist_condicao_vale(v_p.id, v_p.tenant_id, m.condicao)
-  on conflict (processo_id, etapa_id, modelo_item_id) where modelo_item_id is not null do nothing;
+     and not exists (select 1 from public.processo_checklist_item x
+                      where x.processo_id = v_p.id and x.etapa_id = v_etapa
+                        and x.modelo_item_id = m.id);
   get diagnostics v_criados = row_count;
 
   -- pendente cuja condicao deixou de valer vira nao_se_aplica; o que voltou a valer volta a pendente
