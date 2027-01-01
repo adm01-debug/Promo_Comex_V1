@@ -571,7 +571,7 @@ Marque a caixa na mesma PR que conclui a etapa. Gerado de `ROTEIRO_parte1.md` e 
 
 - [x] **E478** Escrever o README do sistema e o guia de instalação local
 - [ ] **E479** Escrever AGENTS.md, CLAUDE.md e a pasta docs/agentes no molde do Supply
-- [ ] **E480** Escrever docs/arquitetura: visão, diagramas e registro de decisões
+- [x] **E480** Escrever docs/arquitetura: visão, diagramas e registro de decisões
 - [ ] **E481** Gerar docs/banco: dicionário de dados, diagrama e matriz de permissões
 - [ ] **E482** Escrever docs/funcoes: referência das funções de borda e das funções do banco
 - [ ] **E483** Escrever docs/integracoes: fontes, webhooks, eventos e variáveis de ambiente
