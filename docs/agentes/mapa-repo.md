@@ -42,8 +42,9 @@ A contagem de arquivos inclui tudo o que ha dentro da pasta, inclusive nas subpa
 | `.github/` | Workflows do GitHub Actions | 1 |
 | `.github/workflows/` | Integracao continua (plano, front, borda, banco) | 1 |
 | `dados/` | Bases de dados de referencia e listas usadas pelo contrato | 2 |
-| `docs/` | Documentacao do projeto | 18 |
-| `docs/arquitetura/` | Visao, modulos e arquitetura | 1 |
+| `docs/` | Documentacao do projeto | 35 |
+| `docs/arquitetura/` | Visao, modulos e arquitetura | 18 |
+| `docs/arquitetura/decisoes/` | visao, modulos e arquitetura | 14 |
 | `docs/banco/` | Padrao de migracao, testes de banco, matriz de permissoes, dado sensivel | 8 |
 | `docs/banco/modelos/` | padrao de migracao, testes de banco, matriz de permissoes, dado sensivel | 3 |
 | `docs/funcoes/` | Referencia das funcoes de banco e borda | 1 |
