@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap;
 
-select plan(35);
+select plan(36);
 
 -- ------------------------------------------------------------------
 -- Estrutura.
