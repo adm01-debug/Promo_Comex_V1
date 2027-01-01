@@ -534,14 +534,14 @@
       "sha256": "c0c095ba9b612b6d4fd8dc54e8310b9104f6a7a95477aaa9bc40d8dfb0bbbfac"
     },
     {
+      "arquivo": "20261230112650_dominios_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
+    },
+    {
       "arquivo": "20261230112700_embarque.sql",
       "aplicada_em": null,
       "sha256": "9a3a064b8d28b9318465805523a63cd22062b4300982e63510aca63edca4e299"
-    },
-    {
-      "arquivo": "20261230112750_dominios_logistica.sql",
-      "aplicada_em": null,
-      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
     },
     {
       "arquivo": "20261230112800_conteiner.sql",
@@ -846,7 +846,7 @@
     {
       "arquivo": "20261230160000_gerar_codigo.sql",
       "aplicada_em": null,
-      "sha256": "e2ca5f2982d1be559d04d3d36ed79f18a27db1171b9d48d20c3d07ed662c1a6c"
+      "sha256": "a3a62a7258635657ecd95de0a24e52fabdd6bd8947645d244ccc2893fd94bf4a"
     },
     {
       "arquivo": "20261230161000_registrar_atividade.sql",

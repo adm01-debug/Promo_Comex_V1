@@ -168,7 +168,7 @@ begin
     v_falhas := v_falhas || format('gatilhos z_gerar_codigo: %s (esperado 18)', v_n);
   end if;
 
-  select id into v_emp from public.tenants order by criado_em limit 1;
+  select id into v_emp from public.tenants order by nome_fantasia limit 1;
   if v_emp is null then
     raise notice 'E168: sem empresa nas sementes; a prova do codigo fica com o teste pgTAP.';
     return;

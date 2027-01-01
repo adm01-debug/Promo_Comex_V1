@@ -78,8 +78,15 @@ select is(
 
 select is(
   (select count(*)::int from pg_trigger
-    where tgrelid = 'public.fornecedor_exterior'::regclass and not tgisinternal),
+    where tgrelid = 'public.fornecedor_exterior'::regclass and not tgisinternal
+      and tgname <> 'z_gerar_codigo'),
   4, 'quatro gatilhos: empresa, atualiza??o, busca e espelho');
+-- E168: o quinto e o codigo automatico, que nasce em toda tabela com codigo.
+select is(
+  (select count(*)::int from pg_trigger
+    where tgrelid = 'public.fornecedor_exterior'::regclass
+      and tgname = 'z_gerar_codigo' and tgfoid = (select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'preencher_codigo' and p.pronargs = 0)),
+  1, 'z_gerar_codigo preenche o codigo do fornecedor');
 
 select is(
   (select relrowsecurity from pg_class where oid = 'public.fornecedor_exterior'::regclass),
