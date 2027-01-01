@@ -17,8 +17,8 @@ abertas hoje (#60, #65), que ainda esperam o dono por serem DDL.
 |---|---|---|---|---|---|---|
 | PRs fechadas sem merge (#13–#59) | 41 | 34 | 2 | 3 | 0 | 2 |
 | Branches remotas fora da main | 18 | 16 | 0 | 2 | 0 | 0 |
-| Refs de resgate (`arquivo/*`, `autosave/*`) | 0 | 0 | 0 | 0 | 0 | 0 |
-| Stashes | 0 | 0 | 0 | 0 | 0 | 0 |
+| Refs de resgate (`arquivo/*`, `autosave/*`) | 44 | 43 | 0 | 0 | 0 | 1 |
+| Stashes locais | 4 | 4 | 0 | 0 | 0 | 0 |
 | Worktrees locais | 12 | 9 | 0 | 3 | 0 | 0 |
 | Banco (migrations sem rollback) | 181 | 175 | 0 | 6 | 0 | 0 |
 
@@ -40,7 +40,7 @@ abertas hoje (#60, #65), que ainda esperam o dono por serem DDL.
 | #43 | rollbacks da F06 | A | base da #65; superada pelas versoes posteriores | #65 |
 | #44 | doc de conciliacao Loggi | E | removido pela #45 em 31/12 por ordem do coordenador (mural, linha 9604; repo publico) | — |
 | #45 | remocao do doc Loggi | E | idem #44 | — |
-| #46 | configuracao e excecao com exportacao (E033) | A | migrations identicas; o teste virou `supabase/provas/e033_configuracao_excecao_exportacao.prova.sql` | #60 / #65 |
+| #46 | configuracao e excecao com exportacao (E033) | C -> feito | as migrations sao identicas a main; o teste ficou so como `supabase/provas/e033_configuracao_excecao_exportacao.prova.sql` (psql com RAISE NOTICE, fora da CI). O autosave `copilot/feat-e033-config-excecao-311231-1100` tinha o mesmo teste; resgatado como `supabase/tests/e033_configuracao_excecao_exportacao.test.sql` em pgTAP (35 assercoes, 47 arquivos/1168 testes ok no `supabase test db` local) | este ramo |
 | #47 | testes de base | A | os 4 testes (`base_auditoria`, `base_isolamento`, `base_modelo_padrao`, `base_rota_eventos`) estao na #65 | #65 |
 | #48 | checklist | A | doc vivo, conteudo ja incorporado | — |
 | #52 | ledger | A | so `ledger.json`, ja refeito | — |
@@ -61,6 +61,29 @@ abertas hoje (#60, #65), que ainda esperam o dono por serem DDL.
 | F03 | `20261230095200` a `095500` com nome `revert_e062` a `revert_e065` | A | o nome cita a etapa, nao o alvo, mas o carimbo bate com a migration. Nao e perda | — |
 | F03 | `20261231100310_visao_salva_e_preferencia` sem rollback na #65 | A | `20261231100800_revert_etiqueta_visao_preferencia.sql` cobre o alvo | #65 |
 | F03 | `20261231100420_configuracao_do_sistema_e_rotinas` sem rollback na #65 | A | `20261231100600_configuracao_e_excecao` mais os rollbacks da #60 cobrem o alvo | #65 / #60 |
+
+## Refs de resgate, autosaves e stashes (segunda varredura)
+
+`git ls-remote origin 'refs/autosave/*'` trouxe 44 autosaves (`refs/autosave/branches/*` e `refs/autosave/stash/*`). A varredura anterior
+dizia 0 nessa fonte (nao tinha feito `fetch` dos refs). Todos foram abertos e comparados por blob:
+
+| Origem | Item | Veredito | Evidencia | PR de entrega |
+|---|---|---|---|---|
+| autosave `claude/chore-proof-fix-3-311231-1830` | prova E024 aceita 0 ou 9 chaves | A | a condicao `v_n <> 0 and v_n <> 9` ja esta na migration `20261230210000_corrige_prova_kit_auditoria_e039.sql:51` (main, #60 e #65) | n/a (A na main: `20261230210000_corrige_prova_kit_auditoria_e039.sql:51`) |
+| autosave `claude/feat-f06-frete-aduana-311231-2100` | 66 migrations da F06/F08 | B | `20261230112600/12650_dominios_logistica.sql` identica (renomeada 12600->12650); `090000`, `091000` e `092000` sao as versoes antigas de `20261231100000/100000/100100/100200/100300` (mesmas tabelas e objetos, cabecalho e `begin`/`commit` diferentes); demais arquivos com blob igual a #65. O que mais difere sao os rollbacks (sem `begin;` a #65, com `begin;` o autosave) e o `ledger.json` | #65 |
+| autosave `claude/fix-escada-fases-311231-2045` | #36 e as 20 rollbacks da F05 | B | migrations com blob igual a #65; rollbacks mesmos alvos (so o `begin;` e as linhas variam) | #65 |
+| autosave `copilot/feat-e033-config-excecao-311231-1100` | teste pgTAP da E033 | C -> feito | as duas migrations sao byte a byte iguais as da main; o teste nao existia na main nem nas #60/#65, so em `supabase/provas/` (formato psql, fora da CI). Resgatado em `supabase/tests/e033_configuracao_excecao_exportacao.test.sql` | este ramo |
+| autosave `copilot/feat-e036-e037-transversais-311231-0930` | 4 testes de base | A | blob igual a main e a #65 (`base_auditoria`, `base_isolamento`, `base_modelo_padrao`, `base_rota_eventos`) | #65 |
+| autosave `copilot/feat-garimpo-f04-f08-0101-1400` | base da #65 | A | os 8 caminhos unicos sao identicos a #65 (1 diff e `perfis_papeis` sem o papel automatico) | #65 |
+| autosave `copilot/chore-juncao-plano-3112-2300` | juncao das 11 PRs | A | `monitoramento`/`layout_importacao` com blob igual a #65; so mudava carimbo de nome | #65 |
+| autosave `copilot/fix-matriz-conferir-data-311231-1901` | conferencia da matriz ignora a data do rodape | A | `scripts/gerar-matriz-permissoes.mjs:330-334` na main ja parte da data gravada no documento | n/a (A na main: `scripts/gerar-matriz-permissoes.mjs:330-334`) |
+| autosave `tmp/merge43` | merge de main na F04-F08 | A | nao cria arquivo novo: identico a #65 no `docs/agentes/banco_local.md` | #65 |
+| autosaves `copilot/chore-retira-pedido-loggi-311231-0940` e `copilot/docs-pedido-loggi-311231-0930` | #44 e #45 | E | removidos por ordem do coordenador (mural, linha 9604) | n/a (E: ordem do coordenador no mural, linha 9604) |
+| autosaves `copilot/feat-e036...` etc. (demais 31) | base comum | A | os refs apontam para commits que ja estao em #60/#65 (ancestralidade e blob conferidos) | n/a (A: ancestralidade e blob conferidos contra #60/#65) |
+| stash `0b7c6da` (f00-estrutura / f16b-tentativa) | rascunho do plano (43 arquivos, todos em `plano/`) | B | rascunho antigo (27/12 17:51) com numeracao velha (E268/E269/E275 no lugar de E274/E275/E276/E277): a main ja renumerou e tem o texto revisado (`plano/etapas/F01_supabase_base.md:488-504`); nenhum arquivo fora de `plano/`, nenhum codigo | n/a (B: texto revisado na main, `plano/etapas/F01_supabase_base.md:488-504`) |
+| stash `1da662f` (ledger-local-311231-1900) | ledger local | A | so `ledger.json` local, refeito na #65 | #65 |
+| stash `6cb3a0f` (e036-e037-e-gatilhos) | gatilhos e036/e037 | A | conteudo ja em `20261231100200/100300` | #65 |
+| stash `d1e5836` (e036-e037-corrigido) | correcao e036/e037 | A | mesmos arquivos da #65 | #65 |
 
 ## Branches e worktrees
 
