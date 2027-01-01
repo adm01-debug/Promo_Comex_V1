@@ -7,7 +7,7 @@
 --  * saude_processo, criar_processo e validar_saida_etapa contavam em_andamento: passam a contar bloqueado.
 --  * sugerir_riscos_processo: aplica_quando e um objeto booleano por condicao (primeira_compra, tem_bateria,
 --    tem_transbordo, sem_auditoria), nao mais campo/operacao/valor em EXECUTE dinamico.
--- Idempotente. Reversao em supabase/rollbacks/20270101090000_revert_corrige_checklist_riscos.sql
+-- Idempotente. Reversao em supabase/rollbacks/20270101080000_revert_corrige_checklist_riscos.sql
 
 begin;
 
@@ -219,9 +219,9 @@ begin
 
   update public.processo_checklist_item i
      set status = v_status,
-         observacao = coalesce(observacao, i.observacao),
-         motivo_dispensa = case when v_status = 'dispensado' then observacao else i.motivo_dispensa end,
-         anexo_id = coalesce(anexo_id, i.anexo_id),
+         observacao = coalesce(marcar_checklist_item.observacao, i.observacao),
+         motivo_dispensa = case when v_status = 'dispensado' then marcar_checklist_item.observacao else i.motivo_dispensa end,
+         anexo_id = coalesce(marcar_checklist_item.anexo_id, i.anexo_id),
          feito_por = case when v_status = 'feito' then coalesce(v_ator, i.feito_por) else null end,
          feito_em = case when v_status = 'feito' then now() else null end,
          updated_at = now()

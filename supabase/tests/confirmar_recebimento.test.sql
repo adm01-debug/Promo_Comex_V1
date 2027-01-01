@@ -27,6 +27,10 @@ values ('TST', 'Teste', 'vendedor', 'nenhum_obrigado', 'comprador', 'Na fabrica 
 insert into public.unidade_medida (codigo, nome, tipo) values ('TST', 'Teste', 'quantidade');
 insert into public.ncm (codigo, descricao, capitulo, posicao, subposicao)
 values ('99999999', 'NCM do teste', '99', '9999', '999999');
+-- kanban_etapa.codigo e marco_tipo.codigo sao unicos no banco inteiro (uq_kanban_etapa_codigo,
+-- uq_marco_tipo_codigo): limpa o catalogo de outro tenant (ex.: carga E216) para o cenario gravar.
+delete from public.kanban_etapa;
+delete from public.marco_tipo;
 insert into public.kanban_etapa (tenant_id, codigo, nome, macrofase, ordem)
 values (:'emp_rb'::uuid, 'recebimento', 'Recebimento', 'entregar', 90);
 insert into public.marco_tipo (tenant_id, codigo, nome, nome_en, ordem, etapa_codigo)

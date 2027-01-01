@@ -1,4 +1,4 @@
--- Reversao de 20270101090000_corrige_checklist_riscos.sql: devolve as funcoes as versoes originais
+-- Reversao de 20270101080000_corrige_checklist_riscos.sql: devolve as funcoes as versoes originais
 -- (calcular_saude_processo, cancelar_processo, validar_saida_etapa, instanciar_checklist_etapa,
 --  marcar_checklist_item, sugerir_riscos_processo) e remove checklist_condicao_vale.
 
@@ -436,7 +436,7 @@ drop function if exists public.checklist_condicao_vale(uuid, uuid, public.condic
 
 do $rb$ begin
   if to_regprocedure('public.checklist_condicao_vale(uuid,uuid,public.condicao_item_checklist)') is not null then
-    raise exception 'rollback 20270101090000: checklist_condicao_vale sobreviveu';
+    raise exception 'rollback 20270101080000: checklist_condicao_vale sobreviveu';
   end if;
 end; $rb$;
 

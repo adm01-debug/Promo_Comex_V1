@@ -7018,6 +7018,9 @@ isOneToOne: false
               "allowed": boolean,"remaining": number,"retry_after_seconds": number
             }[]
                            },
+"checklist_condicao_vale":
+{ Args: { "p_condicao": string,"p_processo_id": string,"p_tenant_id": string }; Returns: boolean
+                           },
 "cifrar_conta":
 { Args: { "p_texto": string }; Returns: string
                            },
