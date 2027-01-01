@@ -191,7 +191,7 @@
     {
       "arquivo": "20261229230100_preco_referencia_ncm.sql",
       "aplicada_em": null,
-      "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
+      "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
     },
     {
       "arquivo": "20261230093000_moeda_cotacao.sql",
@@ -537,6 +537,16 @@
       "arquivo": "20261230112600_dominios_logistica.sql",
       "aplicada_em": null,
       "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
+    },
+    {
+      "arquivo": "20261230112650_dominios_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
+    },
+    {
+      "arquivo": "20261230112700_embarque.sql",
+      "aplicada_em": null,
+      "sha256": "9a3a064b8d28b9318465805523a63cd22062b4300982e63510aca63edca4e299"
     },
     {
       "arquivo": "20261230112730_embarque.sql",
