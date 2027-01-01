@@ -195,12 +195,6 @@ create trigger trg_configuracao_sistema_papel
 
 do $ver2$ begin if to_regclass('public.excecao_exportacao') is null then raise exception 'E033: excecao_exportacao precisa vir da 20261231100000'; end if; end; $ver2$;
 
-comment on table public.excecao_exportacao is
-  'Excecao, concedida pelo dono por escrito e com prazo, a regra de que nenhuma informacao sai do sistema (E033). Sem linha vigente, nenhum botao de exportar aparece e usuario_pode_exportar recusa.';
-comment on column public.excecao_exportacao.escopo is
-  'Rota da tela, codigo do relatorio ou * (vale para qualquer escopo).';
-comment on column public.excecao_exportacao.autorizada_por is
-  'Nome do dono que autorizou; a autorizacao escrita vai em evidencia_anexo_id.';
 
 create index if not exists idx_excecao_exportacao_usuario on public.excecao_exportacao (usuario_id, valida_ate);
 create index if not exists idx_excecao_exportacao_tenant_id on public.excecao_exportacao (tenant_id);
@@ -217,65 +211,109 @@ create trigger trg_excecao_exportacao_updated_at
 
 -- A funcao que a tela consulta antes de mostrar o botao de exportar. Falsa sem
 -- linha vigente; verdadeira com linha vigente para o escopo ou para *; falsa
--- depois de valida_ate e depois de revogada_em.
-create or replace function public.usuario_pode_exportar(p_escopo text)
-returns boolean
-language sql
-stable
+-- A main (20261231100100) faz valida_ate obrigatoria. A tela de excecao do trabalho
+-- F03 permite conceder sem prazo: sem validade, o prazo e de 1 ano (nunca eterno).
+alter table public.excecao_exportacao
+  alter column valida_ate drop not null;
+
+alter table public.excecao_exportacao
+  drop constraint if exists ck_excecao_exportacao_valida_ate;
+
+alter table public.excecao_exportacao
+  add constraint ck_excecao_exportacao_valida_ate
+  check (valida_ate is null or valida_ate > valida_de);
+
+create or replace function public.excecao_exportacao_padrao()
+returns trigger
+language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
-  select exists (
-    select 1
-      from public.excecao_exportacao e
-     where e.usuario_id = auth.uid()
-       and e.tenant_id = public.current_tenant_id()
-       and e.escopo in (p_escopo, '*')
-       and e.revogada_em is null
-       and e.valida_de <= now()
-       and (e.valida_ate is null or e.valida_ate > now())
-  );
-$$;
+as $fn$
+begin
+  if new.valida_ate is null then
+    new.valida_ate := new.valida_de + interval '1 year';
+  end if;
+  return new;
+end;
+$fn$;
 
-comment on function public.usuario_pode_exportar(text) is
-  'Verdadeiro so com excecao vigente do usuario para o escopo ou para * (E033). Sem linha, falso.';
+comment on function public.excecao_exportacao_padrao() is
+  'Gatilho de excecao_exportacao: sem prazo informado, vale por 1 ano a partir de valida_de. Nenhuma excecao fica eterna.';
 
-revoke all on function public.usuario_pode_exportar(text) from public, anon;
-grant execute on function public.usuario_pode_exportar(text) to authenticated;
+revoke all on function public.excecao_exportacao_padrao() from public, anon, authenticated;
 
-alter table public.excecao_exportacao enable row level security;
+drop trigger if exists trg_excecao_exportacao_padrao on public.excecao_exportacao;
+create trigger trg_excecao_exportacao_padrao
+  before insert or update on public.excecao_exportacao
+  for each row execute function public.excecao_exportacao_padrao();
 
-drop policy if exists tenant_isolation_excecao_exportacao on public.excecao_exportacao;
-create policy tenant_isolation_excecao_exportacao on public.excecao_exportacao
-  as restrictive for all to authenticated
-  using (tenant_in_my_group(tenant_id))
-  with check (tenant_in_my_group(tenant_id));
-
--- O dono concede e revoga em /config/usuarios; a tela e de admin. O proprio
--- usuario ve as suas excecoes, para saber ate quando pode exportar.
-drop policy if exists excecao_exportacao_leitura on public.excecao_exportacao;
-create policy excecao_exportacao_leitura on public.excecao_exportacao
-  for select to authenticated
-  using (
-    comex_papel_em(array['admin']::public.app_role[])
-    or usuario_id = (select auth.uid())
-  );
-
-drop policy if exists excecao_exportacao_concessao on public.excecao_exportacao;
-create policy excecao_exportacao_concessao on public.excecao_exportacao
-  for insert to authenticated
-  with check (comex_papel_em(array['admin']::public.app_role[]));
-
--- Revogar e preencher revogada_em/revogada_por, nunca apagar.
-drop policy if exists excecao_exportacao_revogacao on public.excecao_exportacao;
-create policy excecao_exportacao_revogacao on public.excecao_exportacao
-  for update to authenticated
-  using (comex_papel_em(array['admin']::public.app_role[]))
-  with check (comex_papel_em(array['admin']::public.app_role[]));
-
-grant select, insert, update on public.excecao_exportacao to authenticated;
-revoke all on public.excecao_exportacao from anon;
-grant all on public.excecao_exportacao to service_role;
--- --------------------------------------------------------------------------
 
 -- --------------------------------------------------------------------------
+-- Prova (padrao das migrations do Comex).
+-- --------------------------------------------------------------------------
+do $prova$
+declare
+  v_falhas text[] := '{}';
+  v_n integer;
+  v_tenant uuid;
+  v_validade timestamptz;
+begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'configuracao_do_sistema' and p.prosecdef) then
+    v_falhas := v_falhas || array['E033: falta configuracao_do_sistema security definer'];
+  end if;
+
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'public'
+                and p.proname in ('configuracao_do_sistema', 'configuracao_sistema_conferir_valor',
+                                  'configuracao_sistema_conferir_papel', 'excecao_exportacao_padrao')
+                and not exists (select 1 from unnest(coalesce(p.proconfig, '{}'::text[])) c
+                                 where c like 'search_path=%')) then
+    v_falhas := v_falhas || array['E033: funcoes sem search_path fixo'];
+  end if;
+
+  if has_function_privilege('anon', 'public.configuracao_do_sistema(text, jsonb)', 'execute') then
+    v_falhas := v_falhas || array['E033: anon executa configuracao_do_sistema'];
+  end if;
+
+  select count(*) into v_n from pg_trigger
+   where tgrelid = 'public.configuracao_sistema'::regclass
+     and tgname in ('trg_configuracao_sistema_valor', 'trg_configuracao_sistema_papel');
+  if v_n <> 2 then
+    v_falhas := v_falhas || array['E033: gatilhos de valor/papel: ' || v_n || ', esperado 2'];
+  end if;
+
+  if not exists (select 1 from pg_trigger
+                  where tgrelid = 'public.excecao_exportacao'::regclass
+                    and tgname = 'trg_excecao_exportacao_padrao') then
+    v_falhas := v_falhas || array['E033: falta trg_excecao_exportacao_padrao'];
+  end if;
+
+  -- valor fora do tipo e recusado
+  begin
+    insert into public.configuracao_sistema (tenant_id, chave, valor, descricao, tipo_valor, editavel_por)
+    select t.id, 'prova_valor_errado', '"texto"'::jsonb, 'prova', 'numero', 'admin'
+      from public.tenants t limit 1;
+    v_falhas := v_falhas || array['E033: valor texto aceito como numero'];
+  exception when check_violation or raise_exception then
+    null;
+  end;
+
+  -- excecao sem prazo recebe 1 ano
+  select t.id into v_tenant from public.tenants t limit 1;
+  if v_tenant is not null then
+    insert into public.excecao_exportacao (tenant_id, usuario_id, escopo, motivo, autorizada_por)
+    values (v_tenant, gen_random_uuid(), '/prova', 'prova', 'dono')
+    returning valida_ate into v_validade;
+    if v_validade is null or v_validade < now() + interval '11 months' then
+      v_falhas := v_falhas || array['E033: excecao sem prazo nao recebeu 1 ano'];
+    end if;
+    delete from public.excecao_exportacao where escopo = '/prova';
+    delete from public.configuracao_sistema where chave = 'prova_valor_errado';
+  end if;
+
+  if cardinality(v_falhas) > 0 then
+    raise exception 'E033 (rotinas): %', array_to_string(v_falhas, '; ');
+  end if;
+end;
+$prova$;

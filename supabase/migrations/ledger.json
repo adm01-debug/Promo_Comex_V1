@@ -191,22 +191,7 @@
     {
       "arquivo": "20261229230100_preco_referencia_ncm.sql",
       "aplicada_em": null,
-      "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
-    },
-    {
-      "arquivo": "20261230090000_configuracao_e_excecao.sql",
-      "aplicada_em": null,
-      "sha256": "4c240f65d91d56f8c334939a1abc1e9308f8d75d11d960bed3b5e49601a4ff9b"
-    },
-    {
-      "arquivo": "20261230091000_comentario_e_atividade.sql",
-      "aplicada_em": null,
-      "sha256": "d94352fa34b2b2adf128fe575d26a1955b9f9a56b11f1084a6b81038360bf8ae"
-    },
-    {
-      "arquivo": "20261230092000_etiqueta_visao_preferencia.sql",
-      "aplicada_em": null,
-      "sha256": "aefc4dc5619628e3c043a6081e426f996db31bce3789f38d55eb8f555fb1fb9a"
+      "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
     },
     {
       "arquivo": "20261230093000_moeda_cotacao.sql",
@@ -556,7 +541,7 @@
     {
       "arquivo": "20261230112730_embarque.sql",
       "aplicada_em": null,
-      "sha256": "9a3a064b8d28b9318465805523a63cd22062b4300982e63510aca63edca4e299"
+      "sha256": "b174496196066939cbb3dd7a0f8cdfe8142072015d198a90e28f966015714dd7"
     },
     {
       "arquivo": "20261230112800_conteiner.sql",
@@ -886,12 +871,12 @@
     {
       "arquivo": "20261230210000_corrige_prova_kit_auditoria_e039.sql",
       "aplicada_em": null,
-      "sha256": "ef9b05e2d085fb6b161e944e8d8b874e52228a4bbf63ba13eaa02fe510acf6c4"
+      "sha256": "e9d0a00704c54bccd14e61368a742aac2321205ed9bc3717c40d2632808661c5"
     },
     {
       "arquivo": "20261231100000_configuracao_sistema_excecao_exportacao.sql",
       "aplicada_em": null,
-      "sha256": "5f2e246fc5d2d43e6c2b60d3ee2f20142f3164ed257f1aff0efc8cc296bc121e"
+      "sha256": "f99b2335df321929c02c747ef56d47714696968062a6a056a243e3a8bdcb8778"
     },
     {
       "arquivo": "20261231100100_configuracao_editavel_e_exportar.sql",
@@ -901,17 +886,27 @@
     {
       "arquivo": "20261231100200_comentario_e_atividade.sql",
       "aplicada_em": "2026-12-31T10:03:00-03:00",
-      "sha256": "de5f8eae497b5776962f87bef588d0379e25ecc42c6248787b2fa8efb008a5fd"
+      "sha256": "75e2b219d42bba33452016e829758e893d4e457462e4fd34e84993ab8990e2ba"
     },
     {
       "arquivo": "20261231100300_etiqueta_e_preferencias.sql",
       "aplicada_em": "2026-12-31T10:03:00-03:00",
-      "sha256": "28cedc9290ba43c456f52e3be6899d6ba13284ebd945fd7b30d50fd66d700950"
+      "sha256": "d57974640e5eaa7817e89ed4b04ab083c5f1213b9e6c6d93e90ee29dcb3e28de"
+    },
+    {
+      "arquivo": "20261231100310_visao_salva_e_preferencia.sql",
+      "sha256": "df99ecf5f24ba6929cdbb69109bca0143d599a57710f328149bdeed0cabbdf20",
+      "aplicada_em": null
     },
     {
       "arquivo": "20261231100400_storage_buckets.sql",
       "aplicada_em": "2026-12-31T13:00:00-03:00",
       "sha256": "092c1a0e0c3e045cce1e1f24e40d0689d8eb8f4b45736bb2ce01c2b857d7a1e7"
+    },
+    {
+      "arquivo": "20261231100420_configuracao_do_sistema_e_rotinas.sql",
+      "sha256": "842d5d77b5ebb4832738771b7b12e71087268fc5c82552098cef64c0372223d7",
+      "aplicada_em": null
     },
     {
       "arquivo": "20261231100500_sem_papel_automatico.sql",
