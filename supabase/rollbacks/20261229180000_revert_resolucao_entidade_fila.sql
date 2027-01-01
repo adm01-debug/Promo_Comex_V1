@@ -1,5 +1,3 @@
-begin;
-
 -- ------------------------------------------------------------------
 -- Reversao da E100 (resolucao_entidade_fila).
 -- Desfaz tudo o que a migration 20261229180000_resolucao_entidade_fila.sql criou.
@@ -56,5 +54,3 @@ begin
   end if;
 end;
 $rb$;
-
-commit;

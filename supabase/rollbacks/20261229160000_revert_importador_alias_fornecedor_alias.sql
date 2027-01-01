@@ -1,5 +1,3 @@
-begin;
-
 -- Reversão da E098. Recusa se alguma tabela apontar para os apelidos.
 do $guarda$
 declare v_falhas text[] := '{}';
@@ -43,5 +41,3 @@ begin
   raise notice 'E098: reversao conferida';
 end
 $conferencia$;
-
-commit;

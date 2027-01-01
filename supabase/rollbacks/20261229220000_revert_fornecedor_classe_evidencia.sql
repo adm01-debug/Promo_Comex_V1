@@ -1,5 +1,3 @@
-begin;
-
 -- ------------------------------------------------------------------
 -- Reversao da E102 (fornecedor_classe_evidencia).
 -- Desfaz tudo o que a migration 20261229220000_fornecedor_classe_evidencia.sql criou.
@@ -60,5 +58,3 @@ begin
   end if;
 end;
 $rb$;
-
-commit;

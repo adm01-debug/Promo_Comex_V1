@@ -35,9 +35,6 @@ drop table if exists public.marketplace_catalogo;
 drop function if exists public.busca_plataforma_antes_gravar();
 drop function if exists public.comex_normalizar_termo_busca(text);
 
--- O domínio nasceu nesta migration; sai junto (só sai quando ninguém mais usa).
-drop type if exists public.plataforma_fornecedor;
-
 do $conferencia$
 begin
   if to_regclass('public.marketplace_catalogo') is not null
@@ -48,10 +45,6 @@ begin
 
   if to_regprocedure('public.comex_normalizar_termo_busca(text)') is not null then
     raise exception 'Reversao incompleta: sobrou a funcao de normalizacao';
-  end if;
-
-  if to_regtype('public.plataforma_fornecedor') is not null then
-    raise exception 'Reversao incompleta: sobrou o dominio plataforma_fornecedor';
   end if;
 
   if to_regprocedure('public.comex_marcar_atualizacao()') is null then

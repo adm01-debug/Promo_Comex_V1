@@ -230,16 +230,16 @@ begin
   )
   on conflict (user_id) do nothing;
 
-  insert into public.user_roles (user_id, role)
-  values (new.id, 'buyer')
-  on conflict (user_id, role) do nothing;
+  -- Nenhum papel e concedido aqui: o papel vem do convite do administrador
+  -- (funcao de borda `admin-usuarios`, E291). Ordem da migration
+  -- 20261231100500_sem_papel_automatico da main (achado da E031).
 
   return new;
 end;
 $$;
 
 comment on function public.handle_new_user() is
-  'Cria o perfil e o papel inicial (comprador) quando um usuário se cadastra.';
+  'Cria o perfil quando nasce um usuario. O papel e do convite do administrador (E291).';
 
 create or replace function public.update_updated_at_column()
 returns trigger

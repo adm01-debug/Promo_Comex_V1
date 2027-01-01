@@ -1,5 +1,3 @@
-begin;
-
 -- ------------------------------------------------------------------
 -- Reversao da E035 (anexo).
 -- Desfaz tudo o que a migration 20261229210000_anexo.sql criou.
@@ -60,5 +58,3 @@ begin
   end if;
 end;
 $rb$;
-
-commit;

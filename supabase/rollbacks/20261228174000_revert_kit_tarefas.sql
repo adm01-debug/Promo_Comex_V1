@@ -1,5 +1,3 @@
-begin;
-
 -- Reversao de 20261228174000_kit_tarefas.sql (E023).
 --
 -- Ordem obrigatoria do kit, medida no catalogo:
@@ -96,5 +94,3 @@ alter table public.acesso_usuario drop constraint if exists acesso_usuario_chefe
 drop index if exists public.acesso_usuario_dp_idx;
 alter table public.acesso_usuario drop column if exists chefe_id;
 alter table public.acesso_usuario drop column if exists dp_colaborador_id;
-
-commit;

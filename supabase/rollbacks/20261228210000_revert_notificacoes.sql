@@ -1,5 +1,3 @@
-begin;
-
 -- Reversão da E027: remove as notificações, as preferências e tudo o que a
 -- migração 20261228210000_notificacoes.sql criou. Recusa-se a rodar se houver
 -- linha nas duas tabelas -- apagar aviso de usuário não é reversão, é perda de dado.
@@ -81,5 +79,3 @@ begin
   end if;
 end
 $prova$;
-
-commit;
