@@ -7,7 +7,7 @@
 --  * saude_processo, criar_processo e validar_saida_etapa contavam em_andamento: passam a contar bloqueado.
 --  * sugerir_riscos_processo: aplica_quando e um objeto booleano por condicao (primeira_compra, tem_bateria,
 --    tem_transbordo, sem_auditoria), nao mais campo/operacao/valor em EXECUTE dinamico.
--- Idempotente. Reversao em supabase/rollbacks/20270101090000_revert_corrige_checklist_riscos.sql
+-- Idempotente. Reversao em supabase/rollbacks/20270101080000_revert_corrige_checklist_riscos.sql
 
 begin;
 
