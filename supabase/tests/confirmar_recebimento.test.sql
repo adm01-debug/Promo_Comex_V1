@@ -22,17 +22,17 @@ select :'emp_rb'::uuid, :'emp_rb'::uuid, 'Importadora Recebimento Ltda', '112223
 insert into public.moeda (codigo, nome) values ('TST', 'Moeda do teste');
 insert into public.pais (codigo_iso2, codigo_iso3, nome_pt, nome_en)
 values ('ZZ', 'ZZZ', 'Pais do Teste', 'Test Country');
-insert into public.incoterm (codigo, nome, frete_por_conta, desembaraco_exportacao)
-values ('TST', 'Teste', 'vendedor', 'comprador');
+insert into public.incoterm (codigo, nome, frete_por_conta, seguro_por_conta, desembaraco_exportacao, transferencia_risco)
+values ('TST', 'Teste', 'vendedor', 'nenhum_obrigado', 'comprador', 'Na fabrica do vendedor');
 insert into public.unidade_medida (codigo, nome, tipo) values ('TST', 'Teste', 'quantidade');
 insert into public.ncm (codigo, descricao, capitulo, posicao, subposicao)
-values ('99999999', 'NCM do teste', '99', '9999', '99999999');
+values ('99999999', 'NCM do teste', '99', '9999', '999999');
 insert into public.kanban_etapa (tenant_id, codigo, nome, macrofase, ordem)
 values (:'emp_rb'::uuid, 'recebimento', 'Recebimento', 'entregar', 90);
 insert into public.marco_tipo (tenant_id, codigo, nome, nome_en, ordem, etapa_codigo)
-values (null, 'conferido', 'Conferido', 'Checked', 90, 'recebimento');
-insert into public.fornecedor_exterior (tenant_id, codigo, nome_en, pais_id)
-select :'emp_rb'::uuid, 'FORN-REC-1', 'Fornecedor do Teste', p.id
+values (:'emp_rb'::uuid, 'conferido', 'Conferido', 'Checked', 90, 'recebimento');
+insert into public.fornecedor_exterior (tenant_id, codigo, nome_en, pais_id, origem)
+select :'emp_rb'::uuid, 'FORN-REC-1', 'Fornecedor do Teste', p.id, 'indicacao'
   from public.pais p where p.codigo_iso2 = 'ZZ';
 
 -- processo, pedido e item de pedido do cenario
@@ -42,6 +42,14 @@ select :'emp_rb'::uuid, 'IMP-TESTE-0001', 'Processo do teste', e.id, 'direta', p
   from public.empresa e, public.pais p, public.incoterm i, public.kanban_etapa k, public.moeda m
  where e.tenant_id = :'emp_rb'::uuid and p.codigo_iso2 = 'ZZ' and i.codigo = 'TST'
    and k.tenant_id = :'emp_rb'::uuid and m.codigo = 'TST';
+
+insert into public.processo_importacao (tenant_id, codigo, titulo, empresa_id, modalidade, pais_origem_id,
+  modal, incoterm_id, etapa_id, moeda_id)
+select :'emp_rb'::uuid, 'IMP-TESTE-0002', 'Processo do teste 2', e.id, 'direta', p.id, 'aereo', i.id, k.id, m.id
+  from public.empresa e, public.pais p, public.incoterm i, public.kanban_etapa k, public.moeda m
+ where e.tenant_id = :'emp_rb'::uuid and p.codigo_iso2 = 'ZZ' and i.codigo = 'TST'
+   and k.tenant_id = :'emp_rb'::uuid and m.codigo = 'TST';
+
 
 insert into public.pedido_exterior (tenant_id, codigo, empresa_id, fornecedor_id, data_pedido, moeda_id,
   incoterm_id, valor_total, prazo_reclamacao_dias)
@@ -59,36 +67,47 @@ insert into public.processo_item (tenant_id, processo_id, pedido_item_id, ordem,
   quantidade, unidade_id, preco_unitario)
 select :'emp_rb'::uuid, pr.id, pi.id, 1, 'Brinde do teste', n.id, 10, u.id, 100
   from public.processo_importacao pr, public.pedido_item pi, public.ncm n, public.unidade_medida u
- where pr.tenant_id = :'emp_rb'::uuid and pi.tenant_id = :'emp_rb'::uuid
+ where pr.tenant_id = :'emp_rb'::uuid and pr.codigo = 'IMP-TESTE-0001' and pi.tenant_id = :'emp_rb'::uuid
    and n.codigo = '99999999' and u.codigo = 'TST';
 
+insert into public.processo_item (tenant_id, processo_id, pedido_item_id, ordem, descricao, ncm_id,
+  quantidade, unidade_id, preco_unitario)
+select :'emp_rb'::uuid, pr.id, pi.id, 1, 'Brinde do teste 2', n.id, 10, u.id, 100
+  from public.processo_importacao pr, public.pedido_item pi, public.ncm n, public.unidade_medida u
+ where pr.tenant_id = :'emp_rb'::uuid and pr.codigo = 'IMP-TESTE-0002' and pi.tenant_id = :'emp_rb'::uuid
+   and n.codigo = '99999999' and u.codigo = 'TST';
+
+
 -- recebimento 1: falta de 2 pecas (divergencia)
-insert into public.recebimento (tenant_id, processo_id, status)
-select :'emp_rb'::uuid, pr.id, 'em_conferencia'
-  from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid;
+insert into public.recebimento (tenant_id, processo_id, status, conferente_id)
+select :'emp_rb'::uuid, pr.id, 'em_conferencia', :'u_conferente'::uuid
+  from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid and pr.codigo = 'IMP-TESTE-0001';
 
-insert into public.recebimento_item (tenant_id, recebimento_id, processo_item_id, quantidade_esperada)
-select :'emp_rb'::uuid, r.id, i.id, 10
+insert into public.recebimento_item (tenant_id, recebimento_id, processo_item_id, quantidade_esperada, quantidade_avariada, quantidade_fora_especificacao)
+select :'emp_rb'::uuid, r.id, i.id, 10, 0, 0
   from public.recebimento r join public.processo_item i on i.processo_id = r.processo_id
- where r.tenant_id = :'emp_rb'::uuid;
+ where r.tenant_id = :'emp_rb'::uuid
+   and r.id = (select id from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'manual' order by created_at, id limit 1);
 
--- recebimento 2: conferencia certa
-insert into public.recebimento (tenant_id, processo_id, status)
-select :'emp_rb'::uuid, pr.id, 'em_conferencia'
-  from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid;
-insert into public.recebimento_item (tenant_id, recebimento_id, processo_item_id, quantidade_esperada)
-select :'emp_rb'::uuid, r.id, i.id, 10
+-- recebimento 2: conferencia certa (mesmo processo, outro item recebido depois)
+insert into public.recebimento (tenant_id, processo_id, status, conferente_id)
+select :'emp_rb'::uuid, pr.id, 'em_conferencia', :'u_conferente'::uuid
+  from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid and pr.codigo = 'IMP-TESTE-0002';
+
+insert into public.recebimento_item (tenant_id, recebimento_id, processo_item_id, quantidade_esperada, quantidade_avariada, quantidade_fora_especificacao)
+select :'emp_rb'::uuid, r.id, i.id, 10, 0, 0
   from public.recebimento r join public.processo_item i on i.processo_id = r.processo_id
- where r.tenant_id = :'emp_rb'::uuid and r.id <> (select min(id) from public.recebimento where tenant_id = :'emp_rb'::uuid);
+ where r.tenant_id = :'emp_rb'::uuid
+   and r.id <> (select id from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'manual' order by created_at, id limit 1)
+   and i.processo_id = (select id from public.processo_importacao where tenant_id = :'emp_rb'::uuid and codigo = 'IMP-TESTE-0002');
 
 -- recebimento 3: espelho do Estoki
-insert into public.recebimento (tenant_id, processo_id, status, origem)
-select :'emp_rb'::uuid, pr.id, 'em_conferencia', 'estoki'
-  from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid;
-
+insert into public.recebimento (tenant_id, processo_id, status, origem, conferente_id)
+select :'emp_rb'::uuid, pr.id, 'em_conferencia', 'estoki', :'u_conferente'::uuid
+  from public.processo_importacao pr where pr.tenant_id = :'emp_rb'::uuid and pr.codigo = 'IMP-TESTE-0001';
 select set_config('testes.rec_conferente', (
   select id::text from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'manual'
-   order by created_at limit 1), false);
+   order by created_at, id limit 1), false);
 select set_config('testes.rec_estoki', (
   select id::text from public.recebimento where tenant_id = :'emp_rb'::uuid and origem = 'estoki'), false);
 
@@ -155,19 +174,21 @@ select lives_ok(
 select lives_ok(
   format('select public.confirmar_recebimento(%L::uuid, %L::jsonb)',
          (select id from public.recebimento
-           where tenant_id = :'emp_rb'::uuid and origem = 'manual' and status = 'em_conferencia'),
+           where tenant_id = :'emp_rb'::uuid and origem = 'manual' and status = 'em_conferencia'
+             and id <> current_setting('testes.rec_conferente')::uuid),
          (select jsonb_agg(jsonb_build_object('id', k.id, 'quantidade_recebida', 10))::text
             from public.recebimento_item k
            where k.recebimento_id = (select id from public.recebimento
                                       where tenant_id = :'emp_rb'::uuid and origem = 'manual'
-                                        and status = 'em_conferencia'))),
+                                        and status = 'em_conferencia'
+                                        and id <> current_setting('testes.rec_conferente')::uuid))),
   '12 conferencia sem divergencia fecha');
 select is((select count(*)::int from public.ocorrencia
            where processo_id = (select processo_id from public.recebimento
                                  where id = current_setting('testes.rec_conferente')::uuid)),
   1, '13 conferencia certa nao abre outra ocorrencia');
 
-select is((select status::text from public.recebimento
+select is((select string_agg(status::text, ',' order by status::text) from public.recebimento
             where tenant_id = :'emp_rb'::uuid and origem = 'manual'
               and id <> current_setting('testes.rec_conferente')::uuid),
   'conferido', '14 conferencia certa fica conferido');
