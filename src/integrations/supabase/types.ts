@@ -400,11 +400,23 @@ isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "embarque_registro_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
       foreignKeyName: "embarque_registro_importador_id_fkey"
       columns: ["importador_id"]
 isOneToOne: false
       referencedRelation: "importador_nacional"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "embarque_registro_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
     },{
       foreignKeyName: "embarque_registro_item_bruto_id_fkey"
       columns: ["item_bruto_id"]
@@ -732,6 +744,12 @@ isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "fornecedor_alias_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
       foreignKeyName: "fornecedor_alias_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
@@ -770,6 +788,12 @@ isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "fornecedor_classe_evidencia_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
       foreignKeyName: "fornecedor_classe_evidencia_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
@@ -795,6 +819,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fornecedor_exterior_grupo_id_fkey"
+      columns: ["grupo_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
     },{
       foreignKeyName: "fornecedor_exterior_pais_id_fkey"
       columns: ["pais_id"]
@@ -834,11 +864,23 @@ isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "homologacao_anatel_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
       foreignKeyName: "homologacao_anatel_importador_id_fkey"
       columns: ["importador_id"]
 isOneToOne: false
       referencedRelation: "importador_nacional"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "homologacao_anatel_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
     },{
       foreignKeyName: "homologacao_anatel_tenant_id_fkey"
       columns: ["tenant_id"]
@@ -872,6 +914,12 @@ isOneToOne: false
       referencedRelation: "importador_nacional"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "importador_alias_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
+    },{
       foreignKeyName: "importador_alias_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
@@ -903,6 +951,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "importador_nacional"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "importador_cnpj_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
     },{
       foreignKeyName: "importador_cnpj_tenant_id_fkey"
       columns: ["tenant_id"]
@@ -1030,11 +1084,23 @@ isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "monitoramento_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
       foreignKeyName: "monitoramento_importador_id_fkey"
       columns: ["importador_id"]
 isOneToOne: false
       referencedRelation: "importador_nacional"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monitoramento_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
     },{
       foreignKeyName: "monitoramento_tenant_id_fkey"
       columns: ["tenant_id"]
@@ -1062,11 +1128,23 @@ isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "monitoramento_achado_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
       foreignKeyName: "monitoramento_achado_importador_id_fkey"
       columns: ["importador_id"]
 isOneToOne: false
       referencedRelation: "importador_nacional"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "monitoramento_achado_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
     },{
       foreignKeyName: "monitoramento_achado_monitoramento_id_fkey"
       columns: ["monitoramento_id"]
@@ -1370,11 +1448,23 @@ isOneToOne: false
       referencedRelation: "fornecedor_exterior"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "relacao_comercial_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
       foreignKeyName: "relacao_comercial_importador_id_fkey"
       columns: ["importador_id"]
 isOneToOne: false
       referencedRelation: "importador_nacional"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
     },{
       foreignKeyName: "relacao_comercial_tenant_id_fkey"
       columns: ["tenant_id"]
@@ -2079,6 +2169,114 @@ isOneToOne: false
                 },"vw_chaves_sem_dono": {
                   Row: {
                     "coluna": string | null,"dono": string | null,"entidade": string | null,"pct_sem_chave": number | null,"sem_chave": number | null,"tabela": string | null,"total": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
+                },"vw_fonte_saude": {
+                  Row: {
+                    "ativa": boolean,"buscas_com_falha_24h": number | null,"categoria": string,"consumo_mes_usd": number | null,"erros_24h": number | null,"fila_processamento": number | null,"fonte_codigo": string,"fonte_nome": string,"teto_mes_usd": number | null,"ultima_execucao_em": string | null,"ultima_situacao": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "ativa"?: boolean | null,"buscas_com_falha_24h"?: never,"categoria"?: string | null,"consumo_mes_usd"?: never,"erros_24h"?: never,"fila_processamento"?: never,"fonte_codigo"?: string | null,"fonte_nome"?: string | null,"teto_mes_usd"?: never,"ultima_execucao_em"?: string | null,"ultima_situacao"?: string | null
+                         }
+                        Update: {
+                           "ativa"?: boolean | null,"buscas_com_falha_24h"?: never,"categoria"?: string | null,"consumo_mes_usd"?: never,"erros_24h"?: never,"fila_processamento"?: never,"fonte_codigo"?: string | null,"fonte_nome"?: string | null,"teto_mes_usd"?: never,"ultima_execucao_em"?: string | null,"ultima_situacao"?: string | null
+                         }
+                        Relationships: [
+
+                  ]
+                },"vw_fornecedor_resumo": {
+                  Row: {
+                    "aceita_inspecao_terceiro": boolean | null,"aceita_trade_assurance": boolean | null,"cidade": string | null,"classe": string,"classe_pontuacao": number,"classe_revisada_em": string | null,"codigo": string,"email_geral": string | null,"embarques_registrados": number | null,"evidencias": number | null,"exporta_direto": boolean | null,"fornecedor_id": string,"importadores_atendidos": number | null,"ja_e_nosso_fornecedor": boolean | null,"nome": string,"nome_curto": string | null,"nome_local": string | null,"nota_geral": number | null,"origem": string,"pais": string | null,"provincia": string | null,"sancao_resultado": string,"sancao_triado_em": string | null,"singu_fornecedor_id": string | null,"site": string | null,"status": string,"telefone": string | null,"tem_conta_verificada": boolean,"tipo_declarado": string,"ultimo_dado": string | null,"valor_12m_usd": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
+                },"vw_importador_fornecedores": {
+                  Row: {
+                    "ativa_ultimos_12m": boolean,"cidade": string | null,"classe": string,"classe_pontuacao": number,"fornecedor_id": string,"fornecedor_nome": string,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"ja_e_nosso_fornecedor": boolean | null,"ncms_principais": NonNullable<Json>,"nota_geral": number | null,"pais": string | null,"participacao_embarques_pct": number | null,"participacao_valor_pct": number | null,"peso_total_kg": number | null,"primeiro_embarque": string | null,"qtd_embarques": number,"recalculada_em": string,"ultimo_embarque": string | null,"valor_total_usd": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "relacao_comercial_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
+      foreignKeyName: "relacao_comercial_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
+    }
+                  ]
+                },"vw_importador_resumo": {
+                  Row: {
+                    "achados_nao_vistos": number | null,"cnpjs": number | null,"codigo": string,"dados_recalculados_em": string | null,"embarques_12m": number | null,"fontes": string | null,"fornecedores_conhecidos": number | null,"importador_id": string,"monitorado": boolean,"nome_comercial": string,"papel": string,"prioridade": number,"razao_social_principal": string | null,"relacoes_ativas_12m": number | null,"segmento": string | null,"ufs": string | null,"ultimo_dado": string | null,"valor_12m_usd": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "achados_nao_vistos"?: never,"cnpjs"?: never,"codigo"?: string | null,"dados_recalculados_em"?: never,"embarques_12m"?: never,"fontes"?: never,"fornecedores_conhecidos"?: never,"importador_id"?: string | null,"monitorado"?: boolean | null,"nome_comercial"?: string | null,"papel"?: string | null,"prioridade"?: number | null,"razao_social_principal"?: string | null,"relacoes_ativas_12m"?: never,"segmento"?: string | null,"ufs"?: never,"ultimo_dado"?: never,"valor_12m_usd"?: never
+                         }
+                        Update: {
+                           "achados_nao_vistos"?: never,"cnpjs"?: never,"codigo"?: string | null,"dados_recalculados_em"?: never,"embarques_12m"?: never,"fontes"?: never,"fornecedores_conhecidos"?: never,"importador_id"?: string | null,"monitorado"?: boolean | null,"nome_comercial"?: string | null,"papel"?: string | null,"prioridade"?: number | null,"razao_social_principal"?: string | null,"relacoes_ativas_12m"?: never,"segmento"?: string | null,"ufs"?: never,"ultimo_dado"?: never,"valor_12m_usd"?: never
+                         }
+                        Relationships: [
+
+                  ]
+                },"vw_matriz_importador_fornecedor": {
+                  Row: {
+                    "classe": string,"embarques": number | null,"fornecedor_id": string,"fornecedor_nome": string,"fornecedor_status": string,"importador_codigo": string,"importador_id": string,"importador_nome": string,"importador_papel": string,"importadores_atendidos": number | null,"ultimo_embarque": string | null,"valor_usd": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "relacao_comercial_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "fornecedor_exterior"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_fornecedor_id_fkey"
+      columns: ["fornecedor_id"]
+isOneToOne: false
+      referencedRelation: "vw_fornecedor_resumo"
+      referencedColumns: ["fornecedor_id"]
+    },{
+      foreignKeyName: "relacao_comercial_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "importador_nacional"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "relacao_comercial_importador_id_fkey"
+      columns: ["importador_id"]
+isOneToOne: false
+      referencedRelation: "vw_importador_resumo"
+      referencedColumns: ["importador_id"]
+    }
+                  ]
+                },"vw_preco_ncm_comparado": {
+                  Row: {
+                    "ano_mes": string | null,"diferenca_pct": number | null,"embarques": number | null,"ncm_codigo": string | null,"pais": string | null,"pais_origem_id": string | null,"peso_oficial_kg": number | null,"peso_registrado_kg": number | null,"preco_oficial_kg_usd": number | null,"preco_registrado_kg_usd": number | null,"valor_oficial_usd": number | null,"valor_registrado_usd": number | null
                   }
                   ComputedFields: never
                   Relationships: [
