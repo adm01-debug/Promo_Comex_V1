@@ -219,9 +219,9 @@ begin
 
   update public.processo_checklist_item i
      set status = v_status,
-         observacao = coalesce(observacao, i.observacao),
-         motivo_dispensa = case when v_status = 'dispensado' then observacao else i.motivo_dispensa end,
-         anexo_id = coalesce(anexo_id, i.anexo_id),
+         observacao = coalesce(marcar_checklist_item.observacao, i.observacao),
+         motivo_dispensa = case when v_status = 'dispensado' then marcar_checklist_item.observacao else i.motivo_dispensa end,
+         anexo_id = coalesce(marcar_checklist_item.anexo_id, i.anexo_id),
          feito_por = case when v_status = 'feito' then coalesce(v_ator, i.feito_por) else null end,
          feito_em = case when v_status = 'feito' then now() else null end,
          updated_at = now()

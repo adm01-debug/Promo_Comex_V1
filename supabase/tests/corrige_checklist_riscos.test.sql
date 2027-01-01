@@ -41,6 +41,10 @@ select :'emp_ck'::uuid, k.id, 'recompra', 5, 'Item recompra', 'manual', false,
        'recompra'::public.condicao_item_checklist
   from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
 
+insert into public.kanban_etapa_item_modelo (tenant_id, etapa_id, codigo, ordem, titulo, tipo, obrigatorio)
+select :'emp_ck'::uuid, k.id, 'geral_opcional', 6, 'Item geral nao obrigatorio', 'manual', false
+  from public.kanban_etapa k where k.tenant_id = :'emp_ck'::uuid and k.codigo = 'planejamento';
+
 insert into public.processo_importacao (tenant_id, codigo, titulo, empresa_id, modalidade, pais_origem_id,
   modal, incoterm_id, etapa_id, moeda_id, tipo_compra)
 select :'emp_ck'::uuid, 'IMP-CK-0001', 'Processo checklist E216', e.id, 'direta', p.id, 'maritimo_fcl', i.id,
@@ -53,18 +57,18 @@ select :'emp_ck'::uuid, 'IMP-CK-0001', 'Processo checklist E216', e.id, 'direta'
 insert into public.risco_catalogo (tenant_id, codigo, categoria, titulo, como_acontece_md, sinal_de_alerta_md,
   mitigacao_md, probabilidade_padrao, impacto_padrao, aplica_quando)
 values
-  (:'emp_ck'::uuid, 'RSC-CK-1', 'custo', 'Risco de primeira compra', 'acontece', 'sinal', 'mitigar', 4, 4,
+  (:'emp_ck'::uuid, 'RSC-CK-1', 'fornecedor', 'Risco de primeira compra', 'acontece', 'sinal', 'mitigar', 4, 4,
    '{"primeira_compra": true}'::jsonb),
-  (:'emp_ck'::uuid, 'RSC-CK-2', 'seguranca', 'Risco sem auditoria', 'acontece', 'sinal', 'mitigar', 3, 3,
+  (:'emp_ck'::uuid, 'RSC-CK-2', 'contrato', 'Risco sem auditoria', 'acontece', 'sinal', 'mitigar', 3, 3,
    '{"sem_auditoria": true}'::jsonb),
-  (:'emp_ck'::uuid, 'RSC-CK-3', 'custo', 'Risco chave desconhecida', 'acontece', 'sinal', 'mitigar', 3, 3,
+  (:'emp_ck'::uuid, 'RSC-CK-3', 'documentos', 'Risco chave desconhecida', 'acontece', 'sinal', 'mitigar', 3, 3,
    '{"chave_desconhecida": true}'::jsonb);
 
 select set_config('request.jwt.claim.sub', :'u_comprador', false);
 select set_config('request.jwt.claim.role', 'authenticated', false);
 
 -- 01: instancia o checklist da etapa e devolve quantos criou
-select is(public.instanciar_checklist_etapa(p.id, p.etapa_id), 2, '01 instanciar cria so os itens aplicaveis ao modal e a condicao')
+select is(public.instanciar_checklist_etapa(p.id, p.etapa_id), 3, '01 instanciar cria so os itens aplicaveis ao modal e a condicao')
   from public.processo_importacao p where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001';
 select is((select count(*)::int from public.processo_checklist_item i
             join public.processo_importacao p on p.id = i.processo_id
@@ -91,50 +95,57 @@ select is(public.instanciar_checklist_etapa(p.id, p.etapa_id), 0,
   from public.processo_importacao p where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001';
 
 -- 08-09: item obrigatorio sem evidencia nao vira feito
-select format('select public.marcar_checklist_item(%L::uuid, %L)', i.id::text, 'feito') as cmd_feito_sem_evid
+select format('select public.marcar_checklist_item(%L::uuid, %L::text)', i.id::text, 'feito') as cmd_feito_sem_evid
   from public.processo_checklist_item i
   join public.processo_importacao p on p.id = i.processo_id
  where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'todos' \gset
 select throws_ok(:'cmd_feito_sem_evid', 'P0001', null, '08 item obrigatorio feito sem evidencia e recusado com CX011');
-select is((select status::text from public.processo_checklist_item i
+select is((select i.status::text from public.processo_checklist_item i
             join public.processo_importacao p on p.id = i.processo_id
            where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'todos'),
   'pendente', '09 a recusa mantem o item pendente');
 
 -- 10-11: item obrigatorio dispensado sem motivo e recusado
-select format('select public.marcar_checklist_item(%L::uuid, %L)', i.id::text, 'dispensado') as cmd_disp_sem_motivo
+select format('select public.marcar_checklist_item(%L::uuid, %L::text)', i.id::text, 'dispensado') as cmd_disp_sem_motivo
   from public.processo_checklist_item i
   join public.processo_importacao p on p.id = i.processo_id
  where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'todos' \gset
 select throws_ok(:'cmd_disp_sem_motivo', 'P0001', null, '10 item obrigatorio dispensado sem motivo e recusado com CX010');
-select lives_ok(format('select public.marcar_checklist_item(%L::uuid, %L, %L)', i.id::text, 'dispensado',
-    'documento ja arquivado na origem'),
+select lives_ok(format('select public.marcar_checklist_item(%L::uuid, %L::text, %L::text)', i.id::text, 'dispensado'::text,
+    'documento ja arquivado na origem'::text),
   '11 item obrigatorio dispensado com motivo e aceito')
   from public.processo_checklist_item i
   join public.processo_importacao p on p.id = i.processo_id
  where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'todos';
 
 -- 12: item nao obrigatorio aceita feito sem evidencia
-select lives_ok(format('select public.marcar_checklist_item(%L::uuid, %L)', i.id::text, 'feito'),
+select lives_ok(format('select public.marcar_checklist_item(%L::uuid, %L::text)', i.id::text, 'feito'::text),
   '12 item nao obrigatorio feito sem evidencia e aceito')
   from public.processo_checklist_item i
   join public.processo_importacao p on p.id = i.processo_id
- where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'primeira_compra';
+ where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'geral_opcional';
 
 -- 13-15: item obrigatorio feito com anexo grava status, data e autor
-select format('select public.marcar_checklist_item(%L::uuid, %L, null, %L::uuid)', i.id::text, 'feito',
-    gen_random_uuid()::text) as cmd_feito_anexo
+insert into public.anexo (tenant_id, entidade_tipo, entidade_id, bucket, caminho, nome_arquivo, tipo_mime,
+  tamanho_bytes, hash_sha256)
+select :'emp_ck'::uuid, 'processo_importacao', p.id, 'documentos',
+       :'emp_ck' || '/checklist-e216/' || p.id || '/evidencia.pdf', 'evidencia.pdf', 'application/pdf', 1234,
+       repeat('a', 64)
+  from public.processo_importacao p
+ where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001'
+ returning id as anexo_ck \gset
+select format('select public.marcar_checklist_item(%L::uuid, %L::text, null, %L::uuid)', i.id::text, 'feito',
+    :'anexo_ck') as cmd_feito_anexo
   from public.processo_checklist_item i
   join public.processo_importacao p on p.id = i.processo_id
  where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'todos' \gset
--- volta o item para pendente para provar o caminho com anexo
 select set_config('request.jwt.claim.sub', :'u_comprador', false);
 select lives_ok(:'cmd_feito_anexo', '13 item obrigatorio feito com anexo e aceito');
-select is((select status::text from public.processo_checklist_item i
+select is((select i.status::text from public.processo_checklist_item i
             join public.processo_importacao p on p.id = i.processo_id
            where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'todos'),
   'feito', '14 item obrigatorio com anexo fica feito');
-select is((select feito_em is not null from public.processo_checklist_item i
+select is((select i.feito_em is not null from public.processo_checklist_item i
             join public.processo_importacao p on p.id = i.processo_id
            where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'todos'),
   true, '15 feito grava feito_em');
@@ -142,19 +153,19 @@ select is((select feito_em is not null from public.processo_checklist_item i
 -- 16: viewer nao marca item
 select testes.entrar_como(:'u_viewer'::uuid);
 select set_config('request.jwt.claim.sub', :'u_viewer', false);
-select format('select public.marcar_checklist_item(%L::uuid, %L)', i.id::text, 'feito') as cmd_viewer_marca
+select format('select public.marcar_checklist_item(%L::uuid, %L::text)', i.id::text, 'pendente') as cmd_viewer_marca
   from public.processo_checklist_item i
   join public.processo_importacao p on p.id = i.processo_id
- where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'primeira_compra' \gset
+ where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'geral_opcional' \gset
 select throws_ok(:'cmd_viewer_marca', '42501', null, '16 viewer nao marca item do checklist');
 select testes.entrar_como(:'u_comprador'::uuid);
 select set_config('request.jwt.claim.sub', :'u_comprador', false);
 
 -- 17: status invalido e recusado
-select format('select public.marcar_checklist_item(%L::uuid, %L)', i.id::text, 'invalido') as cmd_status_invalido
+select format('select public.marcar_checklist_item(%L::uuid, %L::text)', i.id::text, 'invalido') as cmd_status_invalido
   from public.processo_checklist_item i
   join public.processo_importacao p on p.id = i.processo_id
- where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'primeira_compra' \gset
+ where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'geral_opcional' \gset
 select throws_ok(:'cmd_status_invalido', 'P0001', null, '17 status invalido e recusado com CX010');
 
 -- 18-21: sugestao de riscos sugere o que vale, ignora chave desconhecida e nao duplica
@@ -189,7 +200,7 @@ update public.processo_importacao set tipo_compra = 'recompra'
  where tenant_id = :'emp_ck'::uuid and codigo = 'IMP-CK-0001';
 select is(public.instanciar_checklist_etapa(p.id, p.etapa_id), 0, '23 recompra nao cria novo item')
   from public.processo_importacao p where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001';
-select is((select status::text from public.processo_checklist_item i
+select is((select i.status::text from public.processo_checklist_item i
             join public.processo_importacao p on p.id = i.processo_id
            where p.tenant_id = :'emp_ck'::uuid and p.codigo = 'IMP-CK-0001' and i.codigo = 'primeira_compra'),
   'nao_se_aplica', '24 item pendente cuja condicao deixou de valer vira nao_se_aplica');
