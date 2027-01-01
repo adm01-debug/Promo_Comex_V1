@@ -947,6 +947,11 @@
       "arquivo": "20261231141000_corrige_sla_marcos.sql",
       "aplicada_em": null,
       "sha256": "b35585f323ea4c7bd9d1b0a30c2e71de2e7af42df2db7b3d26b2a68dead8363d"
+    },
+    {
+      "arquivo": "20270101120000_preco_referencia_ncm_idempotente.sql",
+      "aplicada_em": null,
+      "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
     }
   ]
 }
