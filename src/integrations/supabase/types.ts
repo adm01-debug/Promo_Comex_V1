@@ -6910,6 +6910,7 @@ isOneToOne: false
       referencedColumns: ["importador_id"]
     }
                   ]
+<<<<<<< HEAD
                 },"vw_minhas_pendencias": {
                   Row: {
                     "canal": string,"fornecedor_id": string,"fornecedor_nome": string,"interacao_id": string,"proxima_acao": string | null,"proxima_acao_em": string | null,"resumo": string,"tenant_id": string,"vencida": boolean | null
@@ -6936,6 +6937,8 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+=======
+>>>>>>> origin/main
                 },"vw_preco_ncm_comparado": {
                   Row: {
                     "ano_mes": string | null,"diferenca_pct": number | null,"embarques": number | null,"ncm_codigo": string | null,"pais": string | null,"pais_origem_id": string | null,"peso_oficial_kg": number | null,"peso_registrado_kg": number | null,"preco_oficial_kg_usd": number | null,"preco_registrado_kg_usd": number | null,"valor_oficial_usd": number | null,"valor_registrado_usd": number | null

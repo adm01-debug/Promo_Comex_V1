@@ -47,7 +47,9 @@ begin
   insert into public.embarque_registro
     (tenant_id, fonte_id, id_externo, hash_dedup, data_embarque, data_registro, importador_nome_bruto, importador_id, importador_cnpj,
      fornecedor_id, pais_origem_id, ncm_codigo, ncm_digitos, valor_usd, peso_bruto_kg, origem_valor)
-  values (v_tenant, v_fonte, 'QA-EMB-1', repeat('a', 64), current_date - 5, now(), 'Importador de Prova', v_imp, '11222333000181',
+  -- o embarque tem de cair no mesmo mes do preco oficial: current_date - 5 cai no
+  -- mes anterior nos primeiros dias do mes e a comparacao de preco deixa de casar.
+  values (v_tenant, v_fonte, 'QA-EMB-1', repeat('a', 64), v_mes + 4, now(), 'Importador de Prova', v_imp, '11222333000181',
           v_f1, v_pais, v_ncm, length(v_ncm), 10000, 1000, 'declarado');
 
   insert into public.preco_referencia_ncm
