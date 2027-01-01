@@ -28,8 +28,7 @@ export const IGNORADAS = new Set([
 ]);
 
 // Arquivos gerados em tempo de execucao do TypeScript (`tsc -b`) e similares, fora do git.
-// Fora do git (`node_modules`): o `npm ci` muda conforme a plataforma.
-const ARQUIVOS_IGNORADOS = [/^tsconfig\..*\.tsbuildinfo$/, /^\.package-lock\.json$/];
+const ARQUIVOS_IGNORADOS = [/^tsconfig\..*\.tsbuildinfo$/];
 
 // O que ha em cada pasta: mapa explícito (as principais) e regras por prefixo para os restantes.
 // A lista de pastas e conferida contra o disco: pasta sem descricao vira `(descrever)` no documento
@@ -229,6 +228,20 @@ export function gerar(
       return 0;
     }
     avisar(`${destino.replace(/\\/g, "/")} difere do gerado. Rode \`npm run docs:gerar\`.`);
+    if (atual !== null) {
+      const a = atual.split("\n");
+      const e = esperado.split("\n");
+      const total = Math.max(a.length, e.length);
+      let mostradas = 0;
+      for (let i = 0; i < total && mostradas < 8; i++) {
+        if (a[i] !== e[i]) {
+          avisar(`linha ${i + 1}: atual=${JSON.stringify(a[i] ?? "<sem linha>")} esperado=${JSON.stringify(e[i] ?? "<sem linha>")}`);
+          mostradas++;
+        }
+      }
+    } else {
+      avisar("arquivo ainda nao existe");
+    }
     return 1;
   }
   mkdirSync(dirname(arquivo), { recursive: true });
