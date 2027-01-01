@@ -1,6 +1,6 @@
 # docs:
 #   gatilho: pull_request para main e push em main
-#   prova: plano (validador e chaves tardias em dia), front (lint, tipos, testes, build, contrato e dominios), borda (fmt, lint e testes Deno) e banco (migracoes do zero, pgTAP e tipos)
+#   prova: plano (validador e chaves tardias em dia), front (lint, tipos, testes, build, contrato e dominios), borda (fmt, lint e testes Deno) e banco (migracoes do zero, pgTAP, tipos e documentos gerados)
 #   falha: o check fica vermelho e a PR nao entra
 #   avisa: so na PR; o fluxo nao fala com a nuvem e nao usa segredo nenhum
 # nao-e-bug:
@@ -109,3 +109,5 @@ jobs:
         run: npx supabase test db
       - name: Tipos do banco
         run: npm run gerar:tipos -- --conferir
+      - name: Documentos gerados
+        run: npm run docs:ci

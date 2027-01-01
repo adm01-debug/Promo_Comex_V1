@@ -71,8 +71,10 @@
     "e2e": "playwright test",
     "gerar:tipos": "node scripts/gerar-tipos.mjs",
     "gerar:dominios": "node scripts/gerar-dominios.mjs",
+    "docs:gerar": "node scripts/gerar-docs.mjs",
+    "docs:ci": "node scripts/gerar-docs.mjs --conferir",
     "verificar:contrato": "node scripts/verificar-contrato.mjs",
-    "verificar": "npm run lint && npm run typecheck && npm run test && deno task verificar && npm run teste:banco && npm run verificar:contrato",
+    "verificar": "npm run lint && npm run typecheck && npm run test && deno task verificar && npm run teste:banco && npm run verificar:contrato && npm run docs:ci",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   }
