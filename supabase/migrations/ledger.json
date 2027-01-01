@@ -952,6 +952,11 @@
       "arquivo": "20261231141000_corrige_sla_marcos.sql",
       "aplicada_em": null,
       "sha256": "b35585f323ea4c7bd9d1b0a30c2e71de2e7af42df2db7b3d26b2a68dead8363d"
+    },
+    {
+      "arquivo": "20270101090000_corrige_checklist_riscos.sql",
+      "aplicada_em": null,
+      "sha256": "ab21c4633e6d57518e250e641d65f278060485d47eb94652379180e2ec94c5ec"
     }
   ]
 }
