@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao de 20261228172000_kit_acessos.sql (E021).
 -- Objetos do modelo na ordem inversa: politicas caem junto com as tabelas.
 -- As assinaturas sao as completas (sem os defaults) -- com defaults o drop nao casa.
@@ -15,3 +17,5 @@ drop function if exists public.acesso_meus_papeis(text);
 drop function if exists public.acesso_chefe_id(text);
 drop function if exists public.acesso_minha_conta_id();
 drop function if exists public.acesso_meu_colaborador_id();
+
+commit;

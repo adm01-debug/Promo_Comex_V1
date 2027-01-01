@@ -60,11 +60,14 @@ declare
 begin
   for i in 1 .. array_length(v_itens, 1) loop
     nome := 'fk_' || v_itens[i][1] || '_' || v_itens[i][2];
-    if not exists (select 1 from pg_constraint c
-                    join pg_class r on r.oid = c.conrelid
-                    join pg_namespace n on n.oid = r.relnamespace
-                   where n.nspname = 'public' and r.relname = v_itens[i][1]
-                     and c.conname = nome) then
+    -- A tabela de origem pode pertencer a etapa posterior a esta (E036, na
+    -- main, tambem roda em 2026123110xx): sem a tabela, a FK fica para depois.
+    if to_regclass('public.' || v_itens[i][1]) is not null
+       and not exists (select 1 from pg_constraint c
+                        join pg_class r on r.oid = c.conrelid
+                        join pg_namespace n on n.oid = r.relnamespace
+                       where n.nspname = 'public' and r.relname = v_itens[i][1]
+                         and c.conname = nome) then
       execute format('alter table public.%I add constraint %I foreign key (%I) references public.%I (id) on delete %s',
                      v_itens[i][1], nome, v_itens[i][2], v_itens[i][3], v_itens[i][4]);
     end if;
@@ -109,6 +112,10 @@ begin
    where n.nspname = 'public' and c.contype = 'f'
      and c.conname like 'fk\_%' and c.conname <> 'fk';
   for i in 1 .. array_length(v_itens, 1) loop
+    -- Origem que nao existe nesta base fica sem a FK (etapa posterior).
+    if to_regclass('public.' || v_itens[i][1]) is null then
+      continue;
+    end if;
     if not exists (select 1 from pg_constraint c
                     join pg_class r on r.oid = c.conrelid
                     join pg_namespace n on n.oid = r.relnamespace

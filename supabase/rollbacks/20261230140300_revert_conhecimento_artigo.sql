@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E160 (conhecimento_artigo).
 -- ------------------------------------------------------------------
@@ -49,3 +51,5 @@ drop function if exists public.comex_conhecimento_artigo_busca();
   end if;
 end;
 $rb$;
+
+commit;
