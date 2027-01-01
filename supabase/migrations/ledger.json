@@ -776,7 +776,7 @@
     {
       "arquivo": "20261230144500_marca_de_etapa.sql",
       "aplicada_em": null,
-      "sha256": "c95ff8417002c0db0bf0e143f5e3f72e1aeec05220d27462d86179582f742c48"
+      "sha256": "d4269979c38cf6b63aa89ff5f05da80230a002411098d8d64b1a45701e7d7619"
     },
     {
       "arquivo": "20261230145100_registrar_marco.sql",
@@ -826,7 +826,7 @@
     {
       "arquivo": "20261230150000_fks_tardias.sql",
       "aplicada_em": null,
-      "sha256": "a9411766630398d68ead4c32824e1de169511cc7a25fe7529b809c08675137eb"
+      "sha256": "eef837d36159b77255490171c4cc8fafef04e38b3dd7ab4ea39aca1d3f9ffce2"
     },
     {
       "arquivo": "20261230150300_pagamento_liberacao.sql",
@@ -851,7 +851,7 @@
     {
       "arquivo": "20261230161000_registrar_atividade.sql",
       "aplicada_em": null,
-      "sha256": "4ed0c0ca4011689b3bbd0aecf1c18f53d77d4b8ec15416de7639fc293876c510"
+      "sha256": "7fe9259667cf71c05f8e5a1c355a4cf70b80961295c75ff7da5ab7a736f592b3"
     },
     {
       "arquivo": "20261230162000_checklist_etapa.sql",
@@ -912,6 +912,21 @@
       "arquivo": "20261231100500_sem_papel_automatico.sql",
       "aplicada_em": "2026-12-31T13:05:00-03:00",
       "sha256": "7c0ab36f90918be07ab2fc50e28c9c34f28e8a46f56384582445ed505e7dab30"
+    },
+    {
+      "arquivo": "20261231100600_configuracao_e_excecao.sql",
+      "aplicada_em": null,
+      "sha256": "cff3cb5c0a7575ccebb98bc8dc75fc36117ab53b992207e10c84beae9a870e94"
+    },
+    {
+      "arquivo": "20261231100700_comentario_e_atividade.sql",
+      "aplicada_em": null,
+      "sha256": "2dad61285dfadddb922eb178fcdd3e6167d294e8faaaee36d88212d00952ad35"
+    },
+    {
+      "arquivo": "20261231100800_etiqueta_visao_preferencia.sql",
+      "aplicada_em": null,
+      "sha256": "dcb410019ec956ca62a80c6ee3c9ea04a4565c0232e33e89636abe6878f6e9cd"
     },
     {
       "arquivo": "20261231120000_visoes_fonte_importador.sql",
