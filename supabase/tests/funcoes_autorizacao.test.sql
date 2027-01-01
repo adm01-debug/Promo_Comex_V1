@@ -239,7 +239,13 @@ select is(
       and p.proname not in ('comex_papel_em', 'comex_ve_financeiro', 'comex_edita_financeiro',
                             'comex_ve_dado_bancario', 'comex_pode_forcar_etapa',
                             'comex_pode_configurar', 'comex_marcar_atualizacao',
-                            'comex_normalizar_termo_busca')),
+                            'comex_normalizar_termo_busca',
+                            -- E166a: marca de etapa aplicada (infra de migration).
+                            'comex_fase_aplicada', 'comex_marcar_etapa',
+                            -- Busca textual (E076/E077/E086). O codigo automatico
+                            -- (E168) usa preencher_codigo, fora do prefixo comex_.
+                            'comex_glossario_termo_busca',
+                            'comex_conhecimento_artigo_busca', 'comex_ncm_busca')),
   0::bigint, '47 nenhuma função comex_ fora da lista do contrato');
 
 -- 48: o enum app_role bate com os papeis aceitos pela borda (PAPEIS em
