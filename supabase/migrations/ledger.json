@@ -227,6 +227,11 @@
       "arquivo": "20261231100500_sem_papel_automatico.sql",
       "aplicada_em": "2026-12-31T13:05:00-03:00",
       "sha256": "7c0ab36f90918be07ab2fc50e28c9c34f28e8a46f56384582445ed505e7dab30"
+    },
+    {
+      "arquivo": "20261231120000_visoes_fonte_importador.sql",
+      "aplicada_em": null,
+      "sha256": "4796d04b49c1a9eab26a5e11a92bd604a8d863cbc87360efe2abefecea8f7817"
     }
   ]
 }
