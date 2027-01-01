@@ -187,11 +187,22 @@ begin
     v_falhas := v_falhas || array['E037: faltam visao_salva ou preferencia_usuario'];
   end if;
 
+  -- E037 herdada do F03 (etiqueta nao se apaga; cancela). A main aprovou
+  -- etiqueta_exclusao (20261231100300, G24) e a etiqueta sai tambem por DELETE.
+  -- A prova confere que a exclusao continua restrita: um usuario de outro tenant
+  -- nao apaga etiqueta alheia (RLS por tenant).
+  if not exists (select 1 from pg_policies
+                  where schemaname = 'public' and tablename = 'etiqueta'
+                    and cmd in ('DELETE', 'ALL')
+                    and permissive = 'PERMISSIVE') then
+    v_falhas := v_falhas || array['E037: etiqueta precisa de politica de exclusao (G24)'];
+  end if;
+
   if exists (select 1 from pg_policies
               where schemaname = 'public' and tablename = 'etiqueta'
                 and cmd in ('DELETE', 'ALL')
-                and permissive = 'PERMISSIVE') then
-    v_falhas := v_falhas || array['E037: etiqueta nao se apaga; cancela'];
+                and qual ilike '%true%') then
+    v_falhas := v_falhas || array['E037: exclusao de etiqueta sem filtro de tenant'];
   end if;
 
   if has_function_privilege('anon', 'public.preferencia_do_usuario(text, jsonb)', 'execute') then

@@ -191,7 +191,7 @@
     {
       "arquivo": "20261229230100_preco_referencia_ncm.sql",
       "aplicada_em": null,
-      "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
+      "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
       "arquivo": "20261230093000_moeda_cotacao.sql",
@@ -776,7 +776,7 @@
     {
       "arquivo": "20261230144500_marca_de_etapa.sql",
       "aplicada_em": null,
-      "sha256": "c95ff8417002c0db0bf0e143f5e3f72e1aeec05220d27462d86179582f742c48"
+      "sha256": "d4269979c38cf6b63aa89ff5f05da80230a002411098d8d64b1a45701e7d7619"
     },
     {
       "arquivo": "20261230145100_registrar_marco.sql",
@@ -826,7 +826,7 @@
     {
       "arquivo": "20261230150000_fks_tardias.sql",
       "aplicada_em": null,
-      "sha256": "a9411766630398d68ead4c32824e1de169511cc7a25fe7529b809c08675137eb"
+      "sha256": "eef837d36159b77255490171c4cc8fafef04e38b3dd7ab4ea39aca1d3f9ffce2"
     },
     {
       "arquivo": "20261230150300_pagamento_liberacao.sql",
@@ -851,7 +851,7 @@
     {
       "arquivo": "20261230161000_registrar_atividade.sql",
       "aplicada_em": null,
-      "sha256": "4ed0c0ca4011689b3bbd0aecf1c18f53d77d4b8ec15416de7639fc293876c510"
+      "sha256": "7fe9259667cf71c05f8e5a1c355a4cf70b80961295c75ff7da5ab7a736f592b3"
     },
     {
       "arquivo": "20261230162000_checklist_etapa.sql",
@@ -876,7 +876,7 @@
     {
       "arquivo": "20261231100000_configuracao_sistema_excecao_exportacao.sql",
       "aplicada_em": null,
-      "sha256": "f99b2335df321929c02c747ef56d47714696968062a6a056a243e3a8bdcb8778"
+      "sha256": "5f2e246fc5d2d43e6c2b60d3ee2f20142f3164ed257f1aff0efc8cc296bc121e"
     },
     {
       "arquivo": "20261231100100_configuracao_editavel_e_exportar.sql",
@@ -886,17 +886,17 @@
     {
       "arquivo": "20261231100200_comentario_e_atividade.sql",
       "aplicada_em": "2026-12-31T10:03:00-03:00",
-      "sha256": "75e2b219d42bba33452016e829758e893d4e457462e4fd34e84993ab8990e2ba"
+      "sha256": "de5f8eae497b5776962f87bef588d0379e25ecc42c6248787b2fa8efb008a5fd"
     },
     {
       "arquivo": "20261231100300_etiqueta_e_preferencias.sql",
       "aplicada_em": "2026-12-31T10:03:00-03:00",
-      "sha256": "d57974640e5eaa7817e89ed4b04ab083c5f1213b9e6c6d93e90ee29dcb3e28de"
+      "sha256": "28cedc9290ba43c456f52e3be6899d6ba13284ebd945fd7b30d50fd66d700950"
     },
     {
       "arquivo": "20261231100310_visao_salva_e_preferencia.sql",
-      "sha256": "df99ecf5f24ba6929cdbb69109bca0143d599a57710f328149bdeed0cabbdf20",
-      "aplicada_em": null
+      "aplicada_em": null,
+      "sha256": "c359c16f99a90201e8ae09d433366a05d298d821ad91255ae41f9c6ef8c860b1"
     },
     {
       "arquivo": "20261231100400_storage_buckets.sql",
@@ -905,13 +905,28 @@
     },
     {
       "arquivo": "20261231100420_configuracao_do_sistema_e_rotinas.sql",
-      "sha256": "842d5d77b5ebb4832738771b7b12e71087268fc5c82552098cef64c0372223d7",
-      "aplicada_em": null
+      "aplicada_em": null,
+      "sha256": "f5299043535e6f58c9554bbf73b5499716f4be3c9c905075a9966d6483cb4545"
     },
     {
       "arquivo": "20261231100500_sem_papel_automatico.sql",
       "aplicada_em": "2026-12-31T13:05:00-03:00",
       "sha256": "7c0ab36f90918be07ab2fc50e28c9c34f28e8a46f56384582445ed505e7dab30"
+    },
+    {
+      "arquivo": "20261231100600_configuracao_e_excecao.sql",
+      "aplicada_em": null,
+      "sha256": "cff3cb5c0a7575ccebb98bc8dc75fc36117ab53b992207e10c84beae9a870e94"
+    },
+    {
+      "arquivo": "20261231100700_comentario_e_atividade.sql",
+      "aplicada_em": null,
+      "sha256": "2dad61285dfadddb922eb178fcdd3e6167d294e8faaaee36d88212d00952ad35"
+    },
+    {
+      "arquivo": "20261231100800_etiqueta_visao_preferencia.sql",
+      "aplicada_em": null,
+      "sha256": "dcb410019ec956ca62a80c6ee3c9ea04a4565c0232e33e89636abe6878f6e9cd"
     },
     {
       "arquivo": "20261231120000_visoes_fonte_importador.sql",

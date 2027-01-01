@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E106 (layout_importacao).
 -- Desfaz tudo o que a migration 20261229220200_layout_importacao.sql criou.
@@ -51,3 +53,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

@@ -1,3 +1,5 @@
+begin;
+
 -- ------------------------------------------------------------------
 -- Reversao da E161 (glossario_termo).
 -- ------------------------------------------------------------------
@@ -52,3 +54,5 @@ drop function if exists public.comex_glossario_termo_busca();
   end if;
 end;
 $rb$;
+
+commit;

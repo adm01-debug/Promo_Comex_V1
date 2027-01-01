@@ -7,7 +7,7 @@
 -- As duas tabelas nao tem cancelado_em: configuracao_sistema e tabela de
 -- parametro e excecao_exportacao tem fim proprio (revogada_em/revogada_por).
 
-create table if not exists public.configuracao_sistema (
+create table public.configuracao_sistema (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   chave text not null,
@@ -50,29 +50,25 @@ comment on column public.configuracao_sistema.editavel_por is
 comment on column public.configuracao_sistema.descricao is
   'O que o parametro faz, em portugues, para a tela de configuracao mostrar sem redigitar.';
 
-create index if not exists idx_configuracao_sistema_tenant_id on public.configuracao_sistema (tenant_id);
-create index if not exists idx_configuracao_sistema_tipo_valor on public.configuracao_sistema (tipo_valor);
+create index idx_configuracao_sistema_tenant_id on public.configuracao_sistema (tenant_id);
+create index idx_configuracao_sistema_tipo_valor on public.configuracao_sistema (tipo_valor);
 
-drop trigger if exists a_fill_tenant_id on public.configuracao_sistema;
 create trigger a_fill_tenant_id
   before insert on public.configuracao_sistema
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_configuracao_sistema_updated_at on public.configuracao_sistema;
 create trigger trg_configuracao_sistema_updated_at
   before update on public.configuracao_sistema
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.configuracao_sistema enable row level security;
 
-drop policy if exists tenant_isolation_configuracao_sistema on public.configuracao_sistema;
 create policy tenant_isolation_configuracao_sistema on public.configuracao_sistema
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
 -- G10: todos da empresa leem os parametros (as telas dependem deles).
-drop policy if exists configuracao_sistema_leitura on public.configuracao_sistema;
 create policy configuracao_sistema_leitura on public.configuracao_sistema
   for select to authenticated
   using (
@@ -83,14 +79,12 @@ create policy configuracao_sistema_leitura on public.configuracao_sistema
 
 -- G10: grava coordenador e administrador; cada chave ainda respeita
 -- editavel_por, conferido por gatilho porque depende do OLD.
-drop policy if exists configuracao_sistema_insercao on public.configuracao_sistema;
 create policy configuracao_sistema_insercao on public.configuracao_sistema
   for insert to authenticated
   with check (
     public.comex_papel_em(array['coordinator', 'admin']::public.app_role[])
   );
 
-drop policy if exists configuracao_sistema_alteracao on public.configuracao_sistema;
 create policy configuracao_sistema_alteracao on public.configuracao_sistema
   for update to authenticated
   using (public.comex_papel_em(array['coordinator', 'admin']::public.app_role[]))
@@ -101,7 +95,7 @@ revoke delete on public.configuracao_sistema from authenticated;
 grant select, insert, update on public.configuracao_sistema to authenticated;
 grant all on public.configuracao_sistema to service_role;
 
-create table if not exists public.excecao_exportacao (
+create table public.excecao_exportacao (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   usuario_id uuid not null,
@@ -138,30 +132,26 @@ comment on column public.excecao_exportacao.evidencia_anexo_id is
 comment on column public.excecao_exportacao.revogada_em is
   'Fim proprio da excecao. Revogada nao autoriza mais nada e nao volta atras.';
 
-create index if not exists idx_excecao_exportacao_usuario_id on public.excecao_exportacao (usuario_id, valida_ate);
-create index if not exists idx_excecao_exportacao_tenant_id on public.excecao_exportacao (tenant_id);
-create index if not exists idx_excecao_exportacao_evidencia_anexo_id on public.excecao_exportacao (evidencia_anexo_id);
+create index idx_excecao_exportacao_usuario_id on public.excecao_exportacao (usuario_id, valida_ate);
+create index idx_excecao_exportacao_tenant_id on public.excecao_exportacao (tenant_id);
+create index idx_excecao_exportacao_evidencia_anexo_id on public.excecao_exportacao (evidencia_anexo_id);
 
-drop trigger if exists a_fill_tenant_id on public.excecao_exportacao;
 create trigger a_fill_tenant_id
   before insert on public.excecao_exportacao
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_excecao_exportacao_updated_at on public.excecao_exportacao;
 create trigger trg_excecao_exportacao_updated_at
   before update on public.excecao_exportacao
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.excecao_exportacao enable row level security;
 
-drop policy if exists tenant_isolation_excecao_exportacao on public.excecao_exportacao;
 create policy tenant_isolation_excecao_exportacao on public.excecao_exportacao
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
 -- G26: leem coordenador, diretor e administrador, mais o proprio dono da excecao.
-drop policy if exists excecao_exportacao_leitura on public.excecao_exportacao;
 create policy excecao_exportacao_leitura on public.excecao_exportacao
   for select to authenticated
   using (
@@ -169,13 +159,11 @@ create policy excecao_exportacao_leitura on public.excecao_exportacao
     or usuario_id = (select auth.uid())
   );
 
-drop policy if exists excecao_exportacao_insercao on public.excecao_exportacao;
 create policy excecao_exportacao_insercao on public.excecao_exportacao
   for insert to authenticated
   with check (public.comex_papel_em(array['diretor', 'admin']::public.app_role[]));
 
 -- Revogar e alterar prazos: diretor e administrador. A tabela nao tem DELETE.
-drop policy if exists excecao_exportacao_alteracao on public.excecao_exportacao;
 create policy excecao_exportacao_alteracao on public.excecao_exportacao
   for update to authenticated
   using (public.comex_papel_em(array['diretor', 'admin']::public.app_role[]))
@@ -286,13 +274,13 @@ begin
   end if;
 
   select count(*) into v_qtd from pg_policies where schemaname = 'public' and tablename = 'configuracao_sistema';
-  if v_qtd not in (4, 5) then
-    v_falhas := v_falhas || array['configuracao_sistema deveria ter 4 politicas (5 com a insercao da E033/100100); tem ' || v_qtd];
+  if v_qtd <> 4 then
+    v_falhas := v_falhas || array['configuracao_sistema deveria ter 4 politicas; tem ' || v_qtd];
   end if;
 
   select count(*) into v_qtd from pg_policies where schemaname = 'public' and tablename = 'excecao_exportacao';
-  if v_qtd not in (4, 6) then
-    v_falhas := v_falhas || array['excecao_exportacao deveria ter 4 politicas (6 com as 2 da E033/100100); tem ' || v_qtd];
+  if v_qtd <> 4 then
+    v_falhas := v_falhas || array['excecao_exportacao deveria ter 4 politicas; tem ' || v_qtd];
   end if;
 
   if not exists (

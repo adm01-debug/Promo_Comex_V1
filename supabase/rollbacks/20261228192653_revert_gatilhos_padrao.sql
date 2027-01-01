@@ -1,3 +1,5 @@
+begin;
+
 -- Reversão da E017. Só rodar em banco sem dado de produção; com dado,
 -- pedir decisão do dono. Os gatilhos trg_<tabela>_updated_at caem junto com a
 -- função (dependência), por isso a ordem: função primeiro não funciona.
@@ -21,3 +23,5 @@ end
 $gatilhos$;
 
 drop function if exists public.comex_marcar_atualizacao();
+
+commit;
