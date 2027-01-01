@@ -2,7 +2,7 @@
 -- existiu no contrato (E111 tem 9 colunas, nenhuma de prazo). A duracao de cada marco passa a ser
 -- a do ultimo item da checklist da sua etapa (kanban_etapa_item_modelo.prazo_dias_na_etapa, por
 -- empresa), como o plano manda para a previsao; sem item com prazo, a previsao fica como esta.
--- Idempotente. Reversao em supabase/rollbacks/20270101141000_revert_corrige_sla_marcos.sql
+-- Idempotente. Reversao em supabase/rollbacks/20261231141000_revert_corrige_sla_marcos.sql
 
 begin;
 

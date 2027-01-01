@@ -12,7 +12,7 @@
 --   7. gravava severidade 'alto' no alerta, fora do dominio severidade (e 'alta');
 --   8. inseria o alerta sem regra_id (NOT NULL) e sem regra; a regra propria RECEBIMENTO_DIVERGENCIA
 --      entra aqui (o resto das 49 e da E217) e a chave_dedup segue o formato da E164.
--- Idempotente. Reversao em supabase/rollbacks/20270101140000_revert_confirmar_recebimento.sql
+-- Idempotente. Reversao em supabase/rollbacks/20261231140000_revert_confirmar_recebimento.sql
 
 begin;
 
