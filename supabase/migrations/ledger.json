@@ -944,14 +944,14 @@
       "sha256": "4796d04b49c1a9eab26a5e11a92bd604a8d863cbc87360efe2abefecea8f7817"
     },
     {
-      "arquivo": "20270101140000_confirmar_recebimento.sql",
+      "arquivo": "20261231140000_confirmar_recebimento.sql",
       "aplicada_em": null,
-      "sha256": "1b6eb3ab36532c516ba2111234c5c2d7960ed9e4484cc65a3f8e68baa3f956c1"
+      "sha256": "ffd16d6d3cc1128a5733fc46d62a96134db9b85b7af72e0dbe0b2f914b7b677e"
     },
     {
-      "arquivo": "20270101141000_corrige_sla_marcos.sql",
+      "arquivo": "20261231141000_corrige_sla_marcos.sql",
       "aplicada_em": null,
-      "sha256": "dd5747512382b832fbcea97a1367a4ea0a8a576217a0b5a80944dc58cc4e8e3d"
+      "sha256": "b35585f323ea4c7bd9d1b0a30c2e71de2e7af42df2db7b3d26b2a68dead8363d"
     }
   ]
 }
