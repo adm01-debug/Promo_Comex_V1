@@ -28,7 +28,8 @@ export const IGNORADAS = new Set([
 ]);
 
 // Arquivos gerados em tempo de execucao do TypeScript (`tsc -b`) e similares, fora do git.
-const ARQUIVOS_IGNORADOS = [/^tsconfig\..*\.tsbuildinfo$/];
+// Fora do git (`node_modules`): o `npm ci` muda conforme a plataforma.
+const ARQUIVOS_IGNORADOS = [/^tsconfig\..*\.tsbuildinfo$/, /^\.package-lock\.json$/];
 
 // O que ha em cada pasta: mapa explícito (as principais) e regras por prefixo para os restantes.
 // A lista de pastas e conferida contra o disco: pasta sem descricao vira `(descrever)` no documento
