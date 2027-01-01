@@ -2,6 +2,8 @@
 -- Reversao da E100 (resolucao_entidade_fila).
 -- Desfaz tudo o que a migration 20261229180000_resolucao_entidade_fila.sql criou.
 -- ------------------------------------------------------------------
+begin;
+
 do $rb$
 declare
   v_falhas text[] := '{}';
@@ -54,3 +56,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

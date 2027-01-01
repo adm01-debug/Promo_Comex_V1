@@ -2,6 +2,8 @@
 -- Reversao da E099 (embarque_registro).
 -- Desfaz tudo o que a migration 20261229170000_embarque_registro.sql criou.
 -- ------------------------------------------------------------------
+begin;
+
 do $rb$
 declare
   v_falhas text[] := '{}';
@@ -62,3 +64,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

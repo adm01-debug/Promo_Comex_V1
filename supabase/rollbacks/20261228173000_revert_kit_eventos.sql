@@ -4,6 +4,8 @@
 -- As assinaturas sao as completas (sem os defaults): com defaults o drop nao casa.
 
 -- O gatilho da inbox depende de evento_inbox_ao_receber(): sai antes das views.
+begin;
+
 drop trigger if exists trg_evento_inbox_processar on public.evento_inbox;
 
 drop view if exists public.evento_rota_saude;
@@ -36,3 +38,5 @@ drop table if exists public.evento_inbox;
 drop table if exists public.outbox_entregas;
 drop table if exists public.outbox;
 drop table if exists public.evento_destinos;
+
+commit;

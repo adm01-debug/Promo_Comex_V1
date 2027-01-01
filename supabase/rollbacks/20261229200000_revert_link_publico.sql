@@ -2,6 +2,8 @@
 -- Reversao da E034 (link_publico).
 -- Desfaz tudo o que a migration 20261229200000_link_publico.sql criou.
 -- ------------------------------------------------------------------
+begin;
+
 do $rb$
 declare
   v_falhas text[] := '{}';
@@ -56,3 +58,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

@@ -2,6 +2,8 @@
 -- Reversao da E105 (monitoramento e monitoramento_achado).
 -- Desfaz tudo o que a migration 20261229220100_monitoramento.sql criou.
 -- ------------------------------------------------------------------
+begin;
+
 do $rb$
 declare
   v_falhas text[] := '{}';
@@ -58,3 +60,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

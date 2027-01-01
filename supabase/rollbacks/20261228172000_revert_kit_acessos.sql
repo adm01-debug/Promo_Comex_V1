@@ -2,6 +2,8 @@
 -- Objetos do modelo na ordem inversa: politicas caem junto com as tabelas.
 -- As assinaturas sao as completas (sem os defaults) -- com defaults o drop nao casa.
 
+begin;
+
 drop table if exists public.acesso_auditoria;
 drop table if exists public.acesso_delegacao;
 drop table if exists public.acesso_papeis;
@@ -15,3 +17,5 @@ drop function if exists public.acesso_meus_papeis(text);
 drop function if exists public.acesso_chefe_id(text);
 drop function if exists public.acesso_minha_conta_id();
 drop function if exists public.acesso_meu_colaborador_id();
+
+commit;

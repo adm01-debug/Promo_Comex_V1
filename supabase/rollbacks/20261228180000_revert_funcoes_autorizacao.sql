@@ -2,6 +2,8 @@
 -- Ordem inversa da criação (perfil_atual depende de current_tenant_id, que fica;
 -- as cinco perguntas dependem de comex_papel_em).
 
+begin;
+
 drop function if exists public.perfil_atual();
 drop function if exists public.comex_pode_configurar();
 drop function if exists public.comex_pode_forcar_etapa();
@@ -33,3 +35,5 @@ begin
   end if;
 end
 $prova$;
+
+commit;

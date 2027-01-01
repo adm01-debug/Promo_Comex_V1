@@ -2,6 +2,8 @@
 -- Ordem inversa da criação: gatilhos antes das funções, tabelas depois.
 -- `comex_marcar_atualizacao` (E017) e `has_role` (E019) ficam.
 
+begin;
+
 drop trigger if exists z_audit_logs_no_truncate on public.audit_logs;
 drop trigger if exists z_audit_logs_append_only on public.audit_logs;
 drop trigger if exists z_audit_logs_hash on public.audit_logs;
@@ -60,3 +62,5 @@ begin
   end if;
 end
 $prova$;
+
+commit;

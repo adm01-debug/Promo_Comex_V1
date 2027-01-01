@@ -2,6 +2,8 @@
 -- Reversao da E103 (homologacao_anatel).
 -- Desfaz tudo o que a migration 20261229230000_homologacao_anatel.sql criou.
 -- ------------------------------------------------------------------
+begin;
+
 do $rb$
 declare
   v_falhas text[] := '{}';
@@ -54,3 +56,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

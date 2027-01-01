@@ -6,6 +6,8 @@
 -- `notification_preferences_notificacao` não existe de propósito: nada é apagado em
 -- cascata daqui.
 
+begin;
+
 do $guarda$
 declare
   v_total bigint;
@@ -79,3 +81,5 @@ begin
   end if;
 end
 $prova$;
+
+commit;

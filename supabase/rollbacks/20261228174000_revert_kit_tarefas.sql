@@ -9,6 +9,8 @@
 -- `acesso_usuario.time_id` NAO e removida: a coluna e do promo-acessos (E021).
 
 -- 1. Gatilhos
+begin;
+
 drop trigger if exists tarefas_antes_de_gravar on public.tarefas;
 drop trigger if exists tarefas_conferir_checklist on public.tarefas;
 drop trigger if exists tarefas_conferir_coluna on public.tarefas;
@@ -94,3 +96,5 @@ alter table public.acesso_usuario drop constraint if exists acesso_usuario_chefe
 drop index if exists public.acesso_usuario_dp_idx;
 alter table public.acesso_usuario drop column if exists chefe_id;
 alter table public.acesso_usuario drop column if exists dp_colaborador_id;
+
+commit;

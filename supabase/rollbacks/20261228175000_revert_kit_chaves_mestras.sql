@@ -10,6 +10,8 @@
 -- colunas de chave ja existirem, este arquivo NAO as remove: coluna de chave com
 -- dado e assunto de migracao de dado, nao de rollback. Ele para com aviso.
 
+begin;
+
 do $revert$
 declare
   v_alvos integer;
@@ -52,3 +54,5 @@ begin
     raise exception 'reversao E024 incompleta: %', array_to_string(v_sobra, ', ');
   end if;
 end $prova$;
+
+commit;
