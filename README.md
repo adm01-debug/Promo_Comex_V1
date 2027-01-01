@@ -71,7 +71,9 @@ Passo a passo em `docs/operacao/instalacao_local.md`.
 | `npm run gerar:tipos` | Regenera `src/integrations/supabase/types.ts` a partir do banco local |
 | `npm run gerar:dominios` | Regenera `src/dominio/valores.ts` a partir do contrato |
 | `npm run verificar:contrato` | Lista o que o contrato pede e o c?digo ainda n?o tem |
-| `npm run verificar` | Roda lint, tipos, testes, borda, banco e conta?ao |
+| `npm run docs:gerar` | Gera `docs/agentes/mapa-repo.md` a partir das pastas do repositório |
+| `npm run docs:ci` | Confere o mapa sem gravar; sai com 1 se houver diferença |
+| `npm run verificar` | Roda lint, tipos, testes, borda, banco, contagem e documento gerado |
 | `npx supabase start` | Sobe os cont?ineres do banco local |
 | `npx supabase db reset` | Apaga o banco local e reaplica migra??es e sementes |
 | `deno test supabase/functions/<nome>` | Roda os testes de uma fun??o de borda |
@@ -92,7 +94,7 @@ Passo a passo em `docs/operacao/instalacao_local.md`.
 
 ## Documenta??o
 
-- `docs/agentes/` ? como um agente de IA trabalha aqui (pr?-requisitos, banco local)
+- `docs/agentes/` — como um agente de IA trabalha aqui: regras (`AGENTS.md`), pr—-requisitos, banco local e de migra——o, deploy, CI, regras de dom—nio, cat—logo e fornecedores, servi—os externos, ordem de leitura (`contexto-ia.md`) e o `mapa-repo.md` gerado por `npm run docs:gerar`
 - `docs/banco/` ? padr?o de migra??o, testes de banco, matriz de permiss?es, dado sens?vel
 - `docs/operacao/` ? instala??o local, Auth e Storage, cofre de segredos
 - `docs/integracoes/` ? kit de tarefas e mapeamento do Bitrix24
