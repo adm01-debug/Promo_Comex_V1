@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao da E128b (validar_numero_conteiner).
 do $rb$
 declare
@@ -27,3 +29,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

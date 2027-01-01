@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao dos dominios de conhecimento, risco e orientacao (F11).
 do $rb$
 declare
@@ -34,3 +36,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;

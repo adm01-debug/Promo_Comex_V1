@@ -1,3 +1,5 @@
+begin;
+
 -- Reversao dos dominios de financeiro, cambio, custo e simulacao (F10).
 do $rb$
 declare
@@ -34,3 +36,5 @@ begin
   end if;
 end;
 $rb$;
+
+commit;
