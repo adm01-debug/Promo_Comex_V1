@@ -13,6 +13,10 @@ Registro de execução do plano de `plano/`. A rotina de fechamento de cada etap
 | E005 | aguardando dono | 27/12/2026 | #13 | Supabase CLI 3.8.0, `supabase/config.toml`, `docs/banco/` |
 | E006 | aguardando dono | 27/12/2026 | #13 | `vite build` código 0; página de estado em `src/App.tsx` |
 | E007 | aguardando dono | 27/12/2026 | #13 | `npx tsc -b` código 0; ESLint com a trava de `service_role` |
+| E170 | feito | 01/01/2027 | #61 | `supabase/migrations/20270101100000_completa_checklist_inspecao.sql`; `completa_checklist_inspecao.test.sql` 29 assercoes; suite `Tests=1194` PASS |
+| E181 | feito | 01/01/2027 | #61 | `decidir_inspecao(uuid,text,text)` em `20270101100000_completa_checklist_inspecao.sql:495`; barrar grava ocorrencia e alerta `INSPECAO_REPROVADA` |
+| E216 | feito | 01/01/2027 | #61 | `supabase/seeds/e216_*`; `carga_e216_e217.test.sql` 30 assercoes |
+| E217 | feito | 01/01/2027 | #61 | `supabase/seeds/e217_riscos_regras_alerta.sql`; `carga_e216_e217.test.sql` 30 assercoes |
 | E008 | aguardando dono | 27/12/2026 | #13 | `npx vitest run` código 0 |
 | E009 | aguardando dono | 27/12/2026 | #13 | `deno task verificar` código 0 |
 | E010 | aguardando dono | 27/12/2026 | #13 | `npm run teste:banco` → `All tests successful. Files=2, Tests=4`; teste destrutivo deu `Result: FAIL` |
@@ -100,6 +104,9 @@ Registro de execução do plano de `plano/`. A rotina de fechamento de cada etap
 A PR #13 reúne as etapas E001 a E014 e também a fase F16B do plano (as nove plataformas de venda da China). Enquanto ela estiver aberta, as etapas acima ficam em `aguardando dono` e não em `concluída`.
 
 ## Achados
+
+- 01/01/2027, E179/E173 (garimpo): **a funcao confirmar_recebimento nunca tinha rodado contra banco de verdade.** Tres defeitos reais so apareceram no banco descartavel: `alerta.regra_id` e NOT NULL (FK para `regra_alerta`) e a funcao inseria alerta sem regra; `chave_dedup` nao seguia E164; e a assercao 03 do teste usava `request.jwt.claims` enquanto o `auth.uid()` deste Postgres le `request.jwt.claim.sub`. Corrigido na PR #59 (commit 7f619e7, pgTAP 15/15). O harness `testes.entrar_como` grava so `request.jwt.claims` e ainda troca o role ? bug latente do repo, nao mexido (fora do escopo).
+- 01/01/2027, E217: a carga completa das 49 regras + 77 riscos (`supabase/seeds/e217_riscos_regras_alerta.sql`) ainda nao entrou na main; a regra `RECEBIMENTO_DIVERGENCIA` criada pela E179 precisa ser conciliada com ela (evitar duplicata ou divergencia de canais).
 
 - 28/12/2026, E022: **o kit 0.23.1 não valida o formato do tipo em `eventos_publicar`.** A consulta de destino ativo roda antes de qualquer checagem de formato, então um tipo fora de `^[a-z0-9_]+(\.[a-z0-9_]+)+$` (por exemplo sem ponto) sai como `sem_destino_ativo` e grava uma linha em `evento_publicacao_falha` que não é falha de rota. Nada inválido entra em `outbox` — a check de `outbox.tipo` recusa com `23514` —, mas o diagnóstico fica poluído. Conferido em `psql`: `select public.eventos_publicar('e022errado', 'comex', '{}'::jsonb, '{}'::jsonb, 'nota-2');` → `sem_destino_ativo`. O texto da E022 pede recusa do tipo inválido; o teste prova a recusa pelo banco e registra este comportamento do kit. Vale pedido de mudança no repositório do kit.
 
