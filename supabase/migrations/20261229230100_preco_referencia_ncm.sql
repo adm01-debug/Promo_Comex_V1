@@ -4,7 +4,7 @@
 -- Gravacao so por conector ou funcao (grupo G11): a estatistica oficial e
 -- agregada e nao identifica empresa.
 
-create table if not exists public.preco_referencia_ncm (
+create table public.preco_referencia_ncm (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants (id) on delete cascade,
   ncm_codigo text not null,
@@ -66,30 +66,26 @@ comment on column public.preco_referencia_ncm.preco_medio_unid_usd is
 comment on column public.preco_referencia_ncm.origem is
   'Quem gravou: comexstat (E239), comtrade (E240) ou embarques (calculo dos proprios embarques). A recarga do mesmo mes usa ON CONFLICT na unicidade de sete colunas.';
 
-create index if not exists idx_preco_referencia_ncm_ncm_codigo_ano_mes
+create index idx_preco_referencia_ncm_ncm_codigo_ano_mes
   on public.preco_referencia_ncm (ncm_codigo, ano_mes);
-create index if not exists idx_preco_referencia_ncm_tenant_id
+create index idx_preco_referencia_ncm_tenant_id
   on public.preco_referencia_ncm (tenant_id);
 
-drop trigger if exists a_fill_tenant_id on public.preco_referencia_ncm;
 create trigger a_fill_tenant_id
   before insert on public.preco_referencia_ncm
   for each row execute function public.fill_tenant_id_from_profile();
 
-drop trigger if exists trg_preco_referencia_ncm_updated_at on public.preco_referencia_ncm;
 create trigger trg_preco_referencia_ncm_updated_at
   before update on public.preco_referencia_ncm
   for each row execute function public.comex_marcar_atualizacao();
 
 alter table public.preco_referencia_ncm enable row level security;
 
-drop policy if exists tenant_isolation_preco_referencia_ncm on public.preco_referencia_ncm;
 create policy tenant_isolation_preco_referencia_ncm on public.preco_referencia_ncm
   as restrictive for all to authenticated
   using (tenant_in_my_group(tenant_id))
   with check (tenant_in_my_group(tenant_id));
 
-drop policy if exists preco_referencia_ncm_leitura on public.preco_referencia_ncm;
 create policy preco_referencia_ncm_leitura on public.preco_referencia_ncm
   for select to authenticated
   using (public.comex_papel_em(

@@ -962,6 +962,11 @@
       "arquivo": "20270101100000_completa_checklist_inspecao.sql",
       "aplicada_em": null,
       "sha256": "6ffb3142bb026f51c17ae6704b2af6c8736fc4811087d426f685e5d01f958c58"
+    },
+    {
+      "arquivo": "20270101120000_preco_referencia_ncm_idempotente.sql",
+      "aplicada_em": null,
+      "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
     }
   ]
 }
