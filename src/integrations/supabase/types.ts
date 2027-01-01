@@ -7058,7 +7058,7 @@ isOneToOne: false
 { Args: { "p_tenant_id": string }; Returns: number
                            },
 "confirmar_recebimento":
-{ Args: { "itens"?: Json,"origem_chamada"?: string,"recebimento_id": string }; Returns: Json
+{ Args: { "itens"?: Json,"recebimento_id": string }; Returns: undefined
                            },
 "criar_processo":
 { Args: { "dados": Json,"itens"?: Json }; Returns: string
@@ -7133,7 +7133,7 @@ isOneToOne: false
 { Args: { "p_nome": string }; Returns: string
                            },
 "executar_conferencia_cruzada":
-{ Args: { "processo_id": string,"tolerancia_pct"?: number }; Returns: number
+{ Args: { "processo_id": string,"tolerancia_pct"?: number }; Returns: number | null
                            },
 "fechar_processo":
 { Args: { "processo_id": string }; Returns: string
