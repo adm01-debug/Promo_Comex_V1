@@ -534,14 +534,14 @@
       "sha256": "c0c095ba9b612b6d4fd8dc54e8310b9104f6a7a95477aaa9bc40d8dfb0bbbfac"
     },
     {
-      "arquivo": "20261230112650_dominios_logistica.sql",
-      "aplicada_em": null,
-      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
-    },
-    {
       "arquivo": "20261230112700_embarque.sql",
       "aplicada_em": null,
       "sha256": "9a3a064b8d28b9318465805523a63cd22062b4300982e63510aca63edca4e299"
+    },
+    {
+      "arquivo": "20261230112750_dominios_logistica.sql",
+      "aplicada_em": null,
+      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
     },
     {
       "arquivo": "20261230112800_conteiner.sql",
@@ -846,7 +846,7 @@
     {
       "arquivo": "20261230160000_gerar_codigo.sql",
       "aplicada_em": null,
-      "sha256": "56ba9ca2dfb6e1a4c83031dadf9a6ea3196e6ad8ed1ce3bfc9d03bfa79cd6b3f"
+      "sha256": "e2ca5f2982d1be559d04d3d36ed79f18a27db1171b9d48d20c3d07ed662c1a6c"
     },
     {
       "arquivo": "20261230161000_registrar_atividade.sql",
@@ -902,21 +902,6 @@
       "arquivo": "20261231100500_sem_papel_automatico.sql",
       "aplicada_em": "2026-12-31T13:05:00-03:00",
       "sha256": "7c0ab36f90918be07ab2fc50e28c9c34f28e8a46f56384582445ed505e7dab30"
-    },
-    {
-      "arquivo": "20261231100600_configuracao_e_excecao.sql",
-      "aplicada_em": null,
-      "sha256": "cff3cb5c0a7575ccebb98bc8dc75fc36117ab53b992207e10c84beae9a870e94"
-    },
-    {
-      "arquivo": "20261231100700_comentario_e_atividade.sql",
-      "aplicada_em": null,
-      "sha256": "2dad61285dfadddb922eb178fcdd3e6167d294e8faaaee36d88212d00952ad35"
-    },
-    {
-      "arquivo": "20261231100800_etiqueta_visao_preferencia.sql",
-      "aplicada_em": null,
-      "sha256": "dcb410019ec956ca62a80c6ee3c9ea04a4565c0232e33e89636abe6878f6e9cd"
     },
     {
       "arquivo": "20261231120000_visoes_fonte_importador.sql",
