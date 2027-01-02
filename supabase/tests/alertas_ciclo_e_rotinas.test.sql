@@ -90,7 +90,8 @@ select ok(has_function_privilege('service_role', 'public.rotina_atualizar_exposi
 select is(public.abrir_alerta('NAO_EXISTE_E191', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, null, null, null, null, null, null),
   null::uuid, '8 abrir_alerta sem regra devolve nulo');
 
-select is(public.abrir_alerta('E191_TESTE_ABERTO', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'etapa', 'Titulo alerta', 'Mensagem', '{}'::jsonb, now() + interval '2 days', null),
+select public.abrir_alerta('E191_TESTE_ABERTO', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'etapa', 'Titulo alerta', 'Mensagem', '{}'::jsonb, now() + interval '2 days', null) as alerta_aberto_id \gset
+select is(:'alerta_aberto_id'::uuid,
   (select id from public.alerta where chave_dedup = 'E191_TESTE_ABERTO|processo_importacao:' || :'proc_id' || '|etapa'),
   '9 abrir_alerta cria o alerta e devolve o id');
 
@@ -105,16 +106,19 @@ select is((select responsavel_id from public.alerta where chave_dedup = 'E191_TE
 select is((select count(*)::int from public.ocorrencia where processo_id = :'proc_id'::uuid),
   0, '14 regra sem cria_ocorrencia nao abre ocorrencia');
 
-select is(public.abrir_alerta('E191_TESTE_ABERTO', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'etapa', 'Titulo alerta', 'Mensagem', '{}'::jsonb, null, null),
+select public.abrir_alerta('E191_TESTE_ABERTO', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'etapa', 'Titulo alerta', 'Mensagem', '{}'::jsonb, null, null) as alerta_aberto_repetido \gset
+select is(:'alerta_aberto_repetido'::uuid,
   (select id from public.alerta where chave_dedup = 'E191_TESTE_ABERTO|processo_importacao:' || :'proc_id' || '|etapa'),
   '15 chamada repetida devolve o mesmo alerta');
 select is((select count(*)::int from public.alerta where chave_dedup like 'E191_TESTE_ABERTO|processo_importacao:' || :'proc_id' || '%'),
   1, '16 chamada repetida nao duplica');
-select isnt(public.abrir_alerta('E191_TESTE_ABERTO', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'etapa2', 'Outro limiar', 'Msg', '{}'::jsonb, null, null),
+select public.abrir_alerta('E191_TESTE_ABERTO', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'etapa2', 'Outro limiar', 'Msg', '{}'::jsonb, null, null) as alerta_etapa2 \gset
+select isnt(:'alerta_etapa2'::uuid,
   (select id from public.alerta where chave_dedup = 'E191_TESTE_ABERTO|processo_importacao:' || :'proc_id' || '|etapa'),
   '17 limiar diferente cria outro alerta');
 
-select is(public.abrir_alerta('E191_TESTE_OCORRENCIA', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'limiar_a', 'Alerta com ocorrencia', 'Descricao', '{}'::jsonb, null, null),
+select public.abrir_alerta('E191_TESTE_OCORRENCIA', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'limiar_a', 'Alerta com ocorrencia', 'Descricao', '{}'::jsonb, null, null) as alerta_ocorr_id \gset
+select is(:'alerta_ocorr_id'::uuid,
   (select id from public.alerta where chave_dedup = 'E191_TESTE_OCORRENCIA|processo_importacao:' || :'proc_id' || '|limiar_a'),
   '18 alerta de regra com cria_ocorrencia e criado');
 select is((select count(*)::int from public.ocorrencia where processo_id = :'proc_id'::uuid and detectada_por = 'regra'),
@@ -127,12 +131,13 @@ select is((select o.severidade::text from public.alerta a join public.ocorrencia
   'alta', '21 ocorrencia herda a severidade do alerta');
 select matches((select o.codigo from public.alerta a join public.ocorrencia o on o.id = a.ocorrencia_id
               where a.chave_dedup = 'E191_TESTE_OCORRENCIA|processo_importacao:' || :'proc_id' || '|limiar_a'),
-  'OCO-%', '22 ocorrencia recebe codigo gerado');
+  '^OCO-', '22 ocorrencia recebe codigo gerado');
 select is((select a.ocorrencia_id from public.alerta a where a.chave_dedup = 'E191_TESTE_OCORRENCIA|processo_importacao:' || :'proc_id' || '|limiar_a'),
   (select id from public.ocorrencia where processo_id = :'proc_id'::uuid and detectada_por = 'regra'),
   '23 alerta fica ligado a ocorrencia');
 
-select is(public.abrir_alerta('E191_TESTE_OCORRENCIA', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'limiar_a', 'Alerta com ocorrencia', 'Descricao', '{}'::jsonb, null, null),
+select public.abrir_alerta('E191_TESTE_OCORRENCIA', 'processo_importacao', :'proc_id'::uuid, :'proc_id'::uuid, 'limiar_a', 'Alerta com ocorrencia', 'Descricao', '{}'::jsonb, null, null) as alerta_ocorr_repetido \gset
+select is(:'alerta_ocorr_repetido'::uuid,
   (select id from public.alerta where chave_dedup = 'E191_TESTE_OCORRENCIA|processo_importacao:' || :'proc_id' || '|limiar_a'),
   '24 repeticao do alerta com ocorrencia devolve o mesmo');
 select is((select count(*)::int from public.ocorrencia where processo_id = :'proc_id'::uuid and detectada_por = 'regra'),
@@ -297,7 +302,8 @@ select testes.sair();
 select testes.entrar_como(:'u_buyer'::uuid);
 select throws_ok(format('select public.converter_alerta_em_ocorrencia(%L::uuid)', :'alerta_sem_proc'),
   'P0001', null, '62 alerta sem processo nao vira ocorrencia');
-select is(public.converter_alerta_em_ocorrencia(:'alerta_conv'::uuid),
+select public.converter_alerta_em_ocorrencia(:'alerta_conv'::uuid) as ocorr_conv_id \gset
+select is(:'ocorr_conv_id'::uuid,
   (select ocorrencia_id from public.alerta where id = :'alerta_conv'::uuid),
   '63 conversao devolve o id da ocorrencia ligada');
 select is((select status::text from public.alerta where id = :'alerta_conv'::uuid),
@@ -305,7 +311,8 @@ select is((select status::text from public.alerta where id = :'alerta_conv'::uui
 select is((select o.detectada_por from public.alerta a join public.ocorrencia o on o.id = a.ocorrencia_id
             where a.id = :'alerta_conv'::uuid),
   'regra', '65 ocorrencia convertida registra detectada_por regra');
-select is(public.converter_alerta_em_ocorrencia(:'alerta_conv'::uuid),
+select public.converter_alerta_em_ocorrencia(:'alerta_conv'::uuid) as ocorr_conv_repetida \gset
+select is(:'ocorr_conv_repetida'::uuid,
   (select ocorrencia_id from public.alerta where id = :'alerta_conv'::uuid),
   '66 converter de novo devolve a mesma ocorrencia');
 select is((select count(*)::int from public.ocorrencia where processo_id = :'proc_id'::uuid),

@@ -26,6 +26,34 @@
 
 begin;
 
+-- 0a. Correcao pre-existente: comex_marcar_atualizacao() grava new.updated_at
+-- sem checar a coluna, mas 13 tabelas com o trigger nao tem updated_at
+-- (exposicao_cambial, pagamento_exterior, contrato_cambio...), o que faz
+-- qualquer UPDATE/INSERT falhar. Segue o padrao das linhas seguintes.
+create or replace function public.comex_marcar_atualizacao()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if to_jsonb(new) ? 'updated_at' then
+    new.updated_at := now();
+  end if;
+
+  if to_jsonb(new) ? 'updated_by' then
+    new.updated_by := coalesce(auth.uid(), new.updated_by);
+  end if;
+
+  if to_jsonb(new) ? 'created_by' then
+    new.created_at := old.created_at;
+    new.created_by := old.created_by;
+  end if;
+
+  return new;
+end;
+$$;
+
 -- 0. Tipo de ocorrencia de um alerta (uso interno das funcoes abaixo) -------
 create or replace function public.comex_tipo_ocorrencia_do_alerta(p_codigo text, p_canal text)
 returns public.tipo_ocorrencia
@@ -229,7 +257,7 @@ begin
   if v_a.status in ('ignorado','expirado') then
     raise exception 'CX110: Escreva como o alerta foi resolvido.' using errcode = 'P0001', detail = 'CX110';
   end if;
-  if nullif(btrim(coalesce(resolucao, '')), '') is null then
+  if nullif(btrim(coalesce(resolver_alerta.resolucao, '')), '') is null then
     raise exception 'CX110: Escreva como o alerta foi resolvido.' using errcode = 'P0001', detail = 'CX110';
   end if;
 
@@ -244,7 +272,7 @@ begin
   end if;
 
   update public.alerta
-     set status = 'resolvido', resolvido_em = now(), resolucao = btrim(resolucao), updated_by = auth.uid()
+     set status = 'resolvido', resolvido_em = now(), resolucao = btrim(resolver_alerta.resolucao), updated_by = auth.uid()
    where id = v_a.id;
 end;
 $$;
@@ -463,10 +491,14 @@ begin
              row_number() over (partition by f.fonte_id, f.tipo_item, f.id_externo
                                 order by f.recebido_em desc, f.id desc) as posicao
         from public.fonte_item_bruto f
-       where f.processado_em is not null
-         and f.recebido_em < v_corte
     ), alvo as (
-      select ctid from numerados where posicao > 1 limit 5000
+      select n.ctid
+        from numerados n
+        join public.fonte_item_bruto f on f.ctid = n.ctid
+       where n.posicao > 1
+         and f.processado_em is not null
+         and f.recebido_em < v_corte
+       limit 5000
     )
     delete from public.fonte_item_bruto f using alvo
      where f.ctid = alvo.ctid;
