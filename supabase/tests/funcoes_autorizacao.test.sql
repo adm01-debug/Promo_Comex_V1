@@ -244,7 +244,9 @@ select is(
                             'comex_fase_aplicada', 'comex_marcar_etapa',
                             -- Busca textual (E076/E077/E086) e codigo automatico (E088).
                             'comex_preencher_codigo', 'comex_glossario_termo_busca',
-                            'comex_conhecimento_artigo_busca', 'comex_ncm_busca')),
+                            'comex_conhecimento_artigo_busca', 'comex_ncm_busca',
+                            -- E191: tipo de ocorrencia de um alerta (uso interno).
+                            'comex_tipo_ocorrencia_do_alerta')),
   0::bigint, '47 nenhuma função comex_ fora da lista do contrato');
 
 -- 48: o enum app_role bate com os papeis aceitos pela borda (PAPEIS em
