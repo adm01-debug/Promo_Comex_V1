@@ -458,13 +458,15 @@ declare
   v_tenant uuid;
 begin
   loop
-    with alvo as (
-      select ctid from public.fonte_item_bruto f
+    with numerados as (
+      select f.ctid,
+             row_number() over (partition by f.fonte_id, f.tipo_item, f.id_externo
+                                order by f.recebido_em desc, f.id desc) as posicao
+        from public.fonte_item_bruto f
        where f.processado_em is not null
          and f.recebido_em < v_corte
-         and row_number() over (partition by f.fonte_id, f.tipo_item, f.id_externo
-                                order by f.recebido_em desc, f.id desc) > 1
-       limit 5000
+    ), alvo as (
+      select ctid from numerados where posicao > 1 limit 5000
     )
     delete from public.fonte_item_bruto f using alvo
      where f.ctid = alvo.ctid;

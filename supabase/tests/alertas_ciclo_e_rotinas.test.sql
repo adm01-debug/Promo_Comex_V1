@@ -27,20 +27,20 @@ select testes.criar_usuario('outro@e191.test', 'admin', :'emp_outro') as u_outro
 
 -- catalogo global pode ja existir (banco local acumula execucoes); so cria se faltar.
 insert into public.uf (codigo_ibge, sigla, nome, regiao)
-select '99', 'XX', 'Estado do Teste', 'Sudeste'
- where not exists (select 1 from public.uf where codigo_ibge = '99');
+values ('99', 'XX', 'Estado do Teste', 'Sudeste')
+on conflict (codigo_ibge) do nothing;
 
 insert into public.moeda (codigo, nome)
-select 'TST', 'Moeda do teste'
- where not exists (select 1 from public.moeda where codigo = 'TST');
+values ('TST', 'Moeda do teste')
+on conflict (codigo) do nothing;
 
 insert into public.pais (codigo_iso2, codigo_iso3, nome_pt, nome_en)
-select 'ZZ', 'ZZZ', 'Pais do Teste', 'Test Country'
- where not exists (select 1 from public.pais where codigo_iso2 = 'ZZ');
+values ('ZZ', 'ZZZ', 'Pais do Teste', 'Test Country')
+on conflict (codigo_iso2) do nothing;
 
 insert into public.incoterm (codigo, nome, frete_por_conta, seguro_por_conta, desembaraco_exportacao, transferencia_risco)
-select 'TST', 'Teste', 'vendedor', 'nenhum_obrigado', 'comprador', 'Na fabrica do vendedor'
- where not exists (select 1 from public.incoterm where codigo = 'TST');
+values ('TST', 'Teste', 'vendedor', 'nenhum_obrigado', 'comprador', 'Na fabrica do vendedor')
+on conflict (codigo) do nothing;
 
 insert into public.empresa (tenant_id, empresa_tenant_id, razao_social, cnpj, regime, uf_id, cidade)
 select :'emp_base'::uuid, :'emp_base'::uuid, 'Importadora E191 Ltda', '11222333000181',
@@ -49,7 +49,7 @@ select :'emp_base'::uuid, :'emp_base'::uuid, 'Importadora E191 Ltda', '112223330
    and not exists (select 1 from public.empresa e where e.tenant_id = :'emp_base'::uuid);
 
 insert into public.kanban_etapa (tenant_id, codigo, nome, macrofase, ordem)
-values (:'emp_base'::uuid, 'e191_etapa_' || substr(:'emp_base', 1, 8), 'Etapa E191', 'antes', 10);
+values (:'emp_base'::uuid, 'e191_etapa_' || substr(:'emp_base', 1, 8), 'Etapa E191', 'planejar', 99);
 
 insert into public.processo_importacao (tenant_id, codigo, titulo, empresa_id, modalidade, pais_origem_id,
   modal, incoterm_id, etapa_id, moeda_id, responsavel_id, status)
@@ -70,7 +70,7 @@ values
   (:'emp_base'::uuid, 'E191_TESTE_OCORRENCIA', 'Regra teste com ocorrencia', 'Teste', 'permanencia_em_etapa', 'agendado', 'alta', true, true);
 insert into public.regra_alerta (tenant_id, codigo, nome, descricao_md, tipo, gatilho, severidade, ativo)
 values
-  (:'emp_base'::uuid, 'E191_DADO_BANCARIO', 'Conta alterada', 'Teste', 'evento', 'evento', 'alta', true);
+  (:'emp_base'::uuid, 'E191_DADO_BANCARIO', 'Conta alterada', 'Teste', 'conformidade', 'evento', 'alta', true);
 
 -- ---------------------------------------------------------------------------
 -- 2. Grants: abrir_alerta e rotinas so por servico
@@ -125,7 +125,7 @@ select is((select o.tipo::text from public.alerta a join public.ocorrencia o on 
 select is((select o.severidade::text from public.alerta a join public.ocorrencia o on o.id = a.ocorrencia_id
             where a.chave_dedup = 'E191_TESTE_OCORRENCIA|processo_importacao:' || :'proc_id' || '|limiar_a'),
   'alta', '21 ocorrencia herda a severidade do alerta');
-select like((select o.codigo from public.alerta a join public.ocorrencia o on o.id = a.ocorrencia_id
+select matches((select o.codigo from public.alerta a join public.ocorrencia o on o.id = a.ocorrencia_id
               where a.chave_dedup = 'E191_TESTE_OCORRENCIA|processo_importacao:' || :'proc_id' || '|limiar_a'),
   'OCO-%', '22 ocorrencia recebe codigo gerado');
 select is((select a.ocorrencia_id from public.alerta a where a.chave_dedup = 'E191_TESTE_OCORRENCIA|processo_importacao:' || :'proc_id' || '|limiar_a'),
@@ -255,9 +255,9 @@ select :'emp_base'::uuid, 'FORN-E191-1', 'Fornecedor E191', p.id, 'indicacao'
   from public.pais p where p.codigo_iso2 = 'ZZ';
 select id as forn_id from public.fornecedor_exterior where tenant_id = :'emp_base'::uuid and codigo = 'FORN-E191-1' \gset
 insert into public.fornecedor_dado_bancario (tenant_id, fornecedor_id, beneficiario, beneficiario_confere_razao_social,
-  banco, swift, pais_banco_id, conta, conta_iv, conta_algoritmo, conta_hash, moeda_id, verificado, ativo)
+  banco, swift, pais_banco_id, conta, conta_iv, conta_algoritmo, conta_hash, moeda_id, verificado, ativo, alterado_por, created_by, updated_by)
 select :'emp_base'::uuid, f.id, 'Fornecedor E191', true, 'Banco Teste', 'TESTSWIFT', p.id, '123456',
-  'iv-teste-e191', 'aes256', 'hash-teste-e191', m.id, false, true
+  'iv-teste-e191', 'aes256', 'hash-teste-e191', m.id, false, true, :'u_admin'::uuid, :'u_admin'::uuid, :'u_admin'::uuid
   from public.fornecedor_exterior f, public.pais p, public.moeda m
  where f.id = :'forn_id'::uuid and p.codigo_iso2 = 'ZZ' and m.codigo = 'TST';
 select id as dado_id from public.fornecedor_dado_bancario where tenant_id = :'emp_base'::uuid and fornecedor_id = :'forn_id'::uuid \gset
@@ -271,7 +271,7 @@ select testes.sair();
 
 -- verifica a conta
 update public.fornecedor_dado_bancario
-   set verificado = true, verificado_por = :'u_admin'::uuid, verificado_em = now(), metodo_verificacao = 'ligacao_numero_conhecido'
+   set verificado = true, verificado_por = :'u_fin'::uuid, verificado_em = now(), metodo_verificacao = 'ligacao_numero_conhecido'
  where id = :'dado_id'::uuid;
 
 select testes.entrar_como(:'u_coord'::uuid);
@@ -317,22 +317,22 @@ select testes.sair();
 -- ---------------------------------------------------------------------------
 -- pagamentos do processo: previsto 100 e a_liberar 50 entram; enviado 30 e cancelado 20 ficam fora.
 insert into public.pagamento_exterior (tenant_id, processo_id, fornecedor_id, tipo, valor, moeda_id, status)
-select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'mercadoria', 100, m.id, 'previsto'
+select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'parcela', 100, m.id, 'previsto'
   from public.fornecedor_exterior f, public.moeda m
  where f.id = :'forn_id'::uuid and m.codigo = 'TST';
 
 insert into public.pagamento_exterior (tenant_id, processo_id, fornecedor_id, tipo, valor, moeda_id, status)
-select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'mercadoria', 50, m.id, 'a_liberar'
+select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'parcela', 50, m.id, 'a_liberar'
   from public.fornecedor_exterior f, public.moeda m
  where f.id = :'forn_id'::uuid and m.codigo = 'TST';
 
 insert into public.pagamento_exterior (tenant_id, processo_id, fornecedor_id, tipo, valor, moeda_id, status, segundo_aprovado_em)
-select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'mercadoria', 30, m.id, 'enviado', now()
+select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'parcela', 30, m.id, 'enviado', now()
   from public.fornecedor_exterior f, public.moeda m
  where f.id = :'forn_id'::uuid and m.codigo = 'TST';
 
 insert into public.pagamento_exterior (tenant_id, processo_id, fornecedor_id, tipo, valor, moeda_id, status)
-select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'mercadoria', 20, m.id, 'cancelado'
+select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'parcela', 20, m.id, 'cancelado'
   from public.fornecedor_exterior f, public.moeda m
  where f.id = :'forn_id'::uuid and m.codigo = 'TST';
 
@@ -368,7 +368,7 @@ select is((select taxa_do_dia from public.exposicao_cambial
 
 -- rodar de novo nao duplica (on conflict do update) e atualiza o valor
 insert into public.pagamento_exterior (tenant_id, processo_id, fornecedor_id, tipo, valor, moeda_id, status)
-select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'mercadoria', 25, m.id, 'aguardando_segunda_aprovacao'
+select :'emp_base'::uuid, :'proc_id'::uuid, f.id, 'parcela', 25, m.id, 'aguardando_segunda_aprovacao'
   from public.fornecedor_exterior f, public.moeda m
  where f.id = :'forn_id'::uuid and m.codigo = 'TST';
 
@@ -429,14 +429,14 @@ select t.organization_id, :'fonte_id'::uuid, :'exec_id'::uuid, 'embarque', 'unic
   from public.tenants t where t.id = :'emp_base'::uuid;
 
 -- logs de integracao: 2 antigos, 1 recente
-insert into public.integracao_chamada_log (destino, operacao, metodo, ocorrido_em)
-values ('e191_destino', 'op', 'GET', now() - interval '200 days'),
-       ('e191_destino', 'op', 'GET', now() - interval '190 days'),
-       ('e191_destino', 'op', 'GET', now() - interval '10 days');
+insert into public.integracao_chamada_log (destino, operacao, metodo, url_sem_segredo, ocorrido_em)
+values ('e191_destino', 'op', 'GET', 'https://e191.exemplo/', now() - interval '200 days'),
+       ('e191_destino', 'op', 'GET', 'https://e191.exemplo/', now() - interval '190 days'),
+       ('e191_destino', 'op', 'GET', 'https://e191.exemplo/', now() - interval '10 days');
 
-insert into public.edge_function_calls (function_name, fired_at)
-values ('e191_fn', now() - interval '200 days'),
-       ('e191_fn', now() - interval '5 days');
+insert into public.edge_function_calls (request_id, function_name, fired_at)
+values (900000001, 'e191_fn', now() - interval '200 days'),
+       (900000002, 'e191_fn', now() - interval '5 days');
 
 insert into public.webhook_events (id, source, idempotency_key, status, created_at, updated_at)
 values (gen_random_uuid(), 'e191_source', 'e191-antigo', 'processed', now() - interval '200 days', now() - interval '200 days'),
