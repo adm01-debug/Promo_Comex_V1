@@ -191,7 +191,7 @@
     {
       "arquivo": "20261229230100_preco_referencia_ncm.sql",
       "aplicada_em": null,
-      "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
+      "sha256": "583fda4ce823dd439ad6174f21f0b4f669aec8696adbb10bca0193cae40f28bb"
     },
     {
       "arquivo": "20261230093000_moeda_cotacao.sql",
@@ -231,7 +231,7 @@
     {
       "arquivo": "20261230093700_feriado.sql",
       "aplicada_em": null,
-      "sha256": "e9296f45baa6a9b76e6034e609616783ac1963d663fc448c8d0830be072069e0"
+      "sha256": "fafc705c13c4b6aad7f92438a4d536a8e6343b8fc66def3b0442f8c8163f0f07"
     },
     {
       "arquivo": "20261230093800_ncm.sql",
@@ -532,11 +532,6 @@
       "arquivo": "20261230112100_realtime_acompanhamento.sql",
       "aplicada_em": null,
       "sha256": "c0c095ba9b612b6d4fd8dc54e8310b9104f6a7a95477aaa9bc40d8dfb0bbbfac"
-    },
-    {
-      "arquivo": "20261230112600_dominios_logistica.sql",
-      "aplicada_em": null,
-      "sha256": "566cf0a79e29a97f0435aad94f9a04b8f3773bc90b3ea16e0d1174eebbbee182"
     },
     {
       "arquivo": "20261230112650_dominios_logistica.sql",
@@ -967,6 +962,16 @@
       "arquivo": "20270101120000_preco_referencia_ncm_idempotente.sql",
       "aplicada_em": null,
       "sha256": "27756cb2cf9d2e8f900d142bb4b60fbd50dbeabd403b19d81c64a2c060f3a4ee"
+    },
+    {
+      "arquivo": "20270102111500_alertas_ciclo_e_rotinas.sql",
+      "aplicada_em": null,
+      "sha256": "70599f36f25e24170620a1c4266e82c9c77368a52c4a13a21607cdc50d5e5ca9"
+    },
+    {
+      "arquivo": "20270102120000_alertas_cambial_policies_matriz.sql",
+      "aplicada_em": null,
+      "sha256": "0f6ce04113f40a2901680bcb5c2b66938a60f380db25478e2d701457d303c212"
     }
   ]
 }
