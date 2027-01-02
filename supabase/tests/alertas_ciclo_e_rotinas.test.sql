@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(85);
+select plan(89);
 
 -- ---------------------------------------------------------------------------
 -- 1. Fixtures basicas (empresa, empresa de outro grupo, catalogo)
@@ -285,6 +285,25 @@ select lives_ok(format('select public.resolver_alerta(%L::uuid, %L)', :'alerta_c
 select is((select status::text from public.alerta where id = :'alerta_conta'::uuid),
   'resolvido', '60 alerta de conta alterada fica resolvido');
 select testes.sair();
+
+-- alterar a conta com UPDATE: o gatilho registrar_alteracao_dado_bancario() precisa
+-- gravar o alerta com severidade do dominio e regra_id resolvido (corrigido no 0a)
+update public.fornecedor_dado_bancario
+   set conta = '654321', conta_hash = 'hash-teste-e191-2', updated_by = :'u_admin'::uuid
+ where id = :'dado_id'::uuid;
+select is((select count(*)::int from public.alerta where entidade_tipo = 'fornecedor_dado_bancario'
+   and entidade_id = :'dado_id'::uuid and chave_dedup like 'DADO_BANCARIO_ALTERADO:%'), 1,
+  '60a alteracao de conta gera exatamente 1 alerta DADO_BANCARIO_ALTERADO');
+select is((select a.severidade::text from public.alerta a
+   where a.entidade_tipo = 'fornecedor_dado_bancario' and a.entidade_id = :'dado_id'::uuid
+     and a.chave_dedup like 'DADO_BANCARIO_ALTERADO:%' limit 1), 'critica',
+  '60b alerta de conta alterada usa severidade do dominio (critica da regra)');
+select is((select g.codigo from public.alerta a join public.regra_alerta g on g.id = a.regra_id
+   where a.entidade_tipo = 'fornecedor_dado_bancario' and a.entidade_id = :'dado_id'::uuid
+     and a.chave_dedup like 'DADO_BANCARIO_ALTERADO:%' limit 1), 'DADO_BANCARIO_ALTERADO',
+  '60c alerta de conta alterada tem regra_id da regra DADO_BANCARIO_ALTERADO');
+select is((select verificado from public.fornecedor_dado_bancario where id = :'dado_id'::uuid), false,
+  '60d alteracao de conta desverifica o dado bancario');
 
 -- ---------------------------------------------------------------------------
 -- 5. Converter alerta em ocorrencia

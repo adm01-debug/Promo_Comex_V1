@@ -26,6 +26,71 @@
 
 begin;
 
+-- 0a. Correcao pre-existente (E182/E191): registrar_alteracao_dado_bancario()
+-- gravava o alerta com severidade 'alto' (fora do dominio: 'alta') e sem regra_id
+-- (NOT NULL), entao qualquer UPDATE que mudasse a conta falhava. A regra propria
+-- DADO_BANCARIO_ALTERADO ja vem da E217; resolvemos pelo codigo e usamos a
+-- severidade crítica definida na regra (e critica na E217).
+create or replace function public.registrar_alteracao_dado_bancario()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $ftrg$
+declare
+  v_mudou boolean := false;
+  v_regra uuid;
+begin
+  if tg_op = 'UPDATE' then
+    v_mudou := (new.conta is distinct from old.conta)
+            or (new.swift is distinct from old.swift)
+            or (new.banco is distinct from old.banco)
+            or (new.beneficiario is distinct from old.beneficiario);
+
+    if v_mudou and old.verificado then
+      new.verificado := false;
+      new.verificado_por := null;
+      new.verificado_em := null;
+      new.metodo_verificacao := null;
+    end if;
+
+    if v_mudou then
+      select g.id into v_regra
+        from public.regra_alerta g
+       where g.codigo = 'DADO_BANCARIO_ALTERADO'
+       limit 1;
+
+      if v_regra is not null then
+        insert into public.alerta (tenant_id, regra_id, entidade_tipo, entidade_id, severidade, titulo, mensagem,
+          chave_dedup, status, vence_em)
+        values (new.tenant_id, v_regra, 'fornecedor_dado_bancario', new.id, 'critica',
+          'Dado bancario alterado',
+          'A conta do fornecedor mudou e precisa ser conferida por telefone antes de pagar.',
+          'DADO_BANCARIO_ALTERADO:' || new.id::text || ':' || extract(epoch from now())::bigint,
+          'aberto', current_date)
+        on conflict (chave_dedup) do nothing;
+      end if;
+    end if;
+  end if;
+
+  if not coalesce(new.ativo, false) then
+    return new;
+  end if;
+
+  if new.fornecedor_id is not null then
+    update public.fornecedor_dado_bancario d
+       set ativo = false, substitui_id = new.id, updated_at = now()
+     where d.fornecedor_id = new.fornecedor_id and d.moeda_id is not distinct from new.moeda_id
+       and d.id <> new.id and d.ativo and d.cancelado_em is null;
+  end if;
+
+  return new;
+end;
+$ftrg$;
+
+comment on function public.registrar_alteracao_dado_bancario() is
+  'Gatilho: troca de conta desverifica o dado, abre alerta e desativa o anterior.';
+
 -- 0a. Correcao pre-existente: comex_marcar_atualizacao() grava new.updated_at
 -- sem checar a coluna, mas 13 tabelas com o trigger nao tem updated_at
 -- (exposicao_cambial, pagamento_exterior, contrato_cambio...), o que faz
