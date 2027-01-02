@@ -967,6 +967,11 @@
       "arquivo": "20270102111500_alertas_ciclo_e_rotinas.sql",
       "aplicada_em": null,
       "sha256": "70599f36f25e24170620a1c4266e82c9c77368a52c4a13a21607cdc50d5e5ca9"
+    },
+    {
+      "arquivo": "20270102120000_alertas_cambial_policies_matriz.sql",
+      "aplicada_em": null,
+      "sha256": "0f6ce04113f40a2901680bcb5c2b66938a60f380db25478e2d701457d303c212"
     }
   ]
 }
